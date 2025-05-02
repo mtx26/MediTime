@@ -7,10 +7,10 @@ import interactionPlugin from '@fullcalendar/interaction';
 import frLocale from '@fullcalendar/core/locales/fr';
 
 
-function SharedTokenCalendarView({ events, shared }) {
+function SharedTokenCalendarView({ events, sharedTokens }) {
 
   // 📍 Paramètres d’URL et navigation
-  const { sharedTokens } = useParams(); // Récupération du token de partage depuis l'URL
+  const { sharedToken } = useParams(); // Récupération du token de partage depuis l'URL
   const navigate = useNavigate(); // Hook de navigation
 
   // 🔄 Références et états
@@ -40,16 +40,16 @@ function SharedTokenCalendarView({ events, shared }) {
   // Fonction pour charger le calendrier lorsque l'utilisateur est connecté
   useEffect(() => {
     const fetchShared = async () => {
-      if (sharedTokens) {
-        const success = await shared.getSharedTokenCalendar(sharedTokens);
+      if (sharedToken) {
+        const success = await sharedTokens.fetchSharedTokenCalendar(sharedToken);
         setSuccessGetSharedCalendar(success);
       }
     };
   
     fetchShared();
-  }, [sharedTokens]);
+  }, [sharedToken]);
 
-  if (successGetSharedCalendar === undefined  && sharedTokens) {
+  if (successGetSharedCalendar === undefined  && sharedToken) {
     return (
       <div className="d-flex justify-content-center align-items-center" style={{ height: '60vh' }}>
         <div className="spinner-border text-primary" role="status">
@@ -59,7 +59,7 @@ function SharedTokenCalendarView({ events, shared }) {
     );
   }
   
-  if (sharedTokens && successGetSharedCalendar === false) {
+  if (successGetSharedCalendar === false && sharedToken) {
     return (
       <div className="alert alert-danger text-center mt-5" role="alert">
         ❌ Ce lien de calendrier partagé est invalide ou a expiré.
@@ -79,7 +79,7 @@ function SharedTokenCalendarView({ events, shared }) {
           <div className="d-flex flex-wrap  align-items-left gap-2 mb-3">
             <button
               className="btn btn-outline-secondary"
-              onClick={() => navigate(`/shared-calendar/${sharedTokens}/medicines`)}
+              onClick={() => navigate(`/shared-token-calendar/${sharedToken}/medicines`)}
             >
               <i className="bi bi-capsule"></i>
               <span> Liste des médicaments</span>
@@ -104,7 +104,7 @@ function SharedTokenCalendarView({ events, shared }) {
 
             <div>
               <button
-                onClick={() => events.getSharedTokenCalendar(sharedTokens, events.startDate)}
+                onClick={() => events.getSharedTokenCalendar(sharedToken, events.startDate)}
                 className="btn btn-outline-primary"
               >
                 <i className="bi bi-arrow-repeat"></i>
