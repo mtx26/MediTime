@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import QRCodeScanner from '../../components/scanner/QRCodeScanner';
@@ -96,16 +96,13 @@ function AddCalendarQRPage({ personalCalendars }) {
   };
 
   return (
-    <div className="container" style={{ maxWidth: '800px' }}>
-      <div className="card shadow">
-        <div className="card-header">
-          <div className="d-flex justify-content-between align-items-center">
-            <h4 className="mb-0 fw-bold">
-              <i className="bi bi-qr-code-scan me-2"></i>
-              {t('calendar.add_with_qr')}
-            </h4>
-          </div>
-        </div>
+    <div className="container card shadow p-0" style={{ maxWidth: '800px' }}>
+      <h4 className="mb-4 fw-bold text-center mt-4">
+        <i className="bi bi-qr-code-scan me-2"></i>
+        {t('calendar.create_calendar_qr', { calendarName })}
+      </h4>
+      <div className="card-body">
+
         {isCreating ? (
           <div 
             className="d-flex justify-content-center align-items-center"
@@ -116,28 +113,12 @@ function AddCalendarQRPage({ personalCalendars }) {
             </div>
           </div>
         ) : (
-          <div className="card-body">
+          <div>
             {error && (
               <div className="alert alert-danger">
                 {error}
               </div>
             )}
-
-            <div className="mb-4">
-              <label htmlFor="calendarName" className="form-label fw-bold">
-                {t('calendar.calendar_name')}
-              </label>
-              <input
-                id="calendarName"
-                type="text"
-                className="form-control"
-                value={calendarName}
-                onChange={(e) => setCalendarName(e.target.value)}
-                placeholder={t('calendar.calendar_name_placeholder')}
-                required
-                disabled={isCreating}
-              />
-            </div>
 
             <div className="mb-4">
               <h6 className="fw-bold mb-3">{t('calendar.scan_medicines')}</h6>
