@@ -1,11 +1,12 @@
 {
   "name": "MediTime",
   "short_name": "MediTime",
-  "description": "Planifiez vos traitements et partagez vos calendriers médicaux avec simplicité.",
-  "start_url": "/",
+  "description": "Schedule your treatments and share your medical calendars with ease.",
+  "start_url": "/en/",
+  "lang": "en",
   "display": "standalone",
-  "background_color": "#FFFFFF",
-  "theme_color": "#5FC3B4",
+  "backgroundColor": "#FFFFFF",
+  "themeColor": "#5FC3B4",
   "icons": [
     {
       "src": "/icons/icon-192.png",
