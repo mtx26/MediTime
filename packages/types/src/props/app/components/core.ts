@@ -1,7 +1,3 @@
-import type { DateLike } from '../../../models/schedule';
-
-export type { DateLike };
-
 export interface ArrowControlsProps {
   onLeft: () => void;
   onRight: () => void;
@@ -38,4 +34,13 @@ export interface TooltipsProps<TNode = unknown> {
 export interface ViewportDimensions {
   width: number;
   height: number;
+}
+
+// ─── Terms ───────────────────────────────────────────────────────────────────
+
+export interface TermsSectionProps {
+  titleKey: string;
+  paragraphs?: string[];
+  list?: string[];
+  conclusionKey?: string;
 }

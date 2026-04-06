@@ -1,7 +1,5 @@
 import type { DateLike, WeeklyEventItem } from '../../../models';
 
-export type { DateLike, WeeklyEventItem };
-
 export interface WeekDayCirclesProps {
   selectedDate: Exclude<DateLike, number>;
   onSelectDate: (date: Date) => void;

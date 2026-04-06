@@ -5,12 +5,7 @@ import type { WeeklyEventItem, CalendarTable } from '../../../models/schedule';
 import type { PersonalCalendarsApi } from '../../../contracts/api/factories';
 import type { AppPersonalCalendars, AppSharedUserCalendars, AppTokenCalendars } from '../shared-props';
 
-export type {
-  CalendarTable,
-  PillboxTable,
-  PillboxTableMed,
-  PillboxOrderedMed,
-} from '../../../models/schedule';
+
 
 // ─── Base ────────────────────────────────────────────────────────────
 
