@@ -61,21 +61,6 @@ services:
       restart_policy:
         condition: any
 
-
-  backend-scheduler:
-    build:
-      context: ./apps/backend
-      dockerfile: Dockerfile
-    image: ${BACKEND_IMAGE:-ghcr.io/mtx26/meditime-backend:latest}
-    working_dir: /app
-    environment: *backend-env
-    secrets: *backend-secrets
-    entrypoint: *load-secrets
-    command: python scheduler.py
-    deploy:
-      restart_policy:
-        condition: any
-
 secrets:
   meditime_supabase_db_password:
     external: true
