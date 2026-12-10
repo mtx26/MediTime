@@ -49,13 +49,17 @@ services:
       dockerfile: Dockerfile
     image: ${BACKEND_IMAGE:-ghcr.io/mtx26/meditime-backend:latest}
     working_dir: /app
-    environment: *backend-env
+    environment:
+      <<: *backend-env
+      # Une connexion par fil : le pool psycopg2 renvoie une erreur au lieu d'attendre.
+      DB_POOL_MAX_CONN: ${GUNICORN_THREADS:-8}
     secrets: *backend-secrets
     entrypoint: *load-secrets
     ports:
       - "${HOST_PORT:-5000}:5000"
     command: >
-      gunicorn -w 9 --threads 2 -b 0.0.0.0:5000 --timeout 120
+      gunicorn -w ${GUNICORN_WORKERS:-2} --threads ${GUNICORN_THREADS:-8}
+      -b 0.0.0.0:5000 --timeout ${GUNICORN_TIMEOUT:-120}
       --access-logfile - --error-logfile - app.main:app
     deploy:
       restart_policy:
