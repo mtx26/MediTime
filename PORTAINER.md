@@ -51,9 +51,13 @@ Variables optionnelles utiles:
 
 - `PORT=5000`
 - `GOOGLE_CLOUD_LOCATION=us-central1`
-- `GUNICORN_WORKERS=4`
-- `GUNICORN_THREADS=2`
+- `GUNICORN_WORKERS=2` : processus gunicorn (~250 Mo chacun, même au repos)
+- `GUNICORN_THREADS=8` : fils par processus (peu coûteux, absorbent les pics : 2 × 8 = 16 requêtes simultanées).
+  Pour `backend-api`, `DB_POOL_MAX_CONN` suit automatiquement `GUNICORN_THREADS` (une connexion par fil :
+  le pool psycopg2 renvoie « connection pool exhausted » au lieu d'attendre). Connexions à la base au
+  plus : `GUNICORN_THREADS` × `GUNICORN_WORKERS` (port 6543 de Supabase : 200+).
 - `GUNICORN_TIMEOUT=120`
+  (lus par `docker-compose.yml` au déploiement : modifier la variable de la stack puis redéployer)
 - `NOTIFICATION_EMAIL_ADDRESS` (fallback legacy si `RESEND_FROM_EMAIL` est absent)
 
 Format attendu pour `GOOGLE_APPLICATION_CREDENTIALS`:
