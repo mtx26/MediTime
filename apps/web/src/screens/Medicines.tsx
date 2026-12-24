@@ -1,9 +1,9 @@
 import { today } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Pill, Plus } from "lucide-react";
+import { Camera, ChevronRight, Pencil, Pill, Plus, ScanLine } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { mutations, queries, useAction } from "@/lib/client";
 import { useFormat } from "@/lib/format";
@@ -23,19 +23,19 @@ export default function Medicines() {
   const calendar = useQuery(queries.calendar(calendarId));
   const medicines = useQuery(queries.medicines(calendarId));
   const coverage = useCoverage(calendar.data);
-  const [open, setOpen] = useState<Medicine | "new" | null>(null);
+  const [open, setOpen] = useState<Medicine | "new" | "scan" | null>(null);
 
   const failed = [calendar, medicines].find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => { void calendar.refetch(); void medicines.refetch(); }} />;
   if (!calendar.data || !medicines.data) return <Loading />;
 
   const canEdit = calendar.data.role !== "viewer";
-  const add = canEdit && <Button onClick={() => setOpen("new")}><Plus />{t("medicine_list.add")}</Button>;
+  const imports = <Button variant="outline" asChild><Link to="../prescription" relative="path"><Camera />{t("prescription.import")}</Link></Button>;
   return (
     <>
-      <PageHeader title={t("medicine_list.title")} back={{ to: `/${lng}/calendar/${calendarId}`, label: calendar.data.name }}>{medicines.data.length > 0 && add}</PageHeader>
+      <PageHeader title={t("medicine_list.title")} back={{ to: `/${lng}/calendar/${calendarId}`, label: calendar.data.name }}>{medicines.data.length > 0 && canEdit && <><Button variant="outline" onClick={() => setOpen("scan")}><ScanLine />{t("scan.title")}</Button>{imports}<Button onClick={() => setOpen("new")}><Plus />{t("medicine_list.add")}</Button></>}</PageHeader>
       {medicines.data.length === 0
-        ? <Notice icon={Pill} title={t("medicine_list.empty_title")} actions={add}>{canEdit && t("medicine_list.empty_text")}</Notice>
+        ? <Notice icon={Pill} title={t("medicine_list.empty_title")} actions={canEdit && <><Button variant="outline" onClick={() => setOpen("new")}><Pencil />{t("prescription.by_hand")}</Button><Button variant="secondary" onClick={() => setOpen("scan")}><ScanLine />{t("scan.title")}</Button><Button asChild><Link to="../prescription" relative="path"><Camera />{t("prescription.import")}</Link></Button></>}>{canEdit && t("prescription.start")}</Notice>
         : (
           <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
             <div aria-hidden className={cn("hidden border-b bg-slot px-5 py-3 text-xs font-semibold text-muted-foreground", columns)}>
@@ -47,7 +47,7 @@ export default function Medicines() {
           </div>
         )}
       {canEdit && <DeletedMedicines calendarId={calendarId} />}
-      {open && <MedicineDialog calendarId={calendarId} medicine={open === "new" ? null : open} onClose={() => setOpen(null)} />}
+      {open && <MedicineDialog calendarId={calendarId} scan={open === "scan"} medicine={typeof open === "string" ? null : open} onClose={() => setOpen(null)} />}
     </>
   );
 }

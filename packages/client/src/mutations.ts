@@ -56,6 +56,9 @@ export const createMutations = (api: Api) => {
       parseResponse(calendar.medicines.$post({ param: { calendarId }, json }))),
     updateMedicine: (calendarId: string) => inCalendar(calendarId, ({ medicineId, ...json }: { medicineId: string } & Json<Medicine["$patch"]>) =>
       parseResponse(medicine.$patch({ param: { calendarId, medicineId }, json }))),
+    /** Several medicines at once, all or none: what a prescription changes. */
+    changeMedicines: (calendarId: string) => inCalendar(calendarId, (json: Json<Calendar["medicines"]["changes"]["$post"]>) =>
+      parseResponse(calendar.medicines.changes.$post({ param: { calendarId }, json }))),
     deleteMedicine: (calendarId: string) => inCalendar(calendarId, (medicineId: string) =>
       parseResponse(medicine.$delete({ param: { calendarId, medicineId } }))),
     restoreMedicine: (calendarId: string) => inCalendar(calendarId, (medicineId: string) =>

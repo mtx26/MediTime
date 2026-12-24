@@ -14,6 +14,8 @@ const body = z.object({
   data: z.string().min(1).max(maxBase64Length).regex(/^[A-Za-z0-9+/]+={0,2}$/),
 });
 
+const dayOrNull = (text: string | null) => (text && z.iso.date().safeParse(text).success ? text : null);
+
 /**
  * Reads a prescription and proposes medicines. Nothing is saved: the person reviews the
  * proposal, then creates the medicines through the usual routes.
@@ -25,7 +27,7 @@ export const documentRoutes = (ai: { client: PrescriptionClient | null; model: s
     // Each analysis is billed: one account cannot run them without bound.
     if (!allow(c.get("userId"))) throw new HTTPException(429, { message: "too_many_analyses" });
     try {
-      const { medicines } = await analyzePrescription(ai.client, ai.model, c.req.valid("json"));
+      const { medicines } = await analyzePrescription(ai.client, ai.model, c.req.valid("json"), new Date().toISOString().slice(0, 10));
       // The model's reading is a proposal; values the medicine routes would refuse are dropped here.
       return c.json({
         medicines: medicines.map((m) => ({
@@ -37,8 +39,12 @@ export const documentRoutes = (ai: { client: PrescriptionClient | null; model: s
               timeOfDay: s.timeOfDay,
               intervalDays: Number.isInteger(s.intervalDays) && s.intervalDays >= 1 && s.intervalDays <= 365 ? s.intervalDays : 1,
               tabletCount: Math.round(s.tabletCount * 100) / 100,
-              startDate: s.startDate && z.iso.date().safeParse(s.startDate).success ? s.startDate : null,
-            })),
+              startDate: dayOrNull(s.startDate),
+              endDate: dayOrNull(s.endDate),
+            }))
+            // Two dates in the wrong order: neither can be trusted.
+            .map((s) => (s.startDate && s.endDate && s.endDate < s.startDate ? { ...s, startDate: null, endDate: null } : s))
+            .slice(0, 20),
         })).filter((m) => m.name.length > 0),
       });
     } catch (error) {

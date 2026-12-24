@@ -12,6 +12,7 @@ export const prescription = z.object({
       intervalDays: z.number(),
       tabletCount: z.number(),
       startDate: z.string().nullable(),
+      endDate: z.string().nullable(),
     })),
   })),
 });
@@ -26,7 +27,7 @@ const instructions = `You read a medical prescription (a scan, a photo or a PDF)
 For each medicine:
 - "name": the name of the medicine only, without its strength.
 - "doseMg": the strength of one tablet in milligrams as a number (for "Paracetamol 500 mg" it is 500), or null when the document does not state it or states it in another unit.
-- "schedules": one entry per time of day at which the medicine is taken. "timeOfDay" is "morning", "noon" or "evening"; map bedtime and night to "evening". "intervalDays" is the number of days between two intakes (1 for every day, 2 for every other day, 7 for once a week). "tabletCount" is the number of tablets taken at that time; half a tablet is 0.5. "startDate" is the first day of the treatment as YYYY-MM-DD when the document gives it, otherwise null.
+- "schedules": one entry per time of day at which the medicine is taken. "timeOfDay" is "morning", "noon" or "evening"; map bedtime and night to "evening". "intervalDays" is the number of days between two intakes (1 for every day, 2 for every other day, 7 for once a week). "tabletCount" is the number of tablets taken at that time; half a tablet is 0.5. "startDate" is the first day of the treatment as YYYY-MM-DD when the document gives it, otherwise null. "endDate" is the last day of the treatment as YYYY-MM-DD: the date the document gives, or the last day of the duration it gives ("for 7 days", "for 3 months") counted from "startDate", or from today when there is none; null when the treatment has no end.
 
 Report only what the document says. When an instruction cannot be read with confidence, leave that schedule out rather than guessing: the person reviews and completes the list before anything is saved. If the document is not a prescription or lists no medicine, return an empty list.
 
@@ -50,7 +51,7 @@ async function request(client: PrescriptionClient, body: Parameters<Prescription
   }
 }
 
-export async function analyzePrescription(client: PrescriptionClient, model: string, document: DocumentInput): Promise<Prescription> {
+export async function analyzePrescription(client: PrescriptionClient, model: string, document: DocumentInput, today: string): Promise<Prescription> {
   const source = { type: "base64" as const, media_type: document.mediaType, data: document.data };
   const response = await request(client, {
     model,
@@ -67,7 +68,7 @@ export async function analyzePrescription(client: PrescriptionClient, model: str
         document.mediaType === "application/pdf"
           ? { type: "document", source: { ...source, media_type: document.mediaType } }
           : { type: "image", source: { ...source, media_type: document.mediaType } },
-        { type: "text", text: "List the medicines prescribed in this document." },
+        { type: "text", text: `Today is ${today}. List the medicines prescribed in this document.` },
       ],
     }],
   });
