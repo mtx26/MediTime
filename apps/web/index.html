@@ -13,17 +13,7 @@
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="googlebot" content="index, follow" />
     <meta name="bingbot" content="index, follow" />
-    
-    <!-- ✅ DNS Prefetch et Preconnect pour performance -->
-    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
-    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-    <link rel="dns-prefetch" href="https://firebase.googleapis.com" />
-    <link rel="dns-prefetch" href="https://supabase.co" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://firebase.googleapis.com" />
-    <link rel="preconnect" href="https://supabase.co" crossorigin />
+
 
     <!-- Open Graph, Twitter, Pinterest gérés dynamiquement par useI18nMetadata -->
 
@@ -60,59 +50,6 @@
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="alternate" type="application/rss+xml" title="MediTime RSS" href="/feed.xml" />
 
-    <!-- DNS Prefetch supprimés (déjà en haut) -->
-    <!-- ✅ Optimisation Google Fonts & Firebase -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap"
-      rel="stylesheet"
-    />
-    <noscript>
-      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-    </noscript>
-    
-    <!-- ✅ Styles critiques (navbar + hero) -->
-    <style>
-      /* Hero */
-      .hero {
-        background-color: #f8f9fa;
-        border-bottom: 1px solid #dee2e6;
-        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-        padding-top: 3rem;
-        padding-bottom: 3rem;
-        border-radius: 0.3rem;
-      }
-      .hero img {
-        display: block;
-        margin-left: auto;
-        margin-right: auto;
-      }
-      .lead.text-muted {
-        font-size: 1.25rem;
-        font-weight: 300;
-        color: #6c757d;
-      }
-      /* Navbar */
-      .navbar {
-        display: flex;
-        align-items: center;
-        padding: 0.5rem 1rem;
-        background-color: #fff;
-        border-bottom: 1px solid #dee2e6;
-        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-      }
-      .navbar-brand {
-        font-weight: 700;
-        text-decoration: none;
-      }
-    </style>
-
-    <!-- Preload LCP image -->
-    <link
-      rel="preload"
-      as="image"
-      href="/icons/logo.png"
-      fetchpriority="high"
-    />
 
     <!-- Schema.org JSON-LD sera généré dynamiquement par useI18nMetadata -->
   </head>
@@ -126,9 +63,8 @@
       </div>
     </noscript>
     <div id="root"></div>
-    <div id="modal-container"></div>
 
     <!-- ✅ Entrée React -->
-    <script type="module" src="./src/index.jsx"></script>
+    <script type="module" src="./src/index.tsx"></script>
   </body>
 </html>

@@ -6,6 +6,7 @@ import { v2 as Translate } from '@google-cloud/translate';
 import { collectBackendKeys, collectFrontendKeys } from './collect-keys.js';
 import {
   getByKeyPath,
+  hasTranslation,
   flattenTranslationKeys,
   isValidTranslationValue,
   keyToFallbackText,
@@ -78,7 +79,7 @@ async function fillMissingTranslations(data, keys, resolveValue) {
   let added = 0;
 
   for (const key of keys) {
-    if (isValidTranslationValue(getByKeyPath(data, key))) {
+    if (hasTranslation(data, key)) {
       continue;
     }
 
@@ -161,7 +162,7 @@ async function main() {
   for (const code of localeCodes) {
     const data = localeDataByCode.get(code) || readJson(localeFilePath(localesRootDir, code));
 
-    const missing = allSortedKeys.filter((key) => !isValidTranslationValue(getByKeyPath(data, key)));
+    const missing = allSortedKeys.filter((key) => !hasTranslation(data, key));
     if (missing.length > 0) {
       missingAfter.push({ code, missing });
     }

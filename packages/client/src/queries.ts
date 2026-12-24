@@ -75,6 +75,13 @@ export const createQueries = (api: Api) => {
       staleTime: Infinity,
       refetchOnWindowFocus: false,
     }),
+    /** Social providers this deployment accepts: `google`, `microsoft`… */
+    signInProviders: () => queryOptions({
+      queryKey: ["sign-in-providers"],
+      queryFn: () => parseResponse(api.public["sign-in-providers"].$get()),
+      staleTime: Infinity,
+      refetchOnWindowFocus: false,
+    }),
     /** Calendar opened from a share link, without an account. */
     share: (token: string, week?: string) => queryOptions({
       queryKey: [...keys.share(token), week ?? null],

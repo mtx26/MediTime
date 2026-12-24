@@ -1,43 +1,76 @@
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-  useLocation,
-} from 'react-router-dom';
-import type { ReactElement } from 'react';
-import App from './App';
-import { useTranslation } from 'react-i18next';
-import { enabledLanguageCodes } from '@meditime/config';
-import { DEFAULT_LANG } from '@meditime/constants';
+import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { enabledLanguageCodes } from "@meditime/config";
+import { DEFAULT_LANG } from "@meditime/constants";
+import useSEO from "@/hooks/seo/useSEO";
+import { auth, onAccount } from "@/lib/client";
+import { nextPath } from "@/lib/next-path";
+import CalendarList from "@/screens/CalendarList";
+import CalendarWeek from "@/screens/CalendarWeek";
+import NewCalendar from "@/screens/NewCalendar";
+import NewPassword from "@/screens/NewPassword";
+import SignIn from "@/screens/SignIn";
+import { NoConnection, NotFound, Loading } from "@/shell/states";
+import { SignedInShell } from "@/shell/Shell";
 
-function LanguageRoutes(): ReactElement {
-  const location = useLocation();
+/** Every address starts with a language: `/fr/calendars`. Others are sent to the person's own. */
+function Language() {
+  const { lng = "" } = useParams();
+  const { pathname, search, hash } = useLocation();
   const { i18n } = useTranslation();
-  const rawLang = i18n.language || DEFAULT_LANG;
-  const normalizedLang = rawLang.split('-')[0];
-  const defaultLang = enabledLanguageCodes.includes(normalizedLang)
-    ? normalizedLang
-    : DEFAULT_LANG;
-  const pathParts = location.pathname.split('/');
-  const currentLang = pathParts[1] || '';
+  const known = enabledLanguageCodes.includes(lng);
+  useEffect(() => {
+    if (known && i18n.language !== lng) void i18n.changeLanguage(lng);
+  }, [known, lng, i18n]);
+  useSEO({ path: pathname.slice(lng.length + 1) });
+  if (known) return i18n.language === lng ? <Outlet /> : null;
+  const own = i18n.language?.split("-")[0];
+  return <Navigate to={`/${enabledLanguageCodes.includes(own) ? own : DEFAULT_LANG}${pathname}${search}${hash}`} replace />;
+}
 
-  if (!enabledLanguageCodes.includes(currentLang)) {
-    const path = location.pathname + location.search + location.hash;
-    return <Navigate to={`/${defaultLang}${path}`} replace />;
-  }
+/** Guards the pages of an account, and those that make no sense once signed in. */
+function Session({ signedIn }: { signedIn: boolean }) {
+  const { lng } = useParams();
+  const { pathname, search } = useLocation();
+  const { data, isPending, error, refetch } = auth.useSession();
+  const userId = isPending || error ? undefined : (data?.user.id ?? null);
+  // During render, not in an effect: screens below must never read the previous account's cache.
+  onAccount(userId);
+  if (isPending) return <Loading />;
+  if (error && !data) return <NoConnection onRetry={() => void refetch()} />;
+  if (signedIn && !data) return <Navigate to={`/${lng}/login?next=${encodeURIComponent(pathname + search)}`} replace />;
+  if (!signedIn && data) return <Navigate to={nextPath(search) ?? `/${lng}/calendars`} replace />;
+  return signedIn ? <SignedInShell user={data!.user} /> : <Outlet />;
+}
 
+export default function Root() {
   return (
-    <Routes>
-      <Route path="/:lng/*" element={<App />} />
-    </Routes>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Language />} />
+        <Route path="/:lng" element={<Language />}>
+          <Route element={<Session signedIn={false} />}>
+            <Route path="login" element={<SignIn />} />
+          </Route>
+          <Route path="reset-password-confirm" element={<NewPassword />} />
+          <Route element={<Session signedIn />}>
+            <Route path="calendars" element={<CalendarList />} />
+            <Route path="add-calendar" element={<NewCalendar />} />
+            <Route path="calendar/:calendarId" element={<CalendarWeek />} />
+          </Route>
+          {/* Addresses of the previous site, still present in e-mails and bookmarks. */}
+          {["", "home", "auth/callback"].map((path) => <Route key={path} path={path} element={<To path="calendars" />} />)}
+          {["register", "reset-password", "verify-email"].map((path) => <Route key={path} path={path} element={<To path="login" />} />)}
+          <Route path="shared-user-calendar/:calendarId" element={<To path="calendar" />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
 
-export default function Root(): ReactElement {
-  return (
-    <BrowserRouter>
-      <LanguageRoutes />
-    </BrowserRouter>
-  );
+function To({ path }: { path: string }) {
+  const { lng, calendarId } = useParams();
+  return <Navigate to={`/${lng}/${path}${calendarId ? `/${calendarId}` : ""}`} replace />;
 }

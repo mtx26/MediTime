@@ -55,6 +55,12 @@ export function isValidTranslationValue(value) {
   return typeof value === 'string' && value.trim() !== '';
 }
 
+/** Plural keys exist as `key_one`, `key_other`…, and each language has its own set of forms. */
+export function hasTranslation(data, key) {
+  const base = key.replace(/_(zero|one|two|few|many|other)$/, '');
+  return isValidTranslationValue(getByKeyPath(data, key)) || isValidTranslationValue(getByKeyPath(data, `${base}_other`));
+}
+
 export function keyToFallbackText(key) {
   return key.split('.').pop().replace(/_/g, ' ');
 }

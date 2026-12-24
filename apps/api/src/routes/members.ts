@@ -130,10 +130,13 @@ async function pending(db: Db, userId: string, memberId: string) {
   return invitation;
 }
 
+// Accounts opened from an e-mailed link have no name until the person sets one.
+const invitedBy = sql<string | null>`coalesce(nullif(${user.name}, ''), ${user.email})`;
+
 export const invitationRoutes = new Hono<Env>()
   .get("/", async (c) =>
     c.json(await c.get("db")
-      .select({ id: calendarMembers.id, calendarId: calendars.id, calendarName: calendars.name, role: calendarMembers.role, invitedBy: user.name, createdAt: calendarMembers.createdAt })
+      .select({ id: calendarMembers.id, calendarId: calendars.id, calendarName: calendars.name, role: calendarMembers.role, invitedBy, createdAt: calendarMembers.createdAt })
       .from(calendarMembers).innerJoin(calendars, eq(calendars.id, calendarMembers.calendarId))
       .leftJoin(user, eq(user.id, calendarMembers.invitedBy))
       .where(mine(c.get("userId")))

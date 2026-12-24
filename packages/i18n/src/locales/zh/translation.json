@@ -298,7 +298,7 @@
     "missing_payload": "Le lien s'est ouvert sans les informations de session. Rouvrez le dernier email reçu ou demandez un nouveau lien.",
     "session_unavailable": "Le lien a été ouvert, mais la session n'a pas pu être créée. Rouvrez le dernier email reçu ou demandez un nouveau lien."
   },
-  "back": "后退",
+  "back": "返回",
   "boxes": {
     "add_box": "添加框",
     "add_manual": "手动添加",
@@ -805,7 +805,7 @@
   "restore_error": "恢复过程中出错",
   "restore_pillbox_description": "此操作将取消药盒的最后一次准备工作，并恢复库存数量。",
   "restore_pillbox_title": "恢复碉堡？",
-  "retry": "再试一次",
+  "retry": "重试",
   "revoke_link": "撤销链接",
   "rights_reserved": "版权所有",
   "scanner": {
@@ -1230,5 +1230,100 @@
   "tablets": "片剂",
   "confirm": "确认",
   "logout_confirm_message": "您确定要断开连接吗？",
-  "no_medicines_scheduled": "无需服用任何药物"
+  "no_medicines_scheduled": "无需服用任何药物",
+  "shell": {
+    "account_menu": "我的账户",
+    "sign_out": "退出登录"
+  },
+  "states": {
+    "offline_title": "无法连接",
+    "offline_text": "页面无法加载。请检查网络连接，然后重试。",
+    "not_found_title": "此页面不存在",
+    "not_found_text": "链接可能已过期，或共享已被取消。",
+    "back_to_calendars": "返回日历"
+  },
+  "errors": {
+    "network_error": "无法连接，请重试。",
+    "internal_error": "操作未成功，请稍后重试。",
+    "invalid_request": "请检查您输入的内容。",
+    "forbidden": "您没有权限执行此操作。",
+    "not_found": "未找到：可能已被他人删除。",
+    "too_many_requests": "尝试次数过多，请等待一分钟。"
+  },
+  "sign_in": {
+    "pitch": "家人的用药，一目了然。",
+    "pitch_text": "每周药盒、库存和提醒，多人共同管理。",
+    "welcome": "欢迎",
+    "first_time": "第一次使用？继续即可自动创建账户。",
+    "email": "电子邮箱",
+    "email_example": "name@example.com",
+    "continue": "继续",
+    "or": "或",
+    "check_email": "请查看您的邮箱",
+    "link_sent": "链接已发送至 {{email}}。点击即可进入，无需密码。",
+    "reset_sent": "如果 {{email}} 已有账户，设置新密码的链接已发送。",
+    "send_again": "重新发送链接",
+    "use_password": "使用密码登录",
+    "password": "密码",
+    "submit": "登录",
+    "forgot": "忘记密码？",
+    "wrong_password": "邮箱或密码不正确。",
+    "confirm_first": "您的邮箱尚未确认。请返回，并使用邮件中的链接登录。",
+    "link_refused": "此链接已失效，或登录已取消。请在此重新开始。",
+    "password_changed": "密码已更改，您可以登录了。"
+  },
+  "new_password": {
+    "title": "新密码",
+    "rule": "至少 8 个字符。",
+    "save": "保存",
+    "expired_title": "此链接已失效",
+    "expired_text": "链接已被使用或已过期。请在登录页面重新获取。"
+  },
+  "calendar_list": {
+    "title": "日历",
+    "new": "新建日历",
+    "empty_title": "暂无日历",
+    "empty_text": "为每个人创建一个：您自己、父母或孩子。",
+    "owner": "所有者",
+    "shared": "与我共享",
+    "today_none": "今天无需服药",
+    "when_morning": "早上",
+    "when_noon": "中午",
+    "when_evening": "晚上",
+    "today_at_once_other": "今天{{when}}服药 {{count}} 次",
+    "today_including_other": "今天服药 {{count}} 次，其中{{when}} {{first}} 次",
+    "invited_edit": "<b>{{name}}</b> 邀请您编辑日历“{{calendar}}”。",
+    "invited_view": "<b>{{name}}</b> 邀请您查看日历“{{calendar}}”。",
+    "someone": "有人",
+    "accept": "接受",
+    "decline": "拒绝",
+    "deleted": "已删除的日历",
+    "deleted_text": "30 天内可以恢复。",
+    "deleted_on": "{{date}}删除",
+    "restore": "恢复",
+    "name": "日历名称",
+    "name_example": "奶奶",
+    "create": "创建日历"
+  },
+  "calendar_week": {
+    "week_of": "{{range}}",
+    "today": "今天",
+    "previous": "上一周",
+    "next": "下一周",
+    "previous_month": "上个月",
+    "next_month": "下个月",
+    "choose": "选择一周",
+    "nothing": "当天无需服药。",
+    "more": "更多操作",
+    "rename": "重命名",
+    "save": "保存",
+    "delete": "删除",
+    "delete_title": "删除“{{name}}”？",
+    "delete_text": "与之共享的人将无法再看到它。30 天内可以恢复。"
+  },
+  "stock_alert_line": {
+    "until": "{{name}}：可用至 {{date}}",
+    "empty": "{{name}}：库存已空",
+    "several_other": "有 {{count}} 种药需要补充"
+  }
 }

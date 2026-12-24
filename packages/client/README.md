@@ -35,6 +35,11 @@ There is no realtime channel. Data stays fresh this way:
 The application must report the signed-in account to `clearCacheOnAccountChange`, so
 that one person's data is never shown to the next.
 
+## Days
+
+`src/days.ts` handles calendar days as `YYYY-MM-DD` strings (week, intakes due, last day a
+stock covers), so that no time zone can shift them. `today()` is the day of the device.
+
 ## Errors
 
 `errorCode(error)` gives a stable code to translate: the API's own, `invalid_request`,

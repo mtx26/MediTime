@@ -7,6 +7,7 @@ import { createAuth } from "../src/auth.js";
 import { user } from "../src/db/auth-schema.js";
 import { db, pool } from "../src/db/client.js";
 import { calendarMembers, calendars, medicines, medicineSchedules, stockMovements } from "../src/db/schema.js";
+import { app } from "./helpers.js";
 
 afterAll(() => pool.end());
 
@@ -66,4 +67,9 @@ test("deleting a calendar removes everything that belongs to it", async () => {
   await db.insert(stockMovements).values({ medicineId: medicine.id, delta: 5, reason: "initial" });
   await db.delete(calendars).where(eq(calendars.id, calendar.id));
   expect(await db.select().from(stockMovements).where(eq(stockMovements.medicineId, medicine.id))).toHaveLength(0);
+});
+
+test("the sign-in page can ask, without an account, which providers are set up", async () => {
+  const res = await app.request("/api/public/sign-in-providers");
+  expect([res.status, await res.json()]).toEqual([200, []]);
 });
