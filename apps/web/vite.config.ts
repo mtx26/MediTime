@@ -31,6 +31,7 @@ export default defineConfig({
     }
   },
   server: {
-    port: 3000
+    // 3000 is the API; this is the origin its .env.example trusts.
+    port: 5173
   }
 });

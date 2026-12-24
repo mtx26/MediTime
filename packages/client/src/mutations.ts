@@ -45,8 +45,10 @@ export const createMutations = (api: Api) => {
       parseResponse(calendar.$patch({ param: { calendarId }, json }))),
     deleteCalendar: (calendarId: string) => leavingCalendar(calendarId, () =>
       parseResponse(calendar.$delete({ param: { calendarId } }))),
-    restoreCalendar: (calendarId: string) => refreshing([keys.calendarLists, keys.calendar(calendarId)], () =>
-      parseResponse(calendar.restore.$post({ param: { calendarId } }))),
+    restoreCalendar: () => mutationOptions({
+      mutationFn: (calendarId: string) => parseResponse(calendar.restore.$post({ param: { calendarId } })),
+      onSuccess: (_data, calendarId, _result, { client }) => refresh(client, keys.calendarLists, keys.calendar(calendarId)),
+    }),
 
     createMedicine: (calendarId: string) => inCalendar(calendarId, (json: Json<Calendar["medicines"]["$post"]>) =>
       parseResponse(calendar.medicines.$post({ param: { calendarId }, json }))),

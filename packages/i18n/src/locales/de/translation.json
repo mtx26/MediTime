@@ -468,7 +468,7 @@
     }
   },
   "calendars": "Kalender",
-  "cancel": "Stornieren",
+  "cancel": "Abbrechen",
   "choose_date": "Wählen Sie ein Datum",
   "close": "Schließen",
   "confirm_calendar_completion": "Bestätigen Sie die Fertigstellung des Zeitplans",
@@ -806,7 +806,7 @@
   "restore_error": "Fehler bei der Wiederherstellung",
   "restore_pillbox_description": "Diese Aktion macht die letzte Befüllung der Pillendose rückgängig und stellt die vorhandenen Mengen wieder her.",
   "restore_pillbox_title": "Den Pillenkasten wiederherstellen?",
-  "retry": "Versuchen Sie es erneut",
+  "retry": "Erneut versuchen",
   "revoke_link": "Den Link widerrufen",
   "rights_reserved": "Alle Rechte vorbehalten",
   "scanner": {
@@ -1230,5 +1230,103 @@
   "tablet": "Tablette",
   "tablets": "Tabletten",
   "confirm": "bestätigen",
-  "no_medicines_scheduled": "keine Medikamente geplant"
+  "no_medicines_scheduled": "keine Medikamente geplant",
+  "shell": {
+    "account_menu": "Mein Konto",
+    "sign_out": "Abmelden"
+  },
+  "states": {
+    "offline_title": "Keine Verbindung",
+    "offline_text": "Die Seite konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "not_found_title": "Diese Seite gibt es nicht",
+    "not_found_text": "Der Link ist vielleicht veraltet oder die Freigabe wurde aufgehoben.",
+    "back_to_calendars": "Zurück zu den Kalendern"
+  },
+  "errors": {
+    "network_error": "Keine Verbindung. Versuchen Sie es erneut.",
+    "internal_error": "Das hat nicht geklappt. Versuchen Sie es gleich noch einmal.",
+    "invalid_request": "Prüfen Sie Ihre Eingabe.",
+    "forbidden": "Dazu haben Sie keine Berechtigung.",
+    "not_found": "Nicht gefunden: Vielleicht wurde es gelöscht.",
+    "too_many_requests": "Zu viele Versuche. Warten Sie eine Minute."
+  },
+  "sign_in": {
+    "pitch": "Die Medikamente Ihrer Familie, klar im Blick.",
+    "pitch_text": "Wochendosierer, Vorrat und Erinnerungen, gemeinsam verwaltet.",
+    "welcome": "Willkommen",
+    "first_time": "Zum ersten Mal hier? Fahren Sie fort, Ihr Konto wird erstellt.",
+    "email": "E-Mail-Adresse",
+    "email_example": "name@beispiel.de",
+    "continue": "Weiter",
+    "or": "oder",
+    "check_email": "Sehen Sie in Ihre E-Mails",
+    "link_sent": "Ein Link ist unterwegs an {{email}}. Klicken Sie darauf, um ohne Passwort hineinzukommen.",
+    "reset_sent": "Falls {{email}} ein Konto hat, ist ein Link zum Festlegen eines neuen Passworts unterwegs.",
+    "send_again": "Link erneut senden",
+    "use_password": "Mein Passwort verwenden",
+    "password": "Passwort",
+    "submit": "Anmelden",
+    "forgot": "Passwort vergessen?",
+    "wrong_password": "Adresse oder Passwort ist falsch.",
+    "confirm_first": "Ihre Adresse ist noch nicht bestätigt. Gehen Sie zurück und nutzen Sie den Link aus der E-Mail.",
+    "link_refused": "Dieser Link funktioniert nicht mehr oder die Anmeldung wurde abgebrochen. Beginnen Sie hier neu.",
+    "password_changed": "Ihr Passwort wurde geändert. Sie können sich anmelden."
+  },
+  "new_password": {
+    "title": "Neues Passwort",
+    "rule": "Mindestens 8 Zeichen.",
+    "save": "Speichern",
+    "expired_title": "Dieser Link funktioniert nicht mehr",
+    "expired_text": "Er wurde schon benutzt oder ist zu alt. Fordern Sie auf der Anmeldeseite einen neuen an."
+  },
+  "calendar_list": {
+    "title": "Kalender",
+    "new": "Neuer Kalender",
+    "empty_title": "Noch kein Kalender",
+    "empty_text": "Legen Sie einen pro Person an: für sich, ein Elternteil, ein Kind.",
+    "owner": "Eigentümer",
+    "shared": "Mit mir geteilt",
+    "today_none": "Heute keine Einnahme",
+    "when_morning": "am Morgen",
+    "when_noon": "am Mittag",
+    "when_evening": "am Abend",
+    "today_at_once_one": "Heute {{count}} Einnahme, {{when}}",
+    "today_at_once_other": "Heute {{count}} Einnahmen, {{when}}",
+    "today_including_one": "Heute {{count}} Einnahme, davon {{first}} {{when}}",
+    "today_including_other": "Heute {{count}} Einnahmen, davon {{first}} {{when}}",
+    "invited_edit": "<name/> lädt Sie ein, den Kalender „<calendar/>“ zu bearbeiten.",
+    "invited_view": "<name/> lädt Sie ein, den Kalender „<calendar/>“ anzusehen.",
+    "someone": "Jemand",
+    "accept": "Annehmen",
+    "decline": "Ablehnen",
+    "deleted": "Gelöschte Kalender",
+    "deleted_text": "30 Tage lang wiederherstellbar.",
+    "deleted_on": "Gelöscht am {{date}}",
+    "restore": "Wiederherstellen",
+    "name": "Name des Kalenders",
+    "name_example": "Oma Johanna",
+    "create": "Kalender erstellen"
+  },
+  "calendar_week": {
+    "week_of": "Woche {{range}}",
+    "today": "Heute",
+    "previous": "Vorherige Woche",
+    "next": "Nächste Woche",
+    "previous_month": "Vorheriger Monat",
+    "next_month": "Nächster Monat",
+    "choose": "Woche auswählen",
+    "nothing": "An diesem Tag ist nichts einzunehmen.",
+    "more": "Weitere Aktionen",
+    "rename": "Umbenennen",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "delete_title": "{{name}} löschen?",
+    "delete_text": "Personen, mit denen er geteilt ist, sehen ihn nicht mehr. 30 Tage lang wiederherstellbar."
+  },
+  "stock_alert_line": {
+    "until": "{{name}}: bis {{date}}",
+    "empty": "{{name}}: Vorrat leer",
+    "several_one": "{{count}} Medikament nachkaufen",
+    "several_other": "{{count}} Medikamente nachkaufen"
+  }
 }

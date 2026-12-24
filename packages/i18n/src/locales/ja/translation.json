@@ -805,7 +805,7 @@
   "restore_error": "復元中にエラーが発生しました",
   "restore_pillbox_description": "このアクションにより、ピルボックスの最後の準備がキャンセルされ、在庫数量が復元されます。",
   "restore_pillbox_title": "トーチカを復元しますか?",
-  "retry": "もう一度やり直してください",
+  "retry": "再試行",
   "revoke_link": "リンクを取り消す",
   "rights_reserved": "無断転載を禁じます",
   "scanner": {
@@ -1230,5 +1230,100 @@
   "tablets": "錠剤",
   "confirm": "確認する",
   "logout_confirm_message": "本当に接続を切断しますか？",
-  "no_medicines_scheduled": "薬の服用予定はありません"
+  "no_medicines_scheduled": "薬の服用予定はありません",
+  "shell": {
+    "account_menu": "マイアカウント",
+    "sign_out": "ログアウト"
+  },
+  "states": {
+    "offline_title": "接続できません",
+    "offline_text": "ページを読み込めませんでした。接続を確認して、もう一度お試しください。",
+    "not_found_title": "このページは存在しません",
+    "not_found_text": "リンクが古いか、共有が解除された可能性があります。",
+    "back_to_calendars": "カレンダー一覧に戻る"
+  },
+  "errors": {
+    "network_error": "接続できません。もう一度お試しください。",
+    "internal_error": "うまくいきませんでした。少し待ってからもう一度お試しください。",
+    "invalid_request": "入力内容を確認してください。",
+    "forbidden": "この操作を行う権限がありません。",
+    "not_found": "見つかりません。削除された可能性があります。",
+    "too_many_requests": "試行回数が多すぎます。1分ほどお待ちください。"
+  },
+  "sign_in": {
+    "pitch": "ご家族のお薬を、わかりやすく。",
+    "pitch_text": "1週間のピルケース、在庫、お知らせを、みんなで。",
+    "welcome": "ようこそ",
+    "first_time": "初めての方もそのまま進むと、アカウントが作成されます。",
+    "email": "メールアドレス",
+    "email_example": "name@example.com",
+    "continue": "続ける",
+    "or": "または",
+    "check_email": "メールをご確認ください",
+    "link_sent": "{{email}} にリンクを送りました。クリックすると、パスワードなしで入れます。",
+    "reset_sent": "{{email}} のアカウントがある場合、新しいパスワードを設定するリンクを送りました。",
+    "send_again": "リンクを再送する",
+    "use_password": "パスワードを使う",
+    "password": "パスワード",
+    "submit": "ログイン",
+    "forgot": "パスワードをお忘れですか？",
+    "wrong_password": "メールアドレスまたはパスワードが違います。",
+    "confirm_first": "メールアドレスがまだ確認されていません。戻って、メールで届くリンクからお入りください。",
+    "link_refused": "このリンクは無効か、ログインがキャンセルされました。ここからやり直してください。",
+    "password_changed": "パスワードを変更しました。ログインできます。"
+  },
+  "new_password": {
+    "title": "新しいパスワード",
+    "rule": "8文字以上。",
+    "save": "保存",
+    "expired_title": "このリンクは無効です",
+    "expired_text": "すでに使用されたか、期限が切れています。ログインページから再度お申し込みください。"
+  },
+  "calendar_list": {
+    "title": "カレンダー",
+    "new": "新しいカレンダー",
+    "empty_title": "カレンダーはまだありません",
+    "empty_text": "ご自身、ご両親、お子さまなど、1人につき1つ作成します。",
+    "owner": "所有者",
+    "shared": "共有されたもの",
+    "today_none": "今日の服用はありません",
+    "when_morning": "朝",
+    "when_noon": "昼",
+    "when_evening": "夕方",
+    "today_at_once_other": "今日は{{count}}回（{{when}}）",
+    "today_including_other": "今日は{{count}}回（うち{{when}}{{first}}回）",
+    "invited_edit": "<name/>さんから、カレンダー「<calendar/>」の編集に招待されています。",
+    "invited_view": "<name/>さんから、カレンダー「<calendar/>」の閲覧に招待されています。",
+    "someone": "どなたか",
+    "accept": "承認",
+    "decline": "辞退",
+    "deleted": "削除したカレンダー",
+    "deleted_text": "30日間は元に戻せます。",
+    "deleted_on": "{{date}}に削除",
+    "restore": "元に戻す",
+    "name": "カレンダーの名前",
+    "name_example": "おばあちゃん",
+    "create": "カレンダーを作成"
+  },
+  "calendar_week": {
+    "week_of": "{{range}}",
+    "today": "今日",
+    "previous": "前の週",
+    "next": "次の週",
+    "previous_month": "前の月",
+    "next_month": "次の月",
+    "choose": "週を選ぶ",
+    "nothing": "この日の服用はありません。",
+    "more": "その他の操作",
+    "rename": "名前を変更",
+    "save": "保存",
+    "delete": "削除",
+    "delete_title": "「{{name}}」を削除しますか？",
+    "delete_text": "共有している方には表示されなくなります。30日間は元に戻せます。"
+  },
+  "stock_alert_line": {
+    "until": "{{name}}：{{date}}まで",
+    "empty": "{{name}}：在庫なし",
+    "several_other": "買い足しが必要な薬：{{count}}種類"
+  }
 }
