@@ -31,7 +31,9 @@ curl http://127.0.0.1:3000/status
 | `ANTHROPIC_API_KEY` | empty | Enables prescription analysis (`POST /api/documents/analyze`) |
 | `ANTHROPIC_MODEL` | `claude-opus-5-6` | Model reading the prescriptions |
 | `AI_ANALYSES_PER_HOUR` | `20` | Analyses one account may run per hour |
-| `RESEND_API_KEY` | empty | Without it, e-mails are printed in the logs |
+| `RESEND_API_KEY` | empty | Sends e-mails; without it, sending fails |
+| `EMAIL_LOG` | `false` | Development only: print e-mails (they carry sign-in links) instead of failing |
+| `CLIENT_IP_HEADERS` | `x-forwarded-for` | Header your reverse proxy sets with the client address (`cf-connecting-ip` behind Cloudflare) |
 | `EMAIL_FROM` | `MediTime <noreply@localhost>` | Sender of the e-mails |
 | `<PROVIDER>_CLIENT_ID`, `<PROVIDER>_CLIENT_SECRET` | empty | Enables sign-in with `GOOGLE`, `GITHUB`, `TWITTER`, `FACEBOOK`, `DISCORD` or `MICROSOFT` |
 | `BACKUP_INTERVAL_SECONDS` | `86400` | Delay between two dumps |
@@ -76,7 +78,8 @@ password (address confirmation required), magic link, password reset and the
 providers above. Its tables are in `src/db/auth-schema.ts`.
 
 Requests to the auth routes are rate limited per client address, read from
-`X-Forwarded-For`: run the API behind a reverse proxy that sets this header.
+`CLIENT_IP_HEADERS`: run the API behind a reverse proxy that overwrites that header, and
+keep its port unreachable from anywhere else.
 
 Passwords are hashed with bcrypt so that accounts copied from Supabase keep theirs.
 

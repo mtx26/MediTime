@@ -29,13 +29,16 @@ services:
 
   api:
     # An explicit version: a release tag, or the commit tag of a build of main.
-    image: ${API_IMAGE:?set API_IMAGE to an explicit tag, e.g. ghcr.io/mtx26/meditime-api:sha-0a5e76f}
+    # The error text stays plain: Portainer misreads a dash or a colon inside it.
+    image: ${API_IMAGE:?API_IMAGE is required}
     environment:
       PORT: 3000
       POSTGRES_DB: ${POSTGRES_DB:-meditime}
       POSTGRES_USER: ${POSTGRES_USER:-meditime}
       DB_POOL_MAX: ${DB_POOL_MAX:-10}
-      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?set BETTER_AUTH_URL to the public URL of the API}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?BETTER_AUTH_URL is required}
+      # Header carrying the client address, as set by the reverse proxy in front.
+      CLIENT_IP_HEADERS: ${CLIENT_IP_HEADERS:-x-forwarded-for}
       TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-}
       EMAIL_FROM: ${EMAIL_FROM:-MediTime <noreply@localhost>}
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-6}
