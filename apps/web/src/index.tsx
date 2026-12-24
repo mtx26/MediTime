@@ -7,7 +7,6 @@ import { AlertProvider } from './contexts/AlertContext';
 import { LoadingProvider as LoadingProviderRaw } from '@/components/ui/loading';
 import { Toaster } from '@/components/ui/sonner';
 import './i18n';
-import { SpeedInsights } from '@vercel/speed-insights/react';
 import { initLogger, configureApi } from '@meditime/utils';
 import { DEFAULT_THEME } from '@meditime/constants';
 import { getToken } from './services/supabase/tokenUtils';
@@ -68,7 +67,6 @@ root.render(
       <LoadingProvider>
         <div className="h-full">
           <Root />
-          <SpeedInsights />
         </div>
       </LoadingProvider>
     </UserProvider>

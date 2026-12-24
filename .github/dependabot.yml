@@ -2,9 +2,9 @@
 
 version: 2
 updates:
-  # 🔧 Pour les dépendances NPM du frontend React
+  # Dépendances npm de tout le workspace (le lockfile est à la racine)
   - package-ecosystem: "npm"
-    directory: "/frontend"
+    directory: "/"
     schedule:
       interval: "weekly"          # Hebdomadaire (peut être "daily", "monthly")
       day: "sunday"               # Facultatif : jour de la semaine
@@ -15,7 +15,7 @@ updates:
 
   # 🐍 Pour les dépendances Python du backend Flask
   - package-ecosystem: "pip"
-    directory: "/backend"
+    directory: "/apps/backend"
     schedule:
       interval: "weekly"
       day: "sunday"

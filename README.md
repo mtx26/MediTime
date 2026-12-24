@@ -59,7 +59,6 @@ MediTime/
 ├── scripts/          # Shared build and i18n scripts
 ├── dumps/            # Database dumps
 ├── .github/          # GitHub Actions workflows (CI/CD)
-├── captain-definition # CapRover deployment config
 ├── launch.bat        # Local launch script (Windows)
 └── README.md         # This file
 ```
@@ -128,17 +127,12 @@ MediTime uses a **dual-process architecture** for better scalability and separat
 
 **Shared modules** (`app/core/`): DB connection, Firebase Admin, Vertex AI
 
-**Production deployment** (Render/Heroku):
-```
-web: gunicorn -w 9 --threads 2 -b 0.0.0.0:5000 --timeout 120 app.main:app
-scheduler: python scheduler.py
-```
+**Production deployment**: Docker stack, see [PORTAINER.md](./PORTAINER.md).
 
 ---
 
 ## 🛠️ Tech Stack
 
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
@@ -146,7 +140,6 @@ scheduler: python scheduler.py
 ![Google Cloud](https://img.shields.io/badge/Google%20Cloud-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=github-actions&logoColor=white)
 ![UptimeRobot](https://img.shields.io/badge/UptimeRobot-45C4B0?style=for-the-badge&logo=uptimekuma&logoColor=white)
-![CapRover](https://img.shields.io/badge/CapRover-1E90FF?style=for-the-badge&logo=caprover&logoColor=white)
 ![Resend](https://img.shields.io/badge/Resend-000000?style=for-the-badge&logo=resend&logoColor=white)
 ![GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-000000?style=for-the-badge&logo=github-copilot&logoColor=white)
 
@@ -172,7 +165,6 @@ scheduler: python scheduler.py
 * **Resend** – email delivery provider for outgoing notifications.
 * **UptimeRobot** – monitoring backend and frontend availability.
 * **schedule** – cron-style background tasks for stock management.
-* **CapRover** – self-hosted PaaS for deployment.
 * **Base de données des médicaments** – official Belgian medicines database for human use.
 
 The frontend currently supports the following languages: English, French, Spanish, German, Italian, Japanese, Chinese, Portuguese and Russian.
@@ -181,31 +173,20 @@ The frontend currently supports the following languages: English, French, Spanis
 
 ## ☁️ Deployment
 
-### Frontend – Vercel
+### Frontend
 
-The frontend (`apps/web`) is deployed on [Vercel](https://vercel.com/). The `vercel.json` at the repository root contains all the necessary build configuration. The only settings you need to configure **manually in the Vercel dashboard** are:
+`apps/web` builds to static files (`npm run build --workspace=apps/web`, output in
+`apps/web/dist`), to be served by any web server; `nginx.conf` at the repository root
+is a ready configuration. `VITE_*` variables are read at build time.
 
-| Setting | Value |
-|---|---|
-| **Root Directory** | *(leave empty – repository root)* |
-| **Framework Preset** | Other |
-| **Build Command** | `npm run build --workspace=apps/web` |
-| **Output Directory** | `apps/web/dist` |
-| **Install Command** | `npm install --legacy-peer-deps` |
-| **Node.js Version** | **22.x** (set in *Settings → General → Node.js Version*) |
+> The repository uses **npm workspaces**: there is a single `package-lock.json`, at the
+> root. It is generated on Linux so that it carries the Linux native binaries
+> (e.g. `@rollup/rollup-linux-x64-gnu`); do not regenerate it on Windows or macOS.
+> Node **22** is pinned in `.nvmrc`.
 
-All environment variables (`VITE_*`) must also be added in *Settings → Environment Variables*.
+### Backend – Portainer
 
-> **Important – monorepo notes:**
->
-> * The repository uses **npm workspaces**. There must be only **one** `package-lock.json` at the repository root. Never commit a separate `package-lock.json` inside `apps/web/`.
-> * The `package-lock.json` is generated on Linux so it includes the correct platform-specific native binaries (e.g. `@rollup/rollup-linux-x64-gnu`). If you regenerate it on Windows, delete it and let Vercel (or a Linux/macOS environment) recreate it.
-> * The `.nvmrc` file pins Node **22** and the `engines` field in `package.json` requires `>=22.12.0`. Vercel detects both and uses Node 22 automatically.
->
-
-### Backend – Portainer / CapRover
-
-See [PORTAINER.md](./PORTAINER.md) for backend deployment instructions. The `captain-definition` file at the repository root describes how the application is built and deployed on CapRover.
+See [PORTAINER.md](./PORTAINER.md) for backend deployment instructions.
 
 ---
 
