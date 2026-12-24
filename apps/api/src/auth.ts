@@ -5,7 +5,6 @@ import { magicLink } from "better-auth/plugins";
 import { config } from "./config.js";
 import * as authSchema from "./db/auth-schema.js";
 import type { Db } from "./db/client.js";
-import { users } from "./db/schema.js";
 import { sendEmail as defaultSendEmail, type SendEmail } from "./email.js";
 
 const link = (text: string, url: string) => `<p>${text}</p><p><a href="${url}">${url}</a></p>`;
@@ -46,19 +45,6 @@ export function createAuth(db: Db, sendEmail: SendEmail = defaultSendEmail) {
           sendEmail({ to: email, subject: "Your MediTime sign-in link", html: link("Sign in:", url) }),
       }),
     ],
-    databaseHooks: {
-      user: {
-        create: {
-          // The application reads profiles from `users`; one row per account, same id.
-          after: async (user) => {
-            await db
-              .insert(users)
-              .values({ id: user.id, email: user.email, displayName: user.name || null, photoUrl: user.image ?? null })
-              .onConflictDoNothing();
-          },
-        },
-      },
-    },
   });
 }
 

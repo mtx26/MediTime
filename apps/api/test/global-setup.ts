@@ -8,9 +8,7 @@ export default async function setup() {
   }
   const client = new pg.Client({ connectionString: url.href });
   await client.connect();
-  await client.query(
-    "DROP SCHEMA IF EXISTS public, drizzle, auth CASCADE; CREATE SCHEMA public",
-  );
+  await client.query("DROP SCHEMA IF EXISTS public, drizzle CASCADE; CREATE SCHEMA public");
   await client.end();
 
   const { runMigrations } = await import("../src/db/migrate.js");
