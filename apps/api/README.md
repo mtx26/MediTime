@@ -27,6 +27,9 @@ curl http://127.0.0.1:3000/status
 | `BETTER_AUTH_SECRET` | required | Signs sessions (`openssl rand -base64 32`) |
 | `BETTER_AUTH_URL` | `http://localhost:3000` | Public URL of the API: OAuth callbacks and e-mail links |
 | `TRUSTED_ORIGINS` | empty | Comma-separated web origins and app schemes allowed to use the API |
+| `ANTHROPIC_API_KEY` | empty | Enables prescription analysis (`POST /api/documents/analyze`) |
+| `ANTHROPIC_MODEL` | `claude-opus-5-6` | Model reading the prescriptions |
+| `AI_ANALYSES_PER_HOUR` | `20` | Analyses one account may run per hour |
 | `RESEND_API_KEY` | empty | Without it, e-mails are printed in the logs |
 | `EMAIL_FROM` | `MediTime <noreply@localhost>` | Sender of the e-mails |
 | `<PROVIDER>_CLIENT_ID`, `<PROVIDER>_CLIENT_SECRET` | empty | Enables sign-in with `GOOGLE`, `GITHUB`, `TWITTER`, `FACEBOOK`, `DISCORD` or `MICROSOFT` |
@@ -59,6 +62,14 @@ Requests to the auth routes are rate limited per client address, read from
 `X-Forwarded-For`: run the API behind a reverse proxy that sets this header.
 
 Passwords are hashed with bcrypt so that accounts copied from Supabase keep theirs.
+
+## Prescription analysis
+
+`POST /api/documents/analyze` sends a photo or a PDF of a prescription to the Anthropic
+API and returns proposed medicines with their schedules. Nothing is saved: the person
+reviews the proposal, then creates the medicines. The document leaves the server for
+this call; the default model requires 30-day data retention on the Anthropic account.
+Accepted formats: JPEG, PNG, WebP, GIF, PDF.
 
 ## Leaving Supabase
 

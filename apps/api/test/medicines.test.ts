@@ -34,13 +34,13 @@ let medicineId: string;
 
 test("an editor creates a medicine with its schedules and first stock", async () => {
   const res = await call(editor, "POST", base, {
-    name: " Paracetamol ", doseMg: 500, boxCapacity: 30, stockAlertThreshold: 5, stock: 30,
+    name: " Paracetamol ", doseMg: 2.5, boxCapacity: 30, stockAlertThreshold: 5, stock: 30,
     schedules: [{ timeOfDay: "morning", tabletCount: 0.5 }, { timeOfDay: "evening", tabletCount: 1, intervalDays: 2, startDate: "2026-06-01" }],
   });
   expect(res.status).toBe(201);
   const created = await res.json();
   expect(created).toMatchObject({
-    name: "Paracetamol", doseMg: 500, boxCapacity: 30, stockAlertThreshold: 5, stock: 30,
+    name: "Paracetamol", doseMg: 2.5, boxCapacity: 30, stockAlertThreshold: 5, stock: 30,
     schedules: [
       { timeOfDay: "morning", intervalDays: 1, tabletCount: 0.5, startDate: null, endDate: null },
       { timeOfDay: "evening", intervalDays: 2, tabletCount: 1, startDate: "2026-06-01", endDate: null },
