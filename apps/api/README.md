@@ -71,18 +71,11 @@ not copied: every user signs in again once.
 
 ## Leaving Supabase
 
-1. **Export**, before anything is deleted. From any directory, without arguments:
-
-   ```sh
-   /path/to/MediTime/scripts/export-supabase.sh
-   ```
-
-   The connection is read from the running backend service (or asked), through the
-   Supabase *Session pooler*; only the database password and an encryption passphrase
-   are typed. Without a local `pg_dump`, the script runs itself in a PostgreSQL image.
-   It refuses a directory inside a git repository, encrypts both dumps and reads them
-   back: it ends with `EXPORT VERIFIED` only if every table has its data. Options are
-   listed at the top of the script. Download Storage files separately if the project
+1. **Export**, before anything is deleted, through the Supabase *Session pooler*
+   with `pg_dump`: the whole `public` schema with its data, and `auth.users` and
+   `auth.identities` as data only. Keep the dumps outside any git repository,
+   readable by their owner only, and check them with `pg_restore --list` (one
+   `TABLE DATA` entry per table). Download Storage files separately if the project
    has any (the application code does not use Storage).
 2. **Import** the public data (data only) into a database created by the migrations,
    then copy the accounts (see Authentication).
