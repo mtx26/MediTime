@@ -8,8 +8,10 @@ import { auth, onAccount } from "@/lib/client";
 import { nextPath } from "@/lib/next-path";
 import CalendarList from "@/screens/CalendarList";
 import CalendarWeek from "@/screens/CalendarWeek";
+import Medicines from "@/screens/Medicines";
 import NewCalendar from "@/screens/NewCalendar";
 import NewPassword from "@/screens/NewPassword";
+import Shopping from "@/screens/Shopping";
 import SignIn from "@/screens/SignIn";
 import { NoConnection, NotFound, Loading } from "@/shell/states";
 import { SignedInShell } from "@/shell/Shell";
@@ -58,11 +60,15 @@ export default function Root() {
             <Route path="calendars" element={<CalendarList />} />
             <Route path="add-calendar" element={<NewCalendar />} />
             <Route path="calendar/:calendarId" element={<CalendarWeek />} />
+            <Route path="calendar/:calendarId/boxes" element={<Medicines />} />
+            <Route path="calendar/:calendarId/stock-alerts" element={<Shopping />} />
           </Route>
           {/* Addresses of the previous site, still present in e-mails and bookmarks. */}
           {["", "home", "auth/callback"].map((path) => <Route key={path} path={path} element={<To path="calendars" />} />)}
           {["register", "reset-password", "verify-email"].map((path) => <Route key={path} path={path} element={<To path="login" />} />)}
           <Route path="shared-user-calendar/:calendarId" element={<To path="calendar" />} />
+          <Route path="shared-user-calendar/:calendarId/boxes" element={<To path="calendar" page="/boxes" />} />
+          <Route path="shared-user-calendar/:calendarId/stock-alerts" element={<To path="calendar" page="/stock-alerts" />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
@@ -70,7 +76,7 @@ export default function Root() {
   );
 }
 
-function To({ path }: { path: string }) {
+function To({ path, page = "" }: { path: string; page?: string }) {
   const { lng, calendarId } = useParams();
-  return <Navigate to={`/${lng}/${path}${calendarId ? `/${calendarId}` : ""}`} replace />;
+  return <Navigate to={`/${lng}/${path}${calendarId ? `/${calendarId}${page}` : ""}`} replace />;
 }

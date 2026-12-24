@@ -1,15 +1,13 @@
 import { today } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Check, ChevronRight, Plus, Trash2, TriangleAlert, Users } from "lucide-react";
-import { useState } from "react";
+import { CalendarDays, Check, ChevronRight, Plus, TriangleAlert, Users } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { mutations, queries, useAction } from "@/lib/client";
-import { useFormat } from "@/lib/format";
 import { PageHeader } from "@/shell/Shell";
 import { Failure, Loading, Notice } from "@/shell/states";
+import { Trash } from "@/shell/Trash";
 import { useLowStock, useLowStockText } from "./stock";
 
 export default function CalendarList() {
@@ -92,38 +90,7 @@ function Invitations() {
 /** Calendars in the trash: a line at the bottom, only when there are some. */
 function Deleted() {
   const { t } = useTranslation();
-  const format = useFormat();
-  const [open, setOpen] = useState(false);
   const { data = [] } = useQuery(queries.calendars({ trash: true }));
   const restore = useAction(mutations.restoreCalendar());
-  if (data.length === 0 && !open) return null;
-  return (
-    <>
-      <button type="button" onClick={() => setOpen(true)} className="flex items-center gap-3 rounded-xl border bg-card px-5 py-3.5 text-left font-semibold shadow-xs hover:border-primary">
-        <Trash2 className="size-4.5 text-muted-foreground" aria-hidden />
-        <span className="flex-1">{t("calendar_list.deleted")}</span>
-        <span className="font-medium text-muted-foreground">{data.length}</span>
-        <ChevronRight className="size-4.5 text-muted-foreground" aria-hidden />
-      </button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("calendar_list.deleted")}</DialogTitle>
-            <DialogDescription>{t("calendar_list.deleted_text")}</DialogDescription>
-          </DialogHeader>
-          <ul className="divide-y">
-            {data.map((calendar) => (
-              <li key={calendar.id} className="flex items-center gap-3 py-3">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold">{calendar.name}</p>
-                  <p className="text-sm text-muted-foreground">{t("calendar_list.deleted_on", { date: format.day(today(new Date(calendar.deletedAt!))) })}</p>
-                </div>
-                <Button variant="secondary" disabled={restore.isPending} onClick={() => restore.mutate(calendar.id)}>{t("calendar_list.restore")}</Button>
-              </li>
-            ))}
-          </ul>
-        </DialogContent>
-      </Dialog>
-    </>
-  );
+  return <Trash title={t("calendar_list.deleted")} items={data} busy={restore.isPending} onRestore={(id) => restore.mutate(id)} />;
 }

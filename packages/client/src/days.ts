@@ -11,6 +11,8 @@ export const today = (now = new Date()): Day =>
 export const addDays = (day: Day, count: number): Day =>
   new Date((dayNumber(day) + count) * 86_400_000).toISOString().slice(0, 10);
 
+export const daysBetween = (from: Day, to: Day) => dayNumber(to) - dayNumber(from);
+
 /** The seven days, from Monday, of the week containing `day`. */
 export function weekDays(day: Day): Day[] {
   const monday = addDays(day, -((new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7));

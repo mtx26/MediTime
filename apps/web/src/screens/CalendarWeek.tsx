@@ -1,9 +1,9 @@
-import { addDays, addMonths, type Day, monthWeeks, today, weekDays } from "@meditime/client";
+import { addDays, type Day, monthWeeks, today, weekDays } from "@meditime/client";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, Moon, Pencil, Sun, Sunrise, Trash2, TriangleAlert } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, Pencil, Pill, Trash2, TriangleAlert } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -12,15 +12,11 @@ import { mutations, queries, useAction } from "@/lib/client";
 import { useFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Field } from "@/shell/Field";
+import { MonthNav } from "@/shell/DayPicker";
+import { moments } from "@/shell/moments";
 import { PageHeader } from "@/shell/Shell";
 import { Failure, Loading } from "@/shell/states";
 import { useLowStock, useLowStockText } from "./stock";
-
-const moments = [
-  { id: "morning", icon: Sunrise, color: "text-morning" },
-  { id: "noon", icon: Sun, color: "text-noon" },
-  { id: "evening", icon: Moon, color: "text-evening" },
-] as const;
 
 /** A calendar is its week, and nothing else: a pillbox grid on a wide screen, one day at a time on a phone. */
 export default function CalendarWeek() {
@@ -50,12 +46,13 @@ export default function CalendarWeek() {
   return (
     <>
       <PageHeader title={calendar.data.name} back={{ to: `/${lng}/calendars`, label: t("calendar_list.title") }}>
+        <Button variant="outline" asChild><Link to="boxes"><Pill />{t("medicine_list.title")}</Link></Button>
         <Actions calendar={calendar.data} />
       </PageHeader>
       {low.length > 0 && (
-        <p className="flex items-center gap-2.5 rounded-xl bg-warning px-4 py-3.5 text-sm font-semibold text-warning-foreground">
-          <TriangleAlert className="size-4.5 shrink-0" aria-hidden />{lowText(low)}
-        </p>
+        <Link to="stock-alerts" className="flex items-center gap-2.5 rounded-xl bg-warning px-4 py-3.5 text-sm font-semibold text-warning-foreground hover:opacity-90">
+          <TriangleAlert className="size-4.5 shrink-0" aria-hidden /><span className="flex-1">{lowText(low)}</span><ChevronRight className="size-4.5 shrink-0" aria-hidden />
+        </Link>
       )}
       <section className="rounded-xl border bg-card p-3 shadow-xs sm:p-5" aria-busy={schedule.isPlaceholderData}>
         <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -146,9 +143,7 @@ function WeekPicker({ day, onPick }: { day: Day; onPick: (day: Day) => void }) {
       </PopoverTrigger>
       <PopoverContent align="start" className="w-90 max-w-[calc(100vw-2rem)] rounded-2xl p-4" aria-label={t("calendar_week.choose")}>
         <div className="mb-3 flex items-center gap-2">
-          <strong className="flex-1" aria-live="polite">{format.month(shown)}</strong>
-          <Button variant="outline" size="icon" aria-label={t("calendar_week.previous_month")} onClick={() => setMonth(addMonths(shown, -1))}><ChevronLeft /></Button>
-          <Button variant="outline" size="icon" aria-label={t("calendar_week.next_month")} onClick={() => setMonth(addMonths(shown, 1))}><ChevronRight /></Button>
+          <MonthNav month={shown} onChange={setMonth} />
         </div>
         <div aria-hidden className="mb-1 grid grid-cols-7 text-center text-xs text-muted-foreground">{current.map((d) => <span key={d}>{format.weekday(d)}</span>)}</div>
         {monthWeeks(shown).map((week) => {
