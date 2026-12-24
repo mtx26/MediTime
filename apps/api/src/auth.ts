@@ -6,9 +6,7 @@ import { magicLink } from "better-auth/plugins";
 import { config } from "./config.js";
 import * as authSchema from "./db/auth-schema.js";
 import type { Db } from "./db/client.js";
-import { sendEmail as defaultSendEmail, type SendEmail } from "./email.js";
-
-const link = (text: string, url: string) => `<p>${text}</p><p><a href="${url}">${url}</a></p>`;
+import { linkEmail, sendEmail as defaultSendEmail, type SendEmail } from "./email.js";
 
 export function createAuth(db: Db, sendEmail: SendEmail = defaultSendEmail) {
   return betterAuth({
@@ -35,14 +33,12 @@ export function createAuth(db: Db, sendEmail: SendEmail = defaultSendEmail) {
         hash: (password) => bcrypt.hash(password, 10),
         verify: ({ hash, password }) => bcrypt.compare(password, hash),
       },
-      sendResetPassword: ({ user, url }) =>
-        sendEmail({ to: user.email, subject: "Reset your MediTime password", html: link("Choose a new password:", url) }),
+      sendResetPassword: ({ user, url }) => sendEmail(linkEmail(user.email, "reset", url)),
     },
     emailVerification: {
       sendOnSignUp: true,
       autoSignInAfterVerification: true,
-      sendVerificationEmail: ({ user, url }) =>
-        sendEmail({ to: user.email, subject: "Confirm your MediTime e-mail address", html: link("Confirm your address:", url) }),
+      sendVerificationEmail: ({ user, url }) => sendEmail(linkEmail(user.email, "confirm", url)),
     },
     socialProviders: config.socialProviders,
     databaseHooks: {
@@ -60,8 +56,7 @@ export function createAuth(db: Db, sendEmail: SendEmail = defaultSendEmail) {
       // and hands the session back through its deep link.
       expo(),
       magicLink({
-        sendMagicLink: ({ email, url }) =>
-          sendEmail({ to: email, subject: "Your MediTime sign-in link", html: link("Sign in:", url) }),
+        sendMagicLink: ({ email, url }) => sendEmail(linkEmail(email, "sign_in", url)),
       }),
     ],
   });

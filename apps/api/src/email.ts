@@ -1,4 +1,5 @@
 import { config } from "./config.js";
+import { languageOf, textsIn } from "./texts.js";
 
 export type Email = { to: string; subject: string; html: string };
 export type SendEmail = (email: Email) => Promise<void>;
@@ -20,3 +21,17 @@ export const sendEmail: SendEmail = async (email) => {
   });
   if (!res.ok) throw new Error(`Resend answered ${res.status}: ${await res.text()}`);
 };
+
+const escapeHtml = (text: string) => text.replaceAll("&", "&amp;").replace(/[<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** An e-mail with one link, written in the language of the page that link opens. */
+export function linkEmail(to: string, kind: "sign_in" | "reset" | "confirm" | "invitation", url: string, values: Record<string, string> = {}): Email {
+  const text = textsIn(languageOf(url));
+  const href = escapeHtml(url);
+  return {
+    to,
+    subject: text(`${kind}_subject`, values).replace(/\s+/g, " "),
+    // The whole text is escaped: names in it were written by someone else.
+    html: `<p>${escapeHtml(text(`${kind}_text`, values))}</p><p><a href="${href}">${escapeHtml(text(`${kind}_button`))}</a></p><p>${escapeHtml(text("ignore"))}</p>`,
+  };
+}

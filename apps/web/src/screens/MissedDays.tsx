@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { mutations, queries, useAction } from "@/lib/client";
 import { useFormat } from "@/lib/format";
+import { Radios } from "@/shell/controls";
 import { DayField } from "@/shell/DayPicker";
 import { PageHeader } from "@/shell/Shell";
 import { Failure, Loading } from "@/shell/states";
@@ -46,19 +47,12 @@ export default function MissedDays() {
     <>
       <PageHeader title={t("missed.several")} back={{ to: `/${lng}/calendar/${calendarId}/missed-intakes`, label: t("missed.title") }} />
       <div className="grid items-start gap-5 lg:grid-cols-[1.3fr_1fr]">
-        <fieldset className="rounded-xl border bg-card p-5 shadow-xs">
-          <legend className="float-left text-lg font-bold">{t("missed.which")}</legend>
-          <p className="clear-both text-sm text-muted-foreground">{t("missed.why")}</p>
+        <section className="rounded-xl border bg-card p-5 pb-2 shadow-xs">
+          <h2 className="text-lg font-bold">{t("missed.which")}</h2>
+          <p className="mb-1 text-sm text-muted-foreground">{t("missed.why")}</p>
           {tracked.length === 0 && <p className="pt-3">{t("shopping.empty_text")}</p>}
-          <div className="mt-2 divide-y">
-            {tracked.map((medicine) => (
-              <label key={medicine.id} className="flex cursor-pointer items-center gap-3 py-3">
-                <input type="radio" name="medicine" className="size-5 shrink-0 accent-primary" checked={medicine.id === medicineId} onChange={() => setMedicineId(medicine.id)} />
-                <span className="min-w-0"><strong className="block break-words">{medicine.name}</strong><span className="text-sm text-muted-foreground">{format.dose(medicine.doseMg)}</span></span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+          <Radios name="medicine" label={t("missed.which")} value={medicineId} onChange={setMedicineId} options={tracked.map((m) => ({ id: m.id, title: m.name, text: format.dose(m.doseMg) }))} />
+        </section>
         <section className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-xs">
           <h2 className="text-lg font-bold">{t("intake_add.which_days")}</h2>
           <div className="grid grid-cols-2 gap-3">

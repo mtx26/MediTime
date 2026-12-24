@@ -4,12 +4,13 @@ import { HTTPException } from "hono/http-exception";
 import type { Auth } from "./auth.js";
 import type { Db } from "./db/client.js";
 import { calendarMembers, calendars } from "./db/schema.js";
+import type { SendEmail } from "./email.js";
 
 export type Role = (typeof calendarMembers.role.enumValues)[number];
 const rank: Record<Role, number> = { viewer: 0, editor: 1, admin: 2, owner: 3 };
 
 export type Env = {
-  Variables: { db: Db; userId: string; role: Role };
+  Variables: { db: Db; sendEmail: SendEmail; userId: string; role: Role };
 };
 
 /** Requires a signed-in user and exposes its id to the routes. */

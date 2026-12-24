@@ -4,12 +4,17 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
 import { type Env, requireRole } from "../access.js";
+import { config } from "../config.js";
 import { user } from "../db/auth-schema.js";
 import { accountName } from "../db/account-name.js";
 import type { Db } from "../db/client.js";
 import { calendarLinks, calendarMembers, calendars } from "../db/schema.js";
+import { linkEmail } from "../email.js";
+import { hourlyLimiter } from "../hourly-limiter.js";
 import { notify } from "../notify.js";
+import { languages } from "../texts.js";
 
+const mayInvite = hourlyLimiter(config.invitationsPerHour);
 const grantable = z.enum(["viewer", "editor", "admin"]);
 const memberParam = z.object({ memberId: z.uuid() });
 
@@ -47,8 +52,8 @@ export const memberRoutes = new Hono<Env>()
       .orderBy(calendarMembers.createdAt)),
   )
   // Invites an e-mail address; the person accepts from their own account.
-  .post("/", requireRole("admin"), zValidator("json", z.object({ email: z.email().max(254).toLowerCase(), role: grantable })), async (c) => {
-    const { email, role } = c.req.valid("json");
+  .post("/", requireRole("admin"), zValidator("json", z.object({ email: z.email().max(254).toLowerCase(), role: grantable, language: z.enum(languages).default("en") })), async (c) => {
+    const { email, role, language } = c.req.valid("json");
     const calendarId = c.req.param("calendarId")!;
     const db = c.get("db");
     const [account] = await db.select({ id: user.id }).from(user).where(and(eq(user.email, email), eq(user.emailVerified, true)));
@@ -57,6 +62,7 @@ export const memberRoutes = new Hono<Env>()
       or(eq(sql`lower(${calendarMembers.invitedEmail})`, email), account ? eq(calendarMembers.userId, account.id) : undefined),
     ));
     if (existing) throw new HTTPException(409, { message: "already_member" });
+    if (!mayInvite(c.get("userId"))) throw new HTTPException(429, { message: "too_many_invitations" });
     const [created] = await db.transaction(async (tx) => {
       const rows = await tx.insert(calendarMembers)
         .values({ calendarId, userId: account?.id, invitedEmail: email, role, invitedBy: c.get("userId") })
@@ -64,7 +70,12 @@ export const memberRoutes = new Hono<Env>()
       if (account) await notify(tx, { userId: account.id, type: "invitation_received", calendarId, actorId: c.get("userId") });
       return rows;
     });
-    return c.json({ id: created.id, role, acceptedAt: null, userId: null, name: null, image: null, email }, 201);
+    // The invitation stands without its e-mail: it also shows in the account of that address.
+    const [names] = await db.select({ calendar: calendars.name, name: accountName }).from(calendars).innerJoin(user, eq(user.id, c.get("userId"))).where(eq(calendars.id, calendarId));
+    const url = `${config.webUrl}/${language}/accept-invite?invitation=${created.id}`;
+    const emailed = await c.get("sendEmail")(linkEmail(email, "invitation", url, { calendar: names.calendar, name: names.name ?? "" }))
+      .then(() => true, (error: unknown) => { console.error("Invitation e-mail not sent:", error); return false; });
+    return c.json({ id: created.id, role, acceptedAt: null, userId: null, name: null, image: null, email, emailed }, 201);
   })
   .patch("/:memberId", requireRole("admin"), zValidator("param", memberParam), zValidator("json", z.object({ role: grantable })), async (c) => {
     const member = await memberOf(c.get("db"), c.req.param("calendarId")!, c.req.valid("param").memberId);

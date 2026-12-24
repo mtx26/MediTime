@@ -1,0 +1,22 @@
+import { readFileSync } from "node:fs";
+
+/** Texts the server itself writes: e-mails and the agenda feed. They live with those of the apps. */
+export const languages = ["en", "fr", "de", "es", "it", "pt", "ru", "ja", "zh"] as const;
+export type Language = (typeof languages)[number];
+
+const locales = Object.fromEntries(languages.map((language) => [
+  language,
+  JSON.parse(readFileSync(new URL(`../../../packages/i18n/src/locales/${language}/translation.json`, import.meta.url), "utf8")),
+])) as Record<Language, { server: Record<string, string> }>;
+
+export const toLanguage = (text: string | undefined): Language => languages.find((language) => language === text) ?? "en";
+
+export type Texts = (key: string, values?: Record<string, string>) => string;
+export const textsIn = (language: Language): Texts => (key, values = {}) =>
+  locales[language].server[key].replace(/\{\{(\w+)\}\}/g, (_, name: string) => values[name] ?? "");
+
+/** Every page of the site starts with its language: a link sent by the server tells which one to write in. */
+export function languageOf(url: string): Language {
+  const { searchParams, href } = new URL(url);
+  return toLanguage(new URL(searchParams.get("callbackURL") ?? href, href).pathname.split("/")[1]);
+}

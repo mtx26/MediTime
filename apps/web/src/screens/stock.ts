@@ -1,7 +1,8 @@
 import { addDays, coveredUntil, type Schedule, today } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { queries } from "@/lib/client";
+import { toast } from "sonner";
+import { mutations, queries, useAction } from "@/lib/client";
 import { useFormat } from "@/lib/format";
 
 type Calendar = { id: string; stockDecrement: "daily" | "pillbox" };
@@ -40,5 +41,19 @@ export function useLowStockText() {
     if (low.length > 1) return t("stock_alert_line.several", { count: low.length });
     const [{ name, until }] = low;
     return until < today() ? t("stock_alert_line.empty", { name }) : t("stock_alert_line.until", { name, date: format.day(until) });
+  };
+}
+
+/** `J'ai racheté une boîte`: adds a full box, which can be undone. */
+export function useRefill(calendarId: string) {
+  const { t } = useTranslation();
+  const change = useAction(mutations.changeStock(calendarId));
+  return {
+    busy: change.isPending,
+    refill: ({ id, name, boxCapacity }: { id: string; name: string; boxCapacity: number }) => change.mutate({ medicineId: id, reason: "refill", delta: boxCapacity }, {
+      onSuccess: () => void toast.success(t("medicine_list.refilled", { count: boxCapacity, name }), {
+        action: { label: t("cancel"), onClick: () => change.mutate({ medicineId: id, reason: "correction", delta: -boxCapacity }) },
+      }),
+    }),
   };
 }

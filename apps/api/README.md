@@ -27,6 +27,8 @@ curl http://127.0.0.1:3000/status
 | `BETTER_AUTH_SECRET` | required | Signs sessions (`openssl rand -base64 32`) |
 | `BETTER_AUTH_URL` | `http://localhost:3000` | Public URL of the API: OAuth callbacks and e-mail links |
 | `TRUSTED_ORIGINS` | empty | Comma-separated web origins and app schemes allowed to use the API |
+| `WEB_URL` | first web origin of `TRUSTED_ORIGINS` | Address of the web client, for the links in e-mails |
+| `INVITATIONS_PER_HOUR` | `20` | Invitations one account may send per hour |
 | `UPLOAD_VOLUME` | named volume | Host directory or volume receiving uploaded files (profile pictures) |
 | `ANTHROPIC_API_KEY` | empty | Enables prescription analysis (`POST /api/documents/analyze`) |
 | `ANTHROPIC_MODEL` | `claude-opus-5-6` | Model reading the prescriptions |

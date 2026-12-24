@@ -1,5 +1,5 @@
 import { zValidator } from "@hono/zod-validator";
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, ne, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
@@ -7,7 +7,8 @@ import { type Env, requireRole } from "../access.js";
 import { accountName } from "../db/account-name.js";
 import { user } from "../db/auth-schema.js";
 import type { Db } from "../db/client.js";
-import { calendars, pillboxFills, stockMovements } from "../db/schema.js";
+import { calendarMembers, calendars, notifications, pillboxFills, stockMovements } from "../db/schema.js";
+import { notify } from "../notify.js";
 import { tabletsDue, weekStart } from "../domain/schedule.js";
 import { listMedicines } from "./medicines.js";
 
@@ -70,6 +71,10 @@ export const pillboxRoutes = new Hono<Env>()
             medicineId: m.id, delta: -m.tablets, reason: "pillbox_fill" as const, pillboxFillId: created.id, createdBy: c.get("userId"),
           })));
         }
+        const others = await tx.select({ userId: calendarMembers.userId }).from(calendarMembers).where(and(
+          eq(calendarMembers.calendarId, calendarId), isNotNull(calendarMembers.acceptedAt), eq(calendarMembers.notificationsEnabled, true), ne(calendarMembers.userId, c.get("userId")),
+        ));
+        for (const { userId } of others) await notify(tx, { userId: userId!, type: "pillbox_filled", calendarId, actorId: c.get("userId"), data: { fillId: created.id, weekStart: monday } });
         return created;
       });
       return c.json({ weekStart: monday, fill }, 201);
@@ -94,6 +99,8 @@ export const pillboxRoutes = new Hono<Env>()
         insert into stock_movements (medicine_id, delta, reason, pillbox_fill_id, created_by)
         select medicine_id, -delta, 'pillbox_restore', pillbox_fill_id, ${c.get("userId")}
         from stock_movements where pillbox_fill_id = ${fillId} and reason = 'pillbox_fill'`);
+      // Telling others that it is filled would now be wrong.
+      await tx.delete(notifications).where(and(eq(notifications.type, "pillbox_filled"), sql`${notifications.data} ->> 'fillId' = ${fillId}`));
       // Intakes missed that week are part of what comes back: they must not count twice.
       await tx.execute(sql`
         delete from stock_movements m using medicines d

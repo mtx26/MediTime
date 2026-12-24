@@ -28,9 +28,11 @@ export const createMutations = (api: Api) => {
   /** The calendar is gone for this user: refetching its details would only answer 404. */
   const leavingCalendar = <R, V = void>(calendarId: string, mutationFn: (variables: V) => Promise<R>) => mutationOptions({
     mutationFn,
-    onSuccess: (_data, _variables, _result, { client }) => {
-      client.removeQueries({ queryKey: keys.calendar(calendarId) });
-      return refresh(client, keys.calendarLists);
+    onSuccess: async (_data, _variables, _result, { client }) => {
+      await refresh(client, keys.calendarLists);
+      // Once the caller has left the calendar's screen: emptied before, that screen would show
+      // its loading state, unmount what called this, and the way out would be lost.
+      setTimeout(() => client.removeQueries({ queryKey: keys.calendar(calendarId) }));
     },
   });
   const refreshing = <R, V = void>(queryKeys: QueryKey[], mutationFn: (variables: V) => Promise<R>) => mutationOptions({
@@ -83,6 +85,8 @@ export const createMutations = (api: Api) => {
       parseResponse(calendar.members[":memberId"].$delete({ param: { calendarId, memberId } }))),
     createLink: (calendarId: string) => inCalendar(calendarId, (json: Json<Calendar["links"]["$post"]>) =>
       parseResponse(calendar.links.$post({ param: { calendarId }, json }))),
+    updateLink: (calendarId: string) => inCalendar(calendarId, ({ linkId, ...json }: { linkId: string } & Json<Calendar["links"][":linkId"]["$patch"]>) =>
+      parseResponse(calendar.links[":linkId"].$patch({ param: { calendarId, linkId }, json }))),
     deleteLink: (calendarId: string) => inCalendar(calendarId, (linkId: string) =>
       parseResponse(calendar.links[":linkId"].$delete({ param: { calendarId, linkId } }))),
 

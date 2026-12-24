@@ -4,7 +4,6 @@ import { ChevronRight, Pill, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { mutations, queries, useAction } from "@/lib/client";
 import { useFormat } from "@/lib/format";
@@ -14,7 +13,7 @@ import { Failure, Loading, Notice } from "@/shell/states";
 import { Trash } from "@/shell/Trash";
 import { IntakeSummary } from "./IntakeSummary";
 import { type Medicine, MedicineDialog } from "./MedicineDialog";
-import { useCoverage } from "./stock";
+import { useCoverage, useRefill } from "./stock";
 
 const columns = "lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_7rem_13.5rem] lg:items-center lg:gap-5";
 
@@ -56,14 +55,9 @@ export default function Medicines() {
 function Row({ calendarId, medicine, until, onOpen }: { calendarId: string; medicine: Medicine; until: string | null; onOpen?: () => void }) {
   const { t } = useTranslation();
   const format = useFormat();
-  const changeStock = useAction(mutations.changeStock(calendarId));
+  const { refill, busy } = useRefill(calendarId);
   const tracked = medicine.boxCapacity > 0;
   const low = tracked && medicine.stock <= medicine.stockAlertThreshold && until !== null;
-  const refill = () => changeStock.mutate({ medicineId: medicine.id, reason: "refill", delta: medicine.boxCapacity }, {
-    onSuccess: () => void toast.success(t("medicine_list.refilled", { count: medicine.boxCapacity, name: medicine.name }), {
-      action: { label: t("cancel"), onClick: () => changeStock.mutate({ medicineId: medicine.id, reason: "correction", delta: -medicine.boxCapacity }) },
-    }),
-  });
   return (
     <li className={cn("relative flex flex-col gap-3 px-5 py-4", columns, onOpen && "hover:bg-accent/50")}>
       <div className="min-w-0 pr-8 lg:pr-0">
@@ -90,7 +84,7 @@ function Row({ calendarId, medicine, until, onOpen }: { calendarId: string; medi
         {until && <><span className="font-normal text-muted-foreground lg:sr-only">{t("medicine_list.enough_until")} </span>{until < today() ? t("medicine_list.empty_stock") : format.day(until)}</>}
       </p>
       <div className="flex items-center justify-end gap-3">
-        {low && onOpen && <Button variant="secondary" className="relative z-10 flex-1 lg:flex-none" disabled={changeStock.isPending} onClick={refill}>{t("medicine_list.refill")}</Button>}
+        {low && onOpen && <Button variant="secondary" className="relative z-10 flex-1 lg:flex-none" disabled={busy} onClick={() => refill(medicine)}>{t("medicine_list.refill")}</Button>}
         {onOpen && <ChevronRight className="absolute top-5 right-4 size-4.5 text-muted-foreground lg:static" aria-hidden />}
       </div>
     </li>

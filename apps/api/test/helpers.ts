@@ -4,9 +4,13 @@ import { db } from "../src/db/client.js";
 import type { Email } from "../src/email.js";
 
 export const sentEmails: Email[] = [];
-export const app = createApp(db, createAuth(db, async (email) => {
-    sentEmails.push(email);
-  }));
+/** Set to make the provider fail. */
+export const provider = { down: false };
+const send = async (email: Email) => {
+  if (provider.down) throw new Error("down");
+  sentEmails.push(email);
+};
+export const app = createApp(db, createAuth(db, send), undefined, send);
 
 export const post = (path: string, body: unknown, headers: Record<string, string> = {}) =>
   app.request(path, {

@@ -79,6 +79,10 @@ test("restoring gives back exactly what was taken, even after the schedules chan
   const again = await call(owner, "POST", base, { week: "2026-06-01" });
   expect(again.status).toBe(201);
   fillId = (await again.json()).fill.id;
+  // The other members are told once: the notification of the undone pillbox is gone.
+  const told = (await (await call(viewer, "GET", "/api/notifications")).json()).filter((n: any) => n.type === "pillbox_filled");
+  expect(told).toEqual([expect.objectContaining({ data: { calendarName: "Pillbox", actorName: "owner", fillId, weekStart: "2026-06-01" } })]);
+  expect(await (await call(owner, "GET", "/api/notifications")).json()).toEqual([]);
 });
 
 test("a pillbox of another calendar cannot be restored, and daily mode has no pillbox", async () => {

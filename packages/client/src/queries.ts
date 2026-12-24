@@ -68,6 +68,11 @@ export const createQueries = (api: Api) => {
       queryKey: [...keys.calendar(calendarId), "links"],
       queryFn: () => parseResponse(calendar.links.$get({ param: { calendarId } })),
     }),
+    /** Days to buy each medicine again, as the agenda feed shows them. */
+    agenda: (calendarId: string) => queryOptions({
+      queryKey: [...keys.calendar(calendarId), "agenda"],
+      queryFn: () => parseResponse(calendar.links.feed.$get({ param: { calendarId } })),
+    }),
     invitations: () => queryOptions({
       queryKey: keys.invitations,
       queryFn: () => parseResponse(api.invitations.$get()),
