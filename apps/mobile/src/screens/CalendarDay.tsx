@@ -1,13 +1,13 @@
 import { type Day, keys, today, weekDays } from "@meditime/client";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Pill, TriangleAlert } from "lucide-react-native";
+import { Ellipsis, EllipsisVertical, Pill, TriangleAlert } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { hooks, queries, queryClient } from "../client";
 import { useFormat } from "../i18n";
-import { useColors } from "../theme";
+import { isIos, useColors } from "../theme";
 import { Button } from "../ui/Button";
 import { Banner, Group, Label, Row } from "../ui/Group";
 import { moments } from "../ui/moments";
@@ -15,6 +15,7 @@ import { Screen } from "../ui/Screen";
 import { Failure, Loading } from "../ui/states";
 import { Text } from "../ui/Text";
 import { WeekStrip } from "../ui/WeekStrip";
+import { CalendarActions } from "./CalendarActions";
 
 /** A calendar opens on one day: today first. */
 export default function CalendarDay() {
@@ -23,6 +24,7 @@ export default function CalendarDay() {
   const format = useFormat();
   const router = useRouter();
   const colors = useColors();
+  const [menu, setMenu] = useState(false);
   const [day, setDay] = useState<Day>(today);
   const calendar = useQuery(queries.calendar(calendarId));
   // One entry per week in the cache; the previous week stays on screen while the next loads.
@@ -34,7 +36,8 @@ export default function CalendarDay() {
 
   const intakes = schedule.data?.intakes.filter((intake) => intake.date === day);
   return (
-    <Screen title={format.fullDay(day)} over={calendar.data?.name ?? " "} leave="back" tabs onRefresh={retry}>
+    <Screen title={format.fullDay(day)} over={calendar.data?.name ?? " "} leave="back" tabs onRefresh={retry} action={calendar.data && { icon: isIos ? Ellipsis : EllipsisVertical, label: t("calendar_week.more"), onPress: () => setMenu(true) }}>
+      {calendar.data && <CalendarActions calendar={calendar.data} visible={menu} onClose={() => setMenu(false)} />}
       <WeekStrip day={day} onShow={setDay} />
       {!weekDays(today()).includes(day) && <Button kind="text" small onPress={() => setDay(today())}>{t("calendar_week.today")}</Button>}
       {calendar.data && <ToFill calendar={calendar.data} />}

@@ -1,4 +1,4 @@
-import { today } from "@meditime/client";
+import { type Medicine, today } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
 import { Camera, ChevronRight, Pencil, Pill, Plus, ScanLine } from "lucide-react";
 import { useState } from "react";
@@ -12,7 +12,7 @@ import { PageHeader } from "@/shell/Shell";
 import { Failure, Loading, Notice } from "@/shell/states";
 import { Trash } from "@/shell/Trash";
 import { IntakeSummary } from "./IntakeSummary";
-import { type Medicine, MedicineDialog } from "./MedicineDialog";
+import { MedicineDialog } from "./MedicineDialog";
 import { useCoverage, useRefill } from "./stock";
 
 const columns = "lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_7rem_13.5rem] lg:items-center lg:gap-5";

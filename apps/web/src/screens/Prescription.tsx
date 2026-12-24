@@ -1,4 +1,4 @@
-import { comparePrescription, scheduleChanges, today } from "@meditime/client";
+import { comparePrescription, type IntakeSchedule, type Medicine, readDose, scheduleChanges, today, typed } from "@meditime/client";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowRight, Camera, FileText, FileUp, Minus, Pencil, Plus } from "lucide-react";
 import { type ChangeEvent, type FormEvent, type ReactNode, useEffect, useState } from "react";
@@ -20,7 +20,7 @@ import { PageHeader } from "@/shell/Shell";
 import { Failure, Loading, Notice } from "@/shell/states";
 import { IntakeEditor } from "./IntakeEditor";
 import { IntakeSummary } from "./IntakeSummary";
-import { type IntakeSchedule, type Medicine, MedicineDialog, readDose, typed } from "./MedicineDialog";
+import { MedicineDialog } from "./MedicineDialog";
 
 /** A medicine of the prescription, as it will be saved. `unread` is what the person still has to fill in. */
 type Line = {

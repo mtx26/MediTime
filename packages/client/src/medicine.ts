@@ -1,0 +1,169 @@
+import { addDays, type Day, daysBetween, type Schedule, today, weekDays } from "./days";
+import type { createFormat } from "./format";
+import { parseTablets } from "./intakes";
+
+/** What a person fills in about a medicine, and what is made of it. */
+
+export const timesOfDay = ["morning", "noon", "evening"] as const;
+export type TimeOfDay = (typeof timesOfDay)[number];
+export type IntakeSchedule = Schedule & { timeOfDay: TimeOfDay };
+export type Medicine = {
+  id: string; name: string; doseMg: number | null; boxCapacity: number; stockAlertThreshold: number;
+  fmdCode: string | null; stock: number; schedules: IntakeSchedule[];
+};
+
+/** The most the API accepts for one medicine. */
+export const maxSchedules = 20;
+
+/** A number as the person would type it. */
+export const typed = (value: number, language: string) => String(value).replace(".", (1.5).toLocaleString(language).charAt(1));
+
+const decimals = (value: number, count: number) => Math.abs(value * 10 ** count - Math.round(value * 10 ** count)) < 1e-6;
+const count = (value: number) => Number.isInteger(value) && value >= 0 && value <= 10_000;
+
+/** An empty field is `empty`; undefined when what is typed is not acceptable. */
+function numberIn<E>(text: string, empty: E, accepts: (value: number) => boolean): number | E | undefined {
+  if (!text.trim()) return empty;
+  const value = Number(text.trim().replace(",", "."));
+  return Number.isFinite(value) && accepts(value) ? value : undefined;
+}
+/** Strength of a tablet: undefined when it is not one. */
+export const readDose = (text: string) => numberIn(text, null, (v) => v > 0 && v <= 100_000 && decimals(v, 3));
+
+/** `500 mg` or `1 g` in the reference list; anything else is left for the person to fill in. */
+export function doseIn(text: string | null) {
+  const match = /^(\d+(?:[.,]\d+)?)\s*(mg|g|µg|mcg)$/i.exec(text?.trim() ?? "");
+  if (!match) return "";
+  const factor = { mg: 1, g: 1000 }[match[2].toLowerCase()] ?? 0.001;
+  return String(Number((Number(match[1].replace(",", ".")) * factor).toFixed(3)));
+}
+
+export type MedicineDraft = { name: string; dose: string; box: string; stock: string; threshold: string; fmdCode: string | null; schedules: IntakeSchedule[] };
+
+export const draftOf = (medicine: Medicine, language: string): MedicineDraft => ({
+  name: medicine.name,
+  dose: medicine.doseMg === null ? "" : typed(medicine.doseMg, language),
+  box: medicine.boxCapacity ? String(medicine.boxCapacity) : "",
+  stock: typed(medicine.stock, language),
+  threshold: medicine.stockAlertThreshold ? String(medicine.stockAlertThreshold) : "",
+  fmdCode: medicine.fmdCode,
+  schedules: medicine.schedules,
+});
+export const newDraft = (found: { name: string; dose: string; fmdCode: string | null }): MedicineDraft => ({ box: "", stock: "", threshold: "", schedules: [], ...found });
+
+/** Reads what was typed: a field is undefined while it is not valid, and `values` null while any is. */
+export function readDraft(draft: MedicineDraft, medicine: Medicine | null, language: string) {
+  const name = draft.name.trim();
+  const dose = readDose(draft.dose);
+  const box = numberIn(draft.box, 0, count);
+  const threshold = numberIn(draft.threshold, 0, count);
+  // A stock can be negative when intakes were counted without a refill: only a change is checked.
+  const changed = !medicine || draft.stock !== typed(medicine.stock, language);
+  const stock = changed ? numberIn(draft.stock, 0, (v) => v >= 0 && v <= 9999 && decimals(v, 2)) : medicine.stock;
+  const valid = !!name && dose !== undefined && box !== undefined && threshold !== undefined && stock !== undefined;
+  return {
+    dose, box, threshold, stock,
+    /** To send as a difference, after the rest: it must not be added twice if the rest has to be tried again. */
+    stockDelta: medicine && stock !== undefined ? Math.round((stock - medicine.stock) * 100) / 100 : 0,
+    values: valid ? {
+      name, doseMg: dose, boxCapacity: box, stockAlertThreshold: threshold, fmdCode: draft.fmdCode,
+      schedules: draft.schedules.map(({ timeOfDay, intervalDays, tabletCount, startDate, endDate }) => ({ timeOfDay, intervalDays, tabletCount, startDate, endDate })),
+    } : null,
+  };
+}
+
+/** The official leaflet of this box, in the language closest to the person's. */
+export function leafletUrl(items: { fmdCode: string | null; leafletUrlFr: string | null; leafletUrlDe: string | null; leafletUrlNl: string | null }[] | undefined, code: string | null, language: string) {
+  const found = code ? items?.find((item) => item.fmdCode === code) : undefined;
+  const url = (found && (language === "de" ? found.leafletUrlDe ?? found.leafletUrlFr : found.leafletUrlFr ?? found.leafletUrlDe)) || found?.leafletUrlNl;
+  return url && /^https?:\/\//.test(url) ? url : null;
+}
+
+/** Moments with their sentence, those taken alike together: `Matin et soir`, `1`. */
+export function intakesByMoment(schedules: IntakeSchedule[], format: Pick<ReturnType<typeof createFormat>, "intakes">) {
+  const lines = new Map<string, TimeOfDay[]>();
+  for (const time of timesOfDay) {
+    const own = schedules.filter((s) => s.timeOfDay === time);
+    if (own.length === 0) continue;
+    const text = format.intakes(own);
+    lines.set(text, [...(lines.get(text) ?? []), time]);
+  }
+  return [...lines].map(([text, times]) => ({ text, times }));
+}
+
+/** How long a treatment lasts: without end, until a day, or for a number of days. */
+export type Duration = { kind: "none" } | { kind: "until"; day: Day } | { kind: "days"; days: string };
+
+/** Last day of the treatment; undefined while the number of days is not valid. */
+export function endOf(duration: Duration, first: Day): Day | null | undefined {
+  if (duration.kind === "none") return null;
+  if (duration.kind === "until") return duration.day < first ? undefined : duration.day;
+  const days = Number(duration.days);
+  return Number.isInteger(days) && days >= 1 && days <= 3650 ? addDays(first, days - 1) : undefined;
+}
+
+/** The other way of saying the same end, when there is one. */
+export function durationAs(kind: Duration["kind"], current: Duration, first: Day): Duration {
+  const end = endOf(current, first);
+  if (kind === "none") return { kind };
+  if (kind === "until") return { kind, day: end ?? addDays(first, 6) };
+  return { kind, days: String(end ? daysBetween(first, end) + 1 : 7) };
+}
+
+/** An intake as typed: it may not be valid yet. */
+export type IntakeLine = { key: number; timeOfDay: TimeOfDay; tablets: string; interval: string; startDate: Day | null; duration: Duration };
+
+let lastKey = 0;
+export const toLine = (s: IntakeSchedule, tablets: (count: number) => string): IntakeLine => ({
+  key: ++lastKey, timeOfDay: s.timeOfDay, tablets: tablets(s.tabletCount), interval: String(s.intervalDays), startDate: s.startDate,
+  duration: s.endDate ? { kind: "until", day: s.endDate } : { kind: "none" },
+});
+export const intervalOf = (line: IntakeLine) => { const n = Number(line.interval); return Number.isInteger(n) && n >= 1 && n <= 365 ? n : null; };
+/** An interval is counted from a first day; without one, today. */
+export const firstOf = (line: IntakeLine) => line.startDate ?? today();
+
+export function readLine(line: IntakeLine): IntakeSchedule | null {
+  const tabletCount = parseTablets(line.tablets);
+  const intervalDays = intervalOf(line);
+  const endDate = endOf(line.duration, firstOf(line));
+  if (tabletCount === null || intervalDays === null || endDate === undefined) return null;
+  return { timeOfDay: line.timeOfDay, tabletCount, intervalDays, startDate: intervalDays > 1 ? firstOf(line) : line.startDate, endDate };
+}
+
+export const intakeModes = ["daily", "alternating", "weekdays", "every"] as const;
+/** Cycle of an alternation: beyond a week it is easier to set line by line. */
+export const maxCycle = 7;
+/** Answers to the questions asked, in everyday words, to add an intake. */
+export type IntakeAnswers = {
+  moment: TimeOfDay; mode: (typeof intakeModes)[number];
+  /** Tablets each time: `daily` and `every`. */
+  count: number;
+  /** Tablets of each turn, from today: `alternating`. */
+  cycle: number[];
+  /** Tablets from Monday to Sunday: `weekdays`. */
+  byDay: number[];
+  interval: number; first: Day; duration: Duration;
+};
+export const firstAnswers = (): IntakeAnswers => ({
+  moment: "morning", mode: "daily", count: 1, cycle: [1, 0.5], byDay: Array<number>(7).fill(0), interval: 2, first: today(), duration: { kind: "none" },
+});
+
+export function schedulesFrom({ moment, mode, count, cycle, byDay, interval, first, duration }: IntakeAnswers) {
+  const now = today(), week = weekDays(now);
+  const start = mode === "every" ? first : now;
+  const end = endOf(duration, start);
+  const at = (tabletCount: number, intervalDays: number, startDate: Day | null): IntakeSchedule => ({ timeOfDay: moment, tabletCount, intervalDays, startDate, endDate: end ?? null });
+  const all = {
+    daily: () => [at(count, 1, null)],
+    alternating: () => cycle.map((tablets, i) => at(tablets, cycle.length, addDays(now, i))),
+    // From the next such day: today counts.
+    weekdays: () => byDay.map((tablets, i) => at(tablets, 7, week[i] < now ? addDays(week[i], 7) : week[i])),
+    every: () => [at(count, interval, first)],
+  }[mode]();
+  return {
+    start,
+    ended: end !== undefined,
+    // Nothing that day, or a treatment over before its turn comes.
+    schedules: all.filter((s) => s.tabletCount > 0 && !(s.startDate && s.endDate && s.startDate > s.endDate)),
+  };
+}

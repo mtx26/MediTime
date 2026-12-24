@@ -1,4 +1,4 @@
-import { addDays, addMonths, type Day, daysBetween, monthWeeks, weekDays } from "@meditime/client";
+import { addMonths, type Day, type Duration, durationAs, endOf, monthWeeks, weekDays } from "@meditime/client";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -64,33 +64,16 @@ export function DayField({ label, value, text, max, onChange }: { label: string;
   );
 }
 
-/** How long a treatment lasts: without end, until a day, or for a number of days. */
-export type Duration = { kind: "none" } | { kind: "until"; day: Day } | { kind: "days"; days: string };
-
-/** Last day of the treatment; undefined while the number of days is not valid. */
-export function endOf(duration: Duration, first: Day): Day | null | undefined {
-  if (duration.kind === "none") return null;
-  if (duration.kind === "until") return duration.day < first ? undefined : duration.day;
-  const days = Number(duration.days);
-  return Number.isInteger(days) && days >= 1 && days <= 3650 ? addDays(first, days - 1) : undefined;
-}
-
 export function DurationChoice({ value, first, onChange }: { value: Duration; first: Day; onChange: (duration: Duration) => void }) {
   const { t } = useTranslation();
   const format = useFormat();
   const end = endOf(value, first);
-  const pick = (kind: Duration["kind"]) => {
-    // The other way of saying the same end, when there is one.
-    if (kind === "none") onChange({ kind });
-    else if (kind === "until") onChange({ kind, day: end ?? addDays(first, 6) });
-    else onChange({ kind, days: String(end ? daysBetween(first, end) + 1 : 7) });
-  };
   return (
     <div className="flex flex-col gap-3">
       <Choice
         label={t("intake_editor.until")}
         value={value.kind}
-        onChange={pick}
+        onChange={(kind) => onChange(durationAs(kind, value, first))}
         options={[{ id: "none", label: t("intake_editor.no_end") }, { id: "until", label: t("intake_editor.until_day") }, { id: "days", label: t("intake_editor.for_days") }]}
       />
       {value.kind === "until" && <DayGrid value={value.day} min={first} onPick={(day) => onChange({ kind: "until", day })} />}

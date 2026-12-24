@@ -1,0 +1,52 @@
+import { expect, it } from "vitest";
+import { addDays, doseIn, draftOf, durationAs, endOf, firstAnswers, leafletUrl, type Medicine, newDraft, readDraft, readLine, schedulesFrom, tabletsOn, today, toLine } from "../src/index";
+
+const medicine: Medicine = { id: "m", name: "Paracétamol", doseMg: 2.5, boxCapacity: 30, stockAlertThreshold: 5, fmdCode: null, stock: -1.5, schedules: [] };
+
+it("reads the strength of the reference list only when it is sure", () => {
+  expect(["500 mg", "1 g", "2,5 mg", "50 µg", "500 mg/30 mg", null].map(doseIn)).toEqual(["500", "1000", "2.5", "0.05", "", ""]);
+});
+
+it("keeps a negative stock nobody touched, and sends a change as a difference", () => {
+  const draft = draftOf(medicine, "fr");
+  expect([draft.dose, draft.stock]).toEqual(["2,5", "-1,5"]);
+  expect(readDraft(draft, medicine, "fr")).toMatchObject({ stock: -1.5, stockDelta: 0, values: { doseMg: 2.5 } });
+  expect(readDraft({ ...draft, stock: "10,5" }, medicine, "fr").stockDelta).toBe(12);
+  expect(readDraft({ ...draft, stock: "-2" }, medicine, "fr").values).toBeNull();
+});
+
+it("refuses what is not a number, and a medicine without a name", () => {
+  const draft = newDraft({ name: "A", dose: "", fmdCode: null });
+  expect(readDraft(draft, null, "fr").values).toMatchObject({ doseMg: null, boxCapacity: 0 });
+  for (const change of [{ name: " " }, { dose: "0" }, { dose: "abc" }, { box: "1.5" }, { threshold: "-1" }, { stock: "1,234" }]) expect(readDraft({ ...draft, ...change }, null, "fr").values).toBeNull();
+});
+
+it("turns everyday answers into schedules", () => {
+  const now = today(), due = (answers: Partial<ReturnType<typeof firstAnswers>>) => {
+    const { schedules } = schedulesFrom({ ...firstAnswers(), ...answers });
+    return Array.from({ length: 7 }, (_, i) => tabletsOn(schedules, addDays(now, i)));
+  };
+  expect(due({})).toEqual([1, 1, 1, 1, 1, 1, 1]);
+  expect(due({ mode: "alternating" })).toEqual([1, 0.5, 1, 0.5, 1, 0.5, 1]);
+  expect(due({ mode: "alternating", cycle: [1, 0] })).toEqual([1, 0, 1, 0, 1, 0, 1]);
+  expect(due({ mode: "weekdays", byDay: [1, 1, 1, 1, 1, 1, 1] })).toEqual([1, 1, 1, 1, 1, 1, 1]);
+  expect(due({ mode: "every", interval: 3, first: addDays(now, 1), duration: { kind: "days", days: "4" } })).toEqual([0, 1, 0, 0, 1, 0, 0]);
+  expect(schedulesFrom({ ...firstAnswers(), duration: { kind: "days", days: "0" } }).ended).toBe(false);
+});
+
+it("says the same end in another way", () => {
+  expect(endOf(durationAs("days", { kind: "until", day: "2027-01-06" }, "2026-12-24"), "2026-12-24")).toBe("2027-01-06");
+  expect(endOf({ kind: "until", day: "2026-12-23" }, "2026-12-24")).toBeUndefined();
+});
+
+it("gives an interval a first day, and leaves an everyday intake without one", () => {
+  const line = toLine({ timeOfDay: "noon", tabletCount: 1, intervalDays: 1, startDate: null, endDate: null }, String);
+  expect(readLine(line)?.startDate).toBeNull();
+  expect(readLine({ ...line, interval: "2" })?.startDate).toBe(today());
+  expect(readLine({ ...line, interval: "0" })).toBeNull();
+});
+
+it("opens a leaflet only when it is a web address", () => {
+  const item = { fmdCode: "1", leafletUrlFr: "https://a.example/fr", leafletUrlDe: "https://a.example/de", leafletUrlNl: null };
+  expect([leafletUrl([item], "1", "de"), leafletUrl([item], "1", "en"), leafletUrl([item], "2", "fr"), leafletUrl([{ ...item, leafletUrlFr: "javascript:alert(1)" }], "1", "fr")]).toEqual(["https://a.example/de", "https://a.example/fr", null, null]);
+});

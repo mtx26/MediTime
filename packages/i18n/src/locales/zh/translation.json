@@ -1395,7 +1395,9 @@
     "deleted": "已删除的药品",
     "tablets_other": "{{tablets}}片",
     "missing_other": "缺{{tablets}}片",
-    "refilled_other": "{{name}}：已添加{{count}}片"
+    "refilled_other": "{{name}}：已添加{{count}}片",
+    "stock_until": "{{stock}}，够用至{{date}}",
+    "deleted_none": "没有已删除的药品"
   },
   "medicine_form": {
     "edit": "编辑{{name}}",
@@ -1412,7 +1414,12 @@
     "deleted": "已删除{{name}}",
     "search": "药品名称",
     "not_found": "药品数据库中没有。",
-    "add_by_hand": "手动添加“{{name}}”"
+    "add_by_hand": "手动添加“{{name}}”",
+    "unit": "片",
+    "new": "此药品",
+    "leave_text": "对{{name}}的更改将丢失。",
+    "catalog": "药品数据库中",
+    "not_listed": "列表中没有？"
   },
   "intake_editor": {
     "title": "{{name}}：何时服用？",
@@ -1434,7 +1441,12 @@
     "end_before_start": "最后一天早于首次服药。",
     "remove": "删除此次服药",
     "add": "添加服药",
-    "ok": "确定"
+    "ok": "确定",
+    "list": "服药安排",
+    "every_day_hint": "1：每天",
+    "no_end_text": "没有结束日期。",
+    "last_day_field": "最后一天",
+    "counted_from": "从{{date}}起"
   },
   "intake_add": {
     "title": "{{name}}：添加服药",
@@ -1624,7 +1636,13 @@
     "by_hand": "手动填写",
     "again": "重新扫描",
     "by_name": "按名称搜索",
-    "photo": "使用照片"
+    "photo": "使用照片",
+    "this": "扫描药盒",
+    "aim": "将小方码放入框内",
+    "printed": "印在药盒上，靠近有效期。",
+    "need_camera": "MediTime 需要相机来读取药盒上的代码。",
+    "allow": "允许使用相机",
+    "open_settings": "打开设置"
   },
   "prescription": {
     "import": "导入处方",
@@ -1813,5 +1831,10 @@
     "title": "需要更新",
     "text": "此版本的 MediTime 已无法使用。请更新以找回您的日历：数据没有丢失。",
     "button": "更新"
+  },
+  "calendar_menu": {
+    "medicines": "药品和库存",
+    "rename_title": "重命名日历",
+    "people_other": "{{count}}人"
   }
 }

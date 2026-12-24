@@ -31,7 +31,7 @@ export function Button({ children, onPress, kind = "primary", icon: Icon, mark, 
   }[kind];
   const height = small ? 44 : shape.buttonHeight;
   const content = (
-    <View style={[styles.content, { minHeight: height, paddingHorizontal: small ? 16 : 20 }]}>
+    <View style={[styles.content, { minHeight: height, paddingHorizontal: small ? 12 : 20 }]}>
       {busy ? <ActivityIndicator color={tone.text} /> : (
         <>
           {mark}

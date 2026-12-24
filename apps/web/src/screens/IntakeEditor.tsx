@@ -1,4 +1,4 @@
-import { addDays, type Day, parseTablets, tabletsOn, today } from "@meditime/client";
+import { addDays, firstOf, type IntakeLine, type IntakeSchedule, intervalOf, maxSchedules, parseTablets, readLine, tabletsOn, today, toLine } from "@meditime/client";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,44 +8,21 @@ import { Input } from "@/components/ui/input";
 import { useFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Choice } from "@/shell/controls";
-import { DayField, DurationField, type Duration, endOf } from "@/shell/DayPicker";
-import { type Moment, moments } from "@/shell/moments";
+import { DayField, DurationField } from "@/shell/DayPicker";
+import { moments } from "@/shell/moments";
 import { AddIntake } from "./AddIntake";
 import { IntakeSummary } from "./IntakeSummary";
-import type { IntakeSchedule } from "./MedicineDialog";
-
-/** The most the API accepts for one medicine. */
-export const maxSchedules = 20;
-
-/** A line as typed: it may not be valid yet. */
-type Line = { key: number; timeOfDay: Moment; tablets: string; interval: string; startDate: Day | null; duration: Duration };
-
-let lastKey = 0;
-const intervalOf = (line: Line) => { const n = Number(line.interval); return Number.isInteger(n) && n >= 1 && n <= 365 ? n : null; };
-/** An interval is counted from a first day; without one, today. */
-const firstOf = (line: Line) => line.startDate ?? today();
-
-function read(line: Line): IntakeSchedule | null {
-  const tabletCount = parseTablets(line.tablets);
-  const intervalDays = intervalOf(line);
-  const endDate = endOf(line.duration, firstOf(line));
-  if (tabletCount === null || intervalDays === null || endDate === undefined) return null;
-  return { timeOfDay: line.timeOfDay, tabletCount, intervalDays, startDate: intervalDays > 1 ? firstOf(line) : line.startDate, endDate };
-}
 
 /** Every intake of a medicine, one line each, with what they add up to over the coming week. */
 export function IntakeEditor({ name, schedules, onCancel, onDone }: { name: string; schedules: IntakeSchedule[]; onCancel: () => void; onDone: (schedules: IntakeSchedule[]) => void }) {
   const { t } = useTranslation();
   const format = useFormat();
-  const toLine = (s: IntakeSchedule): Line => ({
-    key: ++lastKey, timeOfDay: s.timeOfDay, tablets: format.tablets(s.tabletCount), interval: String(s.intervalDays), startDate: s.startDate,
-    duration: s.endDate ? { kind: "until", day: s.endDate } : { kind: "none" },
-  });
-  const [lines, setLines] = useState(() => schedules.map(toLine));
+  const lineOf = (schedule: IntakeSchedule) => toLine(schedule, format.tablets);
+  const [lines, setLines] = useState(() => schedules.map(lineOf));
   const [adding, setAdding] = useState(schedules.length === 0);
-  const parsed = lines.map(read);
+  const parsed = lines.map(readLine);
   const valid = parsed.filter((s) => s !== null);
-  const change = (key: number, values: Partial<Line>) => setLines(lines.map((line) => (line.key === key ? { ...line, ...values } : line)));
+  const change = (key: number, values: Partial<IntakeLine>) => setLines(lines.map((line) => (line.key === key ? { ...line, ...values } : line)));
 
   if (adding) {
     return (
@@ -53,7 +30,7 @@ export function IntakeEditor({ name, schedules, onCancel, onDone }: { name: stri
         name={name}
         room={maxSchedules - lines.length}
         onCancel={() => (lines.length ? setAdding(false) : onCancel())}
-        onAdd={(added) => { setLines([...lines, ...added.map(toLine)]); setAdding(false); }}
+        onAdd={(added) => { setLines([...lines, ...added.map(lineOf)]); setAdding(false); }}
       />
     );
   }

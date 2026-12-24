@@ -1,4 +1,4 @@
-import { type Schedule } from "@meditime/client";
+import { doseIn, draftOf, leafletUrl, type Medicine, type MedicineDraft, newDraft, readDraft } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, FileText, Plus, ScanLine, Trash2 } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
@@ -10,43 +10,17 @@ import { mutations, queries, useAction, useErrorText } from "@/lib/client";
 import { useFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Field } from "@/shell/Field";
-import type { Moment } from "@/shell/moments";
 import { BoxScanner } from "./BoxScanner";
 import { IntakeEditor } from "./IntakeEditor";
 import { IntakeSummary } from "./IntakeSummary";
 
-export type IntakeSchedule = Schedule & { timeOfDay: Moment };
-export type Medicine = {
-  id: string; name: string; doseMg: number | null; boxCapacity: number; stockAlertThreshold: number;
-  fmdCode: string | null; stock: number; schedules: IntakeSchedule[];
-};
-type Draft = { name: string; dose: string; box: string; stock: string; threshold: string; fmdCode: string | null; schedules: IntakeSchedule[] };
-
-/** A number as the person would type it. */
-export const typed = (value: number, language: string) => String(value).replace(".", (1.5).toLocaleString(language).charAt(1));
-
-/** An empty field is `empty`; undefined when what is typed is not acceptable. */
-function numberIn<E>(text: string, empty: E, accepts: (value: number) => boolean): number | E | undefined {
-  if (!text.trim()) return empty;
-  const value = Number(text.trim().replace(",", "."));
-  return Number.isFinite(value) && accepts(value) ? value : undefined;
-}
-/** Strength of a tablet: undefined when it is not one. */
-export const readDose = (text: string) => numberIn(text, null, (v) => v > 0 && v <= 100_000 && decimals(v, 3));
-const decimals = (value: number, count: number) => Math.abs(value * 10 ** count - Math.round(value * 10 ** count)) < 1e-6;
-const count = (value: number) => Number.isInteger(value) && value >= 0 && value <= 10_000;
-
 /** Adds a medicine (found by name, by its box, or by hand), or changes one. */
 export function MedicineDialog({ calendarId, medicine, scan = false, onClose }: { calendarId: string; medicine: Medicine | null; scan?: boolean; onClose: () => void }) {
   const { i18n } = useTranslation();
-  const plain = (value: number) => typed(value, i18n.language);
-  const [draft, setDraft] = useState<Draft | null>(medicine && {
-    name: medicine.name, dose: medicine.doseMg === null ? "" : plain(medicine.doseMg), box: medicine.boxCapacity ? String(medicine.boxCapacity) : "",
-    stock: plain(medicine.stock), threshold: medicine.stockAlertThreshold ? String(medicine.stockAlertThreshold) : "", fmdCode: medicine.fmdCode, schedules: medicine.schedules,
-  });
+  const [draft, setDraft] = useState(medicine && draftOf(medicine, i18n.language));
   const [step, setStep] = useState<"form" | "intakes">("form");
   const [scanning, setScanning] = useState(scan);
-  const pick = (found: { name: string; dose: string; fmdCode: string | null }) => setDraft({ box: "", stock: "", threshold: "", schedules: [], ...found });
+  const pick = (found: { name: string; dose: string; fmdCode: string | null }) => setDraft(newDraft(found));
   // An accidental click beside the window must not lose what was typed.
   const keep = (event: Event) => { if (draft) event.preventDefault(); };
   return (
@@ -58,43 +32,35 @@ export function MedicineDialog({ calendarId, medicine, scan = false, onClose }: 
             : <Search onPick={pick} onScan={() => setScanning(true)} />
           : step === "intakes"
             ? <IntakeEditor name={draft.name} schedules={draft.schedules} onCancel={() => setStep("form")} onDone={(schedules) => { setDraft({ ...draft, schedules }); setStep("form"); }} />
-            : <Form calendarId={calendarId} medicine={medicine} initialStock={medicine ? plain(medicine.stock) : ""} draft={draft} onChange={(change) => setDraft({ ...draft, ...change })} onIntakes={() => setStep("intakes")} onClose={onClose} />}
+            : <Form calendarId={calendarId} medicine={medicine} draft={draft} onChange={(change) => setDraft({ ...draft, ...change })} onIntakes={() => setStep("intakes")} onClose={onClose} />}
       </DialogContent>
     </Dialog>
   );
 }
 
-function Form({ calendarId, medicine, initialStock, draft, onChange, onIntakes, onClose }: {
-  calendarId: string; medicine: Medicine | null; initialStock: string; draft: Draft; onChange: (change: Partial<Draft>) => void; onIntakes: () => void; onClose: () => void;
+function Form({ calendarId, medicine, draft, onChange, onIntakes, onClose }: {
+  calendarId: string; medicine: Medicine | null; draft: MedicineDraft; onChange: (change: Partial<MedicineDraft>) => void; onIntakes: () => void; onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const create = useAction(mutations.createMedicine(calendarId));
   const update = useAction(mutations.updateMedicine(calendarId));
   const changeStock = useAction(mutations.changeStock(calendarId));
   const remove = useAction(mutations.deleteMedicine(calendarId));
   const restore = useAction(mutations.restoreMedicine(calendarId));
 
-  const dose = readDose(draft.dose);
-  const box = numberIn(draft.box, 0, count);
-  const threshold = numberIn(draft.threshold, 0, count);
-  // A stock can be negative when intakes were counted without a refill: only a change is checked.
-  const stockChanged = draft.stock !== initialStock;
-  const stock = stockChanged ? numberIn(draft.stock, 0, (v) => v >= 0 && v <= 9999 && decimals(v, 2)) : (medicine?.stock ?? 0);
+  const { dose, box, threshold, stock, stockDelta, values } = readDraft(draft, medicine, i18n.language);
   const busy = create.isPending || update.isPending || changeStock.isPending || remove.isPending;
-  const valid = draft.name.trim() && dose !== undefined && box !== undefined && threshold !== undefined && stock !== undefined;
   const invalid = (value: unknown) => (value === undefined ? t("medicine_form.invalid_number") : null);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!valid || busy) return;
-    const values = { name: draft.name.trim(), doseMg: dose, boxCapacity: box, stockAlertThreshold: threshold, fmdCode: draft.fmdCode, schedules: draft.schedules.map(({ timeOfDay, intervalDays, tabletCount, startDate, endDate }) => ({ timeOfDay, intervalDays, tabletCount, startDate, endDate })) };
+    if (!values || busy) return;
     try {
       if (!medicine) await create.mutateAsync({ ...values, stock: stock || undefined });
       else {
         // The stock last: it is sent as a difference, and must not be added twice if the rest has to be tried again.
         await update.mutateAsync({ medicineId: medicine.id, ...values });
-        const delta = Math.round((stock - medicine.stock) * 100) / 100;
-        if (stockChanged && delta) await changeStock.mutateAsync({ medicineId: medicine.id, reason: "correction", delta });
+        if (stockDelta) await changeStock.mutateAsync({ medicineId: medicine.id, reason: "correction", delta: stockDelta });
       }
       onClose();
     } catch { /* Already told by useAction; the form stays open to try again. */ }
@@ -132,7 +98,7 @@ function Form({ calendarId, medicine, initialStock, draft, onChange, onIntakes, 
       <DialogFooter className="sm:items-center">
         {medicine && <Button type="button" variant="ghost" disabled={busy} onClick={discard} className="text-destructive sm:mr-auto"><Trash2 />{t("calendar_week.delete")}</Button>}
         <Button type="button" variant="outline" onClick={onClose}>{t("cancel")}</Button>
-        <Button disabled={busy || !valid}>{medicine ? t("calendar_week.save") : t("medicine_form.add")}</Button>
+        <Button disabled={busy || !values}>{medicine ? t("calendar_week.save") : t("medicine_form.add")}</Button>
       </DialogFooter>
     </form>
   );
@@ -142,18 +108,9 @@ function Form({ calendarId, medicine, initialStock, draft, onChange, onIntakes, 
 function Leaflet({ code }: { code: string | null }) {
   const { t, i18n } = useTranslation();
   const { data } = useQuery({ ...queries.catalog(code ?? ""), enabled: !!code });
-  const found = data?.find((item) => item.fmdCode === code);
-  const url = found && (i18n.language === "de" ? found.leafletUrlDe ?? found.leafletUrlFr : found.leafletUrlFr ?? found.leafletUrlDe) || found?.leafletUrlNl;
-  if (!url || !/^https?:\/\//.test(url)) return null;
+  const url = leafletUrl(data, code, i18n.language);
+  if (!url) return null;
   return <Button variant="ghost" asChild className="-ml-4 sm:mr-6 sm:ml-0"><a href={url} target="_blank" rel="noreferrer"><FileText />{t("medicine_form.leaflet")}</a></Button>;
-}
-
-/** `500 mg` or `1 g` in the reference list; anything else is left for the person to fill in. */
-function doseIn(text: string | null) {
-  const match = /^(\d+(?:[.,]\d+)?)\s*(mg|g|µg|mcg)$/i.exec(text?.trim() ?? "");
-  if (!match) return "";
-  const factor = { mg: 1, g: 1000 }[match[2].toLowerCase()] ?? 0.001;
-  return String(Number((Number(match[1].replace(",", ".")) * factor).toFixed(3)));
 }
 
 function Search({ onPick, onScan }: { onPick: (found: { name: string; dose: string; fmdCode: string | null }) => void; onScan: () => void }) {

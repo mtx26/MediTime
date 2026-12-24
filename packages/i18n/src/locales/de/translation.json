@@ -1402,7 +1402,9 @@
     "missing_one": "{{tablets}} Tablette fehlt",
     "missing_other": "{{tablets}} Tabletten fehlen",
     "refilled_one": "{{name}}: {{count}} Tablette hinzugefügt",
-    "refilled_other": "{{name}}: {{count}} Tabletten hinzugefügt"
+    "refilled_other": "{{name}}: {{count}} Tabletten hinzugefügt",
+    "stock_until": "{{stock}}, reicht bis {{date}}",
+    "deleted_none": "Keine gelöschten Medikamente"
   },
   "medicine_form": {
     "edit": "{{name}} bearbeiten",
@@ -1419,7 +1421,12 @@
     "deleted": "{{name}} gelöscht",
     "search": "Name des Medikaments",
     "not_found": "Nicht in der Medikamentendatenbank.",
-    "add_by_hand": "„{{name}}“ von Hand hinzufügen"
+    "add_by_hand": "„{{name}}“ von Hand hinzufügen",
+    "unit": "Tabletten",
+    "new": "dieses Medikament",
+    "leave_text": "Ihre Änderungen an {{name}} gehen verloren.",
+    "catalog": "In der Medikamentendatenbank",
+    "not_listed": "Nicht in der Liste?"
   },
   "intake_editor": {
     "title": "{{name}}: wann einnehmen?",
@@ -1442,7 +1449,12 @@
     "end_before_start": "Der letzte Tag liegt vor der ersten Einnahme.",
     "remove": "Diese Einnahme löschen",
     "add": "Einnahme hinzufügen",
-    "ok": "OK"
+    "ok": "OK",
+    "list": "Einnahmen",
+    "every_day_hint": "1: jeden Tag",
+    "no_end_text": "Kein Enddatum.",
+    "last_day_field": "Letzter Tag",
+    "counted_from": "Ab {{date}}"
   },
   "intake_add": {
     "title": "{{name}}: Einnahme hinzufügen",
@@ -1638,7 +1650,13 @@
     "by_hand": "Von Hand ausfüllen",
     "again": "Erneut scannen",
     "by_name": "Nach Namen suchen",
-    "photo": "Foto verwenden"
+    "photo": "Foto verwenden",
+    "this": "Packung scannen",
+    "aim": "Halten Sie das kleine Quadrat in den Rahmen",
+    "printed": "Es ist auf der Packung aufgedruckt, neben dem Verfallsdatum.",
+    "need_camera": "MediTime braucht die Kamera, um den Code auf der Packung zu lesen.",
+    "allow": "Kamera erlauben",
+    "open_settings": "Einstellungen öffnen"
   },
   "prescription": {
     "import": "Rezept importieren",
@@ -1831,5 +1849,11 @@
     "title": "Aktualisierung nötig",
     "text": "Diese Version von MediTime funktioniert nicht mehr. Aktualisieren Sie sie, um Ihre Kalender wiederzufinden: Nichts ist verloren.",
     "button": "Aktualisieren"
+  },
+  "calendar_menu": {
+    "medicines": "Medikamente und Vorrat",
+    "rename_title": "Kalender umbenennen",
+    "people_one": "{{count}} Person",
+    "people_other": "{{count}} Personen"
   }
 }
