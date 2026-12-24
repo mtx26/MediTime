@@ -59,7 +59,6 @@ MediTime/
 ├── scripts/          # Shared build and i18n scripts
 ├── dumps/            # Database dumps
 ├── .github/          # GitHub Actions workflows (CI/CD)
-├── captain-definition # CapRover deployment config
 ├── launch.bat        # Local launch script (Windows)
 └── README.md         # This file
 ```
@@ -128,11 +127,7 @@ MediTime uses a **dual-process architecture** for better scalability and separat
 
 **Shared modules** (`app/core/`): DB connection, Firebase Admin, Vertex AI
 
-**Production deployment** (Render/Heroku):
-```
-web: gunicorn -w 9 --threads 2 -b 0.0.0.0:5000 --timeout 120 app.main:app
-scheduler: python scheduler.py
-```
+**Production deployment**: Docker stack, see [PORTAINER.md](./PORTAINER.md).
 
 ---
 
@@ -146,7 +141,6 @@ scheduler: python scheduler.py
 ![Google Cloud](https://img.shields.io/badge/Google%20Cloud-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=github-actions&logoColor=white)
 ![UptimeRobot](https://img.shields.io/badge/UptimeRobot-45C4B0?style=for-the-badge&logo=uptimekuma&logoColor=white)
-![CapRover](https://img.shields.io/badge/CapRover-1E90FF?style=for-the-badge&logo=caprover&logoColor=white)
 ![Resend](https://img.shields.io/badge/Resend-000000?style=for-the-badge&logo=resend&logoColor=white)
 ![GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-000000?style=for-the-badge&logo=github-copilot&logoColor=white)
 
@@ -172,7 +166,6 @@ scheduler: python scheduler.py
 * **Resend** – email delivery provider for outgoing notifications.
 * **UptimeRobot** – monitoring backend and frontend availability.
 * **schedule** – cron-style background tasks for stock management.
-* **CapRover** – self-hosted PaaS for deployment.
 * **Base de données des médicaments** – official Belgian medicines database for human use.
 
 The frontend currently supports the following languages: English, French, Spanish, German, Italian, Japanese, Chinese, Portuguese and Russian.
@@ -203,9 +196,9 @@ All environment variables (`VITE_*`) must also be added in *Settings → Environ
 > * The `.nvmrc` file pins Node **22** and the `engines` field in `package.json` requires `>=22.12.0`. Vercel detects both and uses Node 22 automatically.
 >
 
-### Backend – Portainer / CapRover
+### Backend – Portainer
 
-See [PORTAINER.md](./PORTAINER.md) for backend deployment instructions. The `captain-definition` file at the repository root describes how the application is built and deployed on CapRover.
+See [PORTAINER.md](./PORTAINER.md) for backend deployment instructions.
 
 ---
 
