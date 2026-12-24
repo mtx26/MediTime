@@ -23,6 +23,10 @@ export default function Medicines() {
   const calendar = useQuery(queries.calendar(calendarId));
   const medicines = useQuery(queries.medicines(calendarId));
   const canEdit = !!calendar.data && calendar.data.role !== "viewer";
+  const byPillbox = calendar.data?.stockDecrement === "pillbox";
+  const history = useQuery({ ...queries.pillboxHistory(calendarId), enabled: byPillbox });
+  // A pillbox was filled: what is missing are boxes left empty.
+  const filled = byPillbox && !!history.data?.length;
   const deleted = useQuery({ ...queries.medicines(calendarId, { trash: true }), enabled: canEdit });
   const coverage = hooks.useCoverage(calendar.data);
   const { refill, busy } = useRefill(calendarId);
@@ -60,7 +64,7 @@ export default function Medicines() {
       ) : (
         <>
           <Group>
-            {list.map((medicine) => <Line key={medicine.id} medicine={medicine} until={coverage?.(medicine) ?? null} busy={busy} onRefill={canEdit ? () => refill(medicine) : undefined} onOpen={canEdit ? () => edit({ medicineId: medicine.id }) : undefined} />)}
+            {list.map((medicine) => <Line key={medicine.id} medicine={medicine} until={coverage?.(medicine) ?? null} busy={busy} onRefill={canEdit ? () => refill(medicine) : undefined} onComplete={canEdit && filled && medicine.stock < 0 ? () => router.push(`/calendar/${calendarId}/pillbox?medicine=${medicine.id}`) : undefined} onOpen={canEdit ? () => edit({ medicineId: medicine.id }) : undefined} />)}
           </Group>
           {canEdit && <Button kind="soft" icon={Camera} onPress={() => router.push(`/calendar/${calendarId}/prescription` as Href)}>{t("prescription.import")}</Button>}
           {trash}
@@ -70,7 +74,7 @@ export default function Medicines() {
   );
 }
 
-function Line({ medicine, until, busy, onRefill, onOpen }: { medicine: Medicine; until: string | null; busy: boolean; onRefill?: () => void; onOpen?: () => void }) {
+function Line({ medicine, until, busy, onRefill, onComplete, onOpen }: { medicine: Medicine; until: string | null; busy: boolean; onRefill?: () => void; onComplete?: () => void; onOpen?: () => void }) {
   const { t } = useTranslation();
   const format = useFormat();
   const colors = useColors();
@@ -92,7 +96,9 @@ function Line({ medicine, until, busy, onRefill, onOpen }: { medicine: Medicine;
           {!tracked ? t("medicine_list.untracked") : until && until >= today() ? t("medicine_list.stock_until", { stock, date: format.day(until) }) : stock}
         </Text>
       </Pressable>
-      {low && onRefill && <Button kind="soft" small disabled={busy} label={`${t("medicine_list.refill")} : ${medicine.name}`} onPress={onRefill}>{t("medicine_list.refill")}</Button>}
+      {low && onRefill && (onComplete
+        ? <Button kind="soft" small label={`${t("pillbox.complete")} : ${medicine.name}`} onPress={onComplete}>{t("pillbox.complete")}</Button>
+        : <Button kind="soft" small disabled={busy} label={`${t("medicine_list.refill")} : ${medicine.name}`} onPress={onRefill}>{t("medicine_list.refill")}</Button>)}
     </View>
   );
 }

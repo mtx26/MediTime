@@ -723,7 +723,11 @@
     "again": "最初から見直す",
     "short_from": "{{date}}から不足",
     "left_other": "残り{{tablets}}",
-    "validated": "ピルケースを確定し、在庫を更新しました"
+    "validated": "ピルケースを確定し、在庫を更新しました",
+    "complete": "ピルケースに補充する",
+    "missing_ones": "不足分（{{tablets}}）",
+    "completed": "ピルケースの補充完了",
+    "completed_text": "開けたばかりの箱を在庫に追加してください。"
   },
   "pillbox_completion_description": "今週のすべての医薬品の在庫は、お客様のスケジュールに従って減らされます。この操作は元に戻せません。",
   "pillbox_error_message": "ピルボックスの検証中にエラーが発生しました。もう一度お試しください。",
@@ -1496,7 +1500,9 @@
     "filled_by": "{{date}}に{{name}}さんが完了",
     "over": "終了",
     "undone": "取り消して在庫を戻しました",
-    "hint": "取り消すと、使った分がそのまま在庫に戻ります。"
+    "hint": "取り消すと、使った分がそのまま在庫に戻ります。",
+    "fill": "入れる",
+    "done": "準備済み"
   },
   "missed": {
     "title": "飲み忘れ",

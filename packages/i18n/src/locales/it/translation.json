@@ -725,7 +725,11 @@
     "left_one": "Ne resterà {{tablets}}",
     "left_many": "Ne resteranno {{tablets}}",
     "left_other": "Ne resteranno {{tablets}}",
-    "validated": "Portapillole confermato, scorte aggiornate"
+    "validated": "Portapillole confermato, scorte aggiornate",
+    "complete": "Completa il portapillole",
+    "missing_ones": "ciò che mancava ({{tablets}})",
+    "completed": "Portapillole completato",
+    "completed_text": "Aggiunga alle scorte la confezione appena aperta."
   },
   "pillbox_completion_description": "La scorta di tutti i farmaci per questa settimana verrà ridotta in base al tuo programma. Questa azione è irreversibile.",
   "pillbox_error_message": "Si è verificato un errore durante la convalida del fortino. Riprova.",
@@ -1514,7 +1518,9 @@
     "filled_by": "Riempito il {{date}} da {{name}}",
     "over": "Concluso",
     "undone": "Riempimento annullato, scorte ripristinate",
-    "hint": "Annullare un riempimento rimette nella scorta esattamente ciò che aveva preso."
+    "hint": "Annullare un riempimento rimette nella scorta esattamente ciò che aveva preso.",
+    "fill": "Riempi",
+    "done": "Già riempiti"
   },
   "missed": {
     "title": "Assunzione dimenticata",

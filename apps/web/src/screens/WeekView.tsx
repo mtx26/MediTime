@@ -1,4 +1,4 @@
-import { addDays, type Day, monthWeeks, today, weekDays } from "@meditime/client";
+import { addDays, type Day, monthWeeks, today, weekDays, dayIn } from "@meditime/client";
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -6,7 +6,6 @@ import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useFormat } from "@/lib/format";
-import { dayIn } from "@/lib/next-path";
 import { cn } from "@/lib/utils";
 import { MonthNav } from "@/shell/DayPicker";
 import { type Moment, moments } from "@/shell/moments";

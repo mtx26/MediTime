@@ -10,17 +10,21 @@ type Props = {
   onPress: () => void;
   kind?: "primary" | "soft" | "glass" | "danger" | "text";
   icon?: LucideIcon;
+  /** After the text: the arrow of a button that goes forward. */
+  iconAfter?: LucideIcon;
   /** Anything drawn before the text that is not one of the icons: a brand's mark. */
   mark?: ReactNode;
   small?: boolean;
   busy?: boolean;
   disabled?: boolean;
+  /** For a button that stays pressed. */
+  selected?: boolean;
   /** When the text alone does not say what it acts on. */
   label?: string;
   style?: ViewStyle;
 };
 
-export function Button({ children, onPress, kind = "primary", icon: Icon, mark, small, busy, disabled, label, style }: Props) {
+export function Button({ children, onPress, kind = "primary", icon: Icon, iconAfter: After, mark, small, busy, disabled, selected, label, style }: Props) {
   const colors = useColors();
   const tone = {
     primary: { background: colors.primary, text: colors.onPrimary },
@@ -37,6 +41,7 @@ export function Button({ children, onPress, kind = "primary", icon: Icon, mark, 
           {mark}
           {Icon && <Icon size={isIos ? 20 : 18} color={tone.text} strokeWidth={2.1} />}
           <Text size={small ? shape.buttonText - (isIos ? 2 : 0) : shape.buttonText} weight="semibold" color={tone.text} center style={styles.text}>{children}</Text>
+          {After && <After size={isIos ? 20 : 18} color={tone.text} strokeWidth={2.1} />}
         </>
       )}
     </View>
@@ -46,7 +51,7 @@ export function Button({ children, onPress, kind = "primary", icon: Icon, mark, 
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label ?? children}
-      accessibilityState={{ disabled: off, busy }}
+      accessibilityState={{ disabled: off, busy, selected }}
       disabled={off}
       onPress={onPress}
       android_ripple={{ color: "rgba(0,0,0,0.12)" }}

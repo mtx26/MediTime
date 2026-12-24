@@ -1,4 +1,4 @@
-import { type Day, today } from "@meditime/client";
+import { type Day, pillboxSteps, today } from "@meditime/client";
 import { ArrowLeft, ArrowRight, Pill, X } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -6,7 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { type Moment, moments } from "@/shell/moments";
+import type { Moment } from "@/shell/moments";
 import { PillIcons } from "@/shell/PillIcons";
 import { Notice } from "@/shell/states";
 import type { Intake } from "./WeekView";
@@ -14,20 +14,14 @@ import type { Intake } from "./WeekView";
 const banner: Record<Moment, string> = { morning: "bg-red-600", noon: "bg-green-700", evening: "bg-blue-600" };
 
 /** Fills the real pillbox: one medicine at a time, the seven boxes in front of the person. Takes the whole screen. */
-export function PillboxSteps({ intakes, days, name: calendarName, back, summary }: {
-  intakes: Intake[]; days: Day[]; name: string; back: string; /** Shown under the title once every medicine was seen. */ summary?: (again: ReactNode) => ReactNode;
+export function PillboxSteps({ intakes, days, name: calendarName, note, back, summary }: {
+  intakes: Intake[]; days: Day[]; name: string; /** After the name of each medicine. */ note?: string; back: string; /** Shown under the title once every medicine was seen. */ summary?: (again: ReactNode) => ReactNode;
 }) {
   const { t } = useTranslation();
   const format = useFormat();
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
-  const steps = moments.flatMap(({ id }) => {
-    const own = intakes.filter((i) => i.timeOfDay === id);
-    return [...new Set(own.map((i) => i.medicineId))].map((medicineId) => {
-      const mine = own.filter((i) => i.medicineId === medicineId);
-      return { moment: id, name: mine[0].name, doseMg: mine[0].doseMg, count: (day: Day) => mine.find((i) => i.date === day)?.tabletCount ?? 0 };
-    });
-  });
+  const steps = pillboxSteps(intakes);
   const last = steps.length;
   const move = useCallback((by: number) => setStep((now) => Math.min(last, Math.max(0, now + by))), [last]);
   useEffect(() => {
@@ -64,7 +58,7 @@ export function PillboxSteps({ intakes, days, name: calendarName, back, summary 
         <p className={cn("py-2.5 text-xl font-bold", banner[moment])}>{t(moment)}</p>
         <div className="flex items-center bg-neutral-950 px-2 py-2.5 sm:px-8">
           <Link to={back} aria-label={t("pillbox.leave")} className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-white/15"><X className="size-6" /></Link>
-          <h1 aria-live="polite" className="min-w-0 flex-1 pr-11 text-2xl font-bold break-words">{name}{doseMg !== null && ` (${format.dose(doseMg)})`}</h1>
+          <h1 aria-live="polite" className="min-w-0 flex-1 pr-11 text-2xl font-bold break-words">{name}{doseMg !== null && ` (${format.dose(doseMg)})`}{note && `, ${note}`}</h1>
         </div>
       </header>
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-6 sm:px-8">

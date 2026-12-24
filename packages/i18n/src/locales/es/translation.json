@@ -726,7 +726,11 @@
     "left_one": "Quedará {{tablets}}",
     "left_many": "Quedarán {{tablets}}",
     "left_other": "Quedarán {{tablets}}",
-    "validated": "Pastillero validado, existencias actualizadas"
+    "validated": "Pastillero validado, existencias actualizadas",
+    "complete": "Completar el pastillero",
+    "missing_ones": "lo que faltaba ({{tablets}})",
+    "completed": "Pastillero completado",
+    "completed_text": "Añada al stock la caja que acaba de abrir."
   },
   "pillbox_completion_description": "El stock de medicamentos para esta semana se reducirá según su horario. Esta medida es irreversible.",
   "pillbox_error_message": "Se ha producido un error al validar el pastillero. Inténtelo de nuevo.",
@@ -1514,7 +1518,9 @@
     "filled_by": "Llenado el {{date}} por {{name}}",
     "over": "Terminado",
     "undone": "Llenado anulado, existencias restablecidas",
-    "hint": "Anular un llenado devuelve exactamente lo que había tomado."
+    "hint": "Anular un llenado devuelve exactamente lo que había tomado.",
+    "fill": "Llenar",
+    "done": "Ya llenados"
   },
   "missed": {
     "title": "Toma olvidada",
