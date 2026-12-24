@@ -77,6 +77,15 @@ test("a user can neither point their picture elsewhere nor make the server delet
   expect((await app.request(new URL(theirs).pathname)).status).toBe(404);
 });
 
+test("a picture address given at sign-up is ignored", async () => {
+  const { post, lastLinkFor } = await import("./helpers.js");
+  const account = { name: "Tracker", email: "tracker@photo.test", password: "correct horse battery", image: "https://tracker.example/pixel.png" };
+  expect((await post("/api/auth/sign-up/email", account)).status).toBe(200);
+  await app.request(lastLinkFor(account.email));
+  const res = await post("/api/auth/sign-in/email", { email: account.email, password: account.password });
+  expect((await res.json()).user.image).toBeNull();
+});
+
 test("simultaneous uploads leave exactly one picture, the one the account points to", async () => {
   const results = await Promise.all([png, jpeg, png, jpeg].map(async (bytes) => (await send(bytes)).json()));
   const session = await (await app.request("/api/auth/get-session", { headers: user.headers })).json();
