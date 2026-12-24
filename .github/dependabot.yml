@@ -13,16 +13,6 @@ updates:
       prefix: "⬆️ npm"
     open-pull-requests-limit: 5
 
-  # 🐍 Pour les dépendances Python du backend Flask
-  - package-ecosystem: "pip"
-    directory: "/apps/backend"
-    schedule:
-      interval: "weekly"
-      day: "sunday"
-      time: "08:00"
-    commit-message:
-      prefix: "⬆️ pip"
-    open-pull-requests-limit: 5
 
   # Actions are pinned by commit: without this they are never updated.
   - package-ecosystem: "github-actions"
