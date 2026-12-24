@@ -15,6 +15,7 @@ let source: pg.Pool;
 const A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"; // owner, password + Google + Microsoft
 const B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"; // receiver of a share
 const D = "dddddddd-dddd-4ddd-8ddd-dddddddddddd"; // deleted account
+const F = "ffffffff-ffff-4fff-8fff-ffffffffffff"; // former member: share removed
 const cal = (n: number) => `c000000${n}-0000-4000-8000-000000000000`;
 const box = (n: number) => `b000000${n}-0000-4000-8000-000000000000`;
 const OLD = "2025-06-01";
@@ -50,8 +51,9 @@ beforeAll(async () => {
     `insert into auth.users (id, email, encrypted_password, email_confirmed_at, raw_user_meta_data, deleted_at) values
        ($1, 'Owner@Example.org', $4, now(), '{"full_name": "Meta Name", "avatar_url": "https://img/meta"}', null),
        ($2, 'receiver@example.org', null, now(), '{"name": "Receiver"}', null),
-       ($3, 'deleted@example.org', $4, now(), '{}', now())`,
-    [A, B, D, hash],
+       ($3, 'deleted@example.org', $4, now(), '{}', now()),
+       ($5, 'former@example.org', null, now(), '{}', null)`,
+    [A, B, D, hash, F],
   );
   await source.query(
     `insert into auth.identities (user_id, provider, provider_id, identity_data) values
@@ -62,17 +64,22 @@ beforeAll(async () => {
   await source.query(`
     insert into users (id, email, display_name, sms_enabled, phone, notification_time) values
       ('${A}', 'owner@example.org', 'Profile Name', true, '+32470000000', '07:30'),
-      ('${B}', 'receiver@example.org', null, false, null, '08:00'), ('${D}', 'deleted@example.org', null, false, null, '08:00');
+      ('${B}', 'receiver@example.org', null, false, null, '08:00'), ('${D}', 'deleted@example.org', null, false, null, '08:00'),
+      ('${F}', 'former@example.org', null, false, null, '08:00');
     insert into calendars (id, owner_uid, name, deleted_at) values
       ('${cal(1)}', '${A}', 'Kept', null), ('${cal(2)}', '${A}', 'In old trash', now()), ('${cal(3)}', '${D}', 'Of deleted account', null);
     update calendar_settings set stock_decrement_method = 'daily_midnight', notifications_enabled = false where calendar_id = '${cal(1)}';
     insert into shared_calendars (calendar_id, receiver_uid, access, accepted_at, created_at) values
       ('${cal(1)}', '${B}', 'read', now(), '${OLD}');
+    insert into shared_calendars (calendar_id, receiver_uid, access, accepted_at, created_at, deleted_at) values
+      ('${cal(1)}', '${F}', 'edit', now(), '${NEW}', now());
     insert into invitations (calendar_id, invited_email, role, created_at) values
       ('${cal(1)}', 'old-pending@example.org', 'write', '${OLD}'), ('${cal(1)}', 'New-Pending@example.org', 'admin', '${NEW}');
     insert into shared_tokens (calendar_id, owner_uid, created_at) values ('${cal(1)}', '${A}', '${OLD}'), ('${cal(1)}', '${A}', '${NEW}');
     insert into ics_tokens (calendar_id, owner_uid, token, created_at) values
-      ('${cal(1)}', '${A}', 'old-ics-token', '${OLD}'), ('${cal(1)}', '${A}', 'new-ics-token', '${NEW}');
+      ('${cal(1)}', '${A}', 'old-ics-token', '${OLD}'), ('${cal(1)}', '${A}', 'new-ics-token', '${NEW}'),
+      ('${cal(1)}', '${A}', 'undated-ics-token', null), ('${cal(1)}', '${B}', 'member-ics-token', '${NEW}'),
+      ('${cal(1)}', '${F}', 'former-member-ics-token', '${NEW}');
     insert into medicine_boxes (id, calendar_id, name, stock_quantity, box_capacity, dose, deleted_at) values
       ('${box(1)}', '${cal(1)}', 'Half tablets', 12.5, 30, 500, null), ('${box(2)}', '${cal(1)}', 'Empty', 0, 0, null, null),
       ('${box(3)}', '${cal(1)}', 'Deleted', 9, 30, null, now()), ('${box(4)}', '${cal(2)}', 'In trashed calendar', 9, 30, null, null);
@@ -98,7 +105,7 @@ const rows = async (text: string) => (await pool.query(text)).rows;
 test("a Supabase project is transformed into the new model", async () => {
   const written = await migrateSupabase(source, pool, new Date("2026-01-01"));
   expect(written).toEqual({
-    user: 2, account: 4, user_settings: 2, calendars: 1, calendar_members: 3, calendar_links: 3, medicines: 2,
+    user: 3, account: 4, user_settings: 3, calendars: 1, calendar_members: 3, calendar_links: 5, medicines: 2,
     medicine_schedules: 1, pillbox_fills: 1, stock_movements: 1, notifications: 1, push_devices: 1, medicine_catalog: 1,
   });
 
@@ -121,10 +128,14 @@ test("a Supabase project is transformed into the new model", async () => {
   ]);
 
   // Leaked tokens: the old share link is gone, the old ICS token is replaced, recent ones are kept.
-  const links = await rows(`select kind, token from calendar_links order by kind, created_at`);
-  expect(links.map((l) => l.kind)).toEqual(["share", "ics", "ics"]);
-  expect(links[1].token).toMatch(/^[0-9a-f]{64}$/);
-  expect(links[2].token).toBe("new-ics-token");
+  const links = await rows(`select kind, token from calendar_links`);
+  expect(links.filter((l) => l.kind === "share")).toHaveLength(1);
+  const ics = links.filter((l) => l.kind === "ics").map((l) => l.token);
+  // Kept as they are: recent tokens of people who still have access.
+  expect(ics).toEqual(expect.arrayContaining(["new-ics-token", "member-ics-token"]));
+  // Regenerated: the old one and the one without a creation date. Dropped: the former member's.
+  expect(ics.filter((t) => /^[0-9a-f]{64}$/.test(t))).toHaveLength(2);
+  expect(ics).toHaveLength(4);
   expect((await rows(`select token from push_devices`)).map((r) => r.token)).toEqual(["new-push"]);
 
   // Medicines, their valid schedule, and the stock as a first movement.

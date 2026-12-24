@@ -5,9 +5,15 @@ type Queryable = { query: (text: string, values?: unknown[]) => Promise<{ rows: 
 
 // `$1` is the date before which secret tokens are considered leaked (or null):
 // regenerable tokens are replaced, the others are not copied.
-const exposed = (column: string) => `($1::timestamptz is not null and ${column} < $1)`;
+// A token without a creation date cannot be proven recent: it counts as leaked.
+const exposed = (column: string) => `($1::timestamptz is not null and (${column} is null or ${column} < $1))`;
 const fresh = `replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')`;
 const live = `c.deleted_at is null and exists (select 1 from auth.users o where o.id = c.owner_uid and o.deleted_at is null)`;
+// A link outlives its creator's access in the old application; it must not be copied then.
+const stillHasAccess = (uid: string) => `(${uid} = c.owner_uid or exists (
+  select 1 from public.shared_calendars s join auth.users r on r.id = s.receiver_uid
+  where s.calendar_id = c.id and s.receiver_uid = ${uid} and s.deleted_at is null and s.accepted_at is not null
+    and r.deleted_at is null))`;
 const account = (alias: string) =>
   `${alias}.deleted_at is null and ${alias}.email is not null and not coalesce(${alias}.is_anonymous, false)`;
 
@@ -64,10 +70,12 @@ const steps: [table: string, query: string][] = [
            null::timestamptz as last_accessed_at, null as last_user_agent, coalesce(t.created_at, now()) as created_at
     from public.shared_tokens t join public.calendars c on c.id = t.calendar_id
     where ${live} and t.deleted_at is null and (t.expires_at is null or t.expires_at > now()) and not ${exposed("t.created_at")}
+      and ${stillHasAccess("t.owner_uid")}
     union all
     select t.id, c.id, 'ics', case when ${exposed("t.created_at")} then ${fresh} else t.token end, t.owner_uid, null,
            t.last_accessed_at, t.last_user_agent, coalesce(t.created_at, now())
-    from public.ics_tokens t join public.calendars c on c.id = t.calendar_id where ${live} and t.deleted_at is null`],
+    from public.ics_tokens t join public.calendars c on c.id = t.calendar_id
+    where ${live} and t.deleted_at is null and ${stillHasAccess("t.owner_uid")}`],
   ["medicines", `
     select b.id, c.id as calendar_id, b.name, b.dose as dose_mg, greatest(b.box_capacity, 0) as box_capacity,
            greatest(b.stock_alert_threshold, 0) as stock_alert_threshold, b.code_fmd as fmd_code,
