@@ -1,313 +1,202 @@
-import { pgTable, foreignKey, uuid, boolean, timestamp, unique, check, text, index, date, integer, doublePrecision, jsonb, uniqueIndex, time } from "drizzle-orm/pg-core"
-import { sql } from "drizzle-orm"
-import { user } from "./auth-schema.js"
+import { sql } from "drizzle-orm";
+import {
+  bigint, boolean, check, date, index, integer, jsonb, numeric, pgEnum, pgTable, text, time,
+  timestamp, uniqueIndex, uuid,
+} from "drizzle-orm/pg-core";
+import { user } from "./auth-schema.js";
 
+const id = () => uuid().defaultRandom().primaryKey();
+const at = (name: string) => timestamp(name, { withTimezone: true });
+const createdAt = () => at("created_at").defaultNow().notNull();
+const updatedAt = () => at("updated_at").defaultNow().notNull().$onUpdate(() => new Date());
+const userRef = (name: string) => uuid(name).references(() => user.id, { onDelete: "cascade" });
+// 64 hexadecimal characters from two random UUIDs: no extension needed.
+const secretToken = sql`replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')`;
 
-
-export const sharedCalendarSettings = pgTable("shared_calendar_settings", {
-	sharedCalendarId: uuid("shared_calendar_id").primaryKey().notNull(),
-	notificationsEnabled: boolean("notifications_enabled").default(true).notNull(),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-}, (table) => [
-	foreignKey({
-			columns: [table.sharedCalendarId],
-			foreignColumns: [sharedCalendars.id],
-			name: "shared_calendar_settings_shared_calendar_id_fkey"
-		}).onDelete("cascade"),
+export const memberRole = pgEnum("member_role", ["owner", "admin", "editor", "viewer"]);
+export const stockDecrement = pgEnum("stock_decrement", ["pillbox", "daily"]);
+export const timeOfDay = pgEnum("time_of_day", ["morning", "noon", "evening"]);
+export const linkKind = pgEnum("link_kind", ["share", "ics"]);
+export const movementReason = pgEnum("movement_reason", [
+  "initial", "refill", "correction", "daily_intake", "pillbox_fill", "pillbox_restore", "missed_intake",
+]);
+export const pushProvider = pgEnum("push_provider", ["expo", "fcm"]);
+export const devicePlatform = pgEnum("device_platform", ["ios", "android", "web"]);
+export const notificationType = pgEnum("notification_type", [
+  "low_stock", "invitation_received", "invitation_accepted", "invitation_declined",
+  "member_left", "member_removed",
 ]);
 
-export const pillboxUses = pgTable("pillbox_uses", {
-	id: uuid().defaultRandom().primaryKey().notNull(),
-	calendarId: uuid("calendar_id").notNull(),
-	preparedAt: timestamp("prepared_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-	preparedBy: uuid("prepared_by"),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-	restoredAt: timestamp("restored_at", { withTimezone: true, mode: 'string' }),
-}, (table) => [
-	foreignKey({
-			columns: [table.calendarId],
-			foreignColumns: [calendars.id],
-			name: "pillbox_uses_calendar_id_fkey"
-		}).onDelete("cascade"),
-	foreignKey({
-			columns: [table.preparedBy],
-			foreignColumns: [users.id],
-			name: "pillbox_uses_prepared_by_fkey"
-		}).onDelete("set null"),
+/** Preferences of an account. Identity (name, e-mail, picture) lives in the auth `user` table only. */
+export const userSettings = pgTable("user_settings", {
+  userId: userRef("user_id").primaryKey(),
+  emailEnabled: boolean("email_enabled").default(true).notNull(),
+  pushEnabled: boolean("push_enabled").default(true).notNull(),
+  smsEnabled: boolean("sms_enabled").default(false).notNull(),
+  phone: text(),
+  notificationTime: time("notification_time").default("08:00:00").notNull(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const calendars = pgTable("calendars", {
+  id: id(),
+  name: text().notNull(),
+  stockDecrement: stockDecrement("stock_decrement").default("pillbox").notNull(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+  // Set while the calendar is in the trash; a scheduled job erases it afterwards.
+  deletedAt: at("deleted_at"),
+});
+
+/**
+ * Who can use a calendar. The owner is a member too, so every access check is one
+ * lookup here. A row without `userId` is an invitation sent to an e-mail address that
+ * has no account yet; `acceptedAt` is empty until the person accepts.
+ */
+export const calendarMembers = pgTable("calendar_members", {
+  id: id(),
+  calendarId: uuid("calendar_id").notNull().references(() => calendars.id, { onDelete: "cascade" }),
+  userId: userRef("user_id"),
+  invitedEmail: text("invited_email"),
+  role: memberRole().notNull(),
+  notificationsEnabled: boolean("notifications_enabled").default(true).notNull(),
+  invitedBy: uuid("invited_by").references(() => user.id, { onDelete: "set null" }),
+  // Secret of the invitation link; cleared once accepted.
+  invitationToken: text("invitation_token").unique(),
+  acceptedAt: at("accepted_at"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [
+  uniqueIndex("calendar_members_user_key").on(t.calendarId, t.userId),
+  uniqueIndex("calendar_members_email_key").on(t.calendarId, sql`lower(${t.invitedEmail})`),
+  uniqueIndex("calendar_members_one_owner").on(t.calendarId).where(sql`${t.role} = 'owner'`),
+  index("calendar_members_user_idx").on(t.userId),
+  check("calendar_members_target", sql`${t.userId} is not null or ${t.invitedEmail} is not null`),
 ]);
 
-export const pushTokens = pgTable("push_tokens", {
-	uid: uuid().notNull(),
-	token: text().primaryKey().notNull(),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	deviceName: text("device_name"),
-	provider: text().default('fcm').notNull(),
-	platform: text(),
-	projectId: text("project_id"),
-}, (table) => [
-	foreignKey({
-			columns: [table.uid],
-			foreignColumns: [users.id],
-			name: "fcm_tokens_uid_fkey"
-		}).onDelete("cascade"),
-	unique("fcm_tokens_uid_token_unique").on(table.uid, table.token),
-	check("fcm_tokens_platform_check", sql`platform = ANY (ARRAY['ios'::text, 'android'::text, 'web'::text])`),
-	check("fcm_tokens_provider_check", sql`provider = ANY (ARRAY['expo'::text, 'fcm'::text])`),
+/** Access without an account: a read-only share page or an ICS feed. Revoking deletes the row. */
+export const calendarLinks = pgTable("calendar_links", {
+  id: id(),
+  calendarId: uuid("calendar_id").notNull().references(() => calendars.id, { onDelete: "cascade" }),
+  kind: linkKind().notNull(),
+  token: text().default(secretToken).notNull().unique(),
+  createdBy: uuid("created_by").references(() => user.id, { onDelete: "set null" }),
+  expiresAt: at("expires_at"),
+  lastAccessedAt: at("last_accessed_at"),
+  lastUserAgent: text("last_user_agent"),
+  createdAt: createdAt(),
+}, (t) => [index("calendar_links_calendar_idx").on(t.calendarId)]);
+
+export const medicines = pgTable("medicines", {
+  id: id(),
+  calendarId: uuid("calendar_id").notNull().references(() => calendars.id, { onDelete: "cascade" }),
+  name: text().notNull(),
+  // Strength of one tablet, in milligrams.
+  doseMg: integer("dose_mg"),
+  // Tablets in a full box; 0 when stock is not tracked for this medicine.
+  boxCapacity: integer("box_capacity").default(0).notNull(),
+  stockAlertThreshold: integer("stock_alert_threshold").default(0).notNull(),
+  fmdCode: text("fmd_code"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+  deletedAt: at("deleted_at"),
+}, (t) => [
+  index("medicines_calendar_idx").on(t.calendarId),
+  check("medicines_capacity", sql`${t.boxCapacity} >= 0 and ${t.stockAlertThreshold} >= 0`),
 ]);
 
-export const sharedTokens = pgTable("shared_tokens", {
-	id: uuid().defaultRandom().primaryKey().notNull(),
-	calendarId: uuid("calendar_id").notNull(),
-	expiresAt: timestamp("expires_at", { withTimezone: true, mode: 'string' }),
-	ownerUid: uuid("owner_uid").notNull(),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	deletedAt: timestamp("deleted_at", { withTimezone: true, mode: 'string' }),
-}, (table) => [
-	foreignKey({
-			columns: [table.calendarId],
-			foreignColumns: [calendars.id],
-			name: "shared_tokens_calendar_id_fkey"
-		}).onDelete("cascade"),
-	foreignKey({
-			columns: [table.ownerUid],
-			foreignColumns: [users.id],
-			name: "shared_tokens_owner_uid_fkey"
-		}).onDelete("cascade"),
+/** When a medicine is taken: every `intervalDays` days from `startDate`, at one time of day. */
+export const medicineSchedules = pgTable("medicine_schedules", {
+  id: id(),
+  medicineId: uuid("medicine_id").notNull().references(() => medicines.id, { onDelete: "cascade" }),
+  timeOfDay: timeOfDay("time_of_day").notNull(),
+  intervalDays: integer("interval_days").default(1).notNull(),
+  tabletCount: numeric("tablet_count", { precision: 6, scale: 2, mode: "number" }).notNull(),
+  startDate: date("start_date"),
+  endDate: date("end_date"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [
+  index("medicine_schedules_medicine_idx").on(t.medicineId),
+  check("medicine_schedules_values", sql`${t.intervalDays} > 0 and ${t.tabletCount} > 0`),
+  check("medicine_schedules_dates", sql`${t.endDate} is null or ${t.startDate} is null or ${t.endDate} >= ${t.startDate}`),
 ]);
 
-export const medicamentsAfmps = pgTable("medicaments_afmps", {
-	name: text(),
-	dose: text(),
-	formePharmaceutique: text("forme_pharmaceutique"),
-	voieAdministration: text("voie_administration"),
-	conditionnement: text(),
-	substanceActive: text("substance_active"),
-	codeAtc: text("code_atc"),
-	codeCnk: text("code_cnk"),
-	codeFmd: text("code_fmd"),
-	urlNoticeFr: text("url_notice_fr"),
-	urlNoticeNl: text("url_notice_nl"),
-	urlNoticeDe: text("url_notice_de"),
-	urlRcp: text("url_rcp"),
-	urlSummaryRmpFr: text("url_summary_rmp_fr"),
-	urlSummaryRmpNl: text("url_summary_rmp_nl"),
-	urlSummaryRmpDe: text("url_summary_rmp_de"),
-	dateDernierePublicationRcpNotice: date("date_derniere_publication_rcp_notice"),
-	dateDerniereApprobationRcpNotice: date("date_derniere_approbation_rcp_notice"),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-}, (table) => [
-	index("idx_medicaments_afmps_name_pattern").using("btree", table.name.asc().nullsLast().op("text_pattern_ops")),
-	unique("medicaments_afmps_code_fmd_key").on(table.codeFmd),
-]);
+/** A weekly pillbox prepared for a calendar; restoring it gives the tablets back. */
+export const pillboxFills = pgTable("pillbox_fills", {
+  id: id(),
+  calendarId: uuid("calendar_id").notNull().references(() => calendars.id, { onDelete: "cascade" }),
+  weekStart: date("week_start").notNull(),
+  preparedBy: uuid("prepared_by").references(() => user.id, { onDelete: "set null" }),
+  preparedAt: at("prepared_at").defaultNow().notNull(),
+  restoredAt: at("restored_at"),
+}, (t) => [index("pillbox_fills_calendar_idx").on(t.calendarId, t.weekStart)]);
 
-export const medicineBoxConditions = pgTable("medicine_box_conditions", {
-	id: uuid().defaultRandom().primaryKey().notNull(),
-	boxId: uuid("box_id").notNull(),
-	timeOfDay: text("time_of_day").default('morning').notNull(),
-	intervalDays: integer("interval_days").default(1).notNull(),
-	startDate: date("start_date"),
-	tabletCount: doublePrecision("tablet_count").notNull(),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	deletedAt: timestamp("deleted_at", { withTimezone: true, mode: 'string' }),
-	maxDate: timestamp("max_date", { withTimezone: true, mode: 'string' }),
-}, (table) => [
-	foreignKey({
-			columns: [table.boxId],
-			foreignColumns: [medicineBoxes.id],
-			name: "medicine_box_conditions_box_id_fkey"
-		}).onDelete("cascade"),
-	check("medicine_box_conditions_time_of_day_check", sql`time_of_day = ANY (ARRAY['morning'::text, 'noon'::text, 'evening'::text])`),
+/** Every change of stock. The stock of a medicine is the sum of its movements. */
+export const stockMovements = pgTable("stock_movements", {
+  id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  medicineId: uuid("medicine_id").notNull().references(() => medicines.id, { onDelete: "cascade" }),
+  delta: numeric({ precision: 10, scale: 2, mode: "number" }).notNull(),
+  reason: movementReason().notNull(),
+  pillboxFillId: uuid("pillbox_fill_id").references(() => pillboxFills.id, { onDelete: "set null" }),
+  // Empty for movements made by a scheduled job.
+  createdBy: uuid("created_by").references(() => user.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+}, (t) => [
+  index("stock_movements_medicine_idx").on(t.medicineId, t.createdAt),
+  check("stock_movements_delta", sql`${t.delta} <> 0`),
 ]);
 
 export const notifications = pgTable("notifications", {
-	id: uuid().defaultRandom().primaryKey().notNull(),
-	userId: uuid("user_id").notNull(),
-	type: text(),
-	content: jsonb(),
-	read: boolean().default(false).notNull(),
-	timestamp: timestamp({ withTimezone: true, mode: 'string' }).defaultNow(),
-	senderUid: uuid("sender_uid"),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	sharedCalendarId: uuid("shared_calendar_id"),
-	calendarId: uuid("calendar_id"),
-	medicationId: uuid("medication_id"),
-}, (table) => [
-	foreignKey({
-			columns: [table.calendarId],
-			foreignColumns: [calendars.id],
-			name: "notifications_calendar_id_fkey"
-		}).onDelete("cascade"),
-	foreignKey({
-			columns: [table.medicationId],
-			foreignColumns: [medicineBoxes.id],
-			name: "notifications_medication_id_fkey"
-		}).onDelete("cascade"),
-	foreignKey({
-			columns: [table.senderUid],
-			foreignColumns: [users.id],
-			name: "notifications_sender_uid_fkey"
-		}).onDelete("cascade"),
-	foreignKey({
-			columns: [table.sharedCalendarId],
-			foreignColumns: [sharedCalendars.id],
-			name: "notifications_shared_calendar_id_fkey"
-		}).onDelete("cascade"),
-	foreignKey({
-			columns: [table.userId],
-			foreignColumns: [users.id],
-			name: "notifications_user_id_fkey"
-		}).onDelete("cascade"),
-]);
+  id: id(),
+  userId: userRef("user_id").notNull(),
+  type: notificationType().notNull(),
+  calendarId: uuid("calendar_id").references(() => calendars.id, { onDelete: "cascade" }),
+  medicineId: uuid("medicine_id").references(() => medicines.id, { onDelete: "cascade" }),
+  actorId: uuid("actor_id").references(() => user.id, { onDelete: "set null" }),
+  // Values shown in the message that must survive the deletion of what they describe.
+  data: jsonb().default({}).notNull(),
+  readAt: at("read_at"),
+  createdAt: createdAt(),
+}, (t) => [index("notifications_user_idx").on(t.userId, t.createdAt)]);
 
-export const invitations = pgTable("invitations", {
-	id: uuid().defaultRandom().primaryKey().notNull(),
-	calendarId: uuid("calendar_id").notNull(),
-	invitedEmail: text("invited_email"),
-	role: text().default('write').notNull(),
-	token: uuid().defaultRandom().notNull(),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	acceptedAt: timestamp("accepted_at", { withTimezone: true, mode: 'string' }),
-	deletedAt: timestamp("deleted_at", { withTimezone: true, mode: 'string' }),
-}, (table) => [
-	index("invitations_calendar_id_idx").using("btree", table.calendarId.asc().nullsLast().op("uuid_ops")),
-	uniqueIndex("invitations_token_idx").using("btree", table.token.asc().nullsLast().op("uuid_ops")),
-	foreignKey({
-			columns: [table.calendarId],
-			foreignColumns: [calendars.id],
-			name: "invitations_calendar_id_fkey"
-		}).onDelete("cascade"),
-	unique("invitations_token_key").on(table.token),
-	check("invitations_role_check", sql`role = ANY (ARRAY['read'::text, 'write'::text, 'admin'::text])`),
-]);
+export const pushDevices = pgTable("push_devices", {
+  token: text().primaryKey(),
+  userId: userRef("user_id").notNull(),
+  provider: pushProvider().notNull(),
+  platform: devicePlatform(),
+  projectId: text("project_id"),
+  deviceName: text("device_name"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [index("push_devices_user_idx").on(t.userId)]);
 
-export const medicineBoxes = pgTable("medicine_boxes", {
-	id: uuid().defaultRandom().primaryKey().notNull(),
-	calendarId: uuid("calendar_id").notNull(),
-	name: text().notNull(),
-	stockQuantity: doublePrecision("stock_quantity").default(sql`'0'`).notNull(),
-	stockAlertThreshold: integer("stock_alert_threshold").default(0).notNull(),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	boxCapacity: integer("box_capacity").default(0).notNull(),
-	dose: integer(),
-	deletedAt: timestamp("deleted_at", { withTimezone: true, mode: 'string' }),
-	codeFmd: text("code_fmd"),
-}, (table) => [
-	foreignKey({
-			columns: [table.codeFmd],
-			foreignColumns: [medicamentsAfmps.codeFmd],
-			name: "fk_medicine_boxes_code_fmd"
-		}).onDelete("set null"),
-	foreignKey({
-			columns: [table.calendarId],
-			foreignColumns: [calendars.id],
-			name: "medicine_boxes_calendar_id_fkey"
-		}).onDelete("cascade"),
-]);
-
-export const sharedCalendars = pgTable("shared_calendars", {
-	id: uuid().defaultRandom().primaryKey().notNull(),
-	calendarId: uuid("calendar_id").notNull(),
-	receiverUid: uuid("receiver_uid").notNull(),
-	access: text().default('edit').notNull(),
-	acceptedAt: timestamp("accepted_at", { withTimezone: true, mode: 'string' }),
-	token: uuid().defaultRandom(),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	deletedAt: timestamp("deleted_at", { withTimezone: true, mode: 'string' }),
-}, (table) => [
-	foreignKey({
-			columns: [table.calendarId],
-			foreignColumns: [calendars.id],
-			name: "calendar_shared_users_calendar_id_fkey"
-		}).onDelete("cascade"),
-	foreignKey({
-			columns: [table.receiverUid],
-			foreignColumns: [users.id],
-			name: "calendar_shared_users_receiver_uid_fkey"
-		}).onDelete("cascade"),
-	unique("shared_calendars_token_key").on(table.token),
-]);
-
-export const users = pgTable("users", {
-	id: uuid().primaryKey().notNull().references(() => user.id, { onDelete: "cascade" }),
-	email: text().notNull(),
-	displayName: text("display_name"),
-	photoUrl: text("photo_url"),
-	role: text().default('user').notNull(),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	emailEnabled: boolean("email_enabled").default(true),
-	pushEnabled: boolean("push_enabled").default(true),
-	smsEnabled: boolean("sms_enabled").default(false).notNull(),
-	phone: text(),
-	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	notificationTime: time("notification_time").default('08:00:00').notNull(),
-}, (table) => [
-	foreignKey({
-			columns: [table.id],
-			foreignColumns: [table.id],
-			name: "users_id_fkey"
-		}).onDelete("cascade"),
-]);
-
-export const icsTokens = pgTable("ics_tokens", {
-	id: uuid().defaultRandom().primaryKey().notNull(),
-	calendarId: uuid("calendar_id").notNull(),
-	ownerUid: uuid("owner_uid").notNull(),
-	token: text().default(sql`replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')`).notNull(),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	lastAccessedAt: timestamp("last_accessed_at", { withTimezone: true, mode: 'string' }),
-	lastUserAgent: text("last_user_agent"),
-	deletedAt: timestamp("deleted_at", { withTimezone: true, mode: 'string' }),
-}, (table) => [
-	foreignKey({
-			columns: [table.calendarId],
-			foreignColumns: [calendars.id],
-			name: "ics_tokens_calendar_id_fkey"
-		}).onDelete("cascade"),
-	foreignKey({
-			columns: [table.ownerUid],
-			foreignColumns: [users.id],
-			name: "ics_tokens_owner_uid_fkey"
-		}).onDelete("cascade"),
-	unique("ics_tokens_token_key").on(table.token),
-]);
-
-export const calendarSettings = pgTable("calendar_settings", {
-	calendarId: uuid("calendar_id").primaryKey().notNull(),
-	stockDecrementMethod: text("stock_decrement_method").default('weekly_pillbox').notNull(),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	notificationsEnabled: boolean("notifications_enabled").default(true).notNull(),
-}, (table) => [
-	foreignKey({
-			columns: [table.calendarId],
-			foreignColumns: [calendars.id],
-			name: "calendar_settings_calendar_id_fkey"
-		}).onDelete("cascade"),
-	check("calendar_settings_stock_decrement_method_chk", sql`stock_decrement_method = ANY (ARRAY['weekly_pillbox'::text, 'daily_midnight'::text])`),
-]);
-
-export const calendars = pgTable("calendars", {
-	id: uuid().defaultRandom().primaryKey().notNull(),
-	ownerUid: uuid("owner_uid").notNull(),
-	name: text().notNull(),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow(),
-	deletedAt: timestamp("deleted_at", { withTimezone: true, mode: 'string' }),
-}, (table) => [
-	foreignKey({
-			columns: [table.ownerUid],
-			foreignColumns: [users.id],
-			name: "calendars_owner_uid_fkey"
-		}).onDelete("cascade"),
+/** Reference list of medicines (Belgian AFMPS/FAMHP export), searched when adding a medicine. */
+export const medicineCatalog = pgTable("medicine_catalog", {
+  id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  name: text(),
+  dose: text(),
+  pharmaceuticalForm: text("pharmaceutical_form"),
+  administrationRoute: text("administration_route"),
+  packaging: text(),
+  activeSubstance: text("active_substance"),
+  atcCode: text("atc_code"),
+  cnkCode: text("cnk_code"),
+  fmdCode: text("fmd_code"),
+  leafletUrlFr: text("leaflet_url_fr"),
+  leafletUrlNl: text("leaflet_url_nl"),
+  leafletUrlDe: text("leaflet_url_de"),
+  spcUrl: text("spc_url"),
+  rmpSummaryUrlFr: text("rmp_summary_url_fr"),
+  rmpSummaryUrlNl: text("rmp_summary_url_nl"),
+  rmpSummaryUrlDe: text("rmp_summary_url_de"),
+  leafletPublishedOn: date("leaflet_published_on"),
+  leafletApprovedOn: date("leaflet_approved_on"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [
+  index("medicine_catalog_fmd_idx").on(t.fmdCode),
+  index("medicine_catalog_cnk_idx").on(t.cnkCode),
+  index("medicine_catalog_name_idx").on(t.name),
 ]);

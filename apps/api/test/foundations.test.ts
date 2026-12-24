@@ -4,9 +4,9 @@ import pg from "pg";
 import { afterAll, expect, test } from "vitest";
 import { createApp } from "../src/app.js";
 import { createAuth } from "../src/auth.js";
-import { user as authUser } from "../src/db/auth-schema.js";
+import { user } from "../src/db/auth-schema.js";
 import { db, pool } from "../src/db/client.js";
-import { calendars, calendarSettings, users } from "../src/db/schema.js";
+import { calendarMembers, calendars, medicines, medicineSchedules, stockMovements } from "../src/db/schema.js";
 
 afterAll(() => pool.end());
 
@@ -26,29 +26,44 @@ test("status answers 503 when the database is unreachable", async () => {
   await deadPool.end();
 });
 
-test("migrations create the 14 application tables and the 4 auth tables", async () => {
-  const { rows } = await db.execute(
-    sql`select count(*)::int as n from pg_tables where schemaname = 'public'`,
-  );
-  expect(rows[0].n).toBe(18);
+test("the data model refuses inconsistent rows", async () => {
+  const [owner] = await db.insert(user).values({ name: "O", email: "owner@model.test" }).returning();
+  const [other] = await db.insert(user).values({ name: "P", email: "other@model.test" }).returning();
+  const [calendar] = await db.insert(calendars).values({ name: "Model" }).returning();
+  await db.insert(calendarMembers).values({ calendarId: calendar.id, userId: owner.id, role: "owner" });
+
+  // A calendar has exactly one owner, and a person appears once per calendar.
+  await expect(db.insert(calendarMembers).values({ calendarId: calendar.id, userId: other.id, role: "owner" })).rejects.toThrow();
+  await expect(db.insert(calendarMembers).values({ calendarId: calendar.id, userId: owner.id, role: "viewer" })).rejects.toThrow();
+  // A member is a person or an invited address.
+  await expect(db.insert(calendarMembers).values({ calendarId: calendar.id, role: "viewer" })).rejects.toThrow();
+
+  const [medicine] = await db.insert(medicines).values({ calendarId: calendar.id, name: "Test" }).returning();
+  await expect(db.insert(medicineSchedules).values({ medicineId: medicine.id, timeOfDay: "morning", intervalDays: 0, tabletCount: 1 })).rejects.toThrow();
+  await expect(db.insert(medicineSchedules).values({ medicineId: medicine.id, timeOfDay: "morning", tabletCount: 1, startDate: "2026-02-01", endDate: "2026-01-01" })).rejects.toThrow();
+  await expect(db.insert(stockMovements).values({ medicineId: medicine.id, delta: 0, reason: "correction" })).rejects.toThrow();
 });
 
-test("creating a calendar still creates its settings row (trigger kept)", async () => {
-  const [account] = await db
-    .insert(authUser)
-    .values({ name: "A", email: "a@example.org" })
-    .returning();
-  const [user] = await db
-    .insert(users)
-    .values({ id: account.id, email: account.email })
-    .returning();
-  const [calendar] = await db
-    .insert(calendars)
-    .values({ ownerUid: user.id, name: "Test" })
-    .returning();
-  const settings = await db
-    .select()
-    .from(calendarSettings)
-    .where(eq(calendarSettings.calendarId, calendar.id));
-  expect(settings).toHaveLength(1);
+test("the stock of a medicine is the sum of its movements, half tablets included", async () => {
+  const [calendar] = await db.insert(calendars).values({ name: "Stock" }).returning();
+  const [medicine] = await db.insert(medicines).values({ calendarId: calendar.id, name: "Half" }).returning();
+  await db.insert(stockMovements).values([
+    { medicineId: medicine.id, delta: 30, reason: "initial" },
+    { medicineId: medicine.id, delta: -0.5, reason: "daily_intake" },
+    { medicineId: medicine.id, delta: -0.5, reason: "daily_intake" },
+    { medicineId: medicine.id, delta: -0.1, reason: "correction" },
+  ]);
+  const [{ stock }] = await db
+    .select({ stock: sql<string>`sum(${stockMovements.delta})` })
+    .from(stockMovements)
+    .where(eq(stockMovements.medicineId, medicine.id));
+  expect(Number(stock)).toBe(28.9);
+});
+
+test("deleting a calendar removes everything that belongs to it", async () => {
+  const [calendar] = await db.insert(calendars).values({ name: "Gone" }).returning();
+  const [medicine] = await db.insert(medicines).values({ calendarId: calendar.id, name: "Gone" }).returning();
+  await db.insert(stockMovements).values({ medicineId: medicine.id, delta: 5, reason: "initial" });
+  await db.delete(calendars).where(eq(calendars.id, calendar.id));
+  expect(await db.select().from(stockMovements).where(eq(stockMovements.medicineId, medicine.id))).toHaveLength(0);
 });
