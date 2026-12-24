@@ -71,6 +71,9 @@ test("accounts migrated from Supabase keep their id, password and OAuth identiti
   expect(await migrateSupabaseAuth(pool, pool)).toEqual({ users: 1, accounts: 3 });
   expect(await migrateSupabaseAuth(pool, pool)).toEqual({ users: 0, accounts: 0 });
 
+  const [profile] = await db.select().from(users).where(eq(users.id, id));
+  expect(profile).toMatchObject({ email: "old@example.org", displayName: "Old User" });
+
   const accounts = await db.select().from(account).where(eq(account.userId, id));
   expect(accounts.map((a) => `${a.providerId}:${a.accountId}`).sort()).toEqual(
     [`credential:${id}`, "google:google-sub", "microsoft:azure-sub"].sort(),
