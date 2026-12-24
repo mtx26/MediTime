@@ -26,7 +26,9 @@ read -rsp "Database password: " PGPASSWORD; echo >&2
 read -rsp "Encryption passphrase: " passphrase; echo >&2
 read -rsp "Encryption passphrase (again): " confirmation; echo >&2
 [ -n "$passphrase" ] && [ "$passphrase" = "$confirmation" ] || { echo "Passphrases differ or are empty" >&2; exit 1; }
-export PGPASSWORD PGHOST=$host PGPORT=$port PGUSER=$user PGDATABASE=$database
+# Encrypted connection by default; set PGSSLMODE=verify-full with PGSSLROOTCERT to also
+# authenticate the server.
+export PGPASSWORD PGHOST=$host PGPORT=$port PGUSER=$user PGDATABASE=$database PGSSLMODE=${PGSSLMODE:-require}
 
 encrypt() { gpg --batch --symmetric --cipher-algo AES256 --pinentry-mode loopback --passphrase-fd 3 --output "$1" 3<<<"$passphrase"; }
 decrypt() { gpg --batch --quiet --decrypt --pinentry-mode loopback --passphrase-fd 3 "$1" 3<<<"$passphrase"; }
