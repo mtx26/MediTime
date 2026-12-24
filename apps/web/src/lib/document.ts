@@ -1,5 +1,9 @@
-/** What the API reads: an image or a PDF, in base64. */
-export type Document = { mediaType: "image/jpeg" | "application/pdf"; data: string };
+type MediaType = "image/jpeg" | "application/pdf";
+/**
+ * `sent` is what the API reads. `safe` is the same content to show on the page: never the
+ * chosen file itself, which could be a drawing or a page with a script, run as this site.
+ */
+export type Document = { sent: { mediaType: MediaType; data: string }; safe: Blob };
 export class DocumentError extends Error { constructor(public reason: "unreadable" | "too_large") { super(reason); } }
 
 export const documentTypes = "image/jpeg,image/png,image/webp,image/gif,application/pdf";
@@ -32,10 +36,12 @@ export async function shrink(file: Blob, side: number, crop = false): Promise<Bl
   return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new DocumentError("unreadable"))), "image/jpeg", 0.85));
 }
 
+const prepare = async (mediaType: MediaType, safe: Blob): Promise<Document> => ({ sent: { mediaType, data: await base64(safe) }, safe });
+
 export async function readDocument(file: File): Promise<Document> {
   if (file.type === "application/pdf") {
     if (file.size > largestPdf) throw new DocumentError("too_large");
-    return { mediaType: "application/pdf", data: await base64(file) };
+    return prepare("application/pdf", new Blob([await file.arrayBuffer()], { type: "application/pdf" }));
   }
-  return { mediaType: "image/jpeg", data: await base64(await shrink(file, longestSide)) };
+  return prepare("image/jpeg", await shrink(file, longestSide));
 }

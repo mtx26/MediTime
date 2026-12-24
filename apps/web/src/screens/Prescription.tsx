@@ -74,8 +74,8 @@ export default function Prescription() {
       return;
     }
     setReview(null);
-    setShown({ url: URL.createObjectURL(file), name: file.name, image: document.mediaType !== "application/pdf" });
-    analysis.mutate(document, {
+    setShown({ url: URL.createObjectURL(document.safe), name: file.name, image: document.sent.mediaType !== "application/pdf" });
+    analysis.mutate(document.sent, {
       onSuccess: async (result) => {
         // Compared with what the calendar holds now, not when the page was opened.
         const known = (await medicines.refetch()).data ?? medicines.data;
