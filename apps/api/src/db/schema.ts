@@ -52,7 +52,8 @@ export const calendars = pgTable("calendars", {
 /**
  * Who can use a calendar. The owner is a member too, so every access check is one
  * lookup here. A row without `userId` is an invitation sent to an e-mail address that
- * has no account yet; `acceptedAt` is empty until the person accepts.
+ * has no account yet; `acceptedAt` is empty until the person accepts. An invitation is
+ * accepted by the account it names, never through a secret link.
  */
 export const calendarMembers = pgTable("calendar_members", {
   id: id(),
@@ -62,8 +63,6 @@ export const calendarMembers = pgTable("calendar_members", {
   role: memberRole().notNull(),
   notificationsEnabled: boolean("notifications_enabled").default(true).notNull(),
   invitedBy: uuid("invited_by").references(() => user.id, { onDelete: "set null" }),
-  // Secret of the invitation link; cleared once accepted.
-  invitationToken: text("invitation_token").unique(),
   acceptedAt: at("accepted_at"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),

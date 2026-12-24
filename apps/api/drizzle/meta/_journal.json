@@ -15,6 +15,13 @@
       "when": 1798116673597,
       "tag": "0001_pillbox_one_active",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798116871352,
+      "tag": "0002_drop_invitation_token",
+      "breakpoints": true
     }
   ]
 }

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { type Env, requireRole } from "../access.js";
 import { calendarMembers, calendars } from "../db/schema.js";
 import { medicineRoutes } from "./medicines.js";
+import { memberRoutes } from "./members.js";
 import { pillboxRoutes } from "./pillbox.js";
 
 const name = z.string().trim().min(1).max(100);
@@ -58,4 +59,5 @@ export const calendarRoutes = new Hono<Env>()
     return c.body(null, 204);
   })
   .route("/:calendarId/medicines", medicineRoutes)
-  .route("/:calendarId/pillbox", pillboxRoutes);
+  .route("/:calendarId/pillbox", pillboxRoutes)
+  .route("/:calendarId/members", memberRoutes);
