@@ -1,14 +1,17 @@
 import { QueryClient } from "@tanstack/react-query";
 import { type ApiOptions, createApi, errorStatus } from "./api";
+import { createHooks } from "./hooks";
 import { createMutations } from "./mutations";
 import { createQueries } from "./queries";
 
 export { errorCode, errorStatus } from "./api";
 export * from "./days";
+export * from "./format";
 export * from "./gs1";
 export * from "./intakes";
 export * from "./prescription";
 export { keys } from "./queries";
+export * from "./version";
 
 /** Everything an application needs to talk to MediTime, created once at start-up. */
 export function createClient(options: ApiOptions) {
@@ -26,7 +29,8 @@ export function createClient(options: ApiOptions) {
       },
     },
   });
-  return { queryClient, queries: createQueries(api), mutations: createMutations(api) };
+  const queries = createQueries(api);
+  return { queryClient, queries, mutations: createMutations(api), hooks: createHooks(queries) };
 }
 
 /**

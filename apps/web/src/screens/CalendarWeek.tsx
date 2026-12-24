@@ -8,13 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { mutations, queries, useAction } from "@/lib/client";
+import { useFormat } from "@/lib/format";
 import { Field } from "@/shell/Field";
 import { PageHeader } from "@/shell/Shell";
 import { Tour } from "@/shell/Tour";
 import { Failure, Loading } from "@/shell/states";
 import { DeleteCalendar } from "./CalendarSettings";
 import { PrintMedicines } from "./PrintMedicines";
-import { useLowStock, useLowStockText } from "./stock";
+import { useLowStock } from "./stock";
 import { useShownDay, WeekView } from "./WeekView";
 
 /** A calendar is its week, and nothing else. */
@@ -30,7 +31,7 @@ export default function CalendarWeek() {
   const byPillbox = calendar.data?.stockDecrement === "pillbox";
   const pillbox = useQuery({ ...queries.pillbox(calendarId, days[0]), enabled: byPillbox });
   const low = useLowStock(calendar.data);
-  const lowText = useLowStockText();
+  const format = useFormat();
 
   const failed = [calendar, schedule].find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => { void calendar.refetch(); void schedule.refetch(); }} />;
@@ -45,7 +46,7 @@ export default function CalendarWeek() {
       </PageHeader>
       {low.length > 0 && (
         <Link to="stock-alerts" className="flex items-center gap-2.5 rounded-xl bg-warning px-4 py-3.5 text-sm font-semibold text-warning-foreground hover:opacity-90">
-          <TriangleAlert className="size-4.5 shrink-0" aria-hidden /><span className="flex-1">{lowText(low)}</span><ChevronRight className="size-4.5 shrink-0" aria-hidden />
+          <TriangleAlert className="size-4.5 shrink-0" aria-hidden /><span className="flex-1">{format.lowStock(low)}</span><ChevronRight className="size-4.5 shrink-0" aria-hidden />
         </Link>
       )}
       <WeekView intakes={schedule.isPlaceholderData ? null : schedule.data.intakes} day={day} onShow={show} />

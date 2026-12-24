@@ -73,3 +73,8 @@ test("the sign-in page can ask, without an account, which providers are set up",
   const res = await app.request("/api/public/sign-in-providers");
   expect([res.status, await res.json()]).toEqual([200, []]);
 });
+
+test("the mobile application can ask, without an account, whether it is too old", async () => {
+  const res = await app.request("/api/public/mobile");
+  expect([res.status, await res.json()]).toEqual([200, { minimumVersion: null, iosUrl: null, androidUrl: null }]);
+});

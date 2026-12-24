@@ -1299,7 +1299,9 @@
     "wrong_password": "邮箱或密码不正确。",
     "confirm_first": "您的邮箱尚未确认。请返回，并使用邮件中的链接登录。",
     "link_refused": "此链接已失效，或登录已取消。请在此重新开始。",
-    "password_changed": "密码已更改，您可以登录了。"
+    "password_changed": "密码已更改，您可以登录了。",
+    "link_sent_phone": "链接已发送至 {{email}}。点按即可登录，无需密码。",
+    "open_mail": "打开我的邮箱"
   },
   "new_password": {
     "title": "新密码",
@@ -1332,7 +1334,10 @@
     "restore": "恢复",
     "name": "日历名称",
     "name_example": "奶奶",
-    "create": "创建日历"
+    "create": "创建日历",
+    "first_title": "您的第一个日历",
+    "first_text": "一个日历汇集一个人的药品：您、父母或孩子。",
+    "deleted_none": "没有已删除的日历"
   },
   "calendar_week": {
     "week_of": "{{range}}",
@@ -1588,7 +1593,8 @@
     "left": "{{name}} 退出了日历",
     "removed": "您已无法访问某个日历",
     "filled": "{{name}} 已填充药盒",
-    "delete": "清除"
+    "delete": "清除",
+    "delete_title": "清除这条通知？"
   },
   "agenda": {
     "menu": "将购药加入我的日程",
@@ -1791,5 +1797,21 @@
     "everywhere_text": "处处都是同一份日历，没有账户的人可通过链接查看。",
     "privacy": "您的数据始终属于您",
     "privacy_text": "数据存放在我们的服务器上，仅您邀请的人可见。"
+  },
+  "shared_tab": {
+    "title": "共享",
+    "with_me": "与我共享",
+    "by_me": "我共享的",
+    "by": "由{{name}}共享",
+    "see_day": "查看当天",
+    "manage": "管理",
+    "invited_other": "{{count}}个邀请",
+    "empty_title": "没有共享内容",
+    "empty_text": "与您共享的日历和您共享的日历会显示在这里。"
+  },
+  "app_update": {
+    "title": "需要更新",
+    "text": "此版本的 MediTime 已无法使用。请更新以找回您的日历：数据没有丢失。",
+    "button": "更新"
   }
 }

@@ -33,6 +33,8 @@ curl http://127.0.0.1:3000/status
 | `ANTHROPIC_API_KEY` | empty | Enables prescription analysis (`POST /api/documents/analyze`) |
 | `ANTHROPIC_MODEL` | `claude-opus-5-6` | Model reading the prescriptions |
 | `AI_ANALYSES_PER_HOUR` | `20` | Analyses one account may run per hour |
+| `MOBILE_MINIMUM_VERSION` | none | Oldest mobile application allowed (`1.4.0`); older ones only show how to update |
+| `MOBILE_IOS_URL`, `MOBILE_ANDROID_URL` | none | Store pages opened by that screen |
 | `RESEND_API_KEY` | empty | Sends e-mails; without it, sending fails |
 | `EMAIL_LOG` | `false` | Development only: print e-mails (they carry sign-in links) instead of failing |
 | `CLIENT_IP_HEADERS` | `x-forwarded-for` | Header your reverse proxy sets with the client address (`cf-connecting-ip` behind Cloudflare) |

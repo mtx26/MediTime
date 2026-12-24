@@ -107,6 +107,11 @@ export const createQueries = (api: Api) => {
       staleTime: Infinity,
       refetchOnWindowFocus: false,
     }),
+    /** Oldest version of the mobile application still allowed, and where to update it. */
+    mobileVersion: () => queryOptions({
+      queryKey: ["mobile-version"],
+      queryFn: () => parseResponse(api.public.mobile.$get()),
+    }),
     /** Calendar opened from a share link, without an account. */
     share: (token: string, week?: string) => queryOptions({
       queryKey: [...keys.share(token), week ?? null],
@@ -114,3 +119,5 @@ export const createQueries = (api: Api) => {
     }),
   };
 };
+
+export type Queries = ReturnType<typeof createQueries>;

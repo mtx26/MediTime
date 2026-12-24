@@ -22,6 +22,9 @@ const { data } = useQuery(queries.medicines(calendarId));
 const refill = useMutation(mutations.changeStock(calendarId));
 ```
 
+`hooks` holds what several screens work out from these queries: medicines to buy again, week
+whose pillbox is still to prepare. `createFormat(t, language)` writes dates and quantities.
+
 ## Cache
 
 There is no realtime channel. Data stays fresh this way:

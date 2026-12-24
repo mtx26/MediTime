@@ -54,6 +54,8 @@ export function createApp(db: Db, auth: Auth, ai: Parameters<typeof documentRout
     .on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw))
     // The sign-in page only shows the providers this deployment has set up.
     .get("/api/public/sign-in-providers", (c) => c.json([...(config.apple ? ["apple"] : []), ...Object.keys(config.socialProviders)]))
+    // Read by the mobile application each time it opens, before signing in.
+    .get("/api/public/mobile", (c) => c.json(config.mobile))
     // Before the session guard: these routes are opened by a token, not by an account.
     .route("/api/public/avatars", avatarRoutes(avatars))
     .route("/api/public", publicRoutes(db))

@@ -1301,7 +1301,9 @@
     "wrong_password": "Endereço ou senha incorretos.",
     "confirm_first": "Seu endereço ainda não foi confirmado. Volte e entre com o link recebido por e-mail.",
     "link_refused": "Este link não funciona mais, ou o acesso foi cancelado. Recomece aqui.",
-    "password_changed": "Sua senha foi alterada. Você já pode entrar."
+    "password_changed": "Sua senha foi alterada. Você já pode entrar.",
+    "link_sent_phone": "Um link acaba de ser enviado para {{email}}. Toque nele para entrar, sem senha.",
+    "open_mail": "Abrir meus e-mails"
   },
   "new_password": {
     "title": "Nova senha",
@@ -1338,7 +1340,10 @@
     "restore": "Recuperar",
     "name": "Nome do calendário",
     "name_example": "Vovó Joana",
-    "create": "Criar o calendário"
+    "create": "Criar o calendário",
+    "first_title": "Seu primeiro calendário",
+    "first_text": "Um calendário reúne os medicamentos de uma pessoa: você, um dos pais, um filho.",
+    "deleted_none": "Nenhum calendário excluído"
   },
   "calendar_week": {
     "week_of": "Semana de {{from}} a {{to}}",
@@ -1616,7 +1621,8 @@
     "left": "{{name}} saiu do calendário",
     "removed": "Você não tem mais acesso a um calendário",
     "filled": "Porta-comprimidos enchido por {{name}}",
-    "delete": "Apagar"
+    "delete": "Apagar",
+    "delete_title": "Apagar esta notificação?"
   },
   "agenda": {
     "menu": "Compras na minha agenda",
@@ -1825,5 +1831,23 @@
     "everywhere_text": "O mesmo calendário em todo lugar, e um link de consulta para quem não tem conta.",
     "privacy": "Seus dados continuam seus",
     "privacy_text": "Ficam hospedados no nosso servidor e só são visíveis para quem você convida."
+  },
+  "shared_tab": {
+    "title": "Compartilhados",
+    "with_me": "Compartilhados comigo",
+    "by_me": "Compartilhados por mim",
+    "by": "Compartilhado por {{name}}",
+    "see_day": "Ver o dia",
+    "manage": "Gerenciar",
+    "invited_one": "{{count}} convite",
+    "invited_many": "{{count}} convites",
+    "invited_other": "{{count}} convites",
+    "empty_title": "Nada compartilhado",
+    "empty_text": "Aqui aparecem os calendários compartilhados com você e os que você compartilha."
+  },
+  "app_update": {
+    "title": "Atualização necessária",
+    "text": "Esta versão do MediTime não funciona mais. Atualize-a para reencontrar seus calendários: nada foi perdido.",
+    "button": "Atualizar"
   }
 }
