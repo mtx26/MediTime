@@ -50,6 +50,7 @@ function Application() {
         <Stack.Protected guard={!!userId}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="add-calendar" options={{ presentation: "modal" }} />
+          <Stack.Screen name="medicine" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen name="accept-invite" />
         </Stack.Protected>
         <Stack.Protected guard={!userId}>

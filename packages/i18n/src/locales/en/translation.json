@@ -1400,7 +1400,9 @@
     "missing_one": "{{tablets}} tablet missing",
     "missing_other": "{{tablets}} tablets missing",
     "refilled_one": "{{name}}: {{count}} tablet added",
-    "refilled_other": "{{name}}: {{count}} tablets added"
+    "refilled_other": "{{name}}: {{count}} tablets added",
+    "stock_until": "{{stock}}, enough until {{date}}",
+    "deleted_none": "No deleted medicines"
   },
   "medicine_form": {
     "edit": "Edit {{name}}",
@@ -1417,7 +1419,12 @@
     "deleted": "{{name}} deleted",
     "search": "Name of the medicine",
     "not_found": "Not in the medicine database.",
-    "add_by_hand": "Add “{{name}}” by hand"
+    "add_by_hand": "Add “{{name}}” by hand",
+    "unit": "tablets",
+    "new": "this medicine",
+    "leave_text": "Your changes to {{name}} will be lost.",
+    "catalog": "In the medicine database",
+    "not_listed": "Not in the list?"
   },
   "intake_editor": {
     "title": "{{name}}: when to take it?",
@@ -1440,7 +1447,12 @@
     "end_before_start": "The last day is before the first intake.",
     "remove": "Delete this intake",
     "add": "Add an intake",
-    "ok": "OK"
+    "ok": "OK",
+    "list": "Intakes",
+    "every_day_hint": "1: every day",
+    "no_end_text": "No end date.",
+    "last_day_field": "Last day",
+    "counted_from": "From {{date}}"
   },
   "intake_add": {
     "title": "{{name}}: add an intake",
@@ -1636,7 +1648,13 @@
     "by_hand": "Fill in by hand",
     "again": "Scan again",
     "by_name": "Search by name",
-    "photo": "Use a photo"
+    "photo": "Use a photo",
+    "this": "Scan the box",
+    "aim": "Place the small square in the frame",
+    "printed": "It is printed on the box, near the expiry date.",
+    "need_camera": "MediTime needs the camera to read the code on the box.",
+    "allow": "Allow the camera",
+    "open_settings": "Open settings"
   },
   "prescription": {
     "import": "Import a prescription",
@@ -1829,5 +1847,11 @@
     "title": "Update needed",
     "text": "This version of MediTime no longer works. Update it to get your calendars back: nothing is lost.",
     "button": "Update"
+  },
+  "calendar_menu": {
+    "medicines": "Medicines and stock",
+    "rename_title": "Rename the calendar",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people"
   }
 }

@@ -1409,7 +1409,9 @@
     "missing_other": "Faltam {{tablets}} comprimidos",
     "refilled_one": "{{name}}: {{count}} comprimido adicionado",
     "refilled_many": "{{name}}: {{count}} comprimidos adicionados",
-    "refilled_other": "{{name}}: {{count}} comprimidos adicionados"
+    "refilled_other": "{{name}}: {{count}} comprimidos adicionados",
+    "stock_until": "{{stock}}, suficiente até {{date}}",
+    "deleted_none": "Nenhum medicamento excluído"
   },
   "medicine_form": {
     "edit": "Editar {{name}}",
@@ -1426,7 +1428,12 @@
     "deleted": "{{name}} excluído",
     "search": "Nome do medicamento",
     "not_found": "Não está na base de medicamentos.",
-    "add_by_hand": "Adicionar “{{name}}” manualmente"
+    "add_by_hand": "Adicionar “{{name}}” manualmente",
+    "unit": "comprimidos",
+    "new": "este medicamento",
+    "leave_text": "Suas alterações em {{name}} serão perdidas.",
+    "catalog": "Na base de medicamentos",
+    "not_listed": "Não está na lista?"
   },
   "intake_editor": {
     "title": "{{name}}: quando tomar?",
@@ -1450,7 +1457,12 @@
     "end_before_start": "O último dia é anterior à primeira toma.",
     "remove": "Excluir esta toma",
     "add": "Adicionar uma toma",
-    "ok": "OK"
+    "ok": "OK",
+    "list": "As tomas",
+    "every_day_hint": "1: todos os dias",
+    "no_end_text": "Sem data de término.",
+    "last_day_field": "Último dia",
+    "counted_from": "A partir de {{date}}"
   },
   "intake_add": {
     "title": "{{name}}: adicionar uma toma",
@@ -1652,7 +1664,13 @@
     "by_hand": "Preencher à mão",
     "again": "Escanear de novo",
     "by_name": "Buscar pelo nome",
-    "photo": "Usar uma foto"
+    "photo": "Usar uma foto",
+    "this": "Escanear a caixa",
+    "aim": "Coloque o quadradinho na moldura",
+    "printed": "Está impresso na caixa, perto da data de validade.",
+    "need_camera": "O MediTime precisa da câmera para ler o código da caixa.",
+    "allow": "Permitir a câmera",
+    "open_settings": "Abrir os ajustes"
   },
   "prescription": {
     "import": "Importar uma receita",
@@ -1849,5 +1867,12 @@
     "title": "Atualização necessária",
     "text": "Esta versão do MediTime não funciona mais. Atualize-a para reencontrar seus calendários: nada foi perdido.",
     "button": "Atualizar"
+  },
+  "calendar_menu": {
+    "medicines": "Medicamentos e estoque",
+    "rename_title": "Renomear o calendário",
+    "people_one": "{{count}} pessoa",
+    "people_many": "{{count}} pessoas",
+    "people_other": "{{count}} pessoas"
   }
 }

@@ -1,10 +1,11 @@
 import { addDays, type Day, type Schedule, today } from "./days";
 import { intakeLines, intakeText, type IntakeWords } from "./intakes";
+import type { TimeOfDay } from "./medicine";
 
 const date = (day: Day) => new Date(`${day}T00:00:00Z`);
 
 export type Translate = (key: string, values?: Record<string, unknown>) => string;
-type TimeOfDay = "morning" | "noon" | "evening";
+
 
 /** Dates, quantities and the short sentences made of them, in one language. */
 export function createFormat(t: Translate, language: string) {
@@ -28,11 +29,16 @@ export function createFormat(t: Translate, language: string) {
   /** `21–27 décembre`. The JavaScript engine of phones has no `formatRange`. */
   const weekRange = (from: Day, to: Day) =>
     typeof dayMonth.formatRange === "function" ? dayMonth.formatRange(date(from), date(to)) : `${day(from)} – ${day(to)}`;
+  /** `Matin et soir`. German writes nouns with a capital anywhere in the sentence. */
+  const moments = (times: TimeOfDay[]) => list(times.map((time, i) => (i > 0 && language !== "de" ? t(time).toLocaleLowerCase(language) : t(time))));
   const words: IntakeWords = { t, day: shortDay, weekday: longWeekday, tablets, list };
   return {
     shortDay,
     longWeekday: (d: Day) => upperFirst(longWeekday(d)),
     list,
+    moments,
+    /** `1er`, `2e`: only French needs more than the number. */
+    nth: (n: number) => (language === "fr" ? (n === 1 ? "1er" : `${n}e`) : String(n)),
     number,
     tablets,
     /** `1 puis ½, en alternance` */

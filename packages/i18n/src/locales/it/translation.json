@@ -1409,7 +1409,9 @@
     "missing_other": "Mancano {{tablets}} compresse",
     "refilled_one": "{{name}}: {{count}} compressa aggiunta",
     "refilled_many": "{{name}}: {{count}} compresse aggiunte",
-    "refilled_other": "{{name}}: {{count}} compresse aggiunte"
+    "refilled_other": "{{name}}: {{count}} compresse aggiunte",
+    "stock_until": "{{stock}}, sufficiente fino al {{date}}",
+    "deleted_none": "Nessun medicinale eliminato"
   },
   "medicine_form": {
     "edit": "Modifica {{name}}",
@@ -1426,7 +1428,12 @@
     "deleted": "{{name}} eliminato",
     "search": "Nome del medicinale",
     "not_found": "Non è nella banca dati dei medicinali.",
-    "add_by_hand": "Aggiungi «{{name}}» a mano"
+    "add_by_hand": "Aggiungi «{{name}}» a mano",
+    "unit": "compresse",
+    "new": "questo medicinale",
+    "leave_text": "Le modifiche a {{name}} andranno perse.",
+    "catalog": "Nella banca dati dei medicinali",
+    "not_listed": "Non è nell'elenco?"
   },
   "intake_editor": {
     "title": "{{name}}: quando prenderlo?",
@@ -1450,7 +1457,12 @@
     "end_before_start": "L'ultimo giorno precede la prima assunzione.",
     "remove": "Elimina questa assunzione",
     "add": "Aggiungi un'assunzione",
-    "ok": "OK"
+    "ok": "OK",
+    "list": "Le assunzioni",
+    "every_day_hint": "1: ogni giorno",
+    "no_end_text": "Nessuna data di fine.",
+    "last_day_field": "Ultimo giorno",
+    "counted_from": "A partire dal {{date}}"
   },
   "intake_add": {
     "title": "{{name}}: aggiungi un'assunzione",
@@ -1652,7 +1664,13 @@
     "by_hand": "Compila a mano",
     "again": "Scansiona di nuovo",
     "by_name": "Cerca per nome",
-    "photo": "Usa una foto"
+    "photo": "Usa una foto",
+    "this": "Scansiona la scatola",
+    "aim": "Inquadri il quadratino",
+    "printed": "È stampato sulla scatola, vicino alla data di scadenza.",
+    "need_camera": "MediTime ha bisogno della fotocamera per leggere il codice della scatola.",
+    "allow": "Consenti la fotocamera",
+    "open_settings": "Apri le impostazioni"
   },
   "prescription": {
     "import": "Importa una ricetta",
@@ -1849,5 +1867,12 @@
     "title": "Aggiornamento necessario",
     "text": "Questa versione di MediTime non funziona più. La aggiorni per ritrovare i suoi calendari: nulla è perso.",
     "button": "Aggiorna"
+  },
+  "calendar_menu": {
+    "medicines": "Medicinali e scorte",
+    "rename_title": "Rinomina il calendario",
+    "people_one": "{{count}} persona",
+    "people_many": "{{count}} persone",
+    "people_other": "{{count}} persone"
   }
 }

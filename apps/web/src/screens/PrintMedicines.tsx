@@ -1,4 +1,4 @@
-import { today } from "@meditime/client";
+import { type Medicine, today } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
 import { Printer } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -10,7 +10,6 @@ import { Switch } from "@/components/ui/switch";
 import { queries, useErrorText } from "@/lib/client";
 import { useFormat } from "@/lib/format";
 import { moments } from "@/shell/moments";
-import type { Medicine } from "./MedicineDialog";
 
 /**
  * The list of medicines on paper, or as a PDF: the browser makes both, with the fonts of

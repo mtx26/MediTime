@@ -51,6 +51,12 @@ short wording says today's dose and that it varies. The application gives its tr
 (`intakes.*` in `packages/i18n`) and formats. The tests check this on random treatments in
 every language: run them after changing one of these texts.
 
+## Medicines
+
+`src/medicine.ts` reads what is typed about a medicine (dose, stock, intakes line by line or
+through questions in everyday words) and turns it into what the API expects. Both
+applications use it, so that the same answers always give the same intakes.
+
 ## Errors
 
 `errorCode(error)` gives a stable code to translate: the API's own, `invalid_request`,
