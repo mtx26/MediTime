@@ -1,0 +1,46 @@
+# MediTime client
+
+Everything the web and mobile applications share that is not interface: the typed API
+client, the cache and authentication. Types come from the Hono application in
+`apps/api`; there is no API description to maintain by hand.
+
+```ts
+// web
+export const { auth, queries, mutations, queryClient } = createWebClient({ baseUrl });
+
+// mobile: the application installs expo-secure-store, expo-network, expo-linking,
+// expo-constants and expo-web-browser
+import * as SecureStore from "expo-secure-store";
+export const { auth, queries, mutations, queryClient } =
+  createExpoClient({ baseUrl, scheme: "meditime", storage: SecureStore });
+```
+
+Wrap the application in `<QueryClientProvider client={queryClient}>`, then:
+
+```tsx
+const { data } = useQuery(queries.medicines(calendarId));
+const refill = useMutation(mutations.changeStock(calendarId));
+```
+
+## Cache
+
+There is no realtime channel. Data stays fresh this way:
+
+- a mutation refreshes everything that depends on what it changed, and stays pending
+  until the new data is there. Keys form a tree (`src/queries.ts`): invalidating a
+  calendar covers its medicines, schedule, stock, pillbox, members and links;
+- coming back to the application, or back online, refetches what is on screen;
+- between two screens, data younger than 30 seconds is reused.
+
+The application must report the signed-in account to `clearCacheOnAccountChange`, so
+that one person's data is never shown to the next.
+
+## Errors
+
+`errorCode(error)` gives a stable code to translate: the API's own, `invalid_request`,
+`internal_error` or `network_error`. Refusals (4xx) are not retried.
+
+## Tests
+
+`npm test` runs against the real API code and wipes its database: same `DATABASE_URL`
+rules as [`apps/api`](../../apps/api/README.md).

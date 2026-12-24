@@ -1,13 +1,13 @@
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 
-// Only apps/api is linted for now. packages joins with the shared client layer (#266),
+// Only apps/api and packages/client are linted for now. The other packages,
 // apps/web and apps/mobile with their rewrite (#267, #268): linting code about to be
 // replaced would only produce noise.
 export default tseslint.config(
-  { ignores: ["**/node_modules/", "apps/web/", "apps/mobile/", "apps/backend/", "packages/", "scripts/"] },
+  { ignores: ["**/node_modules/", "apps/web/", "apps/mobile/", "apps/backend/", "packages/!(client)/", "scripts/"] },
   {
-    files: ["apps/api/**/*.ts"],
+    files: ["apps/api/**/*.ts", "packages/client/**/*.ts"],
     extends: [js.configs.recommended, tseslint.configs.recommendedTypeChecked],
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
     rules: {
