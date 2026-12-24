@@ -28,6 +28,8 @@ export const config = {
   // Web origins and app schemes allowed to call the API and receive redirects.
   trustedOrigins: list("TRUSTED_ORIGINS"),
   socialProviders,
+  // Directory holding the files users upload (profile pictures); a volume in production.
+  uploadDir: process.env.UPLOAD_DIR ?? "./data/uploads",
   // Prescription analysis. Without a key the feature answers "not configured".
   anthropicApiKey: process.env.ANTHROPIC_API_KEY,
   anthropicModel: process.env.ANTHROPIC_MODEL ?? "claude-opus-5-6",

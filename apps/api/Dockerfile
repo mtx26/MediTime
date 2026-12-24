@@ -6,6 +6,8 @@ COPY apps/api/package.json apps/api/
 RUN npm ci --workspace=apps/api --omit=dev --ignore-scripts
 COPY apps/api apps/api
 WORKDIR /repo/apps/api
+# A volume mounted here inherits this ownership, so the unprivileged user can write to it.
+RUN mkdir -p /data/uploads && chown node:node /data/uploads
 USER node
 EXPOSE 3000
 # Migrations run before the server accepts traffic, so code never meets an older schema.
