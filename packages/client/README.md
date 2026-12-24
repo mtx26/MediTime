@@ -9,10 +9,9 @@ client, the cache and authentication. Types come from the Hono application in
 export const { auth, queries, mutations, queryClient } = createWebClient({ baseUrl });
 
 // mobile: the application installs expo-secure-store, expo-network, expo-linking,
-// expo-constants and expo-web-browser
-import * as SecureStore from "expo-secure-store";
+// expo-constants, expo-crypto and expo-web-browser
 export const { auth, queries, mutations, queryClient } =
-  createExpoClient({ baseUrl, scheme: "meditime", storage: SecureStore });
+  createExpoClient({ baseUrl, scheme: "meditime", storage, crypto, openBrowser });
 ```
 
 Wrap the application in `<QueryClientProvider client={queryClient}>`, then:

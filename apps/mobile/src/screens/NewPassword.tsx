@@ -1,33 +1,43 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
+import * as Linking from "expo-linking";
+import { useRouter } from "expo-router";
 import { Clock } from "lucide-react-native";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { auth } from "../client";
+import { auth, resetToken } from "../client";
 import { useColors } from "../theme";
 import { Button } from "../ui/Button";
 import { Field, Fields } from "../ui/Field";
 import { Note } from "../ui/Group";
 import { Screen } from "../ui/Screen";
-import { Message } from "../ui/states";
+import { Loading, Message } from "../ui/states";
 import { Text } from "../ui/Text";
 
-/** Opened from the reset e-mail, with a token that works once and for a limited time. */
+/** Opened from the reset e-mail, which works once and for a limited time. */
 export default function NewPassword() {
   const { t } = useTranslation();
   const colors = useColors();
   const router = useRouter();
-  const { token } = useLocalSearchParams<{ token?: string }>();
   const [password, setPassword] = useState("");
   const [state, setState] = useState<"ready" | "busy" | "offline" | "refused">("ready");
+  /** Undefined while the link is being checked; it can only be once. */
+  const [token, setToken] = useState<string | null>();
+  const url = Linking.useLinkingURL();
+  const checked = useRef<string | null>(null);
+  useEffect(() => {
+    if (!url || checked.current === url) return;
+    checked.current = url;
+    resetToken(url).then(setToken, () => setToken(null));
+  }, [url]);
   const leave = () => router.replace("/login");
 
   const save = async () => {
     setState("busy");
-    const error = await auth.resetPassword({ newPassword: password, token }).then((r) => r.error, () => ({ status: 0 }));
+    const error = await auth.resetPassword({ newPassword: password, token: token ?? undefined }).then((r) => r.error, () => ({ status: 0 }));
     if (!error) return router.replace("/login?reset=1");
     setState(error.status === 400 ? "refused" : "offline");
   };
 
+  if (token === undefined) return <Screen leave="close" onLeave={leave}><Loading cards={1} /></Screen>;
   if (!token || state === "refused") {
     return (
       <Screen center leave="close" onLeave={leave}>

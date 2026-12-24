@@ -6,8 +6,7 @@ import { Lock, Mail, Pill } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform, StyleSheet, View } from "react-native";
-import { auth, openSession, queries } from "../client";
-import { storage } from "../storage";
+import { auth, openSession, queries, returnTo, signInWith } from "../client";
 import { isIos, useColors } from "../theme";
 import { Button } from "../ui/Button";
 import { Field, Fields } from "../ui/Field";
@@ -16,10 +15,6 @@ import { providers } from "../ui/provider-logos";
 import { Screen } from "../ui/Screen";
 import { Message } from "../ui/states";
 import { Text } from "../ui/Text";
-
-/** Address a link was asked for: the application may be closed while the e-mail is read. */
-const asked = "sign-in-email";
-const page = (path: string) => (Platform.OS === "web" ? `${location.origin}/${path}` : `meditime://${path}`);
 
 const openMail = () => Platform.OS === "android"
   ? IntentLauncher.startActivityAsync("android.intent.action.MAIN", { category: "android.intent.category.APP_EMAIL" })
@@ -43,14 +38,11 @@ export default function SignIn() {
   useEffect(() => {
     if (!url || handled.current === url) return;
     const { hostname, path, queryParams } = Linking.parse(url);
-    if ((hostname || path) !== "login" || !(queryParams?.cookie || queryParams?.error)) return;
+    if ((hostname || path) !== "login" || !(queryParams?.code || queryParams?.error)) return;
     handled.current = url;
     void (async () => {
       setBusy(true);
-      const address = await storage.get(asked);
-      const opened = await (address ? openSession(url, address) : false);
-      if (opened) await storage.remove(asked);
-      else setError(t("sign_in.link_refused"));
+      if (!(await openSession(url))) setError(t("sign_in.link_refused"));
     })().catch(() => setError(t("errors.network_error"))).finally(() => setBusy(false));
   }, [url, t]);
 
@@ -71,13 +63,14 @@ export default function SignIn() {
     ));
   };
   const sendLink = async () => {
-    await storage.set(asked, email);
-    const to = page(Platform.OS === "web" ? "calendars" : "login");
-    await run(() => auth.signIn.magicLink({ email, callbackURL: to, newUserCallbackURL: to, errorCallbackURL: page("login") }), () => setStep("sent"));
+    await run(async () => {
+      const to = await returnTo(Platform.OS === "web" ? "calendars" : "login");
+      return auth.signIn.magicLink({ email, callbackURL: to, newUserCallbackURL: to, errorCallbackURL: await returnTo("login") });
+    }, () => setStep("sent"));
   };
   // The session is noticed by the root of the application, which leaves this page.
   const signIn = () => run(() => auth.signIn.email({ email, password }));
-  const sendReset = () => run(() => auth.requestPasswordReset({ email, redirectTo: page("reset-password-confirm") }), () => setStep("reset-sent"));
+  const sendReset = () => run(async () => auth.requestPasswordReset({ email, redirectTo: await returnTo("reset-password-confirm") }), () => setStep("reset-sent"));
   const go = (next: typeof step) => { setError(null); setStep(next); };
   const problem = error && <Text accessibilityRole="alert" size={15} color={colors.danger.text} center>{error}</Text>;
 
@@ -139,7 +132,7 @@ export default function SignIn() {
           </View>
           <View style={styles.providers}>
             {offered.map(({ id, name, logo }) => (
-              <Button key={id} kind="glass" mark={logo(colors.text)} disabled={busy} style={styles.provider} onPress={() => void run(() => auth.signIn.social({ provider: id, callbackURL: page("calendars"), errorCallbackURL: page("calendars") }))}>{name}</Button>
+              <Button key={id} kind="glass" mark={logo(colors.text)} disabled={busy} style={styles.provider} onPress={() => void run(() => signInWith(id))}>{name}</Button>
             ))}
           </View>
         </>

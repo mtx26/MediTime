@@ -9,6 +9,7 @@ import { config } from "./config.js";
 import * as authSchema from "./db/auth-schema.js";
 import type { Db } from "./db/client.js";
 import { appleClientSecret } from "./apple.js";
+import { appReturn } from "./app-return.js";
 import { preferredLanguage } from "./texts.js";
 import { linkEmail, sendEmail as defaultSendEmail, type SendEmail } from "./email.js";
 
@@ -109,8 +110,9 @@ export function createAuth(db: Db, sendEmail: SendEmail = defaultSendEmail) {
     },
     plugins: [
       // The mobile app has no browser origin or cookie jar: this reads its own origin header
-      // and hands the session back through its deep link.
+      // and hands the session back through its deep link, where `appReturn` replaces it.
       expo(),
+      appReturn(),
       magicLink({
         sendMagicLink: ({ email, url }) => sendEmail(linkEmail(email, "sign_in", url)),
       }),

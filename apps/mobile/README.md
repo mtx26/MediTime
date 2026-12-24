@@ -41,8 +41,10 @@ They are read when the application is built: set them in the EAS environment too
 
 ## Links
 
-- The sign-in e-mail comes back through `meditime://login` with the session. It is accepted
-  only for the address this phone asked a link for.
+- Sign-in e-mails, password resets and providers come back through `meditime://`, which any
+  application of the phone may declare. The address only holds a code, used once, that needs a
+  secret kept by the phone that asked (`apps/api/src/app-return.ts`): a link opened on
+  another phone does not sign in there.
 - Links of the web client open the matching page (`app/+native-intent.tsx`). The paths that do
   are listed in `app.config.js` for Android and in
   `scripts/generate-apple-app-site-association.cjs` for iPhone: keep both lists the same, and
