@@ -1,13 +1,13 @@
 import js from "@eslint/js";
+import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
-// Only apps/api and packages/client are linted for now. The other packages,
-// apps/web and apps/mobile with their rewrite (#267, #268): linting code about to be
-// replaced would only produce noise.
+// apps/mobile and the packages it shares join with their rewrite (#268): linting code about
+// to be replaced would only produce noise.
 export default tseslint.config(
-  { ignores: ["**/node_modules/", "apps/web/", "apps/mobile/", "apps/backend/", "packages/!(client)/", "scripts/"] },
+  { ignores: ["**/node_modules/", "apps/web/dist/", "apps/web/src/components/ui/", "apps/mobile/", "apps/backend/", "packages/!(client)/", "scripts/"] },
   {
-    files: ["apps/api/**/*.ts", "packages/client/**/*.ts"],
+    files: ["apps/api/**/*.ts", "apps/web/**/*.{ts,tsx}", "packages/client/**/*.ts"],
     extends: [js.configs.recommended, tseslint.configs.recommendedTypeChecked],
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
     rules: {
@@ -15,6 +15,17 @@ export default tseslint.config(
       "no-control-regex": "off",
       // Callbacks typed as async by Hono and Better Auth do not always await.
       "@typescript-eslint/require-await": "off",
+    },
+  },
+  {
+    files: ["apps/web/src/**/*.{ts,tsx}"],
+    plugins: { "react-hooks": reactHooks },
+    rules: {
+      // Its other rules prepare the code for React Compiler, which is not used here.
+      "react-hooks/rules-of-hooks": "error",
+      "react-hooks/exhaustive-deps": "error",
+      // `onClick={() => navigate(…)}`: React ignores what a handler returns.
+      "@typescript-eslint/no-misused-promises": ["error", { checksVoidReturn: { attributes: false, properties: false } }],
     },
   },
   {

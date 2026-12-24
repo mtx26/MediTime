@@ -24,7 +24,7 @@ Run from the repository root.
 | web | `npm run type-check --workspace=apps/web` and `npm run build --workspace=apps/web` |
 | mobile | `npm run type-check --workspace=apps/mobile` |
 
-- `npm run lint` (ESLint) covers `apps/api` and `packages/client` only for now; scope and rules are in `eslint.config.mjs`.
+- `npm run lint` (ESLint) covers `apps/api`, `packages/client` and `apps/web`; scope and rules are in `eslint.config.mjs`.
 - Run the checks of every app a change touches before committing; CI runs the same ones.
 - API tests wipe their database: `DATABASE_URL` must name a database ending in `_test`.
 - After a schema change in `apps/api/src/db/schema.ts`: `npm run generate --workspace=apps/api`, and commit the generated migration.
