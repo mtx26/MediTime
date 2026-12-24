@@ -21,3 +21,14 @@ export function lastLinkFor(to: string): string {
   const url = new URL(/href="([^"]+)"/.exec(email!.html)![1].replaceAll("&amp;", "&"));
   return url.pathname + url.search;
 }
+
+/** Creates a confirmed account and returns its id and the headers of a signed-in request. */
+export async function signedIn(email: string) {
+  const password = "correct horse battery";
+  await post("/api/auth/sign-up/email", { name: email.split("@")[0], email, password });
+  await app.request(lastLinkFor(email));
+  const res = await post("/api/auth/sign-in/email", { email, password });
+  const cookie = res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+  const { user } = await res.json();
+  return { id: user.id as string, headers: { cookie } };
+}

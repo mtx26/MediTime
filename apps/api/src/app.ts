@@ -1,14 +1,26 @@
 import { sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { HTTPException } from "hono/http-exception";
+import { type Env, requireUser } from "./access.js";
 import type { Auth } from "./auth.js";
 import { config } from "./config.js";
 import type { Db } from "./db/client.js";
+import { calendarRoutes } from "./routes/calendars.js";
 
 export function createApp(db: Db, auth: Auth) {
+  const api = new Hono<Env>()
+    .use(async (c, next) => {
+      c.set("db", db);
+      await next();
+    })
+    .use(requireUser(auth))
+    .route("/calendars", calendarRoutes);
+
   return new Hono()
     .use("/api/*", cors({ origin: config.trustedOrigins, credentials: true }))
     .on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw))
+    .route("/api", api)
     .get("/status", async (c) => {
       try {
         await db.execute(sql`select 1`);
@@ -17,7 +29,13 @@ export function createApp(db: Db, auth: Auth) {
         // The orchestrator needs a failing status code to stop routing traffic here.
         return c.json({ status: "database_unreachable" }, 503);
       }
+    })
+    .onError((error, c) => {
+      if (error instanceof HTTPException) return c.json({ error: error.message }, error.status);
+      console.error(error);
+      return c.json({ error: "internal_error" }, 500);
     });
 }
 
+// The clients derive their typed API client from this type.
 export type App = ReturnType<typeof createApp>;
