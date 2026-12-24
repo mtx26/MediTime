@@ -18,9 +18,13 @@ export function createAuth(db: Db, sendEmail: SendEmail = defaultSendEmail) {
     database: drizzleAdapter(db, { provider: "pg", schema: authSchema }),
     // Existing ids are UUIDs and every table of the application references them.
     advanced: { database: { generateId: "uuid" } },
+    // Explicit rather than left to NODE_ENV; the test suite signs in faster than any user.
+    rateLimit: { enabled: process.env.NODE_ENV !== "test" },
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,
+      // A reset usually follows a suspected compromise: sessions opened before it must not survive.
+      revokeSessionsOnPasswordReset: true,
       // bcrypt, not the default scrypt: accounts migrated from Supabase keep their password.
       password: {
         hash: (password) => bcrypt.hash(password, 10),

@@ -56,6 +56,9 @@ password (address confirmation required), magic link, password reset and the
 providers above. Its tables are in `src/db/auth-schema.ts`; every account has a
 profile row with the same id in `users`.
 
+Requests to the auth routes are rate limited per client address, read from
+`X-Forwarded-For`: run the API behind a reverse proxy that sets this header.
+
 Passwords are hashed with bcrypt so that accounts copied from Supabase keep theirs.
 To copy the accounts (ids, password hashes, OAuth identities) into a migrated database:
 
