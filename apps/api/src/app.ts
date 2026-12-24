@@ -1,5 +1,7 @@
+import { join } from "node:path";
 import { sql } from "drizzle-orm";
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { type Env, requireUser } from "./access.js";
@@ -12,14 +14,22 @@ import { publicRoutes } from "./routes/links.js";
 import { catalogRoutes, meRoutes } from "./routes/me.js";
 import { invitationRoutes } from "./routes/members.js";
 import { notificationRoutes } from "./routes/notifications.js";
+import { avatarRoutes, photoRoutes } from "./routes/photo.js";
 
 const noAi = { client: null, model: "", perHour: 0 };
 
 export function createApp(db: Db, auth: Auth, ai: Parameters<typeof documentRoutes>[0] = noAi) {
+  const avatars = join(config.uploadDir, "avatars");
   const api = new Hono<Env>()
     .use(async (c, next) => {
       c.set("db", db);
       await next();
+    })
+    // Checked while the body is read, before anything parses it: large bodies are only
+    // accepted where a file is expected.
+    .use(async (c, next) => {
+      const maxSize = c.req.path === "/api/documents/analyze" ? 7_200_000 : c.req.path === "/api/me/photo" ? 3_000_000 : 100_000;
+      return bodyLimit({ maxSize, onError: () => { throw new HTTPException(413, { message: "body_too_large" }); } })(c, next);
     })
     .use(requireUser(auth))
     .route("/calendars", calendarRoutes)
@@ -27,12 +37,14 @@ export function createApp(db: Db, auth: Auth, ai: Parameters<typeof documentRout
     .route("/notifications", notificationRoutes)
     .route("/me", meRoutes)
     .route("/catalog", catalogRoutes)
-    .route("/documents", documentRoutes(ai));
+    .route("/documents", documentRoutes(ai))
+    .route("/me/photo", photoRoutes(avatars, config.authUrl));
 
   return new Hono()
     .use("/api/*", cors({ origin: config.trustedOrigins, credentials: true }))
     .on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw))
     // Before the session guard: these routes are opened by a token, not by an account.
+    .route("/api/public/avatars", avatarRoutes(avatars))
     .route("/api/public", publicRoutes(db))
     .route("/api", api)
     .get("/status", async (c) => {

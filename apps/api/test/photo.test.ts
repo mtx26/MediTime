@@ -1,0 +1,64 @@
+import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, expect, test, vi } from "vitest";
+
+// A directory of its own, set before the application reads its configuration.
+const uploads = mkdtempSync(join(tmpdir(), "meditime-uploads-"));
+vi.stubEnv("UPLOAD_DIR", uploads);
+const { app, signedIn } = await import("./helpers.js");
+const { pool } = await import("../src/db/client.js");
+
+type User = Awaited<ReturnType<typeof signedIn>>;
+let user: User;
+const stored = () => readdirSync(join(uploads, "avatars"));
+const send = (bytes: number[] | Buffer) =>
+  app.request("/api/me/photo", {
+    method: "PUT", headers: { ...user.headers, "Content-Type": "application/json" },
+    body: JSON.stringify({ data: Buffer.from(bytes).toString("base64") }),
+  });
+const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3];
+const jpeg = [0xff, 0xd8, 0xff, 0xe0, 4, 5, 6];
+
+beforeAll(async () => { user = await signedIn("user@photo.test"); });
+afterAll(async () => { await pool.end(); rmSync(uploads, { recursive: true, force: true }); });
+
+test("a picture is stored, served, and replaces the previous one", async () => {
+  const first = (await (await send(png)).json()).image as string;
+  expect(first).toMatch(/\/api\/public\/avatars\/[0-9a-f-]{36}\.png$/);
+  const served = await app.request(new URL(first).pathname);
+  expect(served.status).toBe(200);
+  expect(served.headers.get("content-type")).toBe("image/png");
+  expect([...new Uint8Array(await served.arrayBuffer())]).toEqual(png);
+
+  const second = (await (await send(jpeg)).json()).image as string;
+  expect(second).toMatch(/\.jpg$/);
+  expect(stored()).toEqual([second.split("/").at(-1)]);
+  expect((await app.request(new URL(first).pathname)).status).toBe(404);
+  const session = await (await app.request("/api/auth/get-session", { headers: user.headers })).json();
+  expect(session.user.image).toBe(second);
+});
+
+test("only real images of a supported format are accepted", async () => {
+  const before = stored();
+  for (const bytes of [[0x25, 0x50, 0x44, 0x46], [0x3c, 0x73, 0x76, 0x67], [0x4d, 0x5a, 0x90], []]) {
+    expect((await send(bytes)).status).toBe(400);
+  }
+  expect((await send(Buffer.concat([Buffer.from(png), Buffer.alloc(2_200_000)]))).status).toBe(400);
+  expect((await app.request("/api/me/photo", { method: "PUT", headers: { "Content-Type": "application/json" }, body: "{}" })).status).toBe(401);
+  expect(stored()).toEqual(before);
+});
+
+test("nothing outside the pictures can be read through the public route", async () => {
+  for (const path of ["..%2F..%2Fpackage.json", "%2Fetc%2Fpasswd", "x.png", "00000000-0000-4000-8000-000000000000.svg"]) {
+    expect((await app.request(`/api/public/avatars/${path}`)).status, path).toBe(404);
+  }
+});
+
+test("removing the picture deletes the file", async () => {
+  const res = await app.request("/api/me/photo", { method: "DELETE", headers: user.headers });
+  expect(res.status).toBe(204);
+  expect(stored()).toEqual([]);
+  const session = await (await app.request("/api/auth/get-session", { headers: user.headers })).json();
+  expect(session.user.image).toBeNull();
+});

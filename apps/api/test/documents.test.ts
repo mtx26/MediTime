@@ -68,6 +68,24 @@ test("a reply that cannot be trusted is an error, never a partial proposal", asy
   }
 });
 
+test("an unreadable reply never carries the document's text into an error", async () => {
+  const leaking = { parse: async () => { throw new Error("Unexpected token in: Patient Jean Exemple, Paracetamol"); } } as unknown as PrescriptionClient;
+  const app = createApp(db, createAuth(db), { client: leaking, model: "test-model", perHour: 3 });
+  const res = await analyze(app, user, png);
+  expect(res.status).toBe(422);
+  expect(await res.text()).not.toContain("Jean Exemple");
+});
+
+test("oversized bodies are refused before being parsed", async () => {
+  const sent = requests.length;
+  expect((await analyze(withAi, user, { mediaType: "image/png", data: "A".repeat(7_300_000) })).status).toBe(413);
+  const big = await withAi.request("/api/calendars", {
+    method: "POST", headers: { ...user.headers, "Content-Type": "application/json" }, body: JSON.stringify({ name: "x".repeat(200_000) }),
+  });
+  expect(big.status).toBe(413);
+  expect(requests.length).toBe(sent);
+});
+
 test("analyses are limited per account, for signed-in users, on valid documents", async () => {
   reply = { stop_reason: "end_turn", parsed_output: { medicines: [] } };
   // `user` has used 2 of 3, `other` 3 of 3.

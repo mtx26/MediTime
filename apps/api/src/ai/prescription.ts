@@ -37,9 +37,22 @@ export class AnalysisFailed extends Error {}
 /** The part of the Anthropic client this module uses; tests provide their own. */
 export type PrescriptionClient = Pick<Anthropic["beta"]["messages"], "parse">;
 
+/**
+ * `parse()` throws when the reply is not the JSON it expects, and that error quotes the
+ * reply: prescription text must not travel in an error that ends up in the logs.
+ */
+async function request(client: PrescriptionClient, body: Parameters<PrescriptionClient["parse"]>[0]) {
+  try {
+    return await client.parse(body);
+  } catch (error) {
+    if (error instanceof Anthropic.APIError) throw error;
+    throw new AnalysisFailed("reply could not be read");
+  }
+}
+
 export async function analyzePrescription(client: PrescriptionClient, model: string, document: DocumentInput): Promise<Prescription> {
   const source = { type: "base64" as const, media_type: document.mediaType, data: document.data };
-  const response = await client.parse({
+  const response = await request(client, {
     model,
     max_tokens: 16000,
     // Reading a prescription is extraction, not open-ended reasoning.
