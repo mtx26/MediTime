@@ -1,17 +1,19 @@
 import { weekDays } from "@meditime/client";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { CalendarPlus, ChevronRight, ClipboardList, Ellipsis, History, Pencil, Pill, Trash2, TriangleAlert, Undo2, Users } from "lucide-react";
+import { CalendarPlus, ChevronRight, ClipboardList, Ellipsis, History, Pencil, Pill, Printer, Settings, Trash2, TriangleAlert, Undo2, Users } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { mutations, queries, useAction } from "@/lib/client";
-import { Confirm } from "@/shell/Confirm";
 import { Field } from "@/shell/Field";
 import { PageHeader } from "@/shell/Shell";
+import { Tour } from "@/shell/Tour";
 import { Failure, Loading } from "@/shell/states";
+import { DeleteCalendar } from "./CalendarSettings";
+import { PrintMedicines } from "./PrintMedicines";
 import { useLowStock, useLowStockText } from "./stock";
 import { useShownDay, WeekView } from "./WeekView";
 
@@ -37,9 +39,9 @@ export default function CalendarWeek() {
   return (
     <>
       <PageHeader title={calendar.data.name} back={{ to: `/${lng}/calendars`, label: t("calendar_list.title") }} menu={<Actions calendar={calendar.data} />}>
-        <Button variant="outline" asChild><Link to={`pillbox?week=${days[0]}`}><Pill />{t(calendar.data.role === "viewer" || pillbox.data?.fill ? "pillbox.see" : "pillbox.fill")}</Link></Button>
-        <Button variant="outline" asChild><Link to="boxes"><ClipboardList />{t("medicine_list.title")}</Link></Button>
-        <Button variant="outline" asChild><Link to="share"><Users />{t("sharing.title")}</Link></Button>
+        <Button variant="outline" asChild data-tour="pillbox"><Link to={`pillbox?week=${days[0]}`}><Pill />{t(calendar.data.role === "viewer" || pillbox.data?.fill ? "pillbox.see" : "pillbox.fill")}</Link></Button>
+        <Button variant="outline" asChild data-tour="boxes"><Link to="boxes"><ClipboardList />{t("medicine_list.title")}</Link></Button>
+        <Button variant="outline" asChild data-tour="share"><Link to="share"><Users />{t("sharing.title")}</Link></Button>
       </PageHeader>
       {low.length > 0 && (
         <Link to="stock-alerts" className="flex items-center gap-2.5 rounded-xl bg-warning px-4 py-3.5 text-sm font-semibold text-warning-foreground hover:opacity-90">
@@ -47,18 +49,16 @@ export default function CalendarWeek() {
         </Link>
       )}
       <WeekView intakes={schedule.isPlaceholderData ? null : schedule.data.intakes} day={day} onShow={show} />
+      <Tour page="calendar" />
     </>
   );
 }
 
 function Actions({ calendar }: { calendar: { id: string; name: string; role: string; stockDecrement: "daily" | "pillbox" } }) {
   const { t } = useTranslation();
-  const { lng } = useParams();
-  const navigate = useNavigate();
-  const [dialog, setDialog] = useState<"rename" | "delete" | null>(null);
+  const [dialog, setDialog] = useState<"rename" | "delete" | "print" | null>(null);
   const [name, setName] = useState(calendar.name);
   const rename = useAction(mutations.updateCalendar(calendar.id));
-  const remove = useAction(mutations.deleteCalendar(calendar.id));
   const close = () => setDialog(null);
   // Only what this person may do; the API refuses the rest anyway.
   const owner = calendar.role === "owner";
@@ -72,13 +72,15 @@ function Actions({ calendar }: { calendar: { id: string; name: string; role: str
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild><Button variant="outline" size="icon" aria-label={t("calendar_week.more")}><Ellipsis /></Button></DropdownMenuTrigger>
+        <DropdownMenuTrigger asChild><Button variant="outline" size="icon" data-tour="more" aria-label={t("calendar_week.more")}><Ellipsis /></Button></DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-48">
           {byPillbox && <DropdownMenuItem asChild><Link to="pillbox-uses"><History />{t("pillbox_history.title")}</Link></DropdownMenuItem>}
           {edits && <DropdownMenuItem asChild><Link to="missed-intakes"><Undo2 />{t("missed.title")}</Link></DropdownMenuItem>}
+          <DropdownMenuItem onSelect={() => setDialog("print")}><Printer />{t("print.title")}</DropdownMenuItem>
           <DropdownMenuItem asChild><Link to="agenda"><CalendarPlus />{t("agenda.menu")}</Link></DropdownMenuItem>
           {manages && <DropdownMenuSeparator />}
           {manages && <DropdownMenuItem onSelect={() => { setName(calendar.name); setDialog("rename"); }}><Pencil />{t("calendar_week.rename")}</DropdownMenuItem>}
+          {manages && <DropdownMenuItem asChild><Link to="settings"><Settings />{t("preferences.title")}</Link></DropdownMenuItem>}
           {owner && <DropdownMenuItem variant="destructive" onSelect={() => setDialog("delete")}><Trash2 />{t("calendar_week.delete")}</DropdownMenuItem>}
         </DropdownMenuContent>
       </DropdownMenu>
@@ -94,11 +96,8 @@ function Actions({ calendar }: { calendar: { id: string; name: string; role: str
           </form>
         </DialogContent>
       </Dialog>
-      {dialog === "delete" && (
-        <Confirm title={t("calendar_week.delete_title", { name: calendar.name })} action={t("calendar_week.delete")} busy={remove.isPending} onClose={close} onConfirm={() => remove.mutate(undefined, { onSuccess: () => void navigate(`/${lng}/calendars`, { replace: true }) })}>
-          {t("calendar_week.delete_text")}
-        </Confirm>
-      )}
+      {dialog === "delete" && <DeleteCalendar calendar={calendar} onClose={close} />}
+      {dialog === "print" && <PrintMedicines calendar={calendar} onClose={close} />}
     </>
   );
 }

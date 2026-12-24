@@ -9,7 +9,7 @@ function list(name: string): string[] {
 }
 
 // Sign-in with a provider is offered only when both of its variables are set.
-const socialProviderIds = ["google", "github", "twitter", "facebook", "discord", "microsoft"] as const;
+const socialProviderIds = ["google", "microsoft", "facebook"] as const;
 const socialProviders = Object.fromEntries(
   socialProviderIds.flatMap((id) => {
     const clientId = process.env[`${id.toUpperCase()}_CLIENT_ID`];
@@ -17,6 +17,13 @@ const socialProviders = Object.fromEntries(
     return clientId && clientSecret ? [[id, { clientId, clientSecret }]] : [];
   }),
 );
+
+// Apple has no fixed secret: one is signed from a private key (the content of the .p8 file).
+const { APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY, APPLE_BUNDLE_ID } = process.env;
+const apple = APPLE_CLIENT_ID && APPLE_TEAM_ID && APPLE_KEY_ID && APPLE_PRIVATE_KEY
+  // Environment files hold one line per variable: line breaks may be written `\n`.
+  ? { clientId: APPLE_CLIENT_ID, teamId: APPLE_TEAM_ID, keyId: APPLE_KEY_ID, privateKey: APPLE_PRIVATE_KEY.replaceAll("\\n", "\n"), bundleId: APPLE_BUNDLE_ID }
+  : null;
 
 export const config = {
   port: Number(process.env.PORT ?? 3000),
@@ -32,6 +39,7 @@ export const config = {
   // Each invitation sends an e-mail to an address the person chose.
   invitationsPerHour: Number(process.env.INVITATIONS_PER_HOUR ?? 20),
   socialProviders,
+  apple,
   // Directory holding the files users upload (profile pictures); a volume in production.
   uploadDir: process.env.UPLOAD_DIR ?? "./data/uploads",
   // Prescription analysis. Without a key the feature answers "not configured".

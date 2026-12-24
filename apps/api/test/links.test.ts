@@ -120,21 +120,23 @@ test("links stop working when revoked, when their creator is removed, and when t
 });
 
 test("settings are created on first use and validated", async () => {
-  expect(await json(stranger, "/api/me/settings")).toEqual({ emailEnabled: true, pushEnabled: true, smsEnabled: false, phone: null, notificationTime: "08:00:00" });
-  const res = await call(stranger, "PATCH", "/api/me/settings", { smsEnabled: true, phone: "+32470123456", notificationTime: "07:30" });
-  expect(await res.json()).toMatchObject({ smsEnabled: true, phone: "+32470123456", notificationTime: "07:30:00", emailEnabled: true });
-  for (const body of [{}, { phone: "0470123456" }, { notificationTime: "25:00" }, { emailEnabled: "yes" }]) {
+  expect(await json(stranger, "/api/me/settings")).toEqual({ emailEnabled: true, pushEnabled: true, smsEnabled: false, phone: null, notificationTime: "08:00:00", timeZone: null });
+  const res = await call(stranger, "PATCH", "/api/me/settings", { smsEnabled: true, phone: "+32470123456", notificationTime: "07:30", timeZone: "Europe/Brussels" });
+  expect(await res.json()).toMatchObject({ smsEnabled: true, phone: "+32470123456", notificationTime: "07:30:00", timeZone: "Europe/Brussels", emailEnabled: true });
+  for (const body of [{}, { phone: "0470123456" }, { notificationTime: "25:00" }, { timeZone: "Mars/Olympus" }, { emailEnabled: "yes" }]) {
     expect((await call(stranger, "PATCH", "/api/me/settings", body)).status, JSON.stringify(body)).toBe(400);
   }
   expect(await json(owner, "/api/me/settings")).toMatchObject({ smsEnabled: false, phone: null });
 });
 
 test("a push token follows the account signed in on the device", async () => {
-  const device = { token: "ExponentPushToken[abcdefghij]", provider: "expo", platform: "ios" };
+  const device = { token: "ExponentPushToken[abcdefghij]", provider: "expo", platform: "ios", deviceName: "Phone" };
   expect((await call(owner, "PUT", "/api/me/devices", device)).status).toBe(204);
   expect((await call(stranger, "PUT", "/api/me/devices", device)).status).toBe(204);
   const rows = (await pool.query("select user_id from push_devices where token = $1", [device.token])).rows;
   expect(rows).toEqual([{ user_id: stranger.id }]);
+  expect(await json(stranger, "/api/me/devices")).toEqual([{ name: "Phone", platform: "ios" }]);
+  expect(await json(owner, "/api/me/devices")).toEqual([]);
   // The previous owner of the token cannot unregister the device any more.
   await call(owner, "DELETE", "/api/me/devices", { token: device.token });
   expect((await pool.query("select count(*)::int as n from push_devices where token = $1", [device.token])).rows[0].n).toBe(1);

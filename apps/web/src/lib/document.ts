@@ -11,7 +11,7 @@ export const documentTypes = "image/jpeg,image/png,image/webp,image/gif,applicat
 const longestSide = 2400;
 const largestPdf = 5_000_000;
 
-const base64 = (blob: Blob) => new Promise<string>((resolve, reject) => {
+export const base64 = (blob: Blob) => new Promise<string>((resolve, reject) => {
   const reader = new FileReader();
   reader.onload = () => resolve((reader.result as string).split(",")[1]);
   reader.onerror = () => reject(new DocumentError("unreadable"));
@@ -19,10 +19,9 @@ const base64 = (blob: Blob) => new Promise<string>((resolve, reject) => {
 });
 
 /** Draws an image again, smaller: it also drops what a phone writes in it, such as the place. */
-export async function shrink(file: Blob, side: number, crop = false): Promise<Blob> {
+export async function shrink(file: Blob, side: number, area?: { x: number; y: number; width: number; height: number }): Promise<Blob> {
   const image = await createImageBitmap(file).catch(() => { throw new DocumentError("unreadable"); });
-  const edge = Math.min(image.width, image.height);
-  const [width, height] = crop ? [edge, edge] : [image.width, image.height];
+  const { x, y, width, height } = area ?? { x: 0, y: 0, width: image.width, height: image.height };
   const scale = Math.min(1, side / Math.max(width, height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(width * scale);
@@ -31,7 +30,7 @@ export async function shrink(file: Blob, side: number, crop = false): Promise<Bl
   // A transparent image would come out black.
   context.fillStyle = "#fff";
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.drawImage(image, (image.width - width) / 2, (image.height - height) / 2, width, height, 0, 0, canvas.width, canvas.height);
+  context.drawImage(image, x, y, width, height, 0, 0, canvas.width, canvas.height);
   image.close();
   return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new DocumentError("unreadable"))), "image/jpeg", 0.85));
 }

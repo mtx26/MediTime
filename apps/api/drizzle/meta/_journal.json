@@ -43,6 +43,13 @@
       "when": 1798147434449,
       "tag": "0005_notify_pillbox",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798149517795,
+      "tag": "0006_time_zone",
+      "breakpoints": true
     }
   ]
 }

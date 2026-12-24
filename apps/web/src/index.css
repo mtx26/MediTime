@@ -92,3 +92,25 @@
     cursor: pointer;
   }
 }
+
+/* A sheet made for paper replaces the page, in black on white whatever the theme. */
+@media print {
+  body:has(> .print-sheet) > :not(.print-sheet) {
+    display: none !important;
+  }
+  body:has(> .print-sheet) {
+    background: #fff !important;
+    overflow: visible !important;
+    margin: 0 !important;
+  }
+  .print-sheet {
+    --foreground: #000;
+    --muted-foreground: #475569;
+    --border: #94a3b8;
+    color: #000;
+  }
+  @page {
+    size: A4;
+    margin: 18mm;
+  }
+}

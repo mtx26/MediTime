@@ -1,4 +1,4 @@
-import { addDays, type Day, type IntakeWords, intakeText, type Schedule, today } from "@meditime/client";
+import { addDays, type Day, intakeLines, type IntakeWords, intakeText, type Schedule, today } from "@meditime/client";
 import { useTranslation } from "react-i18next";
 
 const date = (day: Day) => new Date(`${day}T00:00:00Z`);
@@ -32,9 +32,13 @@ export function useFormat() {
     tablets,
     /** `1 puis ½, en alternance` */
     intakes: (schedules: Schedule[]) => intakeText(schedules, today(), words),
+    /** Same, for paper: one line for each schedule, with complete dates. */
+    intakeLines: (schedules: Schedule[]) => intakeLines(schedules, today(), { ...words, day: (d) => first(format({ day: "numeric", month: "short", year: "numeric" }).format(date(d))) }),
     weekday: (d: Day) => format({ weekday: "short" }).format(date(d)),
     /** `24 décembre` */
     day,
+    /** `24 décembre 2026` */
+    longDate: (d: Day) => first(format({ day: "numeric", month: "long", year: "numeric" }).format(date(d))),
     /** `Jeudi 24 décembre` */
     fullDay: (d: Day) => upperFirst(first(format({ weekday: "long", day: "numeric", month: "long" }).format(date(d)))),
     month: (d: Day) => upperFirst(format({ month: "long", year: "numeric" }).format(date(d))),

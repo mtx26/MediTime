@@ -11,6 +11,9 @@ const locales = Object.fromEntries(languages.map((language) => [
 
 export const toLanguage = (text: string | undefined): Language => languages.find((language) => language === text) ?? "en";
 
+/** First language of a browser: `fr-BE,fr;q=0.9`. */
+export const preferredLanguage = (header: string | null | undefined): Language => toLanguage(header?.split(/[-,;]/)[0].trim().toLowerCase());
+
 export type Texts = (key: string, values?: Record<string, string>) => string;
 export const textsIn = (language: Language): Texts => (key, values = {}) =>
   locales[language].server[key].replace(/\{\{(\w+)\}\}/g, (_, name: string) => values[name] ?? "");

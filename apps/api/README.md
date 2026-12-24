@@ -37,7 +37,9 @@ curl http://127.0.0.1:3000/status
 | `EMAIL_LOG` | `false` | Development only: print e-mails (they carry sign-in links) instead of failing |
 | `CLIENT_IP_HEADERS` | `x-forwarded-for` | Header your reverse proxy sets with the client address (`cf-connecting-ip` behind Cloudflare) |
 | `EMAIL_FROM` | `MediTime <noreply@localhost>` | Sender of the e-mails |
-| `<PROVIDER>_CLIENT_ID`, `<PROVIDER>_CLIENT_SECRET` | empty | Enables sign-in with `GOOGLE`, `GITHUB`, `TWITTER`, `FACEBOOK`, `DISCORD` or `MICROSOFT` |
+| `<PROVIDER>_CLIENT_ID`, `<PROVIDER>_CLIENT_SECRET` | empty | Enables sign-in with `GOOGLE`, `MICROSOFT` or `FACEBOOK` |
+| `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` | empty | Enables Sign in with Apple: Services ID, team, key and content of its `.p8` file, with `\n` for line breaks. The secret signed from them at start-up lasts 180 days: restart the API before |
+| `APPLE_BUNDLE_ID` | empty | iOS application allowed to sign in with Apple |
 | `BACKUP_INTERVAL_SECONDS` | `86400` | Delay between two dumps |
 | `BACKUP_RETENTION_DAYS` | `14` | Dumps older than this are deleted |
 | `BACKUP_DIR` | named volume | Host directory receiving the dumps |

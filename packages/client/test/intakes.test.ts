@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createInstance } from "i18next";
 import { describe, expect, it } from "vitest";
 import { addDays, type Day, type Schedule } from "../src/days";
-import { intakeSentence, type IntakeWords, intakeText, parseTablets, tabletsOn } from "../src/intakes";
+import { intakeLines, intakeSentence, type IntakeWords, intakeText, parseTablets, tabletsOn } from "../src/intakes";
 
 const day0 = "2026-12-24"; // a Thursday
 const languages = ["fr", "en", "de", "es", "it", "pt", "ru", "ja", "zh"];
@@ -75,4 +75,18 @@ describe("intakeText", () => {
 it("reads the numbers of tablets people type", () => {
   expect(["1", " 0,5 ", "1.25", "½", "1½", "2 ¾", ".5"].map(parseTablets)).toEqual([1, 0.5, 1.25, 0.5, 1.5, 2.75, 0.5]);
   expect(["", "0", "-1", "abc", "1,555", "0,5½", "10000", "½½"].map(parseTablets)).toEqual(Array(8).fill(null));
+});
+
+describe("intakeLines", () => {
+  const fr = wordsIn("fr");
+  it.each<[string[], Schedule[]]>([
+    [["1"], [row(1)]],
+    [["1 tous les 2 jours dès le 24 déc. 2026", "½ tous les 2 jours dès le 25 déc. 2026"], [row(1, 2, "2026-12-20"), row(0.5, 2, "2026-12-23")]],
+    [["1", "1 le jeudi"], [row(1), row(1, 7, "2026-12-17")]],
+    [["1 dès le 25 déc. 2026, jusqu'au 7 janv. 2027"], [row(1, 1, "2026-12-25", "2027-01-07")]],
+    [["1 le 26 déc. 2026 seulement"], [row(1, 5, "2026-12-21", "2026-12-28")]],
+    [[], [row(1, 1, null, "2026-12-23"), row(1, 5, "2026-12-21", "2026-12-25")]],
+  ])("%s", (lines, schedules) => {
+    expect(intakeLines(schedules, day0, fr)).toEqual(lines);
+  });
 });

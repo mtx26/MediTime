@@ -1,8 +1,11 @@
 import { eq } from "drizzle-orm";
 import { afterAll, expect, test } from "vitest";
+import { exportPKCS8, generateKeyPair, jwtVerify } from "jose";
+import { appleClientSecret } from "../src/apple.js";
 import { account, user } from "../src/db/auth-schema.js";
 import { db, pool } from "../src/db/client.js";
-import { app, lastLinkFor, post, signedIn } from "./helpers.js";
+import { createAuth } from "../src/auth.js";
+import { app, lastLinkFor, post, sentEmails, signedIn } from "./helpers.js";
 
 afterAll(() => pool.end());
 
@@ -56,4 +59,61 @@ test("an e-mailed sign-in link hands the session to the mobile app only", async 
   const target = new URL(opened.headers.get("location")!);
   expect(target.protocol).toBe("meditime:");
   expect(target.searchParams.get("cookie")).toContain("session_token");
+});
+
+test("someone who entered with a link can choose a password later", async () => {
+  const email = "link-only@auth.test", password = "a brand new password";
+  await post("/api/auth/sign-in/magic-link", { email });
+  await app.request(lastLinkFor(email));
+  await post("/api/auth/request-password-reset", { email, redirectTo: "/" });
+  const token = lastLinkFor(email).split("/reset-password/")[1].split("?")[0];
+  expect((await post("/api/auth/reset-password", { token, newPassword: password })).status).toBe(200);
+  expect((await post("/api/auth/sign-in/email", { email, password })).status).toBe(200);
+});
+
+test("a name is kept on one line and short", async () => {
+  const { headers } = await signedIn("name@auth.test");
+  const res = await post("/api/auth/update-user", { name: ` A\nB${"x".repeat(200)}` }, { ...headers, "expo-origin": "meditime://" });
+  expect(res.status).toBe(200);
+  const { user } = await (await app.request("/api/auth/get-session", { headers })).json();
+  expect(user.name).toBe(`A B${"x".repeat(97)}`);
+});
+
+test("the secret for Apple is a token signed with the key", async () => {
+  const { privateKey, publicKey } = await generateKeyPair("ES256", { extractable: true });
+  const secret = await appleClientSecret({ clientId: "org.example.web", teamId: "TEAM", keyId: "KEY", privateKey: await exportPKCS8(privateKey) });
+  const { payload, protectedHeader } = await jwtVerify(secret, publicKey, { issuer: "TEAM", subject: "org.example.web", audience: "https://appleid.apple.com" });
+  expect(protectedHeader).toMatchObject({ alg: "ES256", kid: "KEY" });
+  // Apple refuses more than six months.
+  expect(payload.exp! - payload.iat!).toBeLessThanOrEqual(15_777_000);
+});
+
+test("adding or removing a provider asks for a recent sign-in", async () => {
+  const { id, headers } = await signedIn("fresh@auth.test");
+  const ask = async (path: string, body: unknown) => {
+    const res = await post(path, body, { ...headers, "expo-origin": "meditime://" });
+    return { status: res.status, code: (await res.json()).code };
+  };
+  const link = () => ask("/api/auth/link-social", { provider: "google", callbackURL: "/" });
+  // Just signed in: refused only because the test server has no provider.
+  expect((await link()).code).toBe("PROVIDER_NOT_FOUND");
+  await pool.query("update session set created_at = now() - interval '16 minutes' where user_id = $1", [id]);
+  const refused = { status: 403, code: "SESSION_NOT_FRESH" };
+  expect(await link()).toEqual(refused);
+  expect(await ask("/api/auth/unlink-account", { accountId: id })).toEqual(refused);
+});
+
+test("the owner of an account is told when a provider is added to it", async () => {
+  const email = "told@auth.test";
+  const { id } = await signedIn(email);
+  const { internalAdapter } = await createAuth(db, async (sent) => { sentEmails.push(sent); }).$context;
+  const add = (providerId: string) => internalAdapter.createAccount({ userId: id, providerId, accountId: `${providerId}-id` });
+  const last = () => sentEmails.findLast((sent) => sent.to === email)!;
+  // An account opened with a provider starts with it: no warning.
+  await add("google");
+  expect(last().html).not.toContain("/settings/security");
+  await pool.query(`update "user" set created_at = now() - interval '1 day' where id = $1`, [id]);
+  await add("apple");
+  expect(last().html).toContain("/settings/security");
+  expect(last().html).toContain("Apple");
 });
