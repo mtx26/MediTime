@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 
-type Queryable = { query: (text: string, values?: unknown[]) => Promise<{ rows: any[]; rowCount: number | null }> };
+type Queryable = { query: (text: string, values?: unknown[]) => Promise<{ rows: { rows: Record<string, unknown>[] }[]; rowCount: number | null }> };
 
 // `$1` is the date before which secret tokens are considered leaked (or null):
 // regenerable tokens are replaced, the others are not copied.
@@ -137,7 +137,7 @@ export async function migrateSupabase(source: Queryable, target: Queryable, expo
       `select coalesce(jsonb_agg(to_jsonb(t)), '[]'::jsonb) as rows from (${query}) t`,
       query.includes("$1") ? [exposedBefore] : [],
     );
-    const rows: Record<string, unknown>[] = result.rows[0].rows;
+    const rows = result.rows[0].rows;
     written[table] = 0;
     // Batches keep each statement well under the protocol limits for large tables.
     for (let i = 0; i < rows.length; i += 2000) {
