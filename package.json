@@ -4,6 +4,7 @@
   "description": "MediTime - Full-stack medication management application",
   "private": true,
   "workspaces": [
+    "apps/api",
     "apps/web",
     "apps/mobile",
     "packages/*"

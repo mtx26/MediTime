@@ -1,0 +1,69 @@
+# Stack of the rewritten backend (issue #271). Kept apart from the root
+# docker-compose.yml, which deploys the current production backend, until the cutover.
+# Run from the repository root:
+#   docker compose -f apps/api/compose.yml up -d --build
+name: meditime-next
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:-postgres:17.6-alpine}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-meditime}
+      POSTGRES_USER: ${POSTGRES_USER:-meditime}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    image: ${API_IMAGE:-ghcr.io/mtx26/meditime-api:edge}
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://${POSTGRES_USER:-meditime}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-meditime}
+      DB_POOL_MAX: ${DB_POOL_MAX:-10}
+    ports:
+      - "${API_HOST_PORT:-3000}:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  backup:
+    image: ${POSTGRES_IMAGE:-postgres:17.6-alpine}
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:-meditime}
+      PGUSER: ${POSTGRES_USER:-meditime}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+    volumes:
+      - ${BACKUP_DIR:-postgres-backups}:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # A dump is written under a temporary name first: an interrupted run never
+    # leaves a truncated file that looks like a valid backup.
+    command:
+      - sh
+      - -c
+      - |
+        while true; do
+          file="/backups/meditime-$$(date -u +%Y%m%dT%H%M%SZ).dump"
+          pg_dump --format=custom --file="$$file.tmp" && mv "$$file.tmp" "$$file" \
+            || echo "backup failed" >&2
+          find /backups -name 'meditime-*.dump' -mtime "+$$BACKUP_RETENTION_DAYS" -delete
+          sleep "$$BACKUP_INTERVAL_SECONDS"
+        done
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  postgres-backups:
