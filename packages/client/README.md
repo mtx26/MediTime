@@ -40,6 +40,15 @@ that one person's data is never shown to the next.
 `src/days.ts` handles calendar days as `YYYY-MM-DD` strings (week, intakes due, last day a
 stock covers), so that no time zone can shift them. `today()` is the day of the device.
 
+## Intakes
+
+`src/intakes.ts` puts the schedules of a medicine into one short sentence (`1 then ½,
+alternating`), for both applications. Conditions are added up day by day before being put
+into words, so that two different treatments never read the same; a treatment with no exact
+short wording says today's dose and that it varies. The application gives its translations
+(`intakes.*` in `packages/i18n`) and formats. The tests check this on random treatments in
+every language: run them after changing one of these texts.
+
 ## Errors
 
 `errorCode(error)` gives a stable code to translate: the API's own, `invalid_request`,

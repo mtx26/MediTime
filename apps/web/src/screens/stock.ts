@@ -1,26 +1,36 @@
-import { addDays, coveredUntil, type Day, today } from "@meditime/client";
+import { addDays, coveredUntil, type Schedule, today } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { queries } from "@/lib/client";
 import { useFormat } from "@/lib/format";
 
-/** Medicines to buy again soon, with the last day their stock covers. */
-export function useLowStock(calendar: { id: string; stockDecrement: "daily" | "pillbox" } | undefined) {
+type Calendar = { id: string; stockDecrement: "daily" | "pillbox" };
+type Stocked = { stock: number; boxCapacity: number; stockAlertThreshold: number; schedules: Schedule[] };
+
+/** Gives the last day a medicine's stock covers. Null while unknown. */
+export function useCoverage(calendar: Calendar | undefined) {
   const day = today();
-  const id = calendar?.id ?? "";
-  const medicines = useQuery({ ...queries.medicines(id), enabled: !!calendar });
   const byPillbox = calendar?.stockDecrement === "pillbox";
-  const pillbox = useQuery({ ...queries.pillbox(id, day), enabled: byPillbox });
-  if (!medicines.data || (byPillbox && !pillbox.data)) return [];
+  const pillbox = useQuery({ ...queries.pillbox(calendar?.id ?? "", day), enabled: byPillbox });
+  if (!calendar || (byPillbox && !pillbox.data)) return null;
   // A prepared pillbox already took its whole week out of the stock; one still to prepare will.
   const from = !byPillbox ? day : pillbox.data!.fill ? addDays(pillbox.data!.weekStart, 7) : pillbox.data!.weekStart;
+  /** Null when the stock is not tracked, or outlasts the treatment. */
+  return (medicine: Stocked) => (medicine.boxCapacity > 0 ? coveredUntil(medicine, from) : null);
+}
+
+/** Tracked medicines that will run out, the soonest first. `low`: time to buy it again. */
+export function useStock(calendar: Calendar | undefined) {
+  const medicines = useQuery({ ...queries.medicines(calendar?.id ?? ""), enabled: !!calendar });
+  const coverage = useCoverage(calendar);
+  if (!medicines.data || !coverage) return null;
   return medicines.data
-    .filter((m) => m.boxCapacity > 0 && m.stock <= m.stockAlertThreshold)
-    .map((m) => ({ name: m.name, until: coveredUntil(m, from) }))
     // Nothing left to take: no reason to buy it again.
-    .filter((m): m is { name: string; until: Day } => m.until !== null)
+    .flatMap((medicine) => { const until = coverage(medicine); return until ? [{ ...medicine, until, low: medicine.stock <= medicine.stockAlertThreshold }] : []; })
     .sort((a, b) => a.until.localeCompare(b.until));
 }
+
+export const useLowStock = (calendar: Calendar | undefined) => (useStock(calendar) ?? []).filter((medicine) => medicine.low);
 
 /** One line for all of them: the medicine and its date, or how many there are. */
 export function useLowStockText() {

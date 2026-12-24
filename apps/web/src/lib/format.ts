@@ -1,4 +1,4 @@
-import type { Day } from "@meditime/client";
+import { addDays, type Day, type IntakeWords, intakeText, type Schedule, today } from "@meditime/client";
 import { useTranslation } from "react-i18next";
 
 const date = (day: Day) => new Date(`${day}T00:00:00Z`);
@@ -12,7 +12,26 @@ export function useFormat() {
   const dayMonth = format({ day: "numeric", month: "long" });
   const day = (d: Day) => first(dayMonth.format(date(d)));
   const upperFirst = (text: string) => text.charAt(0).toLocaleUpperCase(i18n.language) + text.slice(1);
+  const number = (value: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(value);
+  /** `1½` tablets: halves are how they are spoken of and cut. */
+  const tablets = (count: number) => {
+    const whole = Math.floor(count);
+    const fraction = { 0.25: "¼", 0.5: "½", 0.75: "¾" }[Math.round((count - whole) * 100) / 100];
+    return fraction ? `${whole || ""}${fraction}` : number(count);
+  };
+  /** `4 janv.`, with the year when it could be mistaken for another one. */
+  const shortDay = (d: Day) => first(format({ day: "numeric", month: "short", year: d > addDays(today(), 300) || d < addDays(today(), -300) ? "numeric" : undefined }).format(date(d)));
+  const longWeekday = (d: Day) => format({ weekday: "long" }).format(date(d));
+  const list = (items: string[]) => new Intl.ListFormat(i18n.language).format(items);
+  const words: IntakeWords = { t: (key, values) => t(key, values ?? {}), day: shortDay, weekday: longWeekday, tablets, list };
   return {
+    shortDay,
+    longWeekday: (d: Day) => upperFirst(longWeekday(d)),
+    list,
+    number,
+    tablets,
+    /** `1 puis ½, en alternance` */
+    intakes: (schedules: Schedule[]) => intakeText(schedules, today(), words),
     weekday: (d: Day) => format({ weekday: "short" }).format(date(d)),
     /** `24 décembre` */
     day,
@@ -25,13 +44,6 @@ export function useFormat() {
       to: day(to),
       range: dayMonth.formatRange(date(from), date(to)),
     }),
-    /** `1½` tablets: halves are how they are spoken of and cut. */
-    tablets: (count: number) => {
-      const whole = Math.floor(count);
-      const fraction = { 0.25: "¼", 0.5: "½", 0.75: "¾" }[Math.round((count - whole) * 100) / 100];
-      if (!fraction) return new Intl.NumberFormat(i18n.language).format(count);
-      return `${whole || ""}${fraction}`;
-    },
-    dose: (doseMg: number | null) => (doseMg === null ? "" : `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6 }).format(doseMg)} mg`),
+    dose: (doseMg: number | null) => (doseMg === null ? "" : `${number(doseMg)} mg`),
   };
 }
