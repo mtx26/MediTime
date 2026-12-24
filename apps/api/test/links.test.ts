@@ -1,0 +1,150 @@
+import { afterAll, beforeAll, expect, test } from "vitest";
+import { db, pool } from "../src/db/client.js";
+import { calendarMembers, medicineCatalog } from "../src/db/schema.js";
+import { app, signedIn } from "./helpers.js";
+
+type User = Awaited<ReturnType<typeof signedIn>>;
+let owner: User, viewer: User, stranger: User;
+let calendarPath: string, base: string, viewerMember: string;
+
+const call = (user: User, method: string, path: string, body?: unknown) =>
+  app.request(path, {
+    method,
+    headers: { ...user.headers, ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+const json = async (user: User, path: string) => (await call(user, "GET", path)).json();
+
+beforeAll(async () => {
+  [owner, viewer, stranger] = await Promise.all(["owner", "viewer", "stranger"].map((n) => signedIn(`${n}@links.test`)));
+  const calendar = await (await call(owner, "POST", "/api/calendars", { name: "Linked" })).json();
+  calendarPath = `/api/calendars/${calendar.id}`;
+  base = `${calendarPath}/links`;
+  [{ id: viewerMember }] = await db.insert(calendarMembers)
+    .values({ calendarId: calendar.id, userId: viewer.id, role: "viewer", acceptedAt: new Date() }).returning();
+  await call(owner, "POST", `${calendarPath}/medicines`, {
+    name: "Daily", doseMg: 500, boxCapacity: 30, stockAlertThreshold: 5, stock: 10,
+    schedules: [{ timeOfDay: "morning", tabletCount: 1 }, { timeOfDay: "evening", tabletCount: 0.5, startDate: "2026-06-03", intervalDays: 7 }],
+  });
+  await call(owner, "POST", `${calendarPath}/medicines`, { name: "Untracked", schedules: [{ timeOfDay: "noon", tabletCount: 2 }] });
+});
+
+afterAll(() => pool.end());
+
+test("the week schedule lists each intake in day and time order", async () => {
+  const { weekStart, intakes } = await json(viewer, `${calendarPath}/schedule?week=2026-06-04`);
+  expect(weekStart).toBe("2026-06-01");
+  expect(intakes).toHaveLength(15);
+  expect(intakes.slice(0, 2)).toEqual([
+    expect.objectContaining({ date: "2026-06-01", timeOfDay: "morning", name: "Daily", doseMg: 500, tabletCount: 1 }),
+    expect.objectContaining({ date: "2026-06-01", timeOfDay: "noon", name: "Untracked", tabletCount: 2 }),
+  ]);
+  expect(intakes.filter((i: any) => i.timeOfDay === "evening")).toEqual([expect.objectContaining({ date: "2026-06-03", tabletCount: 0.5 })]);
+  expect((await call(stranger, "GET", `${calendarPath}/schedule?week=2026-06-04`)).status).toBe(404);
+  expect((await call(viewer, "GET", `${calendarPath}/schedule`)).status).toBe(400);
+});
+
+test("missed intakes go back into the stock of tracked medicines", async () => {
+  const body = { intakes: [{ date: "2026-06-03" }, { date: "2026-06-04", timesOfDay: ["evening"] }, { date: "2026-06-05", timesOfDay: ["morning"] }] };
+  // June 3: 1 + 0.5; June 4 evening: nothing due; June 5 morning: 1.
+  const preview = await (await call(viewer, "POST", `${calendarPath}/missed-intakes/preview`, body)).json();
+  expect(preview).toEqual([expect.objectContaining({ name: "Daily", stock: 10, tablets: 2.5 })]);
+  expect((await call(viewer, "POST", `${calendarPath}/missed-intakes`, body)).status).toBe(403);
+  expect(await (await call(owner, "POST", `${calendarPath}/missed-intakes`, body)).json()).toEqual([expect.objectContaining({ name: "Daily", stock: 12.5 })]);
+  expect((await json(owner, `${calendarPath}/medicines`)).find((m: any) => m.name === "Daily").stock).toBe(12.5);
+  expect((await call(owner, "POST", `${calendarPath}/missed-intakes`, { intakes: [] })).status).toBe(400);
+});
+
+let shareToken: string, viewerIcs: string;
+
+test("share links are for admins; each member manages their own ICS feed", async () => {
+  expect((await call(viewer, "POST", base, { kind: "share" })).status).toBe(403);
+  expect((await call(owner, "POST", base, { kind: "share", expiresAt: "2020-01-01T00:00:00Z" })).status).toBe(400);
+  shareToken = (await (await call(owner, "POST", base, { kind: "share" })).json()).token;
+  const ownerIcs = await (await call(owner, "POST", base, { kind: "ics" })).json();
+  const mine = await (await call(viewer, "POST", base, { kind: "ics" })).json();
+  viewerIcs = mine.token;
+  expect(shareToken).toMatch(/^[0-9a-f]{64}$/);
+
+  expect((await json(viewer, base)).map((l: any) => l.id)).toEqual([mine.id]);
+  expect(await json(owner, base)).toHaveLength(3);
+  expect((await call(viewer, "DELETE", `${base}/${ownerIcs.id}`)).status).toBe(404);
+  expect((await call(stranger, "GET", base)).status).toBe(404);
+});
+
+test("a share link shows the calendar read-only, without stock or accounts", async () => {
+  const res = await app.request(`/api/public/share/${shareToken}?week=2026-06-01`);
+  expect(res.status).toBe(200);
+  const shared = await res.json();
+  expect(shared).toMatchObject({ name: "Linked", weekStart: "2026-06-01" });
+  expect(shared.intakes).toHaveLength(15);
+  expect(Object.keys(shared.medicines[0]).sort()).toEqual(["doseMg", "id", "name", "schedules"]);
+  // An ICS token is not a share token, and the other way round.
+  expect((await app.request(`/api/public/share/${viewerIcs}`)).status).toBe(404);
+  expect((await app.request(`/api/public/ics/${shareToken}.ics`)).status).toBe(404);
+  expect((await app.request("/api/public/share/unknown")).status).toBe(404);
+});
+
+test("the ICS feed gives reorder reminders and records its use", async () => {
+  const res = await app.request(`/api/public/ics/${viewerIcs}.ics`, { headers: { "user-agent": "Calendar/1.0" } });
+  expect(res.status).toBe(200);
+  expect(res.headers.get("content-type")).toBe("text/calendar; charset=utf-8");
+  const feed = await res.text();
+  expect(feed).toContain("X-WR-CALNAME:Linked");
+  expect(feed).toContain("SUMMARY:💊 Daily (500 mg)");
+  expect(feed).not.toContain("Untracked");
+  expect((await json(viewer, base))[0]).toMatchObject({ lastUserAgent: "Calendar/1.0", lastAccessedAt: expect.any(String) });
+});
+
+test("links stop working when revoked, when their creator is removed, and when the calendar is deleted", async () => {
+  await call(owner, "DELETE", `${calendarPath}/members/${viewerMember}`);
+  expect((await app.request(`/api/public/ics/${viewerIcs}.ics`)).status).toBe(404);
+
+  const [share] = (await json(owner, base)).filter((l: any) => l.kind === "share");
+  const extra = (await (await call(owner, "POST", base, { kind: "share" })).json()).token;
+  expect((await call(owner, "DELETE", `${base}/${share.id}`)).status).toBe(204);
+  expect((await app.request(`/api/public/share/${shareToken}`)).status).toBe(404);
+
+  expect((await app.request(`/api/public/share/${extra}`)).status).toBe(200);
+  await call(owner, "DELETE", calendarPath);
+  expect((await app.request(`/api/public/share/${extra}`)).status).toBe(404);
+});
+
+test("settings are created on first use and validated", async () => {
+  expect(await json(stranger, "/api/me/settings")).toEqual({ emailEnabled: true, pushEnabled: true, smsEnabled: false, phone: null, notificationTime: "08:00:00" });
+  const res = await call(stranger, "PATCH", "/api/me/settings", { smsEnabled: true, phone: "+32470123456", notificationTime: "07:30" });
+  expect(await res.json()).toMatchObject({ smsEnabled: true, phone: "+32470123456", notificationTime: "07:30:00", emailEnabled: true });
+  for (const body of [{}, { phone: "0470123456" }, { notificationTime: "25:00" }, { emailEnabled: "yes" }]) {
+    expect((await call(stranger, "PATCH", "/api/me/settings", body)).status, JSON.stringify(body)).toBe(400);
+  }
+  expect(await json(owner, "/api/me/settings")).toMatchObject({ smsEnabled: false, phone: null });
+});
+
+test("a push token follows the account signed in on the device", async () => {
+  const device = { token: "ExponentPushToken[abcdefghij]", provider: "expo", platform: "ios" };
+  expect((await call(owner, "PUT", "/api/me/devices", device)).status).toBe(204);
+  expect((await call(stranger, "PUT", "/api/me/devices", device)).status).toBe(204);
+  const rows = (await pool.query("select user_id from push_devices where token = $1", [device.token])).rows;
+  expect(rows).toEqual([{ user_id: stranger.id }]);
+  // The previous owner of the token cannot unregister the device any more.
+  await call(owner, "DELETE", "/api/me/devices", { token: device.token });
+  expect((await pool.query("select count(*)::int as n from push_devices where token = $1", [device.token])).rows[0].n).toBe(1);
+  await call(stranger, "DELETE", "/api/me/devices", { token: device.token });
+  expect((await pool.query("select count(*)::int as n from push_devices where token = $1", [device.token])).rows[0].n).toBe(0);
+});
+
+test("the catalog is searched by name prefix or by code, wildcards being literal", async () => {
+  await db.insert(medicineCatalog).values([
+    { name: "Dafalgan 500", cnkCode: "1234567", fmdCode: "05400000000017" },
+    { name: "Dafalgan Forte", cnkCode: "7654321" },
+    { name: "100% Aloe", cnkCode: "1111111" },
+  ]);
+  const names = async (q: string) => (await json(owner, `/api/catalog?q=${encodeURIComponent(q)}`)).map((m: any) => m.name);
+  expect(await names("dafal")).toEqual(["Dafalgan 500", "Dafalgan Forte"]);
+  expect(await names("05400000000017")).toEqual(["Dafalgan 500"]);
+  expect(await names("7654321")).toEqual(["Dafalgan Forte"]);
+  expect(await names("%%")).toEqual([]);
+  expect(await names("100%")).toEqual(["100% Aloe"]);
+  expect((await call(owner, "GET", "/api/catalog?q=a")).status).toBe(400);
+  expect((await app.request("/api/catalog?q=dafal")).status).toBe(401);
+});

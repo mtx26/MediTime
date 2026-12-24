@@ -34,6 +34,8 @@ test("an invitation gives no access until the invited account accepts it", async
 
   expect((await call(friend, "GET", `/api/calendars/${calendarId}`)).status).toBe(404);
   expect(await types(friend)).toEqual(["invitation_received"]);
+  // Until it is accepted, the calendar only sees the address it invited.
+  expect((await json(owner, base)).at(-1)).toEqual({ id: friendMember, role: "editor", acceptedAt: null, userId: null, name: null, image: null, email: "friend@sharing.test" });
   expect(await json(friend, "/api/invitations")).toEqual([
     expect.objectContaining({ id: friendMember, calendarName: "Shared", role: "editor", invitedBy: "owner" }),
   ]);
@@ -76,7 +78,21 @@ test("only admins and the owner manage members; the owner cannot be changed or r
   expect((await call(stranger, "GET", base)).status).toBe(404);
 });
 
+test("invitations sent by someone who loses the right to invite are cancelled", async () => {
+  // `friend` is admin here: one invitation dies with a demotion, the other with a removal.
+  const invite = async (email: string) => (await (await call(friend, "POST", base, { email, role: "viewer" })).json()).id;
+  const pendingIds = async () => (await json(owner, base)).filter((m: any) => !m.acceptedAt).map((m: any) => m.id);
+
+  const first = await invite("stranger@sharing.test");
+  expect(await pendingIds()).toEqual([first]);
+  await call(owner, "PATCH", `${base}/${friendMember}`, { role: "editor" });
+  expect(await pendingIds()).toEqual([]);
+  expect((await call(stranger, "POST", `/api/invitations/${first}/accept`)).status).toBe(404);
+  await call(owner, "PATCH", `${base}/${friendMember}`, { role: "admin" });
+});
+
 test("a member can leave; a removed member loses access at once", async () => {
+  const pendingByFriend = (await (await call(friend, "POST", base, { email: "stranger@sharing.test", role: "viewer" })).json()).id;
   expect((await call(helper, "DELETE", `${base}/${helperMember}`)).status).toBe(204);
   expect((await call(helper, "GET", `/api/calendars/${calendarId}`)).status).toBe(404);
   expect(await types(owner)).toContain("member_left");
@@ -84,11 +100,16 @@ test("a member can leave; a removed member loses access at once", async () => {
   expect((await call(owner, "DELETE", `${base}/${friendMember}`)).status).toBe(204);
   expect((await call(friend, "GET", `/api/calendars/${calendarId}`)).status).toBe(404);
   expect(await types(friend)).toContain("member_removed");
+  expect((await call(stranger, "POST", `/api/invitations/${pendingByFriend}/accept`)).status).toBe(404);
+
+  // What the removed member still reads is what was true then, not the calendar's new name.
+  await call(owner, "PATCH", `/api/calendars/${calendarId}`, { name: "Renamed after removal" });
+  expect((await json(friend, "/api/notifications")).map((n: any) => n.data.calendarName)).toEqual(["Shared", "Shared"]);
 });
 
 test("notifications belong to their recipient", async () => {
   const [first] = await json(owner, "/api/notifications");
-  expect(first).toMatchObject({ readAt: null, calendarName: "Shared" });
+  expect(first).toMatchObject({ readAt: null, data: { calendarName: "Shared" } });
   // Another user can neither read nor delete it.
   expect((await call(friend, "POST", `/api/notifications/${first.id}/read`)).status).toBe(204);
   expect((await call(friend, "DELETE", `/api/notifications/${first.id}`)).status).toBe(204);

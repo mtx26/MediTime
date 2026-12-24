@@ -3,8 +3,7 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Env } from "../access.js";
-import { user } from "../db/auth-schema.js";
-import { calendars, medicines, notifications } from "../db/schema.js";
+import { notifications } from "../db/schema.js";
 
 const param = z.object({ notificationId: z.uuid() });
 
@@ -12,14 +11,9 @@ const param = z.object({ notificationId: z.uuid() });
 export const notificationRoutes = new Hono<Env>()
   .get("/", async (c) =>
     c.json(await c.get("db")
-      .select({
-        id: notifications.id, type: notifications.type, data: notifications.data, readAt: notifications.readAt, createdAt: notifications.createdAt,
-        calendarId: notifications.calendarId, calendarName: calendars.name, medicineId: notifications.medicineId, medicineName: medicines.name, actorName: user.name,
-      })
+      // Names come from the copy kept in `data`, never from the live calendar.
+      .select({ id: notifications.id, type: notifications.type, data: notifications.data, readAt: notifications.readAt, createdAt: notifications.createdAt, calendarId: notifications.calendarId, medicineId: notifications.medicineId })
       .from(notifications)
-      .leftJoin(calendars, eq(calendars.id, notifications.calendarId))
-      .leftJoin(medicines, eq(medicines.id, notifications.medicineId))
-      .leftJoin(user, eq(user.id, notifications.actorId))
       .where(eq(notifications.userId, c.get("userId")))
       .orderBy(desc(notifications.createdAt))
       .limit(100)),

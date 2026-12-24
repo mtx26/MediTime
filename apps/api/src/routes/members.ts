@@ -6,17 +6,29 @@ import { z } from "zod";
 import { type Env, requireRole } from "../access.js";
 import { user } from "../db/auth-schema.js";
 import type { Db } from "../db/client.js";
-import { calendarMembers, calendars, notifications } from "../db/schema.js";
+import { calendarLinks, calendarMembers, calendars } from "../db/schema.js";
+import { notify } from "../notify.js";
 
 const grantable = z.enum(["viewer", "editor", "admin"]);
 const memberParam = z.object({ memberId: z.uuid() });
 
+// Until an invitation is accepted, only the address it was sent to is shown: whether an
+// account exists behind it, and its name, are not disclosed to the calendar.
+const accepted = sql`${calendarMembers.acceptedAt} is not null`;
 const memberFields = {
-  id: calendarMembers.id, userId: calendarMembers.userId, role: calendarMembers.role,
-  acceptedAt: calendarMembers.acceptedAt, name: user.name, image: user.image,
-  // The address the invitation was sent to, or the account's own.
-  email: sql<string>`coalesce(${user.email}, ${calendarMembers.invitedEmail})`,
+  id: calendarMembers.id, role: calendarMembers.role, acceptedAt: calendarMembers.acceptedAt,
+  userId: sql<string | null>`case when ${accepted} then ${calendarMembers.userId} end`,
+  name: sql<string | null>`case when ${accepted} then ${user.name} end`,
+  image: sql<string | null>`case when ${accepted} then ${user.image} end`,
+  email: sql<string>`case when ${accepted} then ${user.email} else coalesce(${calendarMembers.invitedEmail}, ${user.email}) end`,
 };
+
+type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+/** Invitations sent by someone who can no longer invite must not be acceptable any more. */
+const cancelInvitationsFrom = (tx: Tx, calendarId: string, userId: string) =>
+  tx.delete(calendarMembers).where(and(
+    eq(calendarMembers.calendarId, calendarId), eq(calendarMembers.invitedBy, userId), isNull(calendarMembers.acceptedAt),
+  ));
 
 async function memberOf(db: Db, calendarId: string, memberId: string) {
   const [member] = await db.select().from(calendarMembers)
@@ -38,7 +50,7 @@ export const memberRoutes = new Hono<Env>()
     const { email, role } = c.req.valid("json");
     const calendarId = c.req.param("calendarId")!;
     const db = c.get("db");
-    const [account] = await db.select({ id: user.id }).from(user).where(eq(user.email, email));
+    const [account] = await db.select({ id: user.id }).from(user).where(and(eq(user.email, email), eq(user.emailVerified, true)));
     const [existing] = await db.select({ id: calendarMembers.id }).from(calendarMembers).where(and(
       eq(calendarMembers.calendarId, calendarId),
       or(eq(sql`lower(${calendarMembers.invitedEmail})`, email), account ? eq(calendarMembers.userId, account.id) : undefined),
@@ -48,17 +60,19 @@ export const memberRoutes = new Hono<Env>()
       const rows = await tx.insert(calendarMembers)
         .values({ calendarId, userId: account?.id, invitedEmail: email, role, invitedBy: c.get("userId") })
         .returning({ id: calendarMembers.id });
-      if (account) {
-        await tx.insert(notifications).values({ userId: account.id, type: "invitation_received", calendarId, actorId: c.get("userId") });
-      }
+      if (account) await notify(tx, { userId: account.id, type: "invitation_received", calendarId, actorId: c.get("userId") });
       return rows;
     });
-    return c.json({ id: created.id, userId: account?.id ?? null, role, acceptedAt: null, email }, 201);
+    return c.json({ id: created.id, role, acceptedAt: null, userId: null, name: null, image: null, email }, 201);
   })
   .patch("/:memberId", requireRole("admin"), zValidator("param", memberParam), zValidator("json", z.object({ role: grantable })), async (c) => {
     const member = await memberOf(c.get("db"), c.req.param("calendarId")!, c.req.valid("param").memberId);
     if (member.role === "owner") throw new HTTPException(403, { message: "forbidden" });
-    await c.get("db").update(calendarMembers).set(c.req.valid("json")).where(eq(calendarMembers.id, member.id));
+    const { role } = c.req.valid("json");
+    await c.get("db").transaction(async (tx) => {
+      await tx.update(calendarMembers).set({ role }).where(eq(calendarMembers.id, member.id));
+      if (role !== "admin" && member.userId) await cancelInvitationsFrom(tx, member.calendarId, member.userId);
+    });
     return c.body(null, 204);
   })
   // An admin removes someone; any member removes themselves (leaves). The owner stays.
@@ -72,12 +86,17 @@ export const memberRoutes = new Hono<Env>()
     }
     await db.transaction(async (tx) => {
       await tx.delete(calendarMembers).where(eq(calendarMembers.id, member.id));
+      // Links are credentials: those of someone who lost access must stop working.
+      if (member.userId) {
+        await cancelInvitationsFrom(tx, calendarId, member.userId);
+        await tx.delete(calendarLinks).where(and(eq(calendarLinks.calendarId, calendarId), eq(calendarLinks.createdBy, member.userId)));
+      }
       if (leaving) {
         const [owner] = await tx.select({ userId: calendarMembers.userId }).from(calendarMembers)
           .where(and(eq(calendarMembers.calendarId, calendarId), eq(calendarMembers.role, "owner")));
-        await tx.insert(notifications).values({ userId: owner.userId!, type: "member_left", calendarId, actorId: member.userId });
+        await notify(tx, { userId: owner.userId!, type: "member_left", calendarId, actorId: member.userId });
       } else if (member.userId) {
-        await tx.insert(notifications).values({ userId: member.userId, type: "member_removed", calendarId, actorId: c.get("userId") });
+        await notify(tx, { userId: member.userId, type: "member_removed", calendarId, actorId: c.get("userId") });
       }
     });
     return c.body(null, 204);
@@ -120,7 +139,7 @@ export const invitationRoutes = new Hono<Env>()
     await c.get("db").transaction(async (tx) => {
       await tx.update(calendarMembers).set({ userId, acceptedAt: new Date() }).where(eq(calendarMembers.id, invitation.id));
       if (invitation.invitedBy) {
-        await tx.insert(notifications).values({ userId: invitation.invitedBy, type: "invitation_accepted", calendarId: invitation.calendarId, actorId: userId });
+        await notify(tx, { userId: invitation.invitedBy, type: "invitation_accepted", calendarId: invitation.calendarId, actorId: userId });
       }
     });
     return c.body(null, 204);
@@ -131,7 +150,7 @@ export const invitationRoutes = new Hono<Env>()
     await c.get("db").transaction(async (tx) => {
       await tx.delete(calendarMembers).where(eq(calendarMembers.id, invitation.id));
       if (invitation.invitedBy) {
-        await tx.insert(notifications).values({ userId: invitation.invitedBy, type: "invitation_declined", calendarId: invitation.calendarId, actorId: userId });
+        await notify(tx, { userId: invitation.invitedBy, type: "invitation_declined", calendarId: invitation.calendarId, actorId: userId });
       }
     });
     return c.body(null, 204);
