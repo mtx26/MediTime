@@ -1,5 +1,6 @@
 import { pgTable, foreignKey, uuid, boolean, timestamp, unique, check, text, index, date, integer, doublePrecision, jsonb, uniqueIndex, time } from "drizzle-orm/pg-core"
 import { sql } from "drizzle-orm"
+import { user } from "./auth-schema.js"
 
 
 
@@ -237,7 +238,7 @@ export const sharedCalendars = pgTable("shared_calendars", {
 ]);
 
 export const users = pgTable("users", {
-	id: uuid().primaryKey().notNull(),
+	id: uuid().primaryKey().notNull().references(() => user.id, { onDelete: "cascade" }),
 	email: text().notNull(),
 	displayName: text("display_name"),
 	photoUrl: text("photo_url"),

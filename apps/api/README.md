@@ -24,6 +24,12 @@ curl http://127.0.0.1:3000/status
 | `API_IMAGE` | `ghcr.io/mtx26/meditime-api:edge` | API image |
 | `API_HOST_PORT` | `3000` | Port published on the host |
 | `DB_POOL_MAX` | `10` | Connections kept by the API |
+| `BETTER_AUTH_SECRET` | required | Signs sessions (`openssl rand -base64 32`) |
+| `BETTER_AUTH_URL` | `http://localhost:3000` | Public URL of the API: OAuth callbacks and e-mail links |
+| `TRUSTED_ORIGINS` | empty | Comma-separated web origins and app schemes allowed to use the API |
+| `RESEND_API_KEY` | empty | Without it, e-mails are printed in the logs |
+| `EMAIL_FROM` | `MediTime <noreply@localhost>` | Sender of the e-mails |
+| `<PROVIDER>_CLIENT_ID`, `<PROVIDER>_CLIENT_SECRET` | empty | Enables sign-in with `GOOGLE`, `GITHUB`, `TWITTER`, `FACEBOOK`, `DISCORD` or `MICROSOFT` |
 | `BACKUP_INTERVAL_SECONDS` | `86400` | Delay between two dumps |
 | `BACKUP_RETENTION_DAYS` | `14` | Dumps older than this are deleted |
 | `BACKUP_DIR` | named volume | Host directory receiving the dumps |
@@ -42,6 +48,23 @@ npm test          # wipes and migrates the database, whose name must end in _tes
 
 After editing `src/db/schema.ts`, run `npm run generate -- --name <change>` and commit
 the new file in `drizzle/`.
+
+## Authentication
+
+[Better Auth](https://www.better-auth.com) is mounted on `/api/auth/*`: e-mail and
+password (address confirmation required), magic link, password reset and the
+providers above. Its tables are in `src/db/auth-schema.ts`; every account has a
+profile row with the same id in `users`.
+
+Passwords are hashed with bcrypt so that accounts copied from Supabase keep theirs.
+To copy the accounts (ids, password hashes, OAuth identities) into a migrated database:
+
+```sh
+SUPABASE_DB_URL=postgres://... DATABASE_URL=postgres://... npx tsx src/db/migrate-supabase-auth.ts
+```
+
+The copy can be run again; deleted and anonymous accounts are skipped. Sessions are
+not copied: every user signs in again once.
 
 ## Schema origin
 
