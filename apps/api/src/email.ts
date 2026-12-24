@@ -5,7 +5,8 @@ export type SendEmail = (email: Email) => Promise<void>;
 
 export const sendEmail: SendEmail = async (email) => {
   if (!config.resendApiKey) {
-    // No provider configured (development): the link is still usable from the logs.
+    // E-mails carry sign-in and reset links: they reach the logs only when asked for.
+    if (!config.emailLog) throw new Error("No e-mail provider configured (RESEND_API_KEY)");
     console.log(`[email not sent] to=${email.to} subject=${email.subject}\n${email.html}`);
     return;
   }

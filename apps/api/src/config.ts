@@ -35,6 +35,11 @@ export const config = {
   anthropicModel: process.env.ANTHROPIC_MODEL ?? "claude-opus-5-6",
   // Analyses one account may run per hour: each one is billed.
   aiAnalysesPerHour: Number(process.env.AI_ANALYSES_PER_HOUR ?? 20),
+  // Headers read, in order, to find the client address for rate limiting. Use the one
+  // your reverse proxy overwrites (`cf-connecting-ip` behind Cloudflare).
+  clientIpHeaders: list("CLIENT_IP_HEADERS").length ? list("CLIENT_IP_HEADERS") : ["x-forwarded-for"],
   resendApiKey: process.env.RESEND_API_KEY,
+  // Development only: print e-mails instead of sending them. They carry sign-in links.
+  emailLog: process.env.EMAIL_LOG === "true",
   emailFrom: process.env.EMAIL_FROM ?? "MediTime <noreply@localhost>",
 };
