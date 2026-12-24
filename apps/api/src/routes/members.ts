@@ -71,7 +71,13 @@ export const memberRoutes = new Hono<Env>()
     const { role } = c.req.valid("json");
     await c.get("db").transaction(async (tx) => {
       await tx.update(calendarMembers).set({ role }).where(eq(calendarMembers.id, member.id));
-      if (role !== "admin" && member.userId) await cancelInvitationsFrom(tx, member.calendarId, member.userId);
+      if (role !== "admin" && member.userId) {
+        await cancelInvitationsFrom(tx, member.calendarId, member.userId);
+        // Share links are an admin's power; their own ICS feed stays.
+        await tx.delete(calendarLinks).where(and(
+          eq(calendarLinks.calendarId, member.calendarId), eq(calendarLinks.createdBy, member.userId), eq(calendarLinks.kind, "share"),
+        ));
+      }
     });
     return c.body(null, 204);
   })

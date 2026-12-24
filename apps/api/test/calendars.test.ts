@@ -67,6 +67,7 @@ test("only admins and the owner change the calendar; only the owner deletes it",
 test("invalid input is refused", async () => {
   expect((await call(owner, "POST", "", { name: "   " })).status).toBe(400);
   expect((await call(owner, "POST", "", {})).status).toBe(400);
+  expect((await call(owner, "POST", "", { name: "Line\nbreak" })).status).toBe(400);
   expect((await call(owner, "PATCH", `/${calendarId}`, {})).status).toBe(400);
   expect((await call(owner, "PATCH", `/${calendarId}`, { stockDecrement: "weekly" })).status).toBe(400);
 });

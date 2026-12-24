@@ -67,7 +67,11 @@ test("share links are for admins; each member manages their own ICS feed", async
   expect(shareToken).toMatch(/^[0-9a-f]{64}$/);
 
   expect((await json(viewer, base)).map((l: any) => l.id)).toEqual([mine.id]);
-  expect(await json(owner, base)).toHaveLength(3);
+  // The owner sees the viewer's link to be able to revoke it, but not its token.
+  const seenByOwner = await json(owner, base);
+  expect(seenByOwner).toHaveLength(3);
+  expect(seenByOwner.find((l: any) => l.id === mine.id).token).toBeNull();
+  expect(seenByOwner.filter((l: any) => l.token).map((l: any) => l.id).sort()).toEqual([ownerIcs.id, seenByOwner[0].id].sort());
   expect((await call(viewer, "DELETE", `${base}/${ownerIcs.id}`)).status).toBe(404);
   expect((await call(stranger, "GET", base)).status).toBe(404);
 });
@@ -134,6 +138,8 @@ test("a push token follows the account signed in on the device", async () => {
 });
 
 test("the catalog is searched by name prefix or by code, wildcards being literal", async () => {
+  // Another test file fills the catalog too, and files run in no guaranteed order.
+  await db.delete(medicineCatalog);
   await db.insert(medicineCatalog).values([
     { name: "Dafalgan 500", cnkCode: "1234567", fmdCode: "05400000000017" },
     { name: "Dafalgan Forte", cnkCode: "7654321" },

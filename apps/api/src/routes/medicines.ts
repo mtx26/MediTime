@@ -19,7 +19,7 @@ const schedule = z
   })
   .refine((s) => !s.startDate || !s.endDate || s.endDate >= s.startDate, "endDate before startDate");
 const medicine = z.object({
-  name: z.string().trim().min(1).max(200),
+  name: z.string().trim().min(1).max(200).regex(/^[^\x00-\x1f\x7f]*$/),
   doseMg: z.number().int().positive().max(100_000).nullable(),
   boxCapacity: z.number().int().min(0).max(10_000),
   stockAlertThreshold: z.number().int().min(0).max(10_000),

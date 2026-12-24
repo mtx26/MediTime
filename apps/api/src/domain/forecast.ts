@@ -32,7 +32,10 @@ export function reorderDates(
   return dates;
 }
 
-const escapeText = (text: string) => text.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\r?\n/g, "\\n");
+// Every line-break form becomes an escaped one and other control characters are dropped:
+// a raw CR or LF in a name would let it add properties or events to the feed.
+const escapeText = (text: string) =>
+  text.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\r\n|\r|\n/g, "\\n").replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "");
 const compact = (day: string) => day.replaceAll("-", "");
 
 /** iCalendar feed of the reorder reminders of a calendar (RFC 5545, all-day events). */

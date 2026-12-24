@@ -17,12 +17,16 @@ const isAdmin = (role: string) => role === "admin" || role === "owner";
  * admins create one; an ICS feed is personal, any member creates their own.
  */
 export const linkRoutes = new Hono<Env>()
-  .get("/", requireRole("viewer"), async (c) =>
-    c.json(await c.get("db").select().from(calendarLinks).where(and(
+  // Admins see every link so they can revoke it, but a token is a credential: it is
+  // only ever shown to the person who created the link.
+  .get("/", requireRole("viewer"), async (c) => {
+    const userId = c.get("userId");
+    const rows = await c.get("db").select().from(calendarLinks).where(and(
       eq(calendarLinks.calendarId, c.req.param("calendarId")!),
-      isAdmin(c.get("role")) ? undefined : eq(calendarLinks.createdBy, c.get("userId")),
-    )).orderBy(calendarLinks.createdAt)),
-  )
+      isAdmin(c.get("role")) ? undefined : eq(calendarLinks.createdBy, userId),
+    )).orderBy(calendarLinks.createdAt);
+    return c.json(rows.map((link) => ({ ...link, token: link.createdBy === userId ? link.token : null })));
+  })
   .post(
     "/",
     requireRole("viewer"),

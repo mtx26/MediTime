@@ -85,8 +85,14 @@ test("invitations sent by someone who loses the right to invite are cancelled", 
 
   const first = await invite("stranger@sharing.test");
   expect(await pendingIds()).toEqual([first]);
+  const links = `/api/calendars/${calendarId}/links`;
+  const share = (await (await call(friend, "POST", links, { kind: "share" })).json()).token;
+  const ics = (await (await call(friend, "POST", links, { kind: "ics" })).json()).token;
   await call(owner, "PATCH", `${base}/${friendMember}`, { role: "editor" });
   expect(await pendingIds()).toEqual([]);
+  // The share link was an admin's power; the personal ICS feed stays.
+  expect((await app.request(`/api/public/share/${share}`)).status).toBe(404);
+  expect((await app.request(`/api/public/ics/${ics}.ics`)).status).toBe(200);
   expect((await call(stranger, "POST", `/api/invitations/${first}/accept`)).status).toBe(404);
   await call(owner, "PATCH", `${base}/${friendMember}`, { role: "admin" });
 });
