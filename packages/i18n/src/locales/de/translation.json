@@ -725,7 +725,11 @@
     "short_from": "Reicht nicht ab {{date}}",
     "left_one": "{{tablets}} bleiben übrig",
     "left_other": "{{tablets}} bleiben übrig",
-    "validated": "Pillenbox bestätigt, Vorrat aktualisiert"
+    "validated": "Pillenbox bestätigt, Vorrat aktualisiert",
+    "complete": "Pillenbox auffüllen",
+    "missing_ones": "was gefehlt hat ({{tablets}})",
+    "completed": "Pillenbox aufgefüllt",
+    "completed_text": "Fügen Sie die gerade geöffnete Packung dem Bestand hinzu."
   },
   "pillbox_completion_description": "Der Vorrat an allen Medikamenten für diese Woche wird gemäß Ihrem Plan reduziert. Diese Maßnahme ist unumkehrbar.",
   "pillbox_error_message": "Bei der Überprüfung der Pillendose ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
@@ -1505,7 +1509,9 @@
     "filled_by": "Gefüllt am {{date}} von {{name}}",
     "over": "Beendet",
     "undone": "Füllung rückgängig, Vorrat wiederhergestellt",
-    "hint": "Rückgängig machen gibt dem Vorrat genau das Entnommene zurück."
+    "hint": "Rückgängig machen gibt dem Vorrat genau das Entnommene zurück.",
+    "fill": "Füllen",
+    "done": "Bereits gefüllt"
   },
   "missed": {
     "title": "Vergessene Einnahme",

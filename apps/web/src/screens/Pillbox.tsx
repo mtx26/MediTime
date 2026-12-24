@@ -1,4 +1,4 @@
-import { addDays, coveredUntil, type Day, today, weekDays } from "@meditime/client";
+import { type Day, dayIn, leftEmpty, shortAfterFilling, today, weekDays } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import type { ReactNode } from "react";
@@ -8,11 +8,18 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { mutations, queries, useAction } from "@/lib/client";
 import { useFormat } from "@/lib/format";
-import { dayIn } from "@/lib/next-path";
 import { Failure, Loading } from "@/shell/states";
 import { PillboxSteps } from "./PillboxSteps";
+import { useRefill } from "./stock";
 
 export default function Pillbox() {
+  const [params] = useSearchParams();
+  const medicineId = params.get("medicine");
+  if (medicineId) return <Completion medicineId={medicineId} />;
+  return <Week />;
+}
+
+function Week() {
   const { calendarId = "", lng } = useParams();
   const [params] = useSearchParams();
   const days = weekDays(dayIn(params.get("week")) ?? today());
@@ -23,6 +30,45 @@ export default function Pillbox() {
   if (!calendar.data || !schedule.data) return <Loading />;
   const back = `/${lng}/calendar/${calendarId}?day=${days.includes(today()) ? today() : days[0]}`;
   return <PillboxSteps intakes={schedule.data.intakes} days={days} name={calendar.data.name} back={back} summary={(again) => <Finish calendar={calendar.data} days={days} back={back} again={again} />} />;
+}
+
+/** The last pillbox was filled without enough of a medicine, bought since: only the boxes left empty. */
+function Completion({ medicineId }: { medicineId: string }) {
+  const { calendarId = "", lng } = useParams();
+  const { t } = useTranslation();
+  const format = useFormat();
+  const navigate = useNavigate();
+  const { refill, busy } = useRefill(calendarId);
+  const calendar = useQuery(queries.calendar(calendarId));
+  const medicines = useQuery(queries.medicines(calendarId));
+  const history = useQuery(queries.pillboxHistory(calendarId));
+  const days = weekDays(history.data?.[0]?.weekStart ?? today());
+  const schedule = useQuery({ ...queries.schedule(calendarId, days[0]), enabled: !!history.data });
+  const all = [calendar, medicines, history, schedule];
+  const failed = all.find((query) => query.isError && !query.data);
+  if (failed) return <Failure error={failed.error} onRetry={() => all.forEach((query) => void query.refetch())} />;
+  if (!calendar.data || !medicines.data || !history.data || !schedule.data) return <Loading />;
+
+  const back = `/${lng}/calendar/${calendarId}/boxes`;
+  const medicine = medicines.data.find((m) => m.id === medicineId);
+  const missing = medicine && history.data.length > 0 ? Math.max(0, -medicine.stock) : 0;
+  const canEdit = calendar.data.role !== "viewer";
+  const bought = () => { if (medicine) refill(medicine); void navigate(back); };
+  return (
+    <PillboxSteps
+      intakes={leftEmpty(schedule.data.intakes.filter((i) => i.medicineId === medicineId), missing)}
+      days={days} name={calendar.data.name} back={back}
+      note={t("pillbox.missing_ones", { tablets: format.tablets(missing) })}
+      summary={(again) => (
+        <div className="flex flex-1 flex-col items-start gap-4">
+          <h1 className="text-4xl font-extrabold tracking-tight">{t("pillbox.completed")}</h1>
+          <p className="text-lg leading-relaxed text-muted-foreground">{t("pillbox.completed_text")}</p>
+          {canEdit && <Button size="lg" disabled={busy} onClick={bought}><Check />{t("medicine_list.refill")}</Button>}
+          {again}
+        </div>
+      )}
+    />
+  );
 }
 
 type Calendar = { id: string; name: string; role: string; stockDecrement: "daily" | "pillbox" };
@@ -43,14 +89,7 @@ function Finish({ calendar, days, back, again }: { calendar: Calendar; days: Day
 
   const done = pillbox.data?.fill;
   const mayFill = counted && !done && calendar.role !== "viewer";
-  const short = !mayFill ? [] : pillbox.data!.medicines.flatMap((need) => {
-    const medicine = medicines.data!.find((m) => m.id === need.id);
-    if (!medicine) return [];
-    const left = Math.round((need.stock - need.tablets) * 100) / 100;
-    if (left < 0) return [{ ...need, left, box: medicine.boxCapacity, note: t("pillbox.short_from", { date: format.day(addDays(coveredUntil(medicine, days[0]) ?? days[6], 1)) }) }];
-    const until = coveredUntil({ ...medicine, stock: left }, addDays(days[6], 1));
-    return until && left <= medicine.stockAlertThreshold ? [{ ...need, left, box: medicine.boxCapacity, note: t("shopping.enough_until", { date: format.day(until) }) }] : [];
-  });
+  const short = mayFill ? shortAfterFilling(pillbox.data!.medicines, medicines.data!, days[0]) : [];
   const validate = () => fill.mutate(days[0], {
     onSuccess: ({ fill: { id } }) => {
       toast.success(t("pillbox.validated"), { action: { label: t("cancel"), onClick: () => restore.mutate(id) } });
@@ -83,7 +122,7 @@ function Finish({ calendar, days, back, again }: { calendar: Calendar; days: Day
                 </span>
               </p>
               <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-amber-600" style={{ width: `${Math.min(100, Math.max(0, (medicine.left / medicine.box) * 100))}%` }} /></div>
-              <p className="text-sm text-muted-foreground">{medicine.note}</p>
+              <p className="text-sm text-muted-foreground">{t(medicine.left < 0 ? "pillbox.short_from" : "shopping.enough_until", { date: format.day(medicine.day) })}</p>
             </li>
           ))}
         </ul>

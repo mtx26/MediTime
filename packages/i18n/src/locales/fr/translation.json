@@ -724,7 +724,11 @@
     "left_one": "Il en restera {{tablets}}",
     "left_many": "Il en restera {{tablets}}",
     "left_other": "Il en restera {{tablets}}",
-    "validated": "Pilulier validé, stock mis à jour"
+    "validated": "Pilulier validé, stock mis à jour",
+    "complete": "Compléter le pilulier",
+    "missing_ones": "ce qui manquait ({{tablets}})",
+    "completed": "Pilulier complété",
+    "completed_text": "Ajoutez au stock la boîte que vous venez d'ouvrir."
   },
   "pillbox_completion_description": "Le stock de tous les médicaments de cette semaine sera diminué selon votre planning. Cette action est irréversible.",
   "confirm_calendar_refill": "Confirmer le remplissage du pilulier",
@@ -1512,7 +1516,9 @@
     "filled_by": "Rempli le {{date}} par {{name}}",
     "over": "Terminé",
     "undone": "Remplissage annulé, stock rétabli",
-    "hint": "Annuler un remplissage remet dans le stock exactement ce qu'il avait pris."
+    "hint": "Annuler un remplissage remet dans le stock exactement ce qu'il avait pris.",
+    "fill": "Remplir",
+    "done": "Déjà remplis"
   },
   "missed": {
     "title": "Prise oubliée",

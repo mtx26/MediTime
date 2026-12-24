@@ -42,16 +42,29 @@ export function isDue(schedule: Schedule, day: Day): boolean {
 }
 
 /**
- * Last day the stock covers, counting intakes from `from`: the day before it if the stock
- * is already short. Null when nothing will run out within two years.
+ * Last day the stock covers, counting intakes from `from`. A stock below zero was already short
+ * for the intakes before `from`: the day is then found among them. Null when nothing will run
+ * out within two years.
  */
 export function coveredUntil(medicine: { stock: number; schedules: Schedule[] }, from: Day): Day | null {
   // Hundredths of a tablet, as stored: adding decimals would drift.
+  const taken = (day: Day) => medicine.schedules.reduce((sum, schedule) => (isDue(schedule, day) ? sum + Math.round(schedule.tabletCount * 100) : sum), 0);
   let left = Math.round(medicine.stock * 100);
+  if (left < 0) {
+    for (let i = 1; i < 730; i++) {
+      const day = addDays(from, -i);
+      left += taken(day);
+      if (left >= 0) return addDays(day, -1);
+    }
+    return addDays(from, -1); // The schedules changed since: they no longer explain it.
+  }
   for (let i = 0; i < 730; i++) {
     const day = addDays(from, i);
-    for (const schedule of medicine.schedules) if (isDue(schedule, day)) left -= Math.round(schedule.tabletCount * 100);
+    left -= taken(day);
     if (left < 0) return addDays(day, -1);
   }
   return null;
 }
+
+/** A day given in the address, if it is one. */
+export const dayIn = (text: string | null | undefined): Day | null => (text && /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(Date.parse(text)) ? text : null);

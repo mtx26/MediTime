@@ -725,7 +725,11 @@
     "left_one": "Restará {{tablets}}",
     "left_many": "Restarão {{tablets}}",
     "left_other": "Restarão {{tablets}}",
-    "validated": "Porta-comprimidos validado, estoque atualizado"
+    "validated": "Porta-comprimidos validado, estoque atualizado",
+    "complete": "Completar o porta-comprimidos",
+    "missing_ones": "o que faltava ({{tablets}})",
+    "completed": "Porta-comprimidos completado",
+    "completed_text": "Adicione ao stock a caixa que acabou de abrir."
   },
   "pillbox_completion_description": "O estoque de todos os medicamentos desta semana será reduzido de acordo com sua programação. Essa ação é irreversível.",
   "pillbox_error_message": "Ocorreu um erro ao validar o compartimento de comprimidos. Tente novamente.",
@@ -1514,7 +1518,9 @@
     "filled_by": "Enchido em {{date}} por {{name}}",
     "over": "Terminado",
     "undone": "Enchimento anulado, estoque restabelecido",
-    "hint": "Anular um enchimento devolve ao estoque exatamente o que tinha retirado."
+    "hint": "Anular um enchimento devolve ao estoque exatamente o que tinha retirado.",
+    "fill": "Encher",
+    "done": "Já preenchidos"
   },
   "missed": {
     "title": "Toma esquecida",

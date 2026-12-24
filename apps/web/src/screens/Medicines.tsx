@@ -23,6 +23,8 @@ export default function Medicines() {
   const calendar = useQuery(queries.calendar(calendarId));
   const medicines = useQuery(queries.medicines(calendarId));
   const coverage = useCoverage(calendar.data);
+  const byPillbox = calendar.data?.stockDecrement === "pillbox";
+  const history = useQuery({ ...queries.pillboxHistory(calendarId), enabled: byPillbox });
   const [open, setOpen] = useState<Medicine | "new" | "scan" | null>(null);
 
   const failed = [calendar, medicines].find((query) => query.isError && !query.data);
@@ -42,7 +44,7 @@ export default function Medicines() {
               <span>{t("medicine_list.medicine")}</span><span>{t("medicine_list.intakes")}</span><span>{t("medicine_list.stock")}</span><span>{t("medicine_list.enough_until")}</span>
             </div>
             <ul className="divide-y">
-              {medicines.data.map((medicine) => <Row key={medicine.id} calendarId={calendarId} medicine={medicine} until={coverage?.(medicine) ?? null} onOpen={canEdit ? () => setOpen(medicine) : undefined} />)}
+              {medicines.data.map((medicine) => <Row key={medicine.id} calendarId={calendarId} medicine={medicine} until={coverage?.(medicine) ?? null} filled={byPillbox && !!history.data?.length} onOpen={canEdit ? () => setOpen(medicine) : undefined} />)}
             </ul>
           </div>
         )}
@@ -52,7 +54,7 @@ export default function Medicines() {
   );
 }
 
-function Row({ calendarId, medicine, until, onOpen }: { calendarId: string; medicine: Medicine; until: string | null; onOpen?: () => void }) {
+function Row({ calendarId, medicine, until, filled, onOpen }: { calendarId: string; medicine: Medicine; until: string | null; /** A pillbox was filled: what is missing are boxes left empty. */ filled: boolean; onOpen?: () => void }) {
   const { t } = useTranslation();
   const format = useFormat();
   const { refill, busy } = useRefill(calendarId);
@@ -84,7 +86,9 @@ function Row({ calendarId, medicine, until, onOpen }: { calendarId: string; medi
         {until && <><span className="font-normal text-muted-foreground lg:sr-only">{t("medicine_list.enough_until")} </span>{until < today() ? t("medicine_list.empty_stock") : format.day(until)}</>}
       </p>
       <div className="flex items-center justify-end gap-3">
-        {low && onOpen && <Button variant="secondary" className="relative z-10 flex-1 lg:flex-none" disabled={busy} onClick={() => refill(medicine)}>{t("medicine_list.refill")}</Button>}
+        {low && onOpen && (filled && medicine.stock < 0
+          ? <Button variant="secondary" className="relative z-10 h-auto min-h-9 flex-1 whitespace-normal lg:flex-none" asChild><Link to={`../pillbox?medicine=${medicine.id}`} relative="path">{t("pillbox.complete")}</Link></Button>
+          : <Button variant="secondary" className="relative z-10 flex-1 lg:flex-none" disabled={busy} onClick={() => refill(medicine)}>{t("medicine_list.refill")}</Button>)}
         {onOpen && <ChevronRight className="absolute top-5 right-4 size-4.5 text-muted-foreground lg:static" aria-hidden />}
       </div>
     </li>

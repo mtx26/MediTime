@@ -1,4 +1,4 @@
-import { today, weekDays } from "@meditime/client";
+import { today, weekDays, dayIn } from "@meditime/client";
 import { errorStatus } from "@meditime/client";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Lock, Pill, TriangleAlert } from "lucide-react";
@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 import { Link, Outlet, useParams, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { auth, queries } from "@/lib/client";
-import { dayIn } from "@/lib/next-path";
 import { Logo, PageHeader } from "@/shell/Shell";
 import { Failure, Loading, Notice } from "@/shell/states";
 import { PillboxSteps } from "./PillboxSteps";

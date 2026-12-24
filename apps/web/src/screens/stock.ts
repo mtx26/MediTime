@@ -10,10 +10,11 @@ export function useRefill(calendarId: string) {
   const change = useAction(mutations.changeStock(calendarId));
   return {
     busy: change.isPending,
-    refill: ({ id, name, boxCapacity }: { id: string; name: string; boxCapacity: number }) => change.mutate({ medicineId: id, reason: "refill", delta: boxCapacity }, {
-      onSuccess: () => void toast.success(t("medicine_list.refilled", { count: boxCapacity, name }), {
+    refill: ({ id, name, boxCapacity }: { id: string; name: string; boxCapacity: number }) => {
+      // The page that called this may be left at once, and with it `mutate`'s own callbacks.
+      change.mutateAsync({ medicineId: id, reason: "refill", delta: boxCapacity }).then(() => toast.success(t("medicine_list.refilled", { count: boxCapacity, name }), {
         action: { label: t("cancel"), onClick: () => change.mutate({ medicineId: id, reason: "correction", delta: -boxCapacity }) },
-      }),
-    }),
+      }), () => undefined); // `useAction` already told the failure.
+    },
   };
 }

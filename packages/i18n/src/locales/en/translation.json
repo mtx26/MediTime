@@ -723,7 +723,11 @@
     "short_from": "Not enough from {{date}}",
     "left_one": "{{tablets}} will be left",
     "left_other": "{{tablets}} will be left",
-    "validated": "Pillbox confirmed, stock updated"
+    "validated": "Pillbox confirmed, stock updated",
+    "complete": "Complete the pillbox",
+    "missing_ones": "what was missing ({{tablets}})",
+    "completed": "Pillbox completed",
+    "completed_text": "Add the box you have just opened to the stock."
   },
   "pillbox_completion_description": "The stock of all medications for this week will be reduced according to your schedule. This action is irreversible.",
   "pillbox_error_message": "An error occurred while validating the pillbox. Please try again.",
@@ -1503,7 +1507,9 @@
     "filled_by": "Filled on {{date}} by {{name}}",
     "over": "Over",
     "undone": "Filling undone, stock restored",
-    "hint": "Undoing a filling puts back exactly what it took from the stock."
+    "hint": "Undoing a filling puts back exactly what it took from the stock.",
+    "fill": "Fill",
+    "done": "Already filled"
   },
   "missed": {
     "title": "Missed intake",

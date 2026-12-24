@@ -29,6 +29,10 @@ describe("days", () => {
     const alternating = [daily(1, { intervalDays: 2, startDate: "2026-12-24" }), daily(0.5, { intervalDays: 2, startDate: "2026-12-25" })];
     expect(coveredUntil({ stock: 3, schedules: alternating }, "2026-12-24")).toBe("2026-12-27");
     expect(coveredUntil({ stock: 3, schedules: [daily(1, { endDate: "2026-12-25" })] }, "2026-12-24")).toBeNull();
+    // Already short: two evenings of the week before, or an unexplained lack.
+    expect(coveredUntil({ stock: -2, schedules: [daily(1)] }, "2026-12-28")).toBe("2026-12-25");
+    expect(coveredUntil({ stock: -0.5, schedules: [daily(1)] }, "2026-12-28")).toBe("2026-12-26");
+    expect(coveredUntil({ stock: -2, schedules: [] }, "2026-12-28")).toBe("2026-12-27");
     // Ten times 0.1 is not 1 in floating point.
     expect(coveredUntil({ stock: 1, schedules: [daily(0.1)] }, "2026-12-01")).toBe("2026-12-10");
   });

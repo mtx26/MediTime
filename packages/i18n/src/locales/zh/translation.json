@@ -723,7 +723,11 @@
     "again": "从头再看",
     "short_from": "从{{date}}起不够",
     "left_other": "将剩{{tablets}}",
-    "validated": "药盒已确认，库存已更新"
+    "validated": "药盒已确认，库存已更新",
+    "complete": "补齐药盒",
+    "missing_ones": "缺少的部分（{{tablets}}）",
+    "completed": "药盒已补齐",
+    "completed_text": "请将刚打开的药盒计入库存。"
   },
   "pillbox_completion_description": "本周所有药品的库存将根据您的用药计划减少。此操作不可逆。",
   "pillbox_error_message": "验证药盒时出错，请重试。",
@@ -1496,7 +1500,9 @@
     "filled_by": "{{name}}于{{date}}填充",
     "over": "已结束",
     "undone": "已撤销填充，库存已恢复",
-    "hint": "撤销填充会将取出的数量原样退回库存。"
+    "hint": "撤销填充会将取出的数量原样退回库存。",
+    "fill": "装填",
+    "done": "已装填"
   },
   "missed": {
     "title": "漏服",

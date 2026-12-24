@@ -10,6 +10,7 @@ export * from "./format";
 export * from "./gs1";
 export * from "./intakes";
 export * from "./medicine";
+export * from "./pillbox";
 export * from "./prescription";
 export { keys } from "./queries";
 export * from "./version";
