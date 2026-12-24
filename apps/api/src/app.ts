@@ -45,7 +45,7 @@ export function createApp(db: Db, auth: Auth, ai: Parameters<typeof documentRout
     // The picture is only changed through the photo route, which stores the file here: an
     // arbitrary address would let one member track when others open the calendar.
     .post("/api/auth/update-user", async (c, next) => {
-      const body = await c.req.raw.clone().json().catch(() => null);
+      const body: unknown = await c.req.raw.clone().json().catch(() => null);
       if (body && typeof body === "object" && "image" in body) throw new HTTPException(400, { message: "image_not_editable" });
       await next();
     })

@@ -18,12 +18,15 @@
     "preview": "npm run preview --workspace=apps/web",
     "i18n:sync": "node scripts/i18n/run.js",
     "i18n:sync:dry": "node scripts/i18n/run.js --dry-run",
-    "lint": "npm run lint --workspace=apps/web && npm run lint --workspace=apps/mobile",
+    "lint": "eslint .",
     "type-check": "npm run type-check --workspace=apps/web && npm run type-check --workspace=apps/mobile"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@google-cloud/translate": "^9.3.0",
-    "dotenv": "^17.0.1"
+    "dotenv": "^17.0.1",
+    "eslint": "^10.17.0",
+    "typescript-eslint": "^8.77.0"
   },
   "engines": {
     "node": ">=22.12.0",

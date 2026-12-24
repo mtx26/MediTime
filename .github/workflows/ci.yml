@@ -89,6 +89,21 @@ jobs:
 
       - run: npm run type-check --workspace=apps/mobile
 
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - run: npm ci --ignore-scripts
+
+      - run: npm run lint
+
   image:
     # Published only from main, a release tag or a manual run, once the API tests pass.
     if: github.event_name != 'pull_request'
