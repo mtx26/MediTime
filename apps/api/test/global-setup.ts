@@ -9,7 +9,7 @@ export default async function setup() {
   const client = new pg.Client({ connectionString: url.href });
   await client.connect();
   await client.query(
-    "DROP SCHEMA IF EXISTS public CASCADE; DROP SCHEMA IF EXISTS drizzle CASCADE; CREATE SCHEMA public",
+    "DROP SCHEMA IF EXISTS public, drizzle, auth CASCADE; CREATE SCHEMA public",
   );
   await client.end();
 
