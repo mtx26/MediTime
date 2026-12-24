@@ -10,7 +10,8 @@ import { memberRoutes } from "./members.js";
 import { scheduleRoutes } from "./schedule.js";
 import { pillboxRoutes } from "./pillbox.js";
 
-const name = z.string().trim().min(1).max(100);
+// Names end up in e-mails, feeds and file names: no control characters.
+const name = z.string().trim().min(1).max(100).regex(/^[^\x00-\x1f\x7f]*$/);
 const fields = { id: calendars.id, name: calendars.name, stockDecrement: calendars.stockDecrement, role: calendarMembers.role, deletedAt: calendars.deletedAt };
 
 export const calendarRoutes = new Hono<Env>()

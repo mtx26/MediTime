@@ -32,3 +32,9 @@ test("the feed is valid iCalendar text and escapes names", () => {
     "DESCRIPTION:Stock: 4.5 / 5\\nBox: 30",
   ]));
 });
+
+test("a name cannot inject lines into the feed", () => {
+  const feed = reorderFeed({ id: "c1", name: "A\rX-EVIL:1\r\nB\nC\u0000D" }, [], new Date("2026-06-01T10:20:30Z"));
+  expect(feed.split("\r\n")).toContain("X-WR-CALNAME:A\\nX-EVIL:1\\nB\\nCD");
+  expect(feed.split("\r\n").some((line) => line.startsWith("X-EVIL"))).toBe(false);
+});
