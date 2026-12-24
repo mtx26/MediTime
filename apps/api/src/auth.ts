@@ -39,6 +39,16 @@ export function createAuth(db: Db, sendEmail: SendEmail = defaultSendEmail) {
         sendEmail({ to: user.email, subject: "Confirm your MediTime e-mail address", html: link("Confirm your address:", url) }),
     },
     socialProviders: config.socialProviders,
+    databaseHooks: {
+      user: {
+        create: {
+          // A picture only ever comes from the photo route, which stores the file here: an
+          // arbitrary address (given at sign-up or by a provider) would be fetched by the
+          // other members' devices each time they open a shared calendar.
+          before: async (data) => ({ data: { ...data, image: null } }),
+        },
+      },
+    },
     plugins: [
       magicLink({
         sendMagicLink: ({ email, url }) =>
