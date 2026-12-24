@@ -22,7 +22,7 @@
     "@supabase/supabase-js": "^2.103.3",
     "@tamagui/babel-plugin": "^2.0.0-rc.41",
     "@tamagui/config": "^2.0.0-rc.41",
-    "@tamagui/font-inter": "^2.0.0-rc.41",
+    "@tamagui/font-inter": "^3.3.3",
     "expo": "~54.0.33",
     "expo-camera": "~17.0.10",
     "expo-constants": "~18.0.9",
