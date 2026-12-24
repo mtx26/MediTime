@@ -2,9 +2,12 @@
   "compilerOptions": {
     "composite": true,
     "skipLibCheck": true,
+    "strict": true,
+    "target": "ES2022",
+    "types": ["node"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true
   },
-  "include": ["vite.config.ts", "postcss.config.ts"]
+  "include": ["vite.config.ts", "site-files.ts"]
 }

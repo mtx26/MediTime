@@ -129,7 +129,7 @@ export default function Prescription() {
           <p className="mt-2 text-sm">{t("prescription.privacy")}</p>
         </Notice>
       )}
-      {byHand && <MedicineDialog calendarId={calendarId} medicine={null} onClose={() => { setByHand(false); navigate(list); }} />}
+      {byHand && <MedicineDialog calendarId={calendarId} medicine={null} onClose={() => { setByHand(false); void navigate(list); }} />}
     </>
   );
 }

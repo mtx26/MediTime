@@ -2,69 +2,31 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <!-- Title, description et meta tags SEO gérés dynamiquement par useI18nMetadata -->
-    
-    <!-- ✅ META de base -->
+    <!-- Title, description, robots, manifest and language links follow the page: see src/lib/page-meta.ts -->
+    <title>MediTime</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#5FC3B4" />
-    <meta name="author" content="MediTime" />
-    <meta name="creator" content="Mtx_26" />
-    <meta name="publisher" content="MediTime" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta name="googlebot" content="index, follow" />
-    <meta name="bingbot" content="index, follow" />
-
-
-    <!-- Open Graph, Twitter, Pinterest gérés dynamiquement par useI18nMetadata -->
-
-    <!-- ✅ PWA & Mobile App -->
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131c2e" media="(prefers-color-scheme: dark)" />
     <meta name="application-name" content="MediTime" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="MediTime" />
     <meta name="format-detection" content="telephone=no" />
-    <meta name="msapplication-TileColor" content="#5FC3B4" />
-    <meta name="msapplication-TileImage" content="/icons/icon-192.png" />
-    <meta name="msapplication-config" content="/browserconfig.xml" />
-    <meta name="msapplication-tap-highlight" content="no" />
-    <meta name="msapplication-starturl" content="/" />
-    
-    <!-- ✅ Geo Tags (si applicable) -->
-    <meta name="geo.region" content="BE" />
-    <meta name="geo.placename" content="Belgium" />
 
-    <!-- ✅ Favicon et icônes (le manifest sera géré dynamiquement) -->
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <!-- Previews of shared links: these readers do not run scripts. -->
+    <meta property="og:site_name" content="MediTime" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="MediTime" />
+    <meta property="og:description" content="Your family's pillbox, slot by slot." />
+    <meta property="og:image" content="%VITE_SITE_URL%/icons/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
     <link rel="icon" href="/icons/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png" />
-    <link rel="icon" type="image/png" sizes="48x48" href="/icons/icon-48.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png" />
-    <link rel="mask-icon" href="/icons/icon-512.png" color="#5FC3B4" />
-
-    <!-- ✅ Informations additionnelles -->
-    <link rel="author" href="/humans.txt" />
-    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-    <link rel="alternate" type="application/rss+xml" title="MediTime RSS" href="/feed.xml" />
-
-
-    <!-- Schema.org JSON-LD sera généré dynamiquement par useI18nMetadata -->
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   </head>
   <body>
-    <noscript>
-      <div style="text-align: center; padding: 50px; font-family: Arial, sans-serif;">
-        <h1>MediTime - Medication Management</h1>
-        <p>JavaScript is required to use this application.</p>
-        <p>Please enable JavaScript in your browser settings to continue.</p>
-        <p><a href="https://meditime-app.com/en/home">Refresh page</a></p>
-      </div>
-    </noscript>
+    <noscript>MediTime needs JavaScript. Please turn it on in your browser.</noscript>
     <div id="root"></div>
-
-    <!-- ✅ Entrée React -->
     <script type="module" src="./src/index.tsx"></script>
   </body>
 </html>

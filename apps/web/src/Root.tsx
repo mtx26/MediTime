@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next";
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { enabledLanguageCodes } from "@meditime/config";
 import { DEFAULT_LANG } from "@meditime/constants";
-import useSEO from "@/hooks/seo/useSEO";
 import { auth, onAccount } from "@/lib/client";
 import { nextPath } from "@/lib/next-path";
+import { usePageMeta } from "@/lib/page-meta";
 import Agenda from "@/screens/Agenda";
 import CalendarList from "@/screens/CalendarList";
 import CalendarSettings from "@/screens/CalendarSettings";
@@ -39,7 +39,7 @@ function Language() {
   useEffect(() => {
     if (known && i18n.language !== lng) void i18n.changeLanguage(lng);
   }, [known, lng, i18n]);
-  useSEO({ path: pathname.slice(lng.length + 1) });
+  usePageMeta(pathname.slice(lng.length + 1));
   if (known) return i18n.language === lng ? <Outlet /> : null;
   const own = i18n.language?.split("-")[0];
   return <Navigate to={`/${enabledLanguageCodes.includes(own) ? own : DEFAULT_LANG}${pathname}${search}${hash}`} replace />;

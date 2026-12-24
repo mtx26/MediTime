@@ -176,7 +176,8 @@ The frontend currently supports the following languages: English, French, Spanis
 
 `apps/web` builds to static files (`npm run build --workspace=apps/web`, output in
 `apps/web/dist`), to be served by any web server; `nginx.conf` at the repository root
-is a ready configuration. `VITE_*` variables are read at build time.
+is a ready configuration. `VITE_*` variables are read at build time
+(see `apps/web/.env.example`).
 
 > The repository uses **npm workspaces**: there is a single `package-lock.json`, at the
 > root. It is generated on Linux so that it carries the Linux native binaries
