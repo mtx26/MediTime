@@ -1,3 +1,4 @@
+import type { Texts } from "../texts.js";
 import { addDays, type Schedule, tabletsDue, weekStart } from "./schedule.js";
 
 export type Forecast = { date: string; stock: number };
@@ -6,28 +7,38 @@ export type Forecast = { date: string; stock: number };
  * Days on which a medicine should be bought again over the coming year: each time the
  * projected stock reaches the alert threshold, a box is assumed to be bought.
  * In pillbox mode the stock leaves a week at a time, so the reminder falls on the Monday
- * of the pillbox that crosses the threshold.
+ * of the pillbox that crosses the threshold, or today when that Monday is past.
  */
 export function reorderDates(
   medicine: { stock: number; stockAlertThreshold: number; boxCapacity: number; schedules: Schedule[] },
   from: string,
   mode: "daily" | "pillbox",
-  horizonDays = 365,
+  { horizonDays = 365, prepared = false }: { horizonDays?: number; /** This week's pillbox already took its tablets. */ prepared?: boolean } = {},
 ): Forecast[] {
   const step = mode === "pillbox" ? 7 : 1;
-  const start = mode === "pillbox" ? weekStart(from) : from;
+  const start = mode === "daily" ? from : addDays(weekStart(from), prepared ? 7 : 0);
   const dates: Forecast[] = [];
   let stock = medicine.stock;
-  for (let offset = 0; offset < horizonDays; offset += step) {
-    const day = addDays(start, offset);
-    stock = Math.round((stock - tabletsDue(medicine.schedules, day, step)) * 100) / 100;
-    if (stock > medicine.stockAlertThreshold) continue;
-    dates.push({ date: day, stock });
+  // A treatment that ends soon enough: once the stock covers the rest, nothing is to be bought.
+  const ends = medicine.schedules.every((s) => s.endDate && s.endDate < addDays(start, horizonDays));
+  let left = tabletsDue(medicine.schedules, start, horizonDays);
+  /** Records a purchase if one is needed on `day`; false when nothing more can be projected. */
+  const check = (day: string) => {
+    if (stock > medicine.stockAlertThreshold || (ends && Math.max(stock, 0) >= left - 0.001)) return true;
+    dates.push({ date: day < from ? from : day, stock });
     // Without a known box size the next purchase cannot be projected.
-    if (medicine.boxCapacity <= 0) break;
+    if (medicine.boxCapacity <= 0) return false;
     stock += medicine.boxCapacity;
     // A box smaller than what one step consumes would alert forever on the same day.
-    if (stock <= medicine.stockAlertThreshold) break;
+    return stock > medicine.stockAlertThreshold;
+  };
+  if (prepared && !check(from)) return dates;
+  for (let offset = 0; offset < horizonDays; offset += step) {
+    const day = addDays(start, offset);
+    const due = tabletsDue(medicine.schedules, day, step);
+    stock = Math.round((stock - due) * 100) / 100;
+    left -= due;
+    if (!check(day)) break;
   }
   return dates;
 }
@@ -43,6 +54,7 @@ export function reorderFeed(
   calendar: { id: string; name: string },
   medicines: { id: string; name: string; doseMg: number | null; stockAlertThreshold: number; boxCapacity: number; forecast: Forecast[] }[],
   now: Date,
+  text: Texts,
 ): string {
   const stamp = `${now.toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`;
   const lines = [
@@ -55,8 +67,8 @@ export function reorderFeed(
       lines.push(
         "BEGIN:VEVENT", `UID:${medicine.id}-${compact(date)}@meditime`, `DTSTAMP:${stamp}`,
         `DTSTART;VALUE=DATE:${compact(date)}`, `DTEND;VALUE=DATE:${compact(addDays(date, 1))}`,
-        `SUMMARY:${escapeText(`💊 ${medicine.name}${dose}`)}`,
-        `DESCRIPTION:${escapeText(`Stock: ${stock} / ${medicine.stockAlertThreshold}\nBox: ${medicine.boxCapacity}`)}`,
+        `SUMMARY:${escapeText(`💊 ${text("agenda_event", { medicine: `${medicine.name}${dose}` })}`)}`,
+        `DESCRIPTION:${escapeText(text("agenda_detail", { calendar: calendar.name, stock: String(stock) }))}`,
         "TRANSP:TRANSPARENT", "END:VEVENT",
       );
     }

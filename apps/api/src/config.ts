@@ -27,6 +27,10 @@ export const config = {
   authUrl: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
   // Web origins and app schemes allowed to call the API and receive redirects.
   trustedOrigins: list("TRUSTED_ORIGINS"),
+  // Address of the web client, for the links sent to people.
+  webUrl: process.env.WEB_URL || list("TRUSTED_ORIGINS").find((origin) => origin.startsWith("http")) || "http://localhost:5173",
+  // Each invitation sends an e-mail to an address the person chose.
+  invitationsPerHour: Number(process.env.INVITATIONS_PER_HOUR ?? 20),
   socialProviders,
   // Directory holding the files users upload (profile pictures); a volume in production.
   uploadDir: process.env.UPLOAD_DIR ?? "./data/uploads",

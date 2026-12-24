@@ -6,15 +6,20 @@ import { DEFAULT_LANG } from "@meditime/constants";
 import useSEO from "@/hooks/seo/useSEO";
 import { auth, onAccount } from "@/lib/client";
 import { nextPath } from "@/lib/next-path";
+import Agenda from "@/screens/Agenda";
 import CalendarList from "@/screens/CalendarList";
 import CalendarWeek from "@/screens/CalendarWeek";
+import Invitation from "@/screens/Invitation";
 import Medicines from "@/screens/Medicines";
 import MissedDays from "@/screens/MissedDays";
 import MissedIntake from "@/screens/MissedIntake";
 import NewCalendar from "@/screens/NewCalendar";
 import NewPassword from "@/screens/NewPassword";
+import Notifications from "@/screens/Notifications";
 import Pillbox from "@/screens/Pillbox";
 import PillboxHistory from "@/screens/PillboxHistory";
+import { SharedPillbox, SharedShell, SharedWeek } from "@/screens/Shared";
+import Sharing from "@/screens/Sharing";
 import Shopping from "@/screens/Shopping";
 import SignIn from "@/screens/SignIn";
 import { NoConnection, NotFound, Loading } from "@/shell/states";
@@ -66,6 +71,10 @@ export default function Root() {
             <Route path="calendar/:calendarId" element={<CalendarWeek />} />
             <Route path="calendar/:calendarId/boxes" element={<Medicines />} />
             <Route path="calendar/:calendarId/stock-alerts" element={<Shopping />} />
+            <Route path="notifications" element={<Notifications />} />
+            <Route path="accept-invite" element={<Invitation />} />
+            <Route path="calendar/:calendarId/share" element={<Sharing />} />
+            <Route path="calendar/:calendarId/agenda" element={<Agenda />} />
             <Route path="calendar/:calendarId/pillbox-uses" element={<PillboxHistory />} />
             <Route path="calendar/:calendarId/missed-intakes" element={<MissedIntake />} />
             <Route path="calendar/:calendarId/missed-intakes/days" element={<MissedDays />} />
@@ -73,12 +82,17 @@ export default function Root() {
           <Route element={<Session signedIn shell={false} />}>
             <Route path="calendar/:calendarId/pillbox" element={<Pillbox />} />
           </Route>
+          <Route path="shared-token-calendar/:sharedToken" element={<SharedShell />}>
+            <Route index element={<SharedWeek />} />
+          </Route>
+          <Route path="shared-token-calendar/:sharedToken/pillbox" element={<SharedPillbox />} />
           {/* Addresses of the previous site, still present in e-mails and bookmarks. */}
-          {["", "home", "auth/callback"].map((path) => <Route key={path} path={path} element={<To path="calendars" />} />)}
+          {["", "home", "auth/callback", "shared-calendars"].map((path) => <Route key={path} path={path} element={<To path="calendars" />} />)}
           {["register", "reset-password", "verify-email"].map((path) => <Route key={path} path={path} element={<To path="login" />} />)}
           {["", "/boxes", "/pillbox", "/stock-alerts", "/pillbox-uses", "/missed-intakes"].map((page) => (
             <Route key={page} path={`shared-user-calendar/:calendarId${page}`} element={<To path="calendar" page={page} />} />
           ))}
+          {["calendar", "shared-user-calendar"].map((root) => <Route key={root} path={`${root}/:calendarId/ics-tokens`} element={<To path="calendar" page="/agenda" />} />)}
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

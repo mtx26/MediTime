@@ -5,6 +5,7 @@ import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
 import type { Env } from "../access.js";
 import { AnalysisFailed, analyzePrescription, type PrescriptionClient } from "../ai/prescription.js";
+import { hourlyLimiter } from "../hourly-limiter.js";
 
 // The API accepts about 5 MB per image; base64 adds a third.
 const maxBase64Length = 7_000_000;
@@ -12,17 +13,6 @@ const body = z.object({
   mediaType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"]),
   data: z.string().min(1).max(maxBase64Length).regex(/^[A-Za-z0-9+/]+={0,2}$/),
 });
-
-/** Sliding one-hour window per user, kept in memory: one API process serves the application. */
-function hourlyLimiter(limit: number) {
-  const calls = new Map<string, number[]>();
-  return (userId: string, now = Date.now()) => {
-    const recent = (calls.get(userId) ?? []).filter((t) => now - t < 3_600_000);
-    if (recent.length >= limit) return false;
-    calls.set(userId, [...recent, now]);
-    return true;
-  };
-}
 
 /**
  * Reads a prescription and proposes medicines. Nothing is saved: the person reviews the

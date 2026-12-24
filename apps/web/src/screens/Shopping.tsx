@@ -4,10 +4,10 @@ import { Check, Copy, MessageSquare } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { queries } from "@/lib/client";
+import { useCopy } from "@/lib/copy";
 import { useFormat } from "@/lib/format";
 import { PageHeader } from "@/shell/Shell";
 import { Failure, Loading, Notice } from "@/shell/states";
@@ -18,6 +18,7 @@ export default function Shopping() {
   const { calendarId = "", lng } = useParams();
   const { t } = useTranslation();
   const format = useFormat();
+  const copy = useCopy();
   const calendar = useQuery(queries.calendar(calendarId));
   const medicines = useQuery(queries.medicines(calendarId));
   const stock = useStock(calendar.data);
@@ -34,7 +35,6 @@ export default function Shopping() {
     t("shopping.message", { name: calendar.data.name }),
     ...chosen.map((m) => `• ${t(m.stock < 0 ? "shopping.line_missing" : "shopping.line_left", { medicine: full(m), tablets: m.stock === 0 ? 0 : format.tablets(Math.abs(m.stock)) })}`),
   ].join("\n");
-  const copy = () => navigator.clipboard.writeText(message).then(() => toast.success(t("shopping.copied")), () => toast.error(t("errors.internal_error")));
   return (
     <>
       <PageHeader title={t("shopping.title")} back={{ to: `/${lng}/calendar/${calendarId}`, label: calendar.data.name }} />
@@ -60,7 +60,7 @@ export default function Shopping() {
                 <p className="rounded-lg bg-slot px-4 py-3.5 leading-relaxed break-words whitespace-pre-line">{message}</p>
                 <div className="flex flex-wrap gap-2 *:flex-1">
                   <Button size="lg" asChild><a href={`sms:?&body=${encodeURIComponent(message)}`}><MessageSquare />{t("shopping.sms")}</a></Button>
-                  <Button size="lg" variant="outline" onClick={() => void copy()}><Copy />{t("shopping.copy")}</Button>
+                  <Button size="lg" variant="outline" onClick={() => copy(message, t("shopping.copied"))}><Copy />{t("shopping.copy")}</Button>
                 </div>
               </>
             )}

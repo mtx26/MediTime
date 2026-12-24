@@ -78,14 +78,30 @@ test("a share link shows the calendar read-only, without stock or accounts", asy
   expect((await app.request("/api/public/share/unknown")).status).toBe(404);
 });
 
+test("the end of a link can be changed by its creator or an admin", async () => {
+  const [own] = await json(viewer, base);
+  const change = async (user: User, id: string, expiresAt: string | null) => (await call(user, "PATCH", `${base}/${id}`, { expiresAt })).status;
+  expect(await change(viewer, own.id, "2020-01-01T00:00:00Z")).toBe(400);
+  expect(await change(viewer, own.id, "2999-01-01T00:00:00Z")).toBe(204);
+  expect((await json(viewer, base))[0].expiresAt).toBe("2999-01-01T00:00:00.000Z");
+  const share = (await json(owner, base)).find((l: any) => l.kind === "share");
+  expect(await change(viewer, share.id, null)).toBe(404);
+  expect(await change(stranger, share.id, null)).toBe(404);
+  expect(await change(owner, own.id, null)).toBe(204);
+});
+
 test("the ICS feed gives reorder reminders and records its use", async () => {
   const res = await app.request(`/api/public/ics/${viewerIcs}.ics`, { headers: { "user-agent": "Calendar/1.0" } });
   expect(res.status).toBe(200);
   expect(res.headers.get("content-type")).toBe("text/calendar; charset=utf-8");
   const feed = await res.text();
   expect(feed).toContain("X-WR-CALNAME:Linked");
-  expect(feed).toContain("SUMMARY:💊 Daily (500 mg)");
+  expect(feed).toContain("SUMMARY:💊 Buy again: Daily (500 mg)");
   expect(feed).not.toContain("Untracked");
+  expect(await (await app.request(`/api/public/ics/fr/${viewerIcs}.ics`, { headers: { "user-agent": "Calendar/1.0" } })).text()).toContain("SUMMARY:💊 Racheter : Daily (500 mg)");
+  const dates = await json(viewer, `${base}/feed`);
+  expect(dates[0]).toMatchObject({ name: "Daily", doseMg: 500, date: expect.stringMatching(/^\d{4}-\d\d-\d\d$/) });
+  expect(feed).toContain(`DTSTART;VALUE=DATE:${dates[0].date.replaceAll("-", "")}`);
   expect((await json(viewer, base))[0]).toMatchObject({ lastUserAgent: "Calendar/1.0", lastAccessedAt: expect.any(String) });
 });
 

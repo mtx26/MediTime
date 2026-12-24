@@ -24,7 +24,7 @@ export const pushProvider = pgEnum("push_provider", ["expo", "fcm"]);
 export const devicePlatform = pgEnum("device_platform", ["ios", "android", "web"]);
 export const notificationType = pgEnum("notification_type", [
   "low_stock", "invitation_received", "invitation_accepted", "invitation_declined",
-  "member_left", "member_removed",
+  "member_left", "member_removed", "pillbox_filled",
 ]);
 
 /** Preferences of an account. Identity (name, e-mail, picture) lives in the auth `user` table only. */

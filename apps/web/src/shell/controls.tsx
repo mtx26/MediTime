@@ -38,3 +38,22 @@ export function Stepper({ label, value, text, step = 1, min, max, onChange }: {
     </div>
   );
 }
+
+/** One choice among a few that need a word of explanation. */
+export function Radios<T extends string>({ name, label, options, value, onChange }: {
+  name: string; label: ReactNode; options: { id: T; title: ReactNode; text?: ReactNode }[]; value: T | null; onChange: (id: T) => void;
+}) {
+  return (
+    <fieldset>
+      <legend className="sr-only">{label}</legend>
+      <div className="divide-y">
+        {options.map((option) => (
+          <label key={option.id} className="flex cursor-pointer items-center gap-3 py-3">
+            <input type="radio" name={name} className="size-5 shrink-0 accent-primary" checked={option.id === value} onChange={() => onChange(option.id)} />
+            <span className="min-w-0"><strong className="block break-words">{option.title}</strong>{option.text && <span className="text-sm text-muted-foreground">{option.text}</span>}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

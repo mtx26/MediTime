@@ -5,6 +5,8 @@ COPY package.json package-lock.json .npmrc ./
 COPY apps/api/package.json apps/api/
 RUN npm ci --workspace=apps/api --omit=dev --ignore-scripts
 COPY apps/api apps/api
+# Texts of the e-mails and of the agenda feed.
+COPY packages/i18n packages/i18n
 WORKDIR /repo/apps/api
 # A volume mounted here inherits this ownership, so the unprivileged user can write to it.
 RUN mkdir -p /data/uploads && chown node:node /data/uploads

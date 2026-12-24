@@ -1,5 +1,5 @@
 import { MutationObserver, QueryObserver } from "@tanstack/react-query";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { app, signedIn } from "../../../apps/api/test/helpers";
 import { clearCacheOnAccountChange, createClient, errorCode, errorStatus } from "../src/index";
 
@@ -54,7 +54,8 @@ describe("shared client", () => {
 
     await new MutationObserver(queryClient, mutations.deleteCalendar(id)).mutate();
     expect(list.getCurrentResult().data).toEqual([]);
-    expect(queryClient.getQueryData(queries.calendar(id).queryKey)).toBeUndefined();
+    // Forgotten just after the caller is told, so that it can leave the screen first.
+    await vi.waitFor(() => expect(queryClient.getQueryData(queries.calendar(id).queryKey)).toBeUndefined());
     expect(requests).toEqual([`DELETE /api/calendars/${id}`, "GET /api/calendars"]);
     stop();
   });

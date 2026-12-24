@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { PageHeader } from "@/shell/Shell";
 import { Failure, Loading, Notice } from "@/shell/states";
 import { Trash } from "@/shell/Trash";
+import { useAnswer } from "./invitations";
 import { useLowStock, useLowStockText } from "./stock";
 
 export default function CalendarList() {
@@ -80,13 +81,15 @@ function todaySummary(t: ReturnType<typeof useTranslation>["t"], times: ("mornin
 }
 
 function Invitations() {
-  const { t } = useTranslation();
   const { data = [] } = useQuery(queries.invitations());
-  const accept = useAction(mutations.acceptInvitation());
-  const decline = useAction(mutations.declineInvitation());
-  const busy = accept.isPending || decline.isPending;
-  return data.map((invitation) => (
-    <div key={invitation.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/25 bg-secondary p-4">
+  return data.map((invitation) => <Invited key={invitation.id} invitation={invitation} />);
+}
+
+function Invited({ invitation }: { invitation: { id: string; role: string; calendarName: string; invitedBy: string | null } }) {
+  const { t } = useTranslation();
+  const { accept, decline, busy } = useAnswer(invitation.id);
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-primary/25 bg-secondary p-4">
       <Users className="size-5 text-secondary-foreground" aria-hidden />
       <p className="min-w-52 flex-1">
         <Trans
@@ -95,10 +98,10 @@ function Invitations() {
           components={{ name: <strong>{invitation.invitedBy || t("calendar_list.someone")}</strong>, calendar: <span>{invitation.calendarName}</span> }}
         />
       </p>
-      <Button variant="outline" disabled={busy} onClick={() => decline.mutate(invitation.id)}>{t("calendar_list.decline")}</Button>
-      <Button disabled={busy} onClick={() => accept.mutate(invitation.id)}><Check />{t("calendar_list.accept")}</Button>
+      <Button variant="outline" disabled={busy} onClick={() => decline()}>{t("calendar_list.decline")}</Button>
+      <Button disabled={busy} onClick={() => accept()}><Check />{t("calendar_list.accept")}</Button>
     </div>
-  ));
+  );
 }
 
 /** Calendars in the trash: a line at the bottom, only when there are some. */

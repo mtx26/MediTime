@@ -1,14 +1,13 @@
 import { addDays, today, weekDays } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Pill, Undo2 } from "lucide-react";
-import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { mutations, queries, useAction } from "@/lib/client";
 import { useFormat } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { Line } from "@/shell/Line";
 import { PageHeader } from "@/shell/Shell";
 import { Failure, Loading } from "@/shell/states";
 
@@ -33,16 +32,18 @@ export default function PillboxHistory() {
       <PageHeader title={t("pillbox_history.title")} back={{ to: `/${lng}/calendar/${calendarId}`, label: calendar.data.name }} />
       <ul className="divide-y rounded-xl border bg-card px-5 shadow-xs">
         {toFill.map((week) => (
-          <Line key={week} week={format.weekRange(week, addDays(week, 6))} detail={t("pillbox_history.not_filled")}>
+          <Line key={week} wrap icon={Pill} title={format.weekRange(week, addDays(week, 6))} text={t("pillbox_history.not_filled")}>
             {canEdit && <Button asChild><Link to={`/${lng}/calendar/${calendarId}/pillbox?week=${week}`}><Pill />{t("pillbox.fill")}</Link></Button>}
           </Line>
         ))}
         {history.data.map((fill) => (
           <Line
             key={fill.id}
-            done
-            week={format.weekRange(fill.weekStart, addDays(fill.weekStart, 6))}
-            detail={[
+            wrap
+            icon={Check}
+            tone="good"
+            title={format.weekRange(fill.weekStart, addDays(fill.weekStart, 6))}
+            text={[
               fill.preparedByName ? t("pillbox_history.filled_by", { date: format.day(today(new Date(fill.preparedAt))), name: fill.preparedByName }) : t("pillbox_history.filled", { date: format.day(today(new Date(fill.preparedAt))) }),
               t("medicine_list.tablets", { count: Math.ceil(fill.tablets), tablets: fill.tablets ? format.tablets(fill.tablets) : 0 }),
             ].join(", ")}
@@ -55,16 +56,5 @@ export default function PillboxHistory() {
       </ul>
       <p className="-mt-2 px-1 text-sm text-muted-foreground">{t("pillbox_history.hint")}</p>
     </>
-  );
-}
-
-function Line({ week, detail, done = false, children }: { week: string; detail: string; done?: boolean; children: ReactNode }) {
-  const Icon = done ? Check : Pill;
-  return (
-    <li className="flex flex-wrap items-center gap-x-3.5 gap-y-2 py-4">
-      <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", done ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300" : "bg-secondary text-secondary-foreground")}><Icon className="size-5" aria-hidden /></span>
-      <div className="min-w-0 flex-1 basis-48"><p className="font-bold first-letter:uppercase">{week}</p><p className="text-sm break-words text-muted-foreground">{detail}</p></div>
-      <div className="max-sm:w-full max-sm:pl-13.5">{children}</div>
-    </li>
   );
 }

@@ -38,6 +38,8 @@ export function useFormat() {
     /** `Jeudi 24 décembre` */
     fullDay: (d: Day) => upperFirst(first(format({ weekday: "long", day: "numeric", month: "long" }).format(date(d)))),
     month: (d: Day) => upperFirst(format({ month: "long", year: "numeric" }).format(date(d))),
+    /** `janv.` */
+    shortMonth: (d: Day) => format({ month: "short" }).format(date(d)),
     /** `24/12` */
     numericDay: (d: Day) => format({ day: "numeric", month: "numeric" }).format(date(d)),
     /** `21–27 décembre` */
