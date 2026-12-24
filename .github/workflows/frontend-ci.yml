@@ -35,8 +35,7 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
 
-      # npm install (et non npm ci) pour rester aligné sur l'installCommand de
-      # Vercel. Le lockfile n'est volontairement pas régénéré sous Windows :
+      # Le lockfile n'est volontairement pas régénéré sous Windows :
       # il porte les binaires natifs Linux de Rollup (voir README, section Deployment).
       - name: Install dependencies
         run: npm install --legacy-peer-deps
