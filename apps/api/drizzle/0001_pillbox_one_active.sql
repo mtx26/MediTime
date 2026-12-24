@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "pillbox_fills_one_active" ON "pillbox_fills" USING btree ("calendar_id","week_start") WHERE "pillbox_fills"."restored_at" is null;

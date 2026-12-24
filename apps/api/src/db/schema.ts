@@ -131,7 +131,11 @@ export const pillboxFills = pgTable("pillbox_fills", {
   preparedBy: uuid("prepared_by").references(() => user.id, { onDelete: "set null" }),
   preparedAt: at("prepared_at").defaultNow().notNull(),
   restoredAt: at("restored_at"),
-}, (t) => [index("pillbox_fills_calendar_idx").on(t.calendarId, t.weekStart)]);
+}, (t) => [
+  index("pillbox_fills_calendar_idx").on(t.calendarId, t.weekStart),
+  // One pillbox in use per week: two simultaneous requests cannot take the tablets twice.
+  uniqueIndex("pillbox_fills_one_active").on(t.calendarId, t.weekStart).where(sql`${t.restoredAt} is null`),
+]);
 
 /** Every change of stock. The stock of a medicine is the sum of its movements. */
 export const stockMovements = pgTable("stock_movements", {

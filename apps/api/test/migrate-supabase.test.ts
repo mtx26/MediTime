@@ -22,6 +22,8 @@ const OLD = "2025-06-01";
 const NEW = "2026-06-01";
 
 beforeAll(async () => {
+  // The transformation targets an empty database; other test files left rows behind.
+  await pool.query(`truncate "user", calendars, medicine_catalog cascade`);
   await pool.query(`drop database if exists "${sourceName}"`);
   await pool.query(`create database "${sourceName}"`);
   source = new pg.Pool({ connectionString: sourceUrl.href });
