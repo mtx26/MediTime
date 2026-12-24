@@ -4,7 +4,10 @@ permissions:
   contents: read
 
 on:
+  # Branches are checked through their pull request: running on every push as well
+  # executed each job twice.
   push:
+    branches: [main]
     paths:
       - 'apps/backend/**'
       - '.github/workflows/backend-ci.yml'

@@ -1,7 +1,10 @@
 name: Frontend CI
 
 on:
+  # Branches are checked through their pull request: running on every push as well
+  # executed each job twice.
   push:
+    branches: [main]
     paths:
       - 'apps/web/**'
       - 'packages/**'
