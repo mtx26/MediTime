@@ -23,3 +23,14 @@ updates:
     commit-message:
       prefix: "⬆️ pip"
     open-pull-requests-limit: 5
+
+  # Actions are pinned by commit: without this they are never updated.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "sunday"
+      time: "08:00"
+    commit-message:
+      prefix: "⬆️ actions"
+    open-pull-requests-limit: 5

@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/mtx26/medic/actions/workflows/backend-ci.yml"><img src="https://github.com/mtx26/medic/actions/workflows/backend-ci.yml/badge.svg" alt="Backend CI" /></a>
-  <a href="https://github.com/mtx26/medic/actions/workflows/frontend-ci.yml"><img src="https://github.com/mtx26/medic/actions/workflows/frontend-ci.yml/badge.svg" alt="Frontend CI" /></a>
+  <a href="https://github.com/mtx26/MediTime/actions/workflows/ci.yml"><img src="https://github.com/mtx26/MediTime/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
   <a href="https://stats.uptimerobot.com/grkagF4D8K"><img src="https://img.shields.io/uptimerobot/status/m800604412-b3dfcffa4d1ddbcda5043748?label=Backend%20Uptime" alt="Backend Uptime" /></a>
   <a href="https://stats.uptimerobot.com/grkagF4D8K"><img src="https://img.shields.io/uptimerobot/status/m800604510-1a3da771d8926ec5f29f31c3?label=Frontend%20Uptime" alt="Frontend Uptime" /></a>
   <img src="https://img.shields.io/github/last-commit/mtx26/medic" alt="Last Commit" />
