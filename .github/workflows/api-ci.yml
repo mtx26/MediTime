@@ -46,10 +46,9 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
 
-      # Same install command as Frontend CI: Vitest runs on the Vite version
-      # hoisted for apps/web, so the whole workspace has to be installed.
+      # Whole workspace: Vitest runs on the Vite version hoisted for apps/web.
       - name: Install dependencies
-        run: npm install --legacy-peer-deps
+        run: npm ci --ignore-scripts
 
       - name: Type-check
         run: npm run type-check --workspace=apps/api
