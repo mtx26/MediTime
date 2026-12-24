@@ -7,12 +7,15 @@ import type { Auth } from "./auth.js";
 import { config } from "./config.js";
 import type { Db } from "./db/client.js";
 import { calendarRoutes } from "./routes/calendars.js";
+import { documentRoutes } from "./routes/documents.js";
 import { publicRoutes } from "./routes/links.js";
 import { catalogRoutes, meRoutes } from "./routes/me.js";
 import { invitationRoutes } from "./routes/members.js";
 import { notificationRoutes } from "./routes/notifications.js";
 
-export function createApp(db: Db, auth: Auth) {
+const noAi = { client: null, model: "", perHour: 0 };
+
+export function createApp(db: Db, auth: Auth, ai: Parameters<typeof documentRoutes>[0] = noAi) {
   const api = new Hono<Env>()
     .use(async (c, next) => {
       c.set("db", db);
@@ -23,7 +26,8 @@ export function createApp(db: Db, auth: Auth) {
     .route("/invitations", invitationRoutes)
     .route("/notifications", notificationRoutes)
     .route("/me", meRoutes)
-    .route("/catalog", catalogRoutes);
+    .route("/catalog", catalogRoutes)
+    .route("/documents", documentRoutes(ai));
 
   return new Hono()
     .use("/api/*", cors({ origin: config.trustedOrigins, credentials: true }))

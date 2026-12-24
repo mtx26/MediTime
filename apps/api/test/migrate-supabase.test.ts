@@ -141,7 +141,7 @@ test("a Supabase project is transformed into the new model", async () => {
   expect((await rows(`select token from push_devices`)).map((r) => r.token)).toEqual(["new-push"]);
 
   // Medicines, their valid schedule, and the stock as a first movement.
-  expect(await rows(`select name, dose_mg, box_capacity from medicines order by name`)).toEqual([
+  expect(await rows(`select name, dose_mg::float as dose_mg, box_capacity from medicines order by name`)).toEqual([
     { name: "Empty", dose_mg: null, box_capacity: 0 },
     { name: "Half tablets", dose_mg: 500, box_capacity: 30 },
   ]);

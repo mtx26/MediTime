@@ -91,8 +91,8 @@ export const medicines = pgTable("medicines", {
   id: id(),
   calendarId: uuid("calendar_id").notNull().references(() => calendars.id, { onDelete: "cascade" }),
   name: text().notNull(),
-  // Strength of one tablet, in milligrams.
-  doseMg: integer("dose_mg"),
+  // Strength of one tablet, in milligrams; 2.5 mg and 0.25 mg tablets exist.
+  doseMg: numeric("dose_mg", { precision: 9, scale: 3, mode: "number" }),
   // Tablets in a full box; 0 when stock is not tracked for this medicine.
   boxCapacity: integer("box_capacity").default(0).notNull(),
   stockAlertThreshold: integer("stock_alert_threshold").default(0).notNull(),

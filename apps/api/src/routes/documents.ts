@@ -1,0 +1,61 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { zValidator } from "@hono/zod-validator";
+import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
+import { z } from "zod";
+import type { Env } from "../access.js";
+import { AnalysisFailed, analyzePrescription, type PrescriptionClient } from "../ai/prescription.js";
+
+// The API accepts about 5 MB per image; base64 adds a third.
+const maxBase64Length = 7_000_000;
+const body = z.object({
+  mediaType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"]),
+  data: z.string().min(1).max(maxBase64Length).regex(/^[A-Za-z0-9+/]+={0,2}$/),
+});
+
+/** Sliding one-hour window per user, kept in memory: one API process serves the application. */
+function hourlyLimiter(limit: number) {
+  const calls = new Map<string, number[]>();
+  return (userId: string, now = Date.now()) => {
+    const recent = (calls.get(userId) ?? []).filter((t) => now - t < 3_600_000);
+    if (recent.length >= limit) return false;
+    calls.set(userId, [...recent, now]);
+    return true;
+  };
+}
+
+/**
+ * Reads a prescription and proposes medicines. Nothing is saved: the person reviews the
+ * proposal, then creates the medicines through the usual routes.
+ */
+export const documentRoutes = (ai: { client: PrescriptionClient | null; model: string; perHour: number }) => {
+  const allow = hourlyLimiter(ai.perHour);
+  return new Hono<Env>().post("/analyze", zValidator("json", body), async (c) => {
+    if (!ai.client) throw new HTTPException(503, { message: "ai_not_configured" });
+    // Each analysis is billed: one account cannot run them without bound.
+    if (!allow(c.get("userId"))) throw new HTTPException(429, { message: "too_many_analyses" });
+    try {
+      const { medicines } = await analyzePrescription(ai.client, ai.model, c.req.valid("json"));
+      // The model's reading is a proposal; values the medicine routes would refuse are dropped here.
+      return c.json({
+        medicines: medicines.map((m) => ({
+          name: m.name.replace(/[\x00-\x1f\x7f]/g, " ").trim().slice(0, 200),
+          doseMg: m.doseMg && m.doseMg > 0 && m.doseMg <= 100_000 ? Math.round(m.doseMg * 1000) / 1000 : null,
+          schedules: m.schedules
+            .filter((s) => s.tabletCount > 0 && s.tabletCount <= 9999)
+            .map((s) => ({
+              timeOfDay: s.timeOfDay,
+              intervalDays: Number.isInteger(s.intervalDays) && s.intervalDays >= 1 && s.intervalDays <= 365 ? s.intervalDays : 1,
+              tabletCount: Math.round(s.tabletCount * 100) / 100,
+              startDate: s.startDate && z.iso.date().safeParse(s.startDate).success ? s.startDate : null,
+            })),
+        })).filter((m) => m.name.length > 0),
+      });
+    } catch (error) {
+      if (error instanceof AnalysisFailed) throw new HTTPException(422, { message: "analysis_failed" });
+      if (error instanceof Anthropic.RateLimitError) throw new HTTPException(503, { message: "ai_busy" });
+      if (error instanceof Anthropic.BadRequestError) throw new HTTPException(422, { message: "document_unreadable" });
+      throw error;
+    }
+  });
+};

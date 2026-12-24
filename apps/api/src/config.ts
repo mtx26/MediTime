@@ -28,6 +28,11 @@ export const config = {
   // Web origins and app schemes allowed to call the API and receive redirects.
   trustedOrigins: list("TRUSTED_ORIGINS"),
   socialProviders,
+  // Prescription analysis. Without a key the feature answers "not configured".
+  anthropicApiKey: process.env.ANTHROPIC_API_KEY,
+  anthropicModel: process.env.ANTHROPIC_MODEL ?? "claude-opus-5-6",
+  // Analyses one account may run per hour: each one is billed.
+  aiAnalysesPerHour: Number(process.env.AI_ANALYSES_PER_HOUR ?? 20),
   resendApiKey: process.env.RESEND_API_KEY,
   emailFrom: process.env.EMAIL_FROM ?? "MediTime <noreply@localhost>",
 };

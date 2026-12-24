@@ -1,0 +1,1 @@
+ALTER TABLE "medicines" ALTER COLUMN "dose_mg" SET DATA TYPE numeric(9, 3);
