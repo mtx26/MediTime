@@ -47,21 +47,19 @@ const steps: [table: string, query: string][] = [
     from public.calendars c left join public.calendar_settings s on s.calendar_id = c.id where ${live}`],
   ["calendar_members", `
     select gen_random_uuid() as id, c.id as calendar_id, c.owner_uid as user_id, null as invited_email, 'owner' as role,
-           coalesce(s.notifications_enabled, true) as notifications_enabled, null::uuid as invited_by, null as invitation_token,
+           coalesce(s.notifications_enabled, true) as notifications_enabled, null::uuid as invited_by,
            coalesce(c.created_at, now()) as accepted_at, coalesce(c.created_at, now()) as created_at, coalesce(c.updated_at, now()) as updated_at
     from public.calendars c left join public.calendar_settings s on s.calendar_id = c.id where ${live}
     union all
     select sc.id, c.id, sc.receiver_uid, null, case sc.access when 'read' then 'viewer' else 'editor' end,
-           coalesce(ss.notifications_enabled, true), c.owner_uid,
-           case when sc.accepted_at is not null then null when ${exposed("sc.created_at")} then ${fresh} else sc.token::text end,
-           sc.accepted_at, coalesce(sc.created_at, now()), coalesce(sc.updated_at, now())
+           coalesce(ss.notifications_enabled, true), c.owner_uid, sc.accepted_at, coalesce(sc.created_at, now()), coalesce(sc.updated_at, now())
     from public.shared_calendars sc join public.calendars c on c.id = sc.calendar_id
     join auth.users r on r.id = sc.receiver_uid and ${account("r")}
     left join public.shared_calendar_settings ss on ss.shared_calendar_id = sc.id
     where ${live} and sc.deleted_at is null and sc.receiver_uid <> c.owner_uid
     union all
     select i.id, c.id, null, lower(i.invited_email), case i.role when 'read' then 'viewer' when 'admin' then 'admin' else 'editor' end,
-           true, c.owner_uid, i.token::text, null, i.created_at, coalesce(i.updated_at, now())
+           true, c.owner_uid, null, i.created_at, coalesce(i.updated_at, now())
     from public.invitations i join public.calendars c on c.id = i.calendar_id
     where ${live} and i.deleted_at is null and i.accepted_at is null and i.invited_email is not null
       and not ${exposed("i.created_at")}`],

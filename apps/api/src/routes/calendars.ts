@@ -4,6 +4,11 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { type Env, requireRole } from "../access.js";
 import { calendarMembers, calendars } from "../db/schema.js";
+import { medicineRoutes } from "./medicines.js";
+import { linkRoutes } from "./links.js";
+import { memberRoutes } from "./members.js";
+import { scheduleRoutes } from "./schedule.js";
+import { pillboxRoutes } from "./pillbox.js";
 
 const name = z.string().trim().min(1).max(100);
 const fields = { id: calendars.id, name: calendars.name, stockDecrement: calendars.stockDecrement, role: calendarMembers.role, deletedAt: calendars.deletedAt };
@@ -54,4 +59,9 @@ export const calendarRoutes = new Hono<Env>()
   .post("/:calendarId/restore", requireRole("owner", { inTrash: true }), async (c) => {
     await c.get("db").update(calendars).set({ deletedAt: null }).where(eq(calendars.id, c.req.param("calendarId")));
     return c.body(null, 204);
-  });
+  })
+  .route("/:calendarId/medicines", medicineRoutes)
+  .route("/:calendarId/pillbox", pillboxRoutes)
+  .route("/:calendarId/members", memberRoutes)
+  .route("/:calendarId/links", linkRoutes)
+  .route("/:calendarId", scheduleRoutes);

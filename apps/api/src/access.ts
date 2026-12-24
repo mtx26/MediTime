@@ -17,6 +17,8 @@ export const requireUser = (auth: Auth) =>
   createMiddleware<Env>(async (c, next) => {
     const session = await auth.api.getSession({ headers: c.req.raw.headers });
     if (!session) throw new HTTPException(401, { message: "unauthenticated" });
+    // Invitations are matched on the e-mail address: an unconfirmed one proves nothing.
+    if (!session.user.emailVerified) throw new HTTPException(403, { message: "email_not_verified" });
     c.set("userId", session.user.id);
     await next();
   });

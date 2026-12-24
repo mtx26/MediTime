@@ -22,6 +22,8 @@ const OLD = "2025-06-01";
 const NEW = "2026-06-01";
 
 beforeAll(async () => {
+  // The transformation targets an empty database; other test files left rows behind.
+  await pool.query(`truncate "user", calendars, medicine_catalog cascade`);
   await pool.query(`drop database if exists "${sourceName}"`);
   await pool.query(`create database "${sourceName}"`);
   source = new pg.Pool({ connectionString: sourceUrl.href });
@@ -120,11 +122,11 @@ test("a Supabase project is transformed into the new model", async () => {
 
   // Only the live calendar of a live account is kept, with its settings folded in.
   expect(await rows(`select name, stock_decrement from calendars`)).toEqual([{ name: "Kept", stock_decrement: "daily" }]);
-  expect(await rows(`select coalesce(user_id::text, invited_email) as who, role, notifications_enabled, accepted_at is not null as accepted,
-                     invitation_token is not null as has_token from calendar_members order by role`)).toEqual([
-    { who: A, role: "owner", notifications_enabled: false, accepted: true, has_token: false },
-    { who: "new-pending@example.org", role: "admin", notifications_enabled: true, accepted: false, has_token: true },
-    { who: B, role: "viewer", notifications_enabled: true, accepted: true, has_token: false },
+  expect(await rows(`select coalesce(user_id::text, invited_email) as who, role, notifications_enabled, accepted_at is not null as accepted
+                     from calendar_members order by role`)).toEqual([
+    { who: A, role: "owner", notifications_enabled: false, accepted: true },
+    { who: "new-pending@example.org", role: "admin", notifications_enabled: true, accepted: false },
+    { who: B, role: "viewer", notifications_enabled: true, accepted: true },
   ]);
 
   // Leaked tokens: the old share link is gone, the old ICS token is replaced, recent ones are kept.

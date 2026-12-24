@@ -7,6 +7,10 @@ import type { Auth } from "./auth.js";
 import { config } from "./config.js";
 import type { Db } from "./db/client.js";
 import { calendarRoutes } from "./routes/calendars.js";
+import { publicRoutes } from "./routes/links.js";
+import { catalogRoutes, meRoutes } from "./routes/me.js";
+import { invitationRoutes } from "./routes/members.js";
+import { notificationRoutes } from "./routes/notifications.js";
 
 export function createApp(db: Db, auth: Auth) {
   const api = new Hono<Env>()
@@ -15,11 +19,17 @@ export function createApp(db: Db, auth: Auth) {
       await next();
     })
     .use(requireUser(auth))
-    .route("/calendars", calendarRoutes);
+    .route("/calendars", calendarRoutes)
+    .route("/invitations", invitationRoutes)
+    .route("/notifications", notificationRoutes)
+    .route("/me", meRoutes)
+    .route("/catalog", catalogRoutes);
 
   return new Hono()
     .use("/api/*", cors({ origin: config.trustedOrigins, credentials: true }))
     .on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw))
+    // Before the session guard: these routes are opened by a token, not by an account.
+    .route("/api/public", publicRoutes(db))
     .route("/api", api)
     .get("/status", async (c) => {
       try {
