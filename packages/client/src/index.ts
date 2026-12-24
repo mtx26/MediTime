@@ -5,7 +5,9 @@ import { createQueries } from "./queries";
 
 export { errorCode, errorStatus } from "./api";
 export * from "./days";
+export * from "./gs1";
 export * from "./intakes";
+export * from "./prescription";
 export { keys } from "./queries";
 
 /** Everything an application needs to talk to MediTime, created once at start-up. */

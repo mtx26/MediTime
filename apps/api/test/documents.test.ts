@@ -31,11 +31,11 @@ test("an analysis returns a proposal cleaned to what the medicine routes accept"
     stop_reason: "end_turn",
     parsed_output: { medicines: [
       { name: " Paracetamol\n", doseMg: 500, schedules: [
-        { timeOfDay: "morning", intervalDays: 1, tabletCount: 0.5, startDate: "2026-06-01" },
-        { timeOfDay: "evening", intervalDays: 0, tabletCount: 1.004, startDate: "next Monday" },
-        { timeOfDay: "noon", intervalDays: 1, tabletCount: 0, startDate: null },
+        { timeOfDay: "morning", intervalDays: 1, tabletCount: 0.5, startDate: "2026-06-01", endDate: "2026-06-07" },
+        { timeOfDay: "evening", intervalDays: 0, tabletCount: 1.004, startDate: "next Monday", endDate: "soon" },
+        { timeOfDay: "noon", intervalDays: 1, tabletCount: 0, startDate: null, endDate: null },
       ] },
-      { name: "Bisoprolol", doseMg: 2.5, schedules: [] },
+      { name: "Bisoprolol", doseMg: 2.5, schedules: [{ timeOfDay: "noon", intervalDays: 1, tabletCount: 1, startDate: "2026-06-05", endDate: "2026-06-01" }] },
       { name: "Vitamin D", doseMg: -1, schedules: [] },
       { name: "  ", doseMg: null, schedules: [] },
     ] },
@@ -44,13 +44,15 @@ test("an analysis returns a proposal cleaned to what the medicine routes accept"
   expect(res.status).toBe(200);
   expect(await res.json()).toEqual({ medicines: [
     { name: "Paracetamol", doseMg: 500, schedules: [
-      { timeOfDay: "morning", intervalDays: 1, tabletCount: 0.5, startDate: "2026-06-01" },
-      { timeOfDay: "evening", intervalDays: 1, tabletCount: 1, startDate: null },
+      { timeOfDay: "morning", intervalDays: 1, tabletCount: 0.5, startDate: "2026-06-01", endDate: "2026-06-07" },
+      { timeOfDay: "evening", intervalDays: 1, tabletCount: 1, startDate: null, endDate: null },
     ] },
-    { name: "Bisoprolol", doseMg: 2.5, schedules: [] },
+    { name: "Bisoprolol", doseMg: 2.5, schedules: [{ timeOfDay: "noon", intervalDays: 1, tabletCount: 1, startDate: null, endDate: null }] },
     { name: "Vitamin D", doseMg: null, schedules: [] },
   ] });
   expect(requests.at(-1)).toMatchObject({ model: "test-model", fallbacks: "default" });
+  // A duration is counted from a day the model has to be told.
+  expect(requests.at(-1).messages[0].content[1].text).toContain(new Date().toISOString().slice(0, 10));
   expect(requests.at(-1).messages[0].content[0]).toEqual({ type: "image", source: { type: "base64", media_type: "image/png", data: png.data } });
 });
 

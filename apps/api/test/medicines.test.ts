@@ -114,3 +114,23 @@ test("a deleted medicine goes to the trash with its history and can be restored"
   expect(await (await call(owner, "GET", base)).json()).toEqual([expect.objectContaining({ id: medicineId, stock: 59.5 })]);
   expect((await call(editor, "POST", `${base}/${medicineId}/restore`)).status).toBe(404);
 });
+
+test("grouped changes are saved together, or not at all", async () => {
+  const list = async () => (await (await call(owner, "GET", base)).json()).map((m: any) => m.name);
+  const make = async (name: string) => (await (await call(editor, "POST", base, { name, schedules: [{ timeOfDay: "noon", tabletCount: 1 }] })).json()).id as string;
+  const [kept, dropped] = [await make("Grouped kept"), await make("Grouped dropped")];
+  const before = await list();
+  const changes = { create: [{ name: "Grouped new", doseMg: 5 }], update: [{ id: kept, doseMg: 10, schedules: [] }], remove: [dropped] };
+  expect((await call(viewer, "POST", `${base}/changes`, changes)).status).toBe(403);
+  // A medicine of another calendar: nothing of the rest is kept.
+  const foreign = (await (await call(stranger, "POST", otherBase, { name: "Foreign" })).json()).id;
+  expect((await call(editor, "POST", `${base}/changes`, { ...changes, remove: [dropped, foreign] })).status).toBe(404);
+  expect((await call(editor, "POST", `${base}/changes`, { ...changes, update: [{ id: foreign, name: "Taken" }] })).status).toBe(404);
+  expect(await list()).toEqual(before);
+
+  expect((await call(editor, "POST", `${base}/changes`, changes)).status).toBe(204);
+  expect(await list()).toContain("Grouped new");
+  expect(await list()).not.toContain("Grouped dropped");
+  const all = await (await call(owner, "GET", base)).json();
+  expect(all.find((m: any) => m.id === kept)).toMatchObject({ name: "Grouped kept", doseMg: 10, schedules: [] });
+});

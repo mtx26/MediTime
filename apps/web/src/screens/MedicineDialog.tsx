@@ -1,6 +1,6 @@
 import { type Schedule } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, FileText, Plus, Trash2 } from "lucide-react";
+import { ChevronRight, FileText, Plus, ScanLine, Trash2 } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -11,6 +11,7 @@ import { useFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Field } from "@/shell/Field";
 import type { Moment } from "@/shell/moments";
+import { BoxScanner } from "./BoxScanner";
 import { IntakeEditor } from "./IntakeEditor";
 import { IntakeSummary } from "./IntakeSummary";
 
@@ -21,31 +22,40 @@ export type Medicine = {
 };
 type Draft = { name: string; dose: string; box: string; stock: string; threshold: string; fmdCode: string | null; schedules: IntakeSchedule[] };
 
+/** A number as the person would type it. */
+export const typed = (value: number, language: string) => String(value).replace(".", (1.5).toLocaleString(language).charAt(1));
+
 /** An empty field is `empty`; undefined when what is typed is not acceptable. */
 function numberIn<E>(text: string, empty: E, accepts: (value: number) => boolean): number | E | undefined {
   if (!text.trim()) return empty;
   const value = Number(text.trim().replace(",", "."));
   return Number.isFinite(value) && accepts(value) ? value : undefined;
 }
+/** Strength of a tablet: undefined when it is not one. */
+export const readDose = (text: string) => numberIn(text, null, (v) => v > 0 && v <= 100_000 && decimals(v, 3));
 const decimals = (value: number, count: number) => Math.abs(value * 10 ** count - Math.round(value * 10 ** count)) < 1e-6;
 const count = (value: number) => Number.isInteger(value) && value >= 0 && value <= 10_000;
 
-/** Adds a medicine (found by name, or by hand), or changes one. */
-export function MedicineDialog({ calendarId, medicine, onClose }: { calendarId: string; medicine: Medicine | null; onClose: () => void }) {
+/** Adds a medicine (found by name, by its box, or by hand), or changes one. */
+export function MedicineDialog({ calendarId, medicine, scan = false, onClose }: { calendarId: string; medicine: Medicine | null; scan?: boolean; onClose: () => void }) {
   const { i18n } = useTranslation();
-  const plain = (value: number) => String(value).replace(".", (1.5).toLocaleString(i18n.language).charAt(1));
+  const plain = (value: number) => typed(value, i18n.language);
   const [draft, setDraft] = useState<Draft | null>(medicine && {
     name: medicine.name, dose: medicine.doseMg === null ? "" : plain(medicine.doseMg), box: medicine.boxCapacity ? String(medicine.boxCapacity) : "",
     stock: plain(medicine.stock), threshold: medicine.stockAlertThreshold ? String(medicine.stockAlertThreshold) : "", fmdCode: medicine.fmdCode, schedules: medicine.schedules,
   });
   const [step, setStep] = useState<"form" | "intakes">("form");
+  const [scanning, setScanning] = useState(scan);
+  const pick = (found: { name: string; dose: string; fmdCode: string | null }) => setDraft({ box: "", stock: "", threshold: "", schedules: [], ...found });
   // An accidental click beside the window must not lose what was typed.
   const keep = (event: Event) => { if (draft) event.preventDefault(); };
   return (
     <Dialog open onOpenChange={onClose}>
       <DialogContent aria-describedby={undefined} onInteractOutside={keep} onEscapeKeyDown={keep} className={step === "intakes" ? "sm:max-w-4xl" : "sm:max-w-2xl"}>
         {!draft
-          ? <Search onPick={(found) => setDraft({ box: "", stock: "", threshold: "", schedules: [], ...found })} />
+          ? scanning
+            ? <BoxScanner onSearch={() => setScanning(false)} onByHand={(fmdCode) => pick({ name: "", dose: "", fmdCode })} onFound={(item) => pick({ name: item.name ?? "", dose: doseIn(item.dose), fmdCode: item.fmdCode })} />
+            : <Search onPick={pick} onScan={() => setScanning(true)} />
           : step === "intakes"
             ? <IntakeEditor name={draft.name} schedules={draft.schedules} onCancel={() => setStep("form")} onDone={(schedules) => { setDraft({ ...draft, schedules }); setStep("form"); }} />
             : <Form calendarId={calendarId} medicine={medicine} initialStock={medicine ? plain(medicine.stock) : ""} draft={draft} onChange={(change) => setDraft({ ...draft, ...change })} onIntakes={() => setStep("intakes")} onClose={onClose} />}
@@ -64,7 +74,7 @@ function Form({ calendarId, medicine, initialStock, draft, onChange, onIntakes, 
   const remove = useAction(mutations.deleteMedicine(calendarId));
   const restore = useAction(mutations.restoreMedicine(calendarId));
 
-  const dose = numberIn(draft.dose, null, (v) => v > 0 && v <= 100_000 && decimals(v, 3));
+  const dose = readDose(draft.dose);
   const box = numberIn(draft.box, 0, count);
   const threshold = numberIn(draft.threshold, 0, count);
   // A stock can be negative when intakes were counted without a refill: only a change is checked.
@@ -146,7 +156,7 @@ function doseIn(text: string | null) {
   return String(Number((Number(match[1].replace(",", ".")) * factor).toFixed(3)));
 }
 
-function Search({ onPick }: { onPick: (found: { name: string; dose: string; fmdCode: string | null }) => void }) {
+function Search({ onPick, onScan }: { onPick: (found: { name: string; dose: string; fmdCode: string | null }) => void; onScan: () => void }) {
   const { t } = useTranslation();
   const format = useFormat();
   const errorText = useErrorText();
@@ -185,7 +195,10 @@ function Search({ onPick }: { onPick: (found: { name: string; dose: string; fmdC
           </ul>
         )}
       </div>
-      {name && <Button type="submit" variant="outline" className="h-auto min-h-10 self-end py-2 whitespace-normal"><Plus />{t("medicine_form.add_by_hand", { name })}</Button>}
+      <div className="flex flex-wrap justify-between gap-2">
+        <Button type="button" variant="secondary" onClick={onScan}><ScanLine />{t("scan.title")}</Button>
+        {name && <Button type="submit" variant="outline" className="h-auto min-h-10 py-2 whitespace-normal"><Plus />{t("medicine_form.add_by_hand", { name })}</Button>}
+      </div>
     </form>
   );
 }

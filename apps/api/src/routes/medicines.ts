@@ -65,52 +65,68 @@ async function one(db: Db | Tx, calendarId: string, id: string, inTrash = false)
   return found;
 }
 
+const newMedicine = medicine.partial().required({ name: true }).extend({ schedules: z.array(schedule).max(20).default([]), stock: tablets.optional() });
+const changedMedicine = medicine.partial().extend({ schedules: z.array(schedule).max(20).optional() });
+
+async function add(tx: Tx, calendarId: string, userId: string, { schedules, stock, ...values }: z.infer<typeof newMedicine>) {
+  const [row] = await tx.insert(medicines).values({ ...values, calendarId }).returning();
+  if (schedules.length) await tx.insert(medicineSchedules).values(schedules.map((s) => ({ ...s, medicineId: row.id })));
+  if (stock) await tx.insert(stockMovements).values({ medicineId: row.id, delta: stock, reason: "initial", createdBy: userId });
+  return one(tx, calendarId, row.id);
+}
+
+/** Schedules are edited with their medicine: when given, the list replaces the previous one. */
+async function change(tx: Tx, calendarId: string, medicineId: string, { schedules, ...values }: z.infer<typeof changedMedicine>) {
+  await one(tx, calendarId, medicineId);
+  if (Object.keys(values).length) await tx.update(medicines).set(values).where(eq(medicines.id, medicineId));
+  if (schedules) {
+    await tx.delete(medicineSchedules).where(eq(medicineSchedules.medicineId, medicineId));
+    if (schedules.length) await tx.insert(medicineSchedules).values(schedules.map((s) => ({ ...s, medicineId })));
+  }
+  return one(tx, calendarId, medicineId);
+}
+
+async function discard(tx: Db | Tx, calendarId: string, medicineId: string) {
+  await one(tx, calendarId, medicineId);
+  await tx.update(medicines).set({ deletedAt: new Date() }).where(eq(medicines.id, medicineId));
+}
+
 export const medicineRoutes = new Hono<Env>()
   .get("/", requireRole("viewer"), zValidator("query", z.object({ trash: z.enum(["true", "false"]).optional() })), async (c) =>
     c.json(await listMedicines(c.get("db"), c.req.param("calendarId")!, { inTrash: c.req.valid("query").trash === "true" })),
   )
+  .post("/", requireRole("editor"), zValidator("json", newMedicine), async (c) =>
+    c.json(await c.get("db").transaction((tx) => add(tx, c.req.param("calendarId")!, c.get("userId"), c.req.valid("json"))), 201),
+  )
+  // Several changes that only make sense together, such as those of a new prescription: all or none.
   .post(
-    "/",
+    "/changes",
     requireRole("editor"),
-    zValidator("json", medicine.partial().required({ name: true }).extend({ schedules: z.array(schedule).max(20).default([]), stock: tablets.optional() })),
+    zValidator("json", z.object({
+      create: z.array(newMedicine).max(100).default([]),
+      update: z.array(changedMedicine.extend({ id: z.uuid() })).max(100).default([]),
+      remove: z.array(z.uuid()).max(100).default([]),
+    })),
     async (c) => {
-      const { schedules, stock, ...values } = c.req.valid("json");
       const calendarId = c.req.param("calendarId")!;
-      const created = await c.get("db").transaction(async (tx) => {
-        const [row] = await tx.insert(medicines).values({ ...values, calendarId }).returning();
-        if (schedules.length) await tx.insert(medicineSchedules).values(schedules.map((s) => ({ ...s, medicineId: row.id })));
-        if (stock) await tx.insert(stockMovements).values({ medicineId: row.id, delta: stock, reason: "initial", createdBy: c.get("userId") });
-        return one(tx, calendarId, row.id);
+      const { create, update, remove } = c.req.valid("json");
+      await c.get("db").transaction(async (tx) => {
+        for (const values of create) await add(tx, calendarId, c.get("userId"), values);
+        for (const { id, ...values } of update) await change(tx, calendarId, id, values);
+        for (const id of remove) await discard(tx, calendarId, id);
       });
-      return c.json(created, 201);
+      return c.body(null, 204);
     },
   )
-  // Schedules are edited with their medicine: when given, the list replaces the previous one.
   .patch(
     "/:medicineId",
     requireRole("editor"),
     zValidator("param", uuid),
-    zValidator("json", medicine.partial().extend({ schedules: z.array(schedule).max(20).optional() }).refine((v) => Object.keys(v).length > 0)),
-    async (c) => {
-      const { schedules, ...values } = c.req.valid("json");
-      const calendarId = c.req.param("calendarId")!;
-      const { medicineId } = c.req.valid("param");
-      const updated = await c.get("db").transaction(async (tx) => {
-        await one(tx, calendarId, medicineId);
-        if (Object.keys(values).length) await tx.update(medicines).set(values).where(eq(medicines.id, medicineId));
-        if (schedules) {
-          await tx.delete(medicineSchedules).where(eq(medicineSchedules.medicineId, medicineId));
-          if (schedules.length) await tx.insert(medicineSchedules).values(schedules.map((s) => ({ ...s, medicineId })));
-        }
-        return one(tx, calendarId, medicineId);
-      });
-      return c.json(updated);
-    },
+    zValidator("json", changedMedicine.refine((v) => Object.keys(v).length > 0)),
+    async (c) => c.json(await c.get("db").transaction((tx) => change(tx, c.req.param("calendarId")!, c.req.valid("param").medicineId, c.req.valid("json")))),
   )
   .delete("/:medicineId", requireRole("editor"), zValidator("param", uuid), async (c) => {
-    const { medicineId } = c.req.valid("param");
-    await one(c.get("db"), c.req.param("calendarId")!, medicineId);
-    await c.get("db").update(medicines).set({ deletedAt: new Date() }).where(eq(medicines.id, medicineId));
+    await discard(c.get("db"), c.req.param("calendarId")!, c.req.valid("param").medicineId);
     return c.body(null, 204);
   })
   .post("/:medicineId/restore", requireRole("editor"), zValidator("param", uuid), async (c) => {
