@@ -42,6 +42,13 @@ export function createApp(db: Db, auth: Auth, ai: Parameters<typeof documentRout
 
   return new Hono()
     .use("/api/*", cors({ origin: config.trustedOrigins, credentials: true }))
+    // The picture is only changed through the photo route, which stores the file here: an
+    // arbitrary address would let one member track when others open the calendar.
+    .post("/api/auth/update-user", async (c, next) => {
+      const body = await c.req.raw.clone().json().catch(() => null);
+      if (body && typeof body === "object" && "image" in body) throw new HTTPException(400, { message: "image_not_editable" });
+      await next();
+    })
     .on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw))
     // Before the session guard: these routes are opened by a token, not by an account.
     .route("/api/public/avatars", avatarRoutes(avatars))

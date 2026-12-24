@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { zValidator } from "@hono/zod-validator";
 import { eq } from "drizzle-orm";
@@ -15,13 +15,28 @@ const formats = [
   { extension: "png", type: "image/png", matches: (b: Buffer) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) },
   { extension: "webp", type: "image/webp", matches: (b: Buffer) => b.subarray(0, 4).toString() === "RIFF" && b.subarray(8, 12).toString() === "WEBP" },
 ];
-const fileName = /^[0-9a-f-]{36}\.(jpg|png|webp)$/;
+// `<owner id>.<random>.<extension>`: the owner is part of the name, so what is deleted
+// never depends on a value the user can edit, and the random part keeps the URL unguessable.
+const fileName = /^[0-9a-f-]{36}\.[0-9a-f-]{36}\.(jpg|png|webp)$/;
 const prefix = "/api/public/avatars/";
 
-/** Removes the stored file behind a picture URL, if it is one of ours. */
-async function removeStored(directory: string, image: string | null) {
-  const name = image?.includes(prefix) ? image.slice(image.lastIndexOf("/") + 1) : null;
-  if (name && fileName.test(name)) await rm(join(directory, name), { force: true });
+/** Deletes every picture of a user except `keep`. */
+async function removeOthers(directory: string, userId: string, keep?: string) {
+  const names = await readdir(directory).catch(() => [] as string[]);
+  await Promise.all(names
+    .filter((name) => name.startsWith(`${userId}.`) && fileName.test(name) && name !== keep)
+    .map((name) => rm(join(directory, name), { force: true })));
+}
+
+// One change at a time per user: two simultaneous uploads would otherwise delete each other's file.
+const pending = new Map<string, Promise<unknown>>();
+function inTurn<T>(userId: string, work: () => Promise<T>): Promise<T> {
+  const result = (pending.get(userId) ?? Promise.resolve()).then(work, work);
+  const settled = result.catch(() => {}).finally(() => {
+    if (pending.get(userId) === settled) pending.delete(userId);
+  });
+  pending.set(userId, settled);
+  return result;
 }
 
 /**
@@ -34,22 +49,24 @@ export const photoRoutes = (directory: string, publicUrl: string) =>
       const bytes = Buffer.from(c.req.valid("json").data, "base64");
       const format = formats.find((f) => f.matches(bytes));
       if (!format) throw new HTTPException(400, { message: "unsupported_image" });
-      const db = c.get("db");
-      const [current] = await db.select({ image: user.image }).from(user).where(eq(user.id, c.get("userId")));
-      // A random name: the URL cannot be guessed, and a new picture is never served from an old cache entry.
-      const name = `${randomUUID()}.${format.extension}`;
-      await mkdir(directory, { recursive: true });
-      await writeFile(join(directory, name), bytes, { mode: 0o640 });
-      const image = `${publicUrl}${prefix}${name}`;
-      await db.update(user).set({ image }).where(eq(user.id, c.get("userId")));
-      await removeStored(directory, current.image);
+      const userId = c.get("userId");
+      const image = await inTurn(userId, async () => {
+        const name = `${userId}.${randomUUID()}.${format.extension}`;
+        await mkdir(directory, { recursive: true });
+        await writeFile(join(directory, name), bytes, { mode: 0o640 });
+        const url = `${publicUrl}${prefix}${name}`;
+        await c.get("db").update(user).set({ image: url }).where(eq(user.id, userId));
+        await removeOthers(directory, userId, name);
+        return url;
+      });
       return c.json({ image });
     })
     .delete("/", async (c) => {
-      const db = c.get("db");
-      const [current] = await db.select({ image: user.image }).from(user).where(eq(user.id, c.get("userId")));
-      await db.update(user).set({ image: null }).where(eq(user.id, c.get("userId")));
-      await removeStored(directory, current.image);
+      const userId = c.get("userId");
+      await inTurn(userId, async () => {
+        await c.get("db").update(user).set({ image: null }).where(eq(user.id, userId));
+        await removeOthers(directory, userId);
+      });
       return c.body(null, 204);
     });
 

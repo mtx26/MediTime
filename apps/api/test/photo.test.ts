@@ -25,7 +25,7 @@ afterAll(async () => { await pool.end(); rmSync(uploads, { recursive: true, forc
 
 test("a picture is stored, served, and replaces the previous one", async () => {
   const first = (await (await send(png)).json()).image as string;
-  expect(first).toMatch(/\/api\/public\/avatars\/[0-9a-f-]{36}\.png$/);
+  expect(first).toMatch(new RegExp(`/api/public/avatars/${user.id}\\.[0-9a-f-]{36}\\.png$`));
   const served = await app.request(new URL(first).pathname);
   expect(served.status).toBe(200);
   expect(served.headers.get("content-type")).toBe("image/png");
@@ -50,15 +50,44 @@ test("only real images of a supported format are accepted", async () => {
 });
 
 test("nothing outside the pictures can be read through the public route", async () => {
-  for (const path of ["..%2F..%2Fpackage.json", "%2Fetc%2Fpasswd", "x.png", "00000000-0000-4000-8000-000000000000.svg"]) {
+  for (const path of ["..%2F..%2Fpackage.json", "%2Fetc%2Fpasswd", "x.png", "00000000-0000-4000-8000-000000000000.00000000-0000-4000-8000-000000000000.svg"]) {
     expect((await app.request(`/api/public/avatars/${path}`)).status, path).toBe(404);
   }
+});
+
+test("a user can neither point their picture elsewhere nor make the server delete someone else's", async () => {
+  const other = await signedIn("other@photo.test");
+  const sendAs = (who: User, bytes: number[]) => app.request("/api/me/photo", {
+    method: "PUT", headers: { ...who.headers, "Content-Type": "application/json" }, body: JSON.stringify({ data: Buffer.from(bytes).toString("base64") }),
+  });
+  const mine = (await (await send(png)).json()).image as string;
+  const theirs = (await (await sendAs(other, jpeg)).json()).image as string;
+
+  // The account update of the auth library takes a name, never a picture.
+  const update = (body: unknown) => app.request("/api/auth/update-user", {
+    method: "POST", headers: { ...other.headers, "Content-Type": "application/json" }, body: JSON.stringify(body),
+  });
+  expect((await update({ name: "Hijack", image: mine })).status).toBe(400);
+  expect((await update({ name: "Renamed" })).status).toBe(200);
+  const session = await (await app.request("/api/auth/get-session", { headers: other.headers })).json();
+  expect(session.user).toMatchObject({ name: "Renamed", image: theirs });
+
+  await app.request("/api/me/photo", { method: "DELETE", headers: other.headers });
+  expect((await app.request(new URL(mine).pathname)).status).toBe(200);
+  expect((await app.request(new URL(theirs).pathname)).status).toBe(404);
+});
+
+test("simultaneous uploads leave exactly one picture, the one the account points to", async () => {
+  const results = await Promise.all([png, jpeg, png, jpeg].map(async (bytes) => (await send(bytes)).json()));
+  const session = await (await app.request("/api/auth/get-session", { headers: user.headers })).json();
+  expect(stored().filter((name) => name.startsWith(user.id))).toEqual([session.user.image.split("/").at(-1)]);
+  expect(results.map((r: { image: string }) => r.image)).toContain(session.user.image);
 });
 
 test("removing the picture deletes the file", async () => {
   const res = await app.request("/api/me/photo", { method: "DELETE", headers: user.headers });
   expect(res.status).toBe(204);
-  expect(stored()).toEqual([]);
+  expect(stored().filter((name) => name.startsWith(user.id))).toEqual([]);
   const session = await (await app.request("/api/auth/get-session", { headers: user.headers })).json();
   expect(session.user.image).toBeNull();
 });
