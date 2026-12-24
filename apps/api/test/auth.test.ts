@@ -49,7 +49,7 @@ test("the mobile app is recognised by its scheme, another app is refused", async
   expect((await signOut("meditime://")).status).toBe(200);
 });
 
-test("an e-mailed sign-in link hands the session to the mobile app only", async () => {
+test("an e-mailed sign-in link returns to the mobile app only, without the session", async () => {
   const ask = (callbackURL: string) =>
     post("/api/auth/sign-in/magic-link", { email: "mobile@example.org", callbackURL }, { "expo-origin": "meditime://" });
   expect((await ask("other://home")).status).toBe(403);
@@ -58,7 +58,12 @@ test("an e-mailed sign-in link hands the session to the mobile app only", async 
   const opened = await app.request(lastLinkFor("mobile@example.org"));
   const target = new URL(opened.headers.get("location")!);
   expect(target.protocol).toBe("meditime:");
-  expect(target.searchParams.get("cookie")).toContain("session_token");
+  // Without the challenge of a phone, nothing that opens the account; with one, only a code.
+  expect(target.search).toBe("?error=CHALLENGE_REQUIRED");
+  await ask(`meditime://home?challenge=${"a".repeat(64)}`);
+  const answered = new URL((await app.request(lastLinkFor("mobile@example.org"))).headers.get("location")!);
+  expect([...answered.searchParams.keys()]).toEqual(["code"]);
+  expect((await post("/api/auth/app-return", { code: answered.searchParams.get("code"), verifier: "guess" })).status).toBe(400);
 });
 
 test("someone who entered with a link can choose a password later", async () => {

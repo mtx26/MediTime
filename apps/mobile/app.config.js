@@ -9,6 +9,10 @@ try {
 const appJson = require('./app.json');
 
 const appleTeamId = (process.env.EXPO_PUBLIC_APPLE_TEAM_ID || '').trim();
+// Pages of the web client that exist here. Same list as scripts/generate-apple-app-site-association.cjs.
+const webHosts = (process.env.WEB_HOSTS || 'meditime-app.com').split(',').map((host) => host.trim()).filter(Boolean);
+const webPaths = ['calendars', 'calendar/.*', 'shared-user-calendar/.*', 'notifications', 'settings.*', 'accept-invite'];
+
 const googleServicesJsonPath = process.env.GOOGLE_SERVICES_JSON || './google-services.json';
 const googleServicesInfoPlistPath = process.env.GOOGLE_SERVICES_INFO_PLIST || './GoogleService-Info.plist';
 
@@ -35,6 +39,7 @@ const config = {
   ...appJson.expo,
   plugins: [
     ...(appJson.expo.plugins ?? []),
+    'expo-localization',
     '@react-native-community/datetimepicker',
     ['expo-notifications', {
       icon: './assets/adaptive-icon-dark.png',
@@ -118,13 +123,8 @@ const config = {
       {
         action: 'VIEW',
         autoVerify: true,
-        data: [
-          {
-            scheme: 'https',
-            host: 'meditime-app.com',
-            pathPrefix: '/',
-          },
-        ],
+        // Every page starts with a language of two letters.
+        data: webHosts.flatMap((host) => webPaths.map((path) => ({ scheme: 'https', host, pathPattern: `/../${path}` }))),
         category: ['BROWSABLE', 'DEFAULT'],
       },
     ],
@@ -132,10 +132,7 @@ const config = {
 };
 
 if (appleTeamId) {
-  config.ios.associatedDomains = [
-    'applinks:meditime-app.com',
-    'applinks:dev.meditime-app.com',
-  ];
+  config.ios.associatedDomains = webHosts.map((host) => `applinks:${host}`);
 }
 
 module.exports = {

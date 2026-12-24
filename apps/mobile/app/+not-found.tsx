@@ -1,20 +1,18 @@
-import { useEffect } from 'react';
-import { usePathname, useRouter } from 'expo-router';
-import NotFoundScreen from '../src/screens/general/NotFoundScreen';
-import { toMobileHref } from '../src/utils/mobileRoutes';
+import { useRouter } from "expo-router";
+import { SearchX } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
+import { Button } from "../src/ui/Button";
+import { Screen } from "../src/ui/Screen";
+import { Message } from "../src/ui/states";
 
-export default function NotFoundPage() {
-  const pathname = usePathname();
+export default function NotFound() {
+  const { t } = useTranslation();
   const router = useRouter();
-  const converted = toMobileHref(pathname);
-  const needsRedirect = converted !== pathname;
-
-  useEffect(() => {
-    if (needsRedirect) {
-      router.replace(converted as never);
-    }
-  }, [converted, needsRedirect, router]);
-
-  if (needsRedirect) return null;
-  return <NotFoundScreen />;
+  return (
+    <Screen center>
+      <Message icon={SearchX} tone="neutral" title={t("states.not_found_title")} actions={<Button onPress={() => router.replace("/calendars")}>{t("states.back_to_calendars")}</Button>}>
+        {t("states.not_found_text")}
+      </Message>
+    </Screen>
+  );
 }

@@ -18,7 +18,7 @@
     "preview": "npm run preview --workspace=apps/web",
     "i18n:sync": "node scripts/i18n/run.js",
     "i18n:sync:dry": "node scripts/i18n/run.js --dry-run",
-    "lint": "eslint apps/api packages/client && eslint apps/web",
+    "lint": "eslint apps/api packages/client && eslint apps/web && eslint apps/mobile",
     "type-check": "npm run type-check --workspace=apps/web && npm run type-check --workspace=apps/mobile"
   },
   "devDependencies": {

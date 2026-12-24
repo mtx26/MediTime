@@ -50,6 +50,13 @@ export const config = {
   // Headers read, in order, to find the client address for rate limiting. Use the one
   // your reverse proxy overwrites (`cf-connecting-ip` behind Cloudflare).
   clientIpHeaders: list("CLIENT_IP_HEADERS").length ? list("CLIENT_IP_HEADERS") : ["x-forwarded-for"],
+  // Oldest version of the mobile application still allowed (`1.4.0`): older ones ask to be
+  // updated, from these store pages. Nothing is asked while the version is empty.
+  mobile: {
+    minimumVersion: process.env.MOBILE_MINIMUM_VERSION || null,
+    iosUrl: process.env.MOBILE_IOS_URL || null,
+    androidUrl: process.env.MOBILE_ANDROID_URL || null,
+  },
   resendApiKey: process.env.RESEND_API_KEY,
   // Development only: print e-mails instead of sending them. They carry sign-in links.
   emailLog: process.env.EMAIL_LOG === "true",

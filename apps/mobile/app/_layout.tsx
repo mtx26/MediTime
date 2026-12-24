@@ -1,105 +1,62 @@
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { useFonts } from 'expo-font';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { useTranslation } from 'react-i18next';
-import { TamaguiProvider, Theme } from 'tamagui';
-import { tamaguiConfig } from '../tamagui.config';
-import { AuthProvider } from '../src/contexts/AuthContext';
-import { supabase } from '../src/services/supabase';
-import { configureApi, initLogger } from '@meditime/utils';
-import i18n from '../src/i18n';
-import { BackButton } from '../src/components/common/BackButton';
-import { PushNotificationsBootstrap } from '../src/hooks/notifications';
-import { AppThemeProvider, useAppTheme } from '../src/theme/ios';
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL!;
-
-configureApi({
-  getToken: async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    return session?.access_token ?? null;
-  },
-  translate: (key: string) => i18n.t(key),
-});
-
-initLogger(API_URL, __DEV__, false);
+import "../src/i18n";
+import { isOlder } from "@meditime/client";
+import { QueryClientProvider, useQuery } from "@tanstack/react-query";
+import Constants from "expo-constants";
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { useEffect, useState } from "react";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { auth, onAccount, queries, queryClient } from "../src/client";
+import { languageReady } from "../src/i18n";
+import UpdateNeeded from "../src/screens/UpdateNeeded";
+import { ThemeProvider, useTheme } from "../src/theme";
+import { Screen } from "../src/ui/Screen";
+import { Failure } from "../src/ui/states";
+import { Toasts } from "../src/ui/Toasts";
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({
-    Inter: require('@tamagui/font-inter/otf/Inter-Medium.otf'),
-    InterBold: require('@tamagui/font-inter/otf/Inter-Bold.otf'),
-  });
-
-  if (!fontsLoaded) return null;
-
+  const [ready, setReady] = useState(false);
+  useEffect(() => void languageReady.then(() => setReady(true)), []);
+  if (!ready) return null;
   return (
     <SafeAreaProvider>
-      <AppThemeProvider>
-        <ThemedApp />
-      </AppThemeProvider>
+      <ThemeProvider>
+        <QueryClientProvider client={queryClient}>
+          <Application />
+          <Toasts />
+        </QueryClientProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }
 
-function ThemedApp() {
-  const { t } = useTranslation();
-  const { colorScheme, ios, isDark } = useAppTheme();
+function Application() {
+  const { colors, dark } = useTheme();
+  const { data, isPending, error, refetch } = auth.useSession();
+  const version = useQuery(queries.mobileVersion());
+  const minimum = version.data?.minimumVersion;
+  // The phone remembers the last session: it opens without waiting for the network.
+  const userId = data ? data.user.id : isPending || error ? undefined : null;
+  // During render, not in an effect: screens below must never read the previous account's cache.
+  onAccount(userId);
 
+  const status = <StatusBar style={dark ? "light" : "dark"} />;
+  if (minimum && isOlder(Constants.expoConfig?.version ?? "0", minimum)) return <>{status}<UpdateNeeded url={{ ios: version.data!.iosUrl, android: version.data!.androidUrl }} /></>;
+  if (userId === undefined) return <>{status}<Screen center>{error && <Failure error={error} onRetry={() => void refetch()} />}</Screen></>;
   return (
-    <TamaguiProvider config={tamaguiConfig} defaultTheme={colorScheme}>
-      <Theme name={colorScheme}>
-        <AuthProvider>
-          <PushNotificationsBootstrap />
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              headerTitleStyle: {
-                fontWeight: '700',
-                color: ios.foreground,
-              },
-              headerStyle: {
-                backgroundColor: ios.background,
-              },
-              headerTintColor: ios.primary,
-              headerShadowVisible: false,
-              contentStyle: {
-                backgroundColor: ios.background,
-              },
-            }}
-          >
-            <Stack.Screen name="index" />
-            <Stack.Screen name="(auth)" />
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen
-              name="add-calendar"
-              options={{
-                title: t('calendar.add_calendar'),
-                headerShown: true,
-                headerLeft: () => <BackButton fallbackHref="/calendars" variant="header" />,
-              }}
-            />
-            <Stack.Screen name="auth/callback" />
-            <Stack.Screen
-              name="privacy"
-              options={{
-                title: t('privacy.title'),
-                headerShown: true,
-                headerLeft: () => <BackButton fallbackHref="/" variant="header" />,
-              }}
-            />
-            <Stack.Screen
-              name="terms"
-              options={{
-                title: t('terms.title'),
-                headerShown: true,
-                headerLeft: () => <BackButton fallbackHref="/" variant="header" />,
-              }}
-            />
-          </Stack>
-          <StatusBar style={isDark ? 'light' : 'dark'} />
-        </AuthProvider>
-      </Theme>
-    </TamaguiProvider>
+    <>
+      {status}
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+        <Stack.Protected guard={!!userId}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="add-calendar" options={{ presentation: "modal" }} />
+          <Stack.Screen name="accept-invite" />
+        </Stack.Protected>
+        <Stack.Protected guard={!userId}>
+          <Stack.Screen name="login" options={{ animation: "fade" }} />
+        </Stack.Protected>
+        <Stack.Screen name="reset-password-confirm" />
+      </Stack>
+    </>
   );
 }

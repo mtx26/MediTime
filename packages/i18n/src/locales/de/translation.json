@@ -1300,7 +1300,9 @@
     "wrong_password": "Adresse oder Passwort ist falsch.",
     "confirm_first": "Ihre Adresse ist noch nicht bestätigt. Gehen Sie zurück und nutzen Sie den Link aus der E-Mail.",
     "link_refused": "Dieser Link funktioniert nicht mehr oder die Anmeldung wurde abgebrochen. Beginnen Sie hier neu.",
-    "password_changed": "Ihr Passwort wurde geändert. Sie können sich anmelden."
+    "password_changed": "Ihr Passwort wurde geändert. Sie können sich anmelden.",
+    "link_sent_phone": "Ein Link wurde soeben an {{email}} gesendet. Tippen Sie darauf, um ohne Passwort hineinzukommen.",
+    "open_mail": "Meine E-Mails öffnen"
   },
   "new_password": {
     "title": "Neues Passwort",
@@ -1335,7 +1337,10 @@
     "restore": "Wiederherstellen",
     "name": "Name des Kalenders",
     "name_example": "Oma Johanna",
-    "create": "Kalender erstellen"
+    "create": "Kalender erstellen",
+    "first_title": "Ihr erster Kalender",
+    "first_text": "Ein Kalender enthält die Medikamente einer Person: Ihre eigenen, die eines Elternteils oder Kindes.",
+    "deleted_none": "Keine gelöschten Kalender"
   },
   "calendar_week": {
     "week_of": "Woche {{range}}",
@@ -1602,7 +1607,8 @@
     "left": "{{name}} hat den Kalender verlassen",
     "removed": "Sie haben keinen Zugriff mehr auf einen Kalender",
     "filled": "Pillenbox gefüllt von {{name}}",
-    "delete": "Entfernen"
+    "delete": "Entfernen",
+    "delete_title": "Diese Mitteilung löschen?"
   },
   "agenda": {
     "menu": "Nachkäufe in meinem Kalender",
@@ -1808,5 +1814,22 @@
     "everywhere_text": "Überall derselbe Kalender, und ein Link zum Ansehen für alle ohne Konto.",
     "privacy": "Ihre Daten bleiben Ihre",
     "privacy_text": "Sie liegen auf unserem Server und sind nur für die Personen sichtbar, die Sie einladen."
+  },
+  "shared_tab": {
+    "title": "Geteilt",
+    "with_me": "Mit mir geteilt",
+    "by_me": "Von mir geteilt",
+    "by": "Geteilt von {{name}}",
+    "see_day": "Tag ansehen",
+    "manage": "Verwalten",
+    "invited_one": "{{count}} Einladung",
+    "invited_other": "{{count}} Einladungen",
+    "empty_title": "Nichts geteilt",
+    "empty_text": "Hier erscheinen die mit Ihnen geteilten Kalender und die, die Sie teilen."
+  },
+  "app_update": {
+    "title": "Aktualisierung nötig",
+    "text": "Diese Version von MediTime funktioniert nicht mehr. Aktualisieren Sie sie, um Ihre Kalender wiederzufinden: Nichts ist verloren.",
+    "button": "Aktualisieren"
   }
 }

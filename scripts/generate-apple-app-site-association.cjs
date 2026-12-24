@@ -35,12 +35,10 @@ const details = appleTeamId
   ? [
       {
         appIDs: [`${appleTeamId}.${bundleId}`],
-        components: [
-          {
-            '/': '/*',
-            comment: 'Matches all paths',
-          },
-        ],
+        // Pages the application has, after a language of two letters. Same list as
+        // apps/mobile/app.config.js; the others stay in the browser.
+        components: ['calendars', 'calendar/*', 'shared-user-calendar/*', 'notifications', 'settings*', 'accept-invite']
+          .map((page) => ({ '/': `/??/${page}` })),
       },
     ]
   : [];

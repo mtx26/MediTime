@@ -1298,7 +1298,9 @@
     "wrong_password": "Wrong address or password.",
     "confirm_first": "Your address is not confirmed yet. Go back and get in with the link sent by e-mail.",
     "link_refused": "This link no longer works, or signing in was cancelled. Start again here.",
-    "password_changed": "Your password is changed. You can sign in."
+    "password_changed": "Your password is changed. You can sign in.",
+    "link_sent_phone": "A link was just sent to {{email}}. Tap it to come in, without a password.",
+    "open_mail": "Open my e-mails"
   },
   "new_password": {
     "title": "New password",
@@ -1333,7 +1335,10 @@
     "restore": "Recover",
     "name": "Calendar name",
     "name_example": "Grandma Jane",
-    "create": "Create the calendar"
+    "create": "Create the calendar",
+    "first_title": "Your first calendar",
+    "first_text": "A calendar holds the medicines of one person: you, a parent, a child.",
+    "deleted_none": "No deleted calendars"
   },
   "calendar_week": {
     "week_of": "Week of {{range}}",
@@ -1600,7 +1605,8 @@
     "left": "{{name}} left the calendar",
     "removed": "You no longer have access to a calendar",
     "filled": "Pillbox filled by {{name}}",
-    "delete": "Clear"
+    "delete": "Clear",
+    "delete_title": "Clear this notification?"
   },
   "agenda": {
     "menu": "Purchases in my agenda",
@@ -1806,5 +1812,22 @@
     "everywhere_text": "The same calendar everywhere, and a viewing link for those without an account.",
     "privacy": "Your data stays yours",
     "privacy_text": "It is hosted on our server, and only visible to the people you invite."
+  },
+  "shared_tab": {
+    "title": "Shared",
+    "with_me": "Shared with me",
+    "by_me": "Shared by me",
+    "by": "Shared by {{name}}",
+    "see_day": "See the day",
+    "manage": "Manage",
+    "invited_one": "{{count}} invitation",
+    "invited_other": "{{count}} invitations",
+    "empty_title": "Nothing shared",
+    "empty_text": "Calendars shared with you, and those you share, show up here."
+  },
+  "app_update": {
+    "title": "Update needed",
+    "text": "This version of MediTime no longer works. Update it to get your calendars back: nothing is lost.",
+    "button": "Update"
   }
 }

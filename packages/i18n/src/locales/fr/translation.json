@@ -579,8 +579,8 @@
     "invalid_or_expired": "Invitation invalide ou expirée",
     "loading": "Chargement de l'invitation...",
     "title": "{{name}} vous invite",
-    "view": "Vous pourrez voir le calendrier « {{calendar}} » : ses prises, son stock et son pilulier.",
-    "edit": "Vous pourrez voir et modifier le calendrier « {{calendar}} » : ses prises, son stock et son pilulier.",
+    "view": "Vous pourrez voir le calendrier « {{calendar}} » : ses prises, son stock et son pilulier.",
+    "edit": "Vous pourrez voir et modifier le calendrier « {{calendar}} » : ses prises, son stock et son pilulier.",
     "gone_title": "Cette invitation ne marche plus",
     "gone_text": "Elle a déjà servi, elle a été annulée, ou elle est pour une autre adresse que {{email}}.",
     "see_calendars": "Voir mes calendriers"
@@ -1060,7 +1060,7 @@
       "title": "1. Objet"
     },
     "section2": {
-      "disclaimer": "L’application est fournie « en l’état », sans garantie de disponibilité continue ou d’exactitude médicale.",
+      "disclaimer": "L’application est fournie « en l’état », sans garantie de disponibilité continue ou d’exactitude médicale.",
       "intro": "MediTime permet à ses utilisateurs de :",
       "list": {
         "item1": "Créer et gérer des calendriers de prise de médicaments ;",
@@ -1299,7 +1299,9 @@
     "wrong_password": "Adresse ou mot de passe incorrect.",
     "confirm_first": "Votre adresse n'est pas encore confirmée. Revenez en arrière et entrez avec le lien reçu par e-mail.",
     "link_refused": "Ce lien ne marche plus, ou la connexion a été annulée. Recommencez ici.",
-    "password_changed": "Votre mot de passe est changé. Vous pouvez vous connecter."
+    "password_changed": "Votre mot de passe est changé. Vous pouvez vous connecter.",
+    "link_sent_phone": "Un lien vient de partir vers {{email}}. Touchez-le pour entrer, sans mot de passe.",
+    "open_mail": "Ouvrir mes e-mails"
   },
   "new_password": {
     "title": "Nouveau mot de passe",
@@ -1325,8 +1327,8 @@
     "today_including_one": "{{count}} prise aujourd'hui, dont {{first}} {{when}}",
     "today_including_many": "{{count}} prises aujourd'hui, dont {{first}} {{when}}",
     "today_including_other": "{{count}} prises aujourd'hui, dont {{first}} {{when}}",
-    "invited_edit": "<name/> vous invite à modifier le calendrier « <calendar/> ».",
-    "invited_view": "<name/> vous invite à consulter le calendrier « <calendar/> ».",
+    "invited_edit": "<name/> vous invite à modifier le calendrier « <calendar/> ».",
+    "invited_view": "<name/> vous invite à consulter le calendrier « <calendar/> ».",
     "someone": "Quelqu'un",
     "accept": "Accepter",
     "decline": "Refuser",
@@ -1336,7 +1338,10 @@
     "restore": "Récupérer",
     "name": "Nom du calendrier",
     "name_example": "Mamie Jeanne",
-    "create": "Créer le calendrier"
+    "create": "Créer le calendrier",
+    "first_title": "Votre premier calendrier",
+    "first_text": "Un calendrier regroupe les médicaments d'une personne : vous, un parent, un enfant.",
+    "deleted_none": "Aucun calendrier supprimé"
   },
   "calendar_week": {
     "week_of": "Semaine du {{from}} au {{to}}",
@@ -1419,7 +1424,7 @@
     "deleted": "{{name}} supprimé",
     "search": "Nom du médicament",
     "not_found": "Pas dans la base des médicaments.",
-    "add_by_hand": "Ajouter « {{name}} » à la main"
+    "add_by_hand": "Ajouter « {{name}} » à la main"
   },
   "intake_editor": {
     "title": "{{name}}, quand le prendre ?",
@@ -1571,7 +1576,7 @@
     "cancel_button": "Annuler l'invitation",
     "keep": "Garder",
     "leave": "Quitter ce calendrier",
-    "leave_title": "Quitter le calendrier « {{name}} » ?",
+    "leave_title": "Quitter le calendrier « {{name}} » ?",
     "leave_text": "Vous n'y aurez plus accès. Il reste chez {{owner}} et chez les autres personnes.",
     "leave_button": "Quitter",
     "without_account": "Sans compte",
@@ -1614,7 +1619,8 @@
     "left": "{{name}} a quitté le calendrier",
     "removed": "Vous n'avez plus accès à un calendrier",
     "filled": "Pilulier rempli par {{name}}",
-    "delete": "Effacer"
+    "delete": "Effacer",
+    "delete_title": "Effacer cette notification ?"
   },
   "agenda": {
     "menu": "Rachats dans mon agenda",
@@ -1780,7 +1786,7 @@
   },
   "print": {
     "title": "Exporter en PDF",
-    "text": "Pour l'imprimer, ou le donner au médecin. Dans la fenêtre qui s'ouvre, choisissez « Enregistrer au format PDF » ou votre imprimante.",
+    "text": "Pour l'imprimer, ou le donner au médecin. Dans la fenêtre qui s'ouvre, choisissez « Enregistrer au format PDF » ou votre imprimante.",
     "idle": "Médicaments sans prise prévue",
     "idle_text": "Les ajouter à la fin du document.",
     "create": "Créer le PDF",
@@ -1823,5 +1829,23 @@
     "everywhere_text": "Le même calendrier partout, et un lien de consultation pour ceux qui n'ont pas de compte.",
     "privacy": "Vos données restent les vôtres",
     "privacy_text": "Elles sont hébergées sur notre serveur, et ne sont visibles que par les personnes que vous invitez."
+  },
+  "shared_tab": {
+    "title": "Partagés",
+    "with_me": "Partagés avec moi",
+    "by_me": "Partagés par moi",
+    "by": "Partagé par {{name}}",
+    "see_day": "Voir le jour",
+    "manage": "Gérer",
+    "invited_one": "{{count}} invitation",
+    "invited_many": "{{count}} invitations",
+    "invited_other": "{{count}} invitations",
+    "empty_title": "Rien de partagé",
+    "empty_text": "Les calendriers que l'on partage avec vous, et ceux que vous partagez, s'affichent ici."
+  },
+  "app_update": {
+    "title": "Mise à jour nécessaire",
+    "text": "Cette version de MediTime ne fonctionne plus. Mettez-la à jour pour retrouver vos calendriers : rien n'est perdu.",
+    "button": "Mettre à jour"
   }
 }

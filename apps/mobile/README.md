@@ -1,0 +1,56 @@
+# MediTime mobile
+
+iPhone and Android application (Expo, expo-router). Data, cache and authentication come from
+[`packages/client`](../../packages/client/README.md), texts from `packages/i18n`.
+
+## Layout
+
+| Path | What |
+| --- | --- |
+| `app/` | Routes only. They have the same names as the pages of the web client, without the language. |
+| `src/screens/` | One file per page |
+| `src/ui/` | Components, each drawn the way iPhone and Android do |
+| `src/theme.ts` | Colours and sizes of both systems, light and dark |
+
+## Run
+
+```sh
+cp apps/mobile/.env.example apps/mobile/.env   # then set EXPO_PUBLIC_API_URL
+npm run start --workspace=apps/mobile
+```
+
+The application uses native modules: it needs a development build (`eas build --profile
+development`), not Expo Go. The API must list `meditime://` in `TRUSTED_ORIGINS`.
+
+`npm run web --workspace=apps/mobile` opens it in a browser, to look at screens without a
+phone; add that address to `TRUSTED_ORIGINS`. It shows the iPhone look, and the Android one
+after `localStorage.look = "android"`. System parts (tab bar, dialogs, camera, notifications)
+are replaced or missing there.
+
+## Settings
+
+| Variable | Default | Use |
+| --- | --- | --- |
+| `EXPO_PUBLIC_API_URL` | required | Address of the API |
+| `EXPO_PUBLIC_APPLE_TEAM_ID` | none | Team of the iPhone application; required for `preview` and `production` builds |
+| `WEB_HOSTS` | `meditime-app.com` | Sites whose links open the application, comma separated. Each must serve `/.well-known/assetlinks.json`: Android before 12 refuses them all if one does not |
+| `GOOGLE_SERVICES_JSON` | `./google-services.json` | Firebase file of the Android application, for notifications |
+| `GOOGLE_SERVICES_INFO_PLIST` | `./GoogleService-Info.plist` | Same for iPhone |
+
+They are read when the application is built: set them in the EAS environment too.
+
+## Links
+
+- Sign-in e-mails, password resets and providers come back through `meditime://`, which any
+  application of the phone may declare. The address only holds a code, used once, that needs a
+  secret kept by the phone that asked (`apps/api/src/app-return.ts`): a link opened on
+  another phone does not sign in there.
+- Links of the web client open the matching page (`app/+native-intent.tsx`). The paths that do
+  are listed in `app.config.js` for Android and in
+  `scripts/generate-apple-app-site-association.cjs` for iPhone: keep both lists the same, and
+  add only pages that exist here. Links to consult without an account stay in the browser.
+
+## Retiring old versions
+
+Set `MOBILE_MINIMUM_VERSION` on the [API](../api/README.md): older applications then only
+show how to update.

@@ -7,8 +7,22 @@
         ],
         "components": [
           {
-            "/": "/*",
-            "comment": "Matches all paths"
+            "/": "/??/calendars"
+          },
+          {
+            "/": "/??/calendar/*"
+          },
+          {
+            "/": "/??/shared-user-calendar/*"
+          },
+          {
+            "/": "/??/notifications"
+          },
+          {
+            "/": "/??/settings*"
+          },
+          {
+            "/": "/??/accept-invite"
           }
         ]
       }
