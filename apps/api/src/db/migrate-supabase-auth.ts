@@ -10,6 +10,7 @@ type Queryable = { query: (text: string, values?: unknown[]) => Promise<{ rows: 
  * Copies Supabase Auth accounts into the Better Auth tables, keeping user ids,
  * bcrypt password hashes and OAuth identities. Safe to run again: rows already
  * copied are left untouched. Deleted and anonymous accounts are not copied.
+ * Run it after the public data is imported: existing profiles are kept as they are.
  */
 export async function migrateSupabaseAuth(source: Queryable, target: Queryable) {
   const { rows: sourceUsers } = await source.query(`
@@ -43,6 +44,11 @@ export async function migrateSupabaseAuth(source: Queryable, target: Queryable) 
       [u.id, u.name, u.email.toLowerCase(), u.email_confirmed_at !== null, u.image, u.created_at, u.updated_at],
     );
     users += rows.length;
+    // Accounts that never completed their profile get one, like accounts created here.
+    await target.query(
+      `insert into users (id, email, display_name, photo_url) values ($1, $2, nullif($3, ''), $4) on conflict do nothing`,
+      [u.id, u.email.toLowerCase(), u.name, u.image],
+    );
     if (u.encrypted_password) {
       await account(u.id, "credential", u.id, u.encrypted_password, u.created_at, u.updated_at);
     }

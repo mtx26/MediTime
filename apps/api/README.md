@@ -77,8 +77,11 @@ not copied: every user signs in again once.
    readable by their owner only, and check them with `pg_restore --list` (one
    `TABLE DATA` entry per table). Download Storage files separately if the project
    has any (the application code does not use Storage).
-2. **Import** the public data (data only) into a database created by the migrations,
-   then copy the accounts (see Authentication).
+2. **Import** the public data into a database created by the migrations, as a
+   superuser: `pg_restore --data-only --disable-triggers --schema=public`. Triggers
+   are disabled because profiles are loaded before their accounts and settings rows
+   come from the dump. Then copy the accounts (see Authentication): the copy also
+   creates a profile for accounts that had none.
 3. **Invalidate tokens** that may have leaked, giving the date before which they are
    considered exposed:
 
