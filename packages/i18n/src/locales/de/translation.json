@@ -701,8 +701,26 @@
   "pending": "In der Warteschleife",
   "permissions": "Berechtigungen",
   "pillbox": {
-    "fill": "Machen Sie die Pillendose",
-    "title": "Bunker"
+    "fill": "Pillenbox füllen",
+    "title": "Bunker",
+    "see": "Pillenbox ansehen",
+    "empty": "Nichts einzufüllen",
+    "back": "Zurück zum Kalender",
+    "leave": "Pillenbox verlassen",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "step": "{{step}} von {{count}}",
+    "keyboard": "Die Pfeiltasten funktionieren auch",
+    "finished": "Pillenbox fertig",
+    "for_week": "{{name}}, {{week}}.",
+    "enough": "Der Vorrat reicht.",
+    "already": "Bereits am {{date}} bestätigt.",
+    "validate": "Pillenbox bestätigen",
+    "again": "Von vorn ansehen",
+    "short_from": "Reicht nicht ab {{date}}",
+    "left_one": "{{tablets}} bleiben übrig",
+    "left_other": "{{tablets}} bleiben übrig",
+    "validated": "Pillenbox bestätigt, Vorrat aktualisiert"
   },
   "pillbox_completion_description": "Der Vorrat an allen Medikamenten für diese Woche wird gemäß Ihrem Plan reduziert. Diese Maßnahme ist unumkehrbar.",
   "pillbox_error_message": "Bei der Überprüfung der Pillendose ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
@@ -1450,5 +1468,34 @@
     "nothing_chosen": "Wählen Sie aus, was nachgekauft werden soll.",
     "empty_title": "Nichts nachzukaufen",
     "empty_text": "Medikamente mit verfolgtem Vorrat erscheinen hier."
+  },
+  "pillbox_history": {
+    "title": "Verlauf der Pillenbox",
+    "not_filled": "Noch nicht gefüllt",
+    "filled": "Gefüllt am {{date}}",
+    "filled_by": "Gefüllt am {{date}} von {{name}}",
+    "over": "Beendet",
+    "undone": "Füllung rückgängig, Vorrat wiederhergestellt",
+    "hint": "Rückgängig machen gibt dem Vorrat genau das Entnommene zurück."
+  },
+  "missed": {
+    "title": "Vergessene Einnahme",
+    "several": "Mehrere Tage nicht genommen",
+    "missed": "Vergessen",
+    "given_back": "Zurück im Vorrat",
+    "not_prepared": "Die Pillenbox dieser Woche wurde nicht bestätigt: Es wurde nichts entnommen, also gibt es nichts zurückzulegen.",
+    "nothing_back": "Für diese Tage gibt es nichts zurückzulegen.",
+    "which": "Welches Medikament?",
+    "why": "Apotheke ohne Vorrat, Krankenhaus, mehrere Tage vergessen.",
+    "from": "Von",
+    "to": "Bis",
+    "intakes_one": "{{count}} Einnahme",
+    "intakes_other": "{{count}} Einnahmen",
+    "stock_goes": "Ihr Vorrat steigt von {{before}} auf {{after}}.",
+    "submit_one": "{{tablets}} Tablette zurücklegen",
+    "submit_other": "{{tablets}} Tabletten zurücklegen",
+    "submit_empty": "In den Vorrat zurücklegen",
+    "done_one": "{{tablets}} Tablette zurückgelegt",
+    "done_other": "{{tablets}} Tabletten zurückgelegt"
   }
 }

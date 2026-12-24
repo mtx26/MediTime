@@ -46,6 +46,20 @@ export const createQueries = (api: Api) => {
       queryKey: [...keys.calendar(calendarId), "pillbox", week],
       queryFn: () => parseResponse(calendar.pillbox.$get({ param: { calendarId }, query: { week } })),
     }),
+    pillboxHistory: (calendarId: string) => queryOptions({
+      queryKey: [...keys.calendar(calendarId), "pillbox-history"],
+      queryFn: () => parseResponse(calendar.pillbox.history.$get({ param: { calendarId } })),
+    }),
+    /** Intakes reported as not taken, between two days. */
+    missedIntakes: (calendarId: string, from: string, to: string) => queryOptions({
+      queryKey: [...keys.calendar(calendarId), "missed-intakes", from, to],
+      queryFn: () => parseResponse(calendar["missed-intakes"].$get({ param: { calendarId }, query: { from, to } })),
+    }),
+    /** What reporting these intakes would give back; changes nothing. */
+    missedIntakesPreview: (calendarId: string, json: { medicineId: string; from: string; to: string }) => queryOptions({
+      queryKey: [...keys.calendar(calendarId), "missed-intakes-preview", json],
+      queryFn: () => parseResponse(calendar["missed-intakes"].preview.$post({ param: { calendarId }, json })),
+    }),
     members: (calendarId: string) => queryOptions({
       queryKey: [...keys.calendar(calendarId), "members"],
       queryFn: () => parseResponse(calendar.members.$get({ param: { calendarId } })),

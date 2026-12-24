@@ -9,8 +9,12 @@ import { nextPath } from "@/lib/next-path";
 import CalendarList from "@/screens/CalendarList";
 import CalendarWeek from "@/screens/CalendarWeek";
 import Medicines from "@/screens/Medicines";
+import MissedDays from "@/screens/MissedDays";
+import MissedIntake from "@/screens/MissedIntake";
 import NewCalendar from "@/screens/NewCalendar";
 import NewPassword from "@/screens/NewPassword";
+import Pillbox from "@/screens/Pillbox";
+import PillboxHistory from "@/screens/PillboxHistory";
 import Shopping from "@/screens/Shopping";
 import SignIn from "@/screens/SignIn";
 import { NoConnection, NotFound, Loading } from "@/shell/states";
@@ -32,7 +36,7 @@ function Language() {
 }
 
 /** Guards the pages of an account, and those that make no sense once signed in. */
-function Session({ signedIn }: { signedIn: boolean }) {
+function Session({ signedIn, shell = signedIn }: { signedIn: boolean; shell?: boolean }) {
   const { lng } = useParams();
   const { pathname, search } = useLocation();
   const { data, isPending, error, refetch } = auth.useSession();
@@ -43,7 +47,7 @@ function Session({ signedIn }: { signedIn: boolean }) {
   if (error && !data) return <NoConnection onRetry={() => void refetch()} />;
   if (signedIn && !data) return <Navigate to={`/${lng}/login?next=${encodeURIComponent(pathname + search)}`} replace />;
   if (!signedIn && data) return <Navigate to={nextPath(search) ?? `/${lng}/calendars`} replace />;
-  return signedIn ? <SignedInShell user={data!.user} /> : <Outlet />;
+  return shell ? <SignedInShell user={data!.user} /> : <Outlet />;
 }
 
 export default function Root() {
@@ -62,13 +66,19 @@ export default function Root() {
             <Route path="calendar/:calendarId" element={<CalendarWeek />} />
             <Route path="calendar/:calendarId/boxes" element={<Medicines />} />
             <Route path="calendar/:calendarId/stock-alerts" element={<Shopping />} />
+            <Route path="calendar/:calendarId/pillbox-uses" element={<PillboxHistory />} />
+            <Route path="calendar/:calendarId/missed-intakes" element={<MissedIntake />} />
+            <Route path="calendar/:calendarId/missed-intakes/days" element={<MissedDays />} />
+          </Route>
+          <Route element={<Session signedIn shell={false} />}>
+            <Route path="calendar/:calendarId/pillbox" element={<Pillbox />} />
           </Route>
           {/* Addresses of the previous site, still present in e-mails and bookmarks. */}
           {["", "home", "auth/callback"].map((path) => <Route key={path} path={path} element={<To path="calendars" />} />)}
           {["register", "reset-password", "verify-email"].map((path) => <Route key={path} path={path} element={<To path="login" />} />)}
-          <Route path="shared-user-calendar/:calendarId" element={<To path="calendar" />} />
-          <Route path="shared-user-calendar/:calendarId/boxes" element={<To path="calendar" page="/boxes" />} />
-          <Route path="shared-user-calendar/:calendarId/stock-alerts" element={<To path="calendar" page="/stock-alerts" />} />
+          {["", "/boxes", "/pillbox", "/stock-alerts", "/pillbox-uses", "/missed-intakes"].map((page) => (
+            <Route key={page} path={`shared-user-calendar/:calendarId${page}`} element={<To path="calendar" page={page} />} />
+          ))}
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

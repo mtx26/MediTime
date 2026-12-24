@@ -8,6 +8,7 @@ import { medicineRoutes } from "./medicines.js";
 import { linkRoutes } from "./links.js";
 import { memberRoutes } from "./members.js";
 import { scheduleRoutes } from "./schedule.js";
+import { missedRoutes } from "./missed.js";
 import { pillboxRoutes } from "./pillbox.js";
 
 // Names end up in e-mails, feeds and file names: no control characters.
@@ -62,6 +63,7 @@ export const calendarRoutes = new Hono<Env>()
     return c.body(null, 204);
   })
   .route("/:calendarId/medicines", medicineRoutes)
+  .route("/:calendarId/missed-intakes", missedRoutes)
   .route("/:calendarId/pillbox", pillboxRoutes)
   .route("/:calendarId/members", memberRoutes)
   .route("/:calendarId/links", linkRoutes)

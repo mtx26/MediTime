@@ -143,11 +143,16 @@ export const stockMovements = pgTable("stock_movements", {
   delta: numeric({ precision: 10, scale: 2, mode: "number" }).notNull(),
   reason: movementReason().notNull(),
   pillboxFillId: uuid("pillbox_fill_id").references(() => pillboxFills.id, { onDelete: "set null" }),
+  // The intake a `missed_intake` movement gives back; empty for those imported from the previous model.
+  intakeDate: date("intake_date"),
+  timeOfDay: timeOfDay("time_of_day"),
   // Empty for movements made by a scheduled job.
   createdBy: uuid("created_by").references(() => user.id, { onDelete: "set null" }),
   createdAt: createdAt(),
 }, (t) => [
   index("stock_movements_medicine_idx").on(t.medicineId, t.createdAt),
+  // Two members reporting the same missed intake must not give it back twice.
+  uniqueIndex("stock_movements_one_missed").on(t.medicineId, t.intakeDate, t.timeOfDay).where(sql`${t.reason} = 'missed_intake'`),
   check("stock_movements_delta", sql`${t.delta} <> 0`),
 ]);
 
