@@ -12,6 +12,9 @@ export default defineConfig({
     viteCompression({ algorithm: 'gzip' })
   ],
   resolve: {
+    // The workspace root holds the React version pinned by the mobile app: without this,
+    // shared packages would load that second copy and hooks would fail.
+    dedupe: ['react', 'react-dom'],
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },

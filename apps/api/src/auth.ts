@@ -1,3 +1,4 @@
+import { expo } from "@better-auth/expo";
 import bcrypt from "bcryptjs";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -16,7 +17,12 @@ export function createAuth(db: Db, sendEmail: SendEmail = defaultSendEmail) {
     trustedOrigins: config.trustedOrigins,
     database: drizzleAdapter(db, { provider: "pg", schema: authSchema }),
     // Existing ids are UUIDs and every table of the application references them.
-    advanced: { database: { generateId: "uuid" }, ipAddress: { ipAddressHeaders: config.clientIpHeaders } },
+    advanced: {
+      database: { generateId: "uuid" },
+      ipAddress: { ipAddressHeaders: config.clientIpHeaders },
+      // Already the default, except under test, where refusals would go unchecked.
+      disableOriginCheck: false,
+    },
     // Explicit rather than left to NODE_ENV; the test suite signs in faster than any user.
     rateLimit: { enabled: process.env.NODE_ENV !== "test" },
     emailAndPassword: {
@@ -50,6 +56,9 @@ export function createAuth(db: Db, sendEmail: SendEmail = defaultSendEmail) {
       },
     },
     plugins: [
+      // The mobile app has no browser origin or cookie jar: this reads its own origin header
+      // and hands the session back through its deep link.
+      expo(),
       magicLink({
         sendMagicLink: ({ email, url }) =>
           sendEmail({ to: email, subject: "Your MediTime sign-in link", html: link("Sign in:", url) }),

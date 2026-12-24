@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, expect, test } from "vitest";
 import { account, user } from "../src/db/auth-schema.js";
 import { db, pool } from "../src/db/client.js";
-import { app, lastLinkFor, post } from "./helpers.js";
+import { app, lastLinkFor, post, signedIn } from "./helpers.js";
 
 afterAll(() => pool.end());
 
@@ -37,4 +37,23 @@ test("sign-in is refused until the e-mail address is confirmed, then opens a ses
 
 test("a wrong password is refused", async () => {
   expect((await signIn("new@example.org", "wrong password")).status).toBe(401);
+});
+
+test("the mobile app is recognised by its scheme, another app is refused", async () => {
+  const { headers } = await signedIn("mobile@example.org");
+  const signOut = (origin: string) => post("/api/auth/sign-out", {}, { ...headers, "expo-origin": origin });
+  expect((await signOut("other://")).status).toBe(403);
+  expect((await signOut("meditime://")).status).toBe(200);
+});
+
+test("an e-mailed sign-in link hands the session to the mobile app only", async () => {
+  const ask = (callbackURL: string) =>
+    post("/api/auth/sign-in/magic-link", { email: "mobile@example.org", callbackURL }, { "expo-origin": "meditime://" });
+  expect((await ask("other://home")).status).toBe(403);
+  expect((await ask("meditime://home")).status).toBe(200);
+
+  const opened = await app.request(lastLinkFor("mobile@example.org"));
+  const target = new URL(opened.headers.get("location")!);
+  expect(target.protocol).toBe("meditime:");
+  expect(target.searchParams.get("cookie")).toContain("session_token");
 });

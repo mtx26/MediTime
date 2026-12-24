@@ -65,7 +65,7 @@ test("a user can neither point their picture elsewhere nor make the server delet
 
   // The account update of the auth library takes a name, never a picture.
   const update = (body: unknown) => app.request("/api/auth/update-user", {
-    method: "POST", headers: { ...other.headers, "Content-Type": "application/json" }, body: JSON.stringify(body),
+    method: "POST", headers: { ...other.headers, "Content-Type": "application/json", "expo-origin": "meditime://" }, body: JSON.stringify(body),
   });
   expect((await update({ name: "Hijack", image: mine })).status).toBe(400);
   expect((await update({ name: "Renamed" })).status).toBe(200);

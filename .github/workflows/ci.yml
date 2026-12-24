@@ -52,6 +52,11 @@ jobs:
 
       - run: npm test --workspace=apps/api
 
+      # Here rather than in its own job: it is tested against the real API and database.
+      - run: npm run type-check --workspace=packages/client
+
+      - run: npm test --workspace=packages/client
+
       # On main and on tags the image job builds it.
       - name: Build the image
         if: github.event_name == 'pull_request'
