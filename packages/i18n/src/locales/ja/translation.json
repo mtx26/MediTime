@@ -700,8 +700,25 @@
   "pending": "保留中",
   "permissions": "権限",
   "pillbox": {
-    "fill": "トーチカを作る",
-    "title": "トーチカ"
+    "fill": "ピルケースに入れる",
+    "title": "トーチカ",
+    "see": "ピルケースを見る",
+    "empty": "ピルケースに入れるものはありません",
+    "back": "カレンダーに戻る",
+    "leave": "ピルケースを閉じる",
+    "previous": "前へ",
+    "next": "次へ",
+    "step": "{{step}} / {{count}}",
+    "keyboard": "矢印キーも使えます",
+    "finished": "ピルケース完了",
+    "for_week": "{{name}}、{{week}}。",
+    "enough": "在庫は足りています。",
+    "already": "{{date}}に確定済みです。",
+    "validate": "ピルケースを確定",
+    "again": "最初から見直す",
+    "short_from": "{{date}}から不足",
+    "left_other": "残り{{tablets}}",
+    "validated": "ピルケースを確定し、在庫を更新しました"
   },
   "pillbox_completion_description": "今週のすべての医薬品の在庫は、お客様のスケジュールに従って減らされます。この操作は元に戻せません。",
   "pillbox_error_message": "ピルボックスの検証中にエラーが発生しました。もう一度お試しください。",
@@ -1442,5 +1459,31 @@
     "nothing_chosen": "買い足すものを選んでください。",
     "empty_title": "買い足すものはありません",
     "empty_text": "在庫を管理している薬がここに表示されます。"
+  },
+  "pillbox_history": {
+    "title": "ピルケースの履歴",
+    "not_filled": "まだ入れていません",
+    "filled": "{{date}}に完了",
+    "filled_by": "{{date}}に{{name}}さんが完了",
+    "over": "終了",
+    "undone": "取り消して在庫を戻しました",
+    "hint": "取り消すと、使った分がそのまま在庫に戻ります。"
+  },
+  "missed": {
+    "title": "飲み忘れ",
+    "several": "数日間飲まなかった",
+    "missed": "飲み忘れ",
+    "given_back": "在庫に戻しました",
+    "not_prepared": "この週のピルケースは確定されていません。在庫は減っていないため、戻すものはありません。",
+    "nothing_back": "この期間に戻す在庫はありません。",
+    "which": "どの薬？",
+    "why": "薬局の在庫切れ、入院、数日間の飲み忘れなど。",
+    "from": "開始",
+    "to": "終了",
+    "intakes_other": "{{count}}回分",
+    "stock_goes": "在庫が{{before}}から{{after}}になります。",
+    "submit_other": "{{tablets}}錠を在庫に戻す",
+    "submit_empty": "在庫に戻す",
+    "done_other": "{{tablets}}錠を在庫に戻しました"
   }
 }

@@ -1,15 +1,16 @@
 import { addDays, type Day, monthWeeks, today, weekDays } from "@meditime/client";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, Pencil, Pill, Trash2, TriangleAlert } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Ellipsis, History, Pencil, Pill, Trash2, TriangleAlert, Undo2 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { mutations, queries, useAction } from "@/lib/client";
 import { useFormat } from "@/lib/format";
+import { dayIn } from "@/lib/next-path";
 import { cn } from "@/lib/utils";
 import { Field } from "@/shell/Field";
 import { MonthNav } from "@/shell/DayPicker";
@@ -26,14 +27,15 @@ export default function CalendarWeek() {
   const [params, setParams] = useSearchParams();
   const now = today();
   // In the address, so that reloading or sharing it opens the same week.
-  const asked = params.get("day");
-  const day = asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) && !Number.isNaN(Date.parse(asked)) ? asked : now;
+  const day = dayIn(params.get("day")) ?? now;
   const show = (next: Day) => setParams(next === now ? {} : { day: next }, { replace: true });
   const days = weekDays(day);
 
   const calendar = useQuery(queries.calendar(calendarId));
   // One entry per week in the cache; the previous week stays on screen while the next loads.
   const schedule = useQuery({ ...queries.schedule(calendarId, days[0]), placeholderData: keepPreviousData });
+  const byPillbox = calendar.data?.stockDecrement === "pillbox";
+  const pillbox = useQuery({ ...queries.pillbox(calendarId, days[0]), enabled: byPillbox });
   const low = useLowStock(calendar.data);
   const lowText = useLowStockText();
 
@@ -45,9 +47,9 @@ export default function CalendarWeek() {
   const dayIsEmpty = !schedule.isPlaceholderData && !schedule.data.intakes.some((i) => i.date === day);
   return (
     <>
-      <PageHeader title={calendar.data.name} back={{ to: `/${lng}/calendars`, label: t("calendar_list.title") }}>
-        <Button variant="outline" asChild><Link to="boxes"><Pill />{t("medicine_list.title")}</Link></Button>
-        <Actions calendar={calendar.data} />
+      <PageHeader title={calendar.data.name} back={{ to: `/${lng}/calendars`, label: t("calendar_list.title") }} menu={<Actions calendar={calendar.data} />}>
+        <Button variant="outline" asChild><Link to={`pillbox?week=${days[0]}`}><Pill />{t(calendar.data.role === "viewer" || pillbox.data?.fill ? "pillbox.see" : "pillbox.fill")}</Link></Button>
+        <Button variant="outline" asChild><Link to="boxes"><ClipboardList />{t("medicine_list.title")}</Link></Button>
       </PageHeader>
       {low.length > 0 && (
         <Link to="stock-alerts" className="flex items-center gap-2.5 rounded-xl bg-warning px-4 py-3.5 text-sm font-semibold text-warning-foreground hover:opacity-90">
@@ -166,7 +168,7 @@ function WeekPicker({ day, onPick }: { day: Day; onPick: (day: Day) => void }) {
   );
 }
 
-function Actions({ calendar }: { calendar: { id: string; name: string; role: string } }) {
+function Actions({ calendar }: { calendar: { id: string; name: string; role: string; stockDecrement: "daily" | "pillbox" } }) {
   const { t } = useTranslation();
   const { lng } = useParams();
   const navigate = useNavigate();
@@ -177,7 +179,10 @@ function Actions({ calendar }: { calendar: { id: string; name: string; role: str
   const close = () => setDialog(null);
   // Only what this person may do; the API refuses the rest anyway.
   const owner = calendar.role === "owner";
-  if (!owner && calendar.role !== "admin") return null;
+  const manages = owner || calendar.role === "admin";
+  const edits = calendar.role !== "viewer";
+  const byPillbox = calendar.stockDecrement === "pillbox";
+  if (!edits && !byPillbox) return null;
   const submit = (event: FormEvent) => {
     event.preventDefault();
     rename.mutate({ name }, { onSuccess: close });
@@ -187,7 +192,10 @@ function Actions({ calendar }: { calendar: { id: string; name: string; role: str
       <DropdownMenu>
         <DropdownMenuTrigger asChild><Button variant="outline" size="icon" aria-label={t("calendar_week.more")}><Ellipsis /></Button></DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-48">
-          <DropdownMenuItem onSelect={() => { setName(calendar.name); setDialog("rename"); }}><Pencil />{t("calendar_week.rename")}</DropdownMenuItem>
+          {byPillbox && <DropdownMenuItem asChild><Link to="pillbox-uses"><History />{t("pillbox_history.title")}</Link></DropdownMenuItem>}
+          {edits && <DropdownMenuItem asChild><Link to="missed-intakes"><Undo2 />{t("missed.title")}</Link></DropdownMenuItem>}
+          {manages && <DropdownMenuSeparator />}
+          {manages && <DropdownMenuItem onSelect={() => { setName(calendar.name); setDialog("rename"); }}><Pencil />{t("calendar_week.rename")}</DropdownMenuItem>}
           {owner && <DropdownMenuItem variant="destructive" onSelect={() => setDialog("delete")}><Trash2 />{t("calendar_week.delete")}</DropdownMenuItem>}
         </DropdownMenuContent>
       </DropdownMenu>

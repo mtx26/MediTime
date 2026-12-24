@@ -1,10 +1,11 @@
-import { today } from "@meditime/client";
+import { addDays, today, weekDays } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Check, ChevronRight, Plus, TriangleAlert, Users } from "lucide-react";
+import { CalendarDays, Check, ChevronRight, Pill, Plus, TriangleAlert, Users } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { mutations, queries, useAction } from "@/lib/client";
+import { cn } from "@/lib/utils";
 import { PageHeader } from "@/shell/Shell";
 import { Failure, Loading, Notice } from "@/shell/states";
 import { Trash } from "@/shell/Trash";
@@ -38,10 +39,11 @@ function Card({ calendar }: { calendar: Calendar }) {
   const { data } = useQuery(queries.schedule(calendar.id, day));
   const low = useLowStock(calendar);
   const lowText = useLowStockText();
+  const toFill = useWeekToFill(calendar);
   return (
-    <Link to={`/${lng}/calendar/${calendar.id}`} className="flex h-full min-h-36 flex-col gap-2 rounded-xl border bg-card p-5 shadow-xs transition-colors hover:border-primary">
+    <div className="relative flex h-full min-h-36 flex-col gap-2 rounded-xl border bg-card p-5 shadow-xs transition-colors hover:border-primary">
       <div className="flex items-center gap-2">
-        <h2 className="min-w-0 flex-1 text-xl font-bold tracking-tight break-words">{calendar.name}</h2>
+        <h2 className="min-w-0 flex-1 text-xl font-bold tracking-tight break-words"><Link to={`/${lng}/calendar/${calendar.id}`} className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50">{calendar.name}</Link></h2>
         <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">{t(calendar.role === "owner" ? "calendar_list.owner" : "calendar_list.shared")}</span>
         <ChevronRight className="size-4.5 shrink-0 text-muted-foreground" aria-hidden />
       </div>
@@ -51,8 +53,20 @@ function Card({ calendar }: { calendar: Calendar }) {
           <TriangleAlert className="size-3.5 shrink-0" aria-hidden />{lowText(low)}
         </p>
       )}
-    </Link>
+      {toFill && <Button variant="secondary" asChild className={cn("relative z-10 w-full", low.length === 0 && "mt-auto")}><Link to={`/${lng}/calendar/${calendar.id}/pillbox?week=${toFill}`}><Pill />{t("pillbox.fill")}</Link></Button>}
+    </div>
   );
+}
+
+/** The pillbox waiting to be prepared: this week's, or on Sunday the next one. */
+function useWeekToFill(calendar: Calendar) {
+  const week = weekDays(today());
+  const enabled = calendar.stockDecrement === "pillbox" && calendar.role !== "viewer";
+  const next = addDays(week[0], 7);
+  const current = useQuery({ ...queries.pillbox(calendar.id, today()), enabled });
+  const following = useQuery({ ...queries.pillbox(calendar.id, next), enabled: enabled && today() === week[6] });
+  const waiting = (data: typeof current.data) => data && !data.fill && data.medicines.length > 0;
+  return waiting(current.data) ? week[0] : waiting(following.data) ? next : null;
 }
 
 /** `4 prises aujourd'hui, dont 2 ce matin`: the total, then the first moment of the day. */

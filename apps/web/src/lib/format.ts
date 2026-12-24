@@ -38,6 +38,10 @@ export function useFormat() {
     /** `Jeudi 24 décembre` */
     fullDay: (d: Day) => upperFirst(first(format({ weekday: "long", day: "numeric", month: "long" }).format(date(d)))),
     month: (d: Day) => upperFirst(format({ month: "long", year: "numeric" }).format(date(d))),
+    /** `24/12` */
+    numericDay: (d: Day) => format({ day: "numeric", month: "numeric" }).format(date(d)),
+    /** `21–27 décembre` */
+    weekRange: (from: Day, to: Day) => dayMonth.formatRange(date(from), date(to)),
     /** Each language uses what it needs: `from` and `to`, or `range` ready made. */
     week: (from: Day, to: Day) => t("calendar_week.week_of", {
       from: from.slice(0, 7) === to.slice(0, 7) ? first(String(Number(from.slice(8)))) : day(from),

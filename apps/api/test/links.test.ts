@@ -44,17 +44,6 @@ test("the week schedule lists each intake in day and time order", async () => {
   expect((await call(viewer, "GET", `${calendarPath}/schedule`)).status).toBe(400);
 });
 
-test("missed intakes go back into the stock of tracked medicines", async () => {
-  const body = { intakes: [{ date: "2026-06-03" }, { date: "2026-06-04", timesOfDay: ["evening"] }, { date: "2026-06-05", timesOfDay: ["morning"] }] };
-  // June 3: 1 + 0.5; June 4 evening: nothing due; June 5 morning: 1.
-  const preview = await (await call(viewer, "POST", `${calendarPath}/missed-intakes/preview`, body)).json();
-  expect(preview).toEqual([expect.objectContaining({ name: "Daily", stock: 10, tablets: 2.5 })]);
-  expect((await call(viewer, "POST", `${calendarPath}/missed-intakes`, body)).status).toBe(403);
-  expect(await (await call(owner, "POST", `${calendarPath}/missed-intakes`, body)).json()).toEqual([expect.objectContaining({ name: "Daily", stock: 12.5 })]);
-  expect((await json(owner, `${calendarPath}/medicines`)).find((m: any) => m.name === "Daily").stock).toBe(12.5);
-  expect((await call(owner, "POST", `${calendarPath}/missed-intakes`, { intakes: [] })).status).toBe(400);
-});
-
 let shareToken: string, viewerIcs: string;
 
 test("share links are for admins; each member manages their own ICS feed", async () => {

@@ -64,14 +64,16 @@ export function SignedInShell({ user }: { user: User }) {
 }
 
 /** Title of a page, with the way back and its actions. */
-export function PageHeader({ title, back, children }: { title: string; back?: { to: string; label: string }; children?: ReactNode }) {
+/** `menu` stays beside the title on a phone, where the buttons go below. */
+export function PageHeader({ title, back, menu, children }: { title: string; back?: { to: string; label: string }; menu?: ReactNode; children?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-end gap-3">
       <div className="min-w-0 flex-1 basis-52">
         {back && <Link to={back.to} className="inline-flex items-center gap-1 rounded text-sm font-semibold text-muted-foreground hover:text-foreground"><ChevronLeft className="size-4" aria-hidden />{back.label}</Link>}
         <h1 className="mt-0.5 text-[1.75rem] leading-tight font-extrabold tracking-tight break-words">{title}</h1>
       </div>
-      {children && <div className="flex flex-wrap gap-2">{children}</div>}
+      {children && <div className="order-1 flex w-full flex-wrap gap-2 sm:order-none sm:w-auto">{children}</div>}
+      {menu}
     </div>
   );
 }

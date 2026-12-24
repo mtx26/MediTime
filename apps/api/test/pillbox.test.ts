@@ -90,3 +90,64 @@ test("a pillbox of another calendar cannot be restored, and daily mode has no pi
   expect((await call(viewer, "POST", `/api/calendars/${other.id}/pillbox`, { week: "2026-06-01" })).status).toBe(409);
   expect((await call(owner, "POST", base, { week: "June" })).status).toBe(400);
 });
+
+test("the history lists the pillboxes in use, with who prepared them and what they took", async () => {
+  await call(owner, "POST", base, { week: "2026-06-08" });
+  const history = await (await call(viewer, "GET", `${base}/history`)).json();
+  expect(history).toEqual([
+    expect.objectContaining({ weekStart: "2026-06-08", preparedByName: "owner", tablets: 28 }),
+    expect.objectContaining({ weekStart: "2026-06-01", preparedByName: "owner", tablets: 31 }),
+  ]);
+});
+
+test("a missed intake goes back into the stock once, and can be undone", async () => {
+  const missed = `${calendarPath}/missed-intakes`;
+  // Daily now takes 4 every morning.
+  const intake = { medicineId: ids.Daily, from: "2026-06-02", to: "2026-06-02", timeOfDay: "morning" };
+  const before = (await stocks()).Daily;
+  expect((await call(viewer, "POST", missed, intake)).status).toBe(403);
+  await Promise.all([call(owner, "POST", missed, intake), call(owner, "POST", missed, intake)]);
+  expect((await stocks()).Daily).toBe(before + 4);
+  expect(await (await call(viewer, "GET", `${missed}?from=2026-06-01&to=2026-06-07`)).json())
+    .toEqual([{ medicineId: ids.Daily, date: "2026-06-02", timeOfDay: "morning", tabletCount: 4 }]);
+
+  // Several days: the one already reported is left out, and so is the week never prepared.
+  const days = { medicineId: ids.Daily, from: "2026-05-28", to: "2026-06-03" };
+  const preview = await (await call(viewer, "POST", `${missed}/preview`, days)).json();
+  expect(preview).toMatchObject({ stock: before + 4, tablets: 8 });
+  expect(preview.intakes.map((i: any) => i.date)).toEqual(["2026-06-01", "2026-06-03"]);
+  expect((await stocks()).Daily).toBe(before + 4);
+
+  expect((await call(viewer, "DELETE", missed, intake)).status).toBe(403);
+  expect((await call(owner, "DELETE", missed, intake)).status).toBe(204);
+  expect((await stocks()).Daily).toBe(before);
+});
+
+test("missed intakes: refused in the future, over too long, and from another calendar", async () => {
+  const missed = `${calendarPath}/missed-intakes`;
+  const post = async (from: string, to: string) => (await call(owner, "POST", missed, { medicineId: ids.Daily, from, to })).status;
+  expect(await post("2999-01-01", "2999-01-01")).toBe(400);
+  expect(await post("2026-06-03", "2026-06-02")).toBe(400);
+  expect(await post("2026-01-01", "2026-06-02")).toBe(400);
+  const other = await (await call(viewer, "POST", "/api/calendars", { name: "Not theirs" })).json();
+  const intake = { medicineId: ids.Daily, from: "2026-06-02", to: "2026-06-02" };
+  expect((await call(viewer, "POST", `/api/calendars/${other.id}/missed-intakes`, intake)).status).toBe(404);
+  await call(owner, "POST", missed, intake);
+  await call(viewer, "DELETE", `/api/calendars/${other.id}/missed-intakes`, intake);
+  expect(await (await call(owner, "GET", `${missed}?from=2026-06-02&to=2026-06-02`)).json()).toHaveLength(1);
+});
+
+test("restoring a pillbox does not give missed intakes back a second time", async () => {
+  // 4 tablets of Daily were reported as missed on June 2, in the test above.
+  const before = (await stocks()).Daily;
+  await call(owner, "POST", `${base}/${fillId}/restore`);
+  // The week took 28: 4 are already back.
+  expect((await stocks()).Daily).toBe(before + 24);
+});
+
+test("in daily mode, a missed intake needs no pillbox; an untracked medicine has nothing to give back", async () => {
+  await call(owner, "PATCH", calendarPath, { stockDecrement: "daily" });
+  const preview = async (medicineId: string) => (await call(owner, "POST", `${calendarPath}/missed-intakes/preview`, { medicineId, from: "2026-05-04", to: "2026-05-05" })).json();
+  expect(await preview(ids.Daily)).toMatchObject({ tablets: 8 });
+  expect(await preview(ids.Untracked)).toMatchObject({ tablets: 0, intakes: [] });
+});

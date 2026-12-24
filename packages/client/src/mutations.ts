@@ -65,13 +65,12 @@ export const createMutations = (api: Api) => {
       parseResponse(calendar.pillbox.$post({ param: { calendarId }, json: { week } }))),
     restorePillbox: (calendarId: string) => inCalendar(calendarId, (fillId: string) =>
       parseResponse(calendar.pillbox[":fillId"].restore.$post({ param: { calendarId, fillId } }))),
-    /** Computes what would go back into stock; changes nothing. */
-    previewMissedIntakes: (calendarId: string) => mutationOptions({
-      mutationFn: (json: Json<Calendar["missed-intakes"]["preview"]["$post"]>) =>
-        parseResponse(calendar["missed-intakes"].preview.$post({ param: { calendarId }, json })),
-    }),
+    /** Puts the tablets of intakes that were not taken back into the stock; those already reported count once. */
     recordMissedIntakes: (calendarId: string) => inCalendar(calendarId, (json: Json<Calendar["missed-intakes"]["$post"]>) =>
       parseResponse(calendar["missed-intakes"].$post({ param: { calendarId }, json }))),
+    /** Undoes `recordMissedIntakes`. */
+    unrecordMissedIntakes: (calendarId: string) => inCalendar(calendarId, (json: Json<Calendar["missed-intakes"]["$delete"]>) =>
+      parseResponse(calendar["missed-intakes"].$delete({ param: { calendarId }, json }))),
 
     inviteMember: (calendarId: string) => inCalendar(calendarId, (json: Json<Calendar["members"]["$post"]>) =>
       parseResponse(calendar.members.$post({ param: { calendarId }, json }))),

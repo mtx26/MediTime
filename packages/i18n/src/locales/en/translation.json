@@ -699,8 +699,26 @@
   "pending": "On hold",
   "permissions": "Permissions",
   "pillbox": {
-    "fill": "Make the pillbox",
-    "title": "Pillbox"
+    "fill": "Fill the pillbox",
+    "title": "Pillbox",
+    "see": "See the pillbox",
+    "empty": "Nothing to put in the pillbox",
+    "back": "Back to the calendar",
+    "leave": "Leave the pillbox",
+    "previous": "Previous",
+    "next": "Next",
+    "step": "{{step}} of {{count}}",
+    "keyboard": "The arrow keys work too",
+    "finished": "Pillbox complete",
+    "for_week": "{{name}}, {{week}}.",
+    "enough": "There is enough stock.",
+    "already": "Already confirmed on {{date}}.",
+    "validate": "Confirm the pillbox",
+    "again": "Go through it again",
+    "short_from": "Not enough from {{date}}",
+    "left_one": "{{tablets}} will be left",
+    "left_other": "{{tablets}} will be left",
+    "validated": "Pillbox confirmed, stock updated"
   },
   "pillbox_completion_description": "The stock of all medications for this week will be reduced according to your schedule. This action is irreversible.",
   "pillbox_error_message": "An error occurred while validating the pillbox. Please try again.",
@@ -1448,5 +1466,34 @@
     "nothing_chosen": "Tick what needs buying.",
     "empty_title": "Nothing to buy",
     "empty_text": "Medicines whose stock is tracked appear here."
+  },
+  "pillbox_history": {
+    "title": "Pillbox history",
+    "not_filled": "Not filled yet",
+    "filled": "Filled on {{date}}",
+    "filled_by": "Filled on {{date}} by {{name}}",
+    "over": "Over",
+    "undone": "Filling undone, stock restored",
+    "hint": "Undoing a filling puts back exactly what it took from the stock."
+  },
+  "missed": {
+    "title": "Missed intake",
+    "several": "Several days without taking it",
+    "missed": "Missed",
+    "given_back": "Back in stock",
+    "not_prepared": "This week's pillbox was not confirmed: nothing left the stock, so there is nothing to put back.",
+    "nothing_back": "Nothing to put back for these days.",
+    "which": "Which medicine?",
+    "why": "Pharmacy out of stock, hospital, forgotten for several days.",
+    "from": "From",
+    "to": "To",
+    "intakes_one": "{{count}} intake",
+    "intakes_other": "{{count}} intakes",
+    "stock_goes": "Your stock goes from {{before}} to {{after}}.",
+    "submit_one": "Put {{tablets}} tablet back",
+    "submit_other": "Put {{tablets}} tablets back",
+    "submit_empty": "Put back into stock",
+    "done_one": "{{tablets}} tablet put back",
+    "done_other": "{{tablets}} tablets put back"
   }
 }

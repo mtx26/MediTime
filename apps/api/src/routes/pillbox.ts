@@ -1,9 +1,11 @@
 import { zValidator } from "@hono/zod-validator";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
 import { type Env, requireRole } from "../access.js";
+import { accountName } from "../db/account-name.js";
+import { user } from "../db/auth-schema.js";
 import type { Db } from "../db/client.js";
 import { calendars, pillboxFills, stockMovements } from "../db/schema.js";
 import { tabletsDue, weekStart } from "../domain/schedule.js";
@@ -22,8 +24,8 @@ async function weekNeeds(db: Parameters<typeof listMedicines>[0], calendarId: st
 
 const activeFill = (db: Db, calendarId: string, monday: string) =>
   db
-    .select({ id: pillboxFills.id, preparedBy: pillboxFills.preparedBy, preparedAt: pillboxFills.preparedAt })
-    .from(pillboxFills)
+    .select({ id: pillboxFills.id, preparedBy: pillboxFills.preparedBy, preparedByName: accountName, preparedAt: pillboxFills.preparedAt })
+    .from(pillboxFills).leftJoin(user, eq(user.id, pillboxFills.preparedBy))
     .where(and(eq(pillboxFills.calendarId, calendarId), eq(pillboxFills.weekStart, monday), isNull(pillboxFills.restoredAt)))
     .then((rows) => rows[0] ?? null);
 
@@ -38,6 +40,18 @@ export const pillboxRoutes = new Hono<Env>()
       medicines: await weekNeeds(c.get("db"), calendarId, monday),
     });
   })
+  // Pillboxes in use, the most recent week first: a year of them.
+  .get("/history", requireRole("viewer"), async (c) =>
+    c.json(await c.get("db")
+      .select({
+        id: pillboxFills.id, weekStart: pillboxFills.weekStart, preparedByName: accountName, preparedAt: pillboxFills.preparedAt,
+        tablets: sql<number>`coalesce((select -sum(m.delta) from stock_movements m where m.pillbox_fill_id = "pillbox_fills"."id" and m.reason = 'pillbox_fill'), 0)::float`,
+      })
+      .from(pillboxFills).leftJoin(user, eq(user.id, pillboxFills.preparedBy))
+      .where(and(eq(pillboxFills.calendarId, c.req.param("calendarId")!), isNull(pillboxFills.restoredAt)))
+      .orderBy(desc(pillboxFills.weekStart))
+      .limit(52)),
+  )
   .post("/", requireRole("editor"), zValidator("json", week), async (c) => {
     const calendarId = c.req.param("calendarId")!;
     const monday = weekStart(c.req.valid("json").week);
@@ -74,12 +88,17 @@ export const pillboxRoutes = new Hono<Env>()
         .update(pillboxFills)
         .set({ restoredAt: new Date() })
         .where(and(eq(pillboxFills.id, fillId), eq(pillboxFills.calendarId, calendarId), isNull(pillboxFills.restoredAt)))
-        .returning({ id: pillboxFills.id });
+        .returning({ id: pillboxFills.id, weekStart: pillboxFills.weekStart });
       if (!fill) throw new HTTPException(404, { message: "not_found" });
       await tx.execute(sql`
         insert into stock_movements (medicine_id, delta, reason, pillbox_fill_id, created_by)
         select medicine_id, -delta, 'pillbox_restore', pillbox_fill_id, ${c.get("userId")}
         from stock_movements where pillbox_fill_id = ${fillId} and reason = 'pillbox_fill'`);
+      // Intakes missed that week are part of what comes back: they must not count twice.
+      await tx.execute(sql`
+        delete from stock_movements m using medicines d
+        where d.id = m.medicine_id and d.calendar_id = ${calendarId} and m.reason = 'missed_intake'
+          and m.intake_date between ${fill.weekStart}::date and ${fill.weekStart}::date + 6`);
     });
     return c.body(null, 204);
   });

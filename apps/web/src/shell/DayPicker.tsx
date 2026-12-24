@@ -22,7 +22,7 @@ export function MonthNav({ month, onChange }: { month: Day; onChange: (month: Da
 }
 
 /** A month where one day is chosen. */
-export function DayGrid({ value, min, onPick }: { value: Day; min?: Day; onPick: (day: Day) => void }) {
+export function DayGrid({ value, min, max, onPick }: { value: Day; min?: Day; max?: Day; onPick: (day: Day) => void }) {
   const format = useFormat();
   const [month, setMonth] = useState(value);
   return (
@@ -36,7 +36,7 @@ export function DayGrid({ value, min, onPick }: { value: Day; min?: Day; onPick:
             type="button"
             aria-pressed={d === value}
             aria-label={format.fullDay(d)}
-            disabled={min !== undefined && d < min}
+            disabled={(min !== undefined && d < min) || (max !== undefined && d > max)}
             onClick={() => onPick(d)}
             className={cn("size-9.5 rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:text-muted-foreground/50", d === value ? "bg-primary font-bold text-primary-foreground" : "enabled:hover:bg-accent")}
           >
@@ -51,14 +51,14 @@ export function DayGrid({ value, min, onPick }: { value: Day; min?: Day; onPick:
 const trigger = "h-11 w-full justify-start px-3 text-base font-normal";
 
 /** A date in a form. `text` replaces it while the date says nothing useful. */
-export function DayField({ label, value, text, onChange }: { label: string; value: Day; text?: string; onChange: (day: Day) => void }) {
+export function DayField({ label, value, text, max, onChange }: { label: string; value: Day; text?: string; max?: Day; onChange: (day: Day) => void }) {
   const format = useFormat();
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild><Button type="button" variant="outline" aria-label={`${label} : ${text ?? format.day(value)}`} className={cn(trigger, text && "text-muted-foreground")}>{text ?? format.shortDay(value)}</Button></PopoverTrigger>
       <PopoverContent className="w-80 max-w-[calc(100vw-2rem)] rounded-2xl p-4" aria-label={label}>
-        <DayGrid value={value} onPick={(day) => { onChange(day); setOpen(false); }} />
+        <DayGrid value={value} max={max} onPick={(day) => { onChange(day); setOpen(false); }} />
       </PopoverContent>
     </Popover>
   );
