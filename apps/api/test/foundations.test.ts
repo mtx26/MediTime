@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import { afterAll, expect, test } from "vitest";
@@ -46,6 +46,9 @@ test("creating a calendar still creates its settings row (trigger kept)", async 
     .insert(calendars)
     .values({ ownerUid: user.id, name: "Test" })
     .returning();
-  const settings = await db.select().from(calendarSettings);
-  expect(settings.map((s) => s.calendarId)).toEqual([calendar.id]);
+  const settings = await db
+    .select()
+    .from(calendarSettings)
+    .where(eq(calendarSettings.calendarId, calendar.id));
+  expect(settings).toHaveLength(1);
 });

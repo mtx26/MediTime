@@ -69,6 +69,33 @@ SUPABASE_DB_URL=postgres://... DATABASE_URL=postgres://... npx tsx src/db/migrat
 The copy can be run again; deleted and anonymous accounts are skipped. Sessions are
 not copied: every user signs in again once.
 
+## Leaving Supabase
+
+1. **Export**, before anything is deleted, through the Supabase *Session pooler*:
+
+   ```sh
+   scripts/export-supabase.sh <pooler-host> <user> <directory outside any git repository>
+   ```
+
+   The password and an encryption passphrase are asked on the terminal. The script
+   refuses a directory inside a repository, encrypts both dumps and reads them back:
+   it fails unless every table has its data. Download Storage files separately if
+   the project has any (the application code does not use Storage).
+2. **Import** the public data (data only) into a database created by the migrations,
+   then copy the accounts (see Authentication).
+3. **Invalidate tokens** that may have leaked, giving the date before which they are
+   considered exposed:
+
+   ```sh
+   DATABASE_URL=postgres://... npx tsx src/db/rotate-exposed-tokens.ts <ISO date>
+   ```
+
+   ICS feed and calendar share tokens are regenerated; public share links, pending
+   invitations and push tokens are deleted.
+4. Use new secrets everywhere: nothing from the Supabase project is reused.
+
+Never commit a dump: the schema lives in `src/db/schema.ts` and `drizzle/`.
+
 ## Schema origin
 
 `drizzle/0000_baseline.sql` is the Supabase `public` schema without its row-level
