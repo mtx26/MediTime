@@ -1,0 +1,116 @@
+# Docker Swarm stack of the rewritten backend (issue #271): PostgreSQL, the API and
+# scheduled database dumps. It runs next to the current production backend
+# (root docker-compose.yml) until the cutover, on its own port and its own database.
+#
+# Secrets are created on the server, outside the repository:
+#   meditime_next_postgres_password, meditime_next_better_auth_secret,
+#   meditime_next_anthropic_api_key
+# The API reads them from /run/secrets when it starts: they never appear in the
+# service environment (docker inspect, Portainer).
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:-postgres:17.6-alpine}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-meditime}
+      POSTGRES_USER: ${POSTGRES_USER:-meditime}
+      POSTGRES_PASSWORD_FILE: /run/secrets/meditime_next_postgres_password
+    secrets:
+      - meditime_next_postgres_password
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      retries: 6
+    deploy:
+      restart_policy:
+        condition: any
+
+  api:
+    # An explicit version: a release tag, or the commit tag of a build of main.
+    image: ${API_IMAGE:?set API_IMAGE to an explicit tag, e.g. ghcr.io/mtx26/meditime-api:sha-0a5e76f}
+    environment:
+      PORT: 3000
+      POSTGRES_DB: ${POSTGRES_DB:-meditime}
+      POSTGRES_USER: ${POSTGRES_USER:-meditime}
+      DB_POOL_MAX: ${DB_POOL_MAX:-10}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?set BETTER_AUTH_URL to the public URL of the API}
+      TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-}
+      EMAIL_FROM: ${EMAIL_FROM:-MediTime <noreply@localhost>}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-6}
+      AI_ANALYSES_PER_HOUR: ${AI_ANALYSES_PER_HOUR:-20}
+      UPLOAD_DIR: /data/uploads
+    secrets:
+      - meditime_next_postgres_password
+      - meditime_next_better_auth_secret
+      - meditime_next_anthropic_api_key
+    volumes:
+      - api-uploads:/data/uploads
+    ports:
+      - "${API_HOST_PORT:-5010}:3000"
+    # PostgreSQL may not accept connections yet when this starts: the migration then
+    # fails, the container exits and the restart policy tries again.
+    command:
+      - sh
+      - -c
+      - |
+        export BETTER_AUTH_SECRET="$$(cat /run/secrets/meditime_next_better_auth_secret)"
+        export ANTHROPIC_API_KEY="$$(cat /run/secrets/meditime_next_anthropic_api_key)"
+        export DATABASE_URL="postgres://$$POSTGRES_USER:$$(cat /run/secrets/meditime_next_postgres_password)@postgres:5432/$$POSTGRES_DB"
+        npm run migrate && exec npm start
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/status"]
+      interval: 30s
+      start_period: 30s
+      retries: 3
+    deploy:
+      restart_policy:
+        condition: any
+        delay: 5s
+
+  backup:
+    image: ${POSTGRES_IMAGE:-postgres:17.6-alpine}
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:-meditime}
+      PGUSER: ${POSTGRES_USER:-meditime}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+    secrets:
+      - meditime_next_postgres_password
+    volumes:
+      - postgres-backups:/backups
+    # A dump is written under a temporary name first: an interrupted run never
+    # leaves a truncated file that looks like a valid backup.
+    command:
+      - sh
+      - -c
+      - |
+        # Dumps hold medical data: readable by the owner only.
+        umask 077
+        export PGPASSWORD="$$(cat /run/secrets/meditime_next_postgres_password)"
+        while true; do
+          file="/backups/meditime-$$(date -u +%Y%m%dT%H%M%SZ).dump"
+          pg_dump --format=custom --file="$$file.tmp" && mv "$$file.tmp" "$$file" \
+            || echo "backup failed" >&2
+          find /backups -name 'meditime-*.dump' -mtime "+$$BACKUP_RETENTION_DAYS" -delete
+          sleep "$$BACKUP_INTERVAL_SECONDS"
+        done
+    deploy:
+      restart_policy:
+        condition: any
+        delay: 30s
+
+secrets:
+  meditime_next_postgres_password:
+    external: true
+  meditime_next_better_auth_secret:
+    external: true
+  meditime_next_anthropic_api_key:
+    external: true
+
+volumes:
+  postgres-data:
+  api-uploads:
+  postgres-backups:

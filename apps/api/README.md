@@ -40,6 +40,22 @@ curl http://127.0.0.1:3000/status
 
 Restore a dump with `pg_restore --clean --if-exists -d <database> <file>`.
 
+## Production (Docker Swarm)
+
+`apps/api/stack.yml` is the Swarm version of the stack: same three services, secrets
+read from `/run/secrets`, the API image pinned by `API_IMAGE`. Create the secrets once
+on the server, with values that exist nowhere else:
+
+```sh
+openssl rand -hex 32 | docker secret create meditime_next_postgres_password -
+openssl rand -base64 32 | docker secret create meditime_next_better_auth_secret -
+docker secret create meditime_next_anthropic_api_key <file holding the key>
+```
+
+Then deploy the stack with `API_IMAGE` (an explicit tag published by the *API image*
+workflow) and `BETTER_AUTH_URL` (the public URL of the API). The other variables of
+the table above keep their defaults; the host port is `API_HOST_PORT` (default 5010).
+
 ## Develop
 
 Copy `.env.example`, then from `apps/api`:
