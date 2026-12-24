@@ -79,8 +79,8 @@ function Invitations() {
       <p className="min-w-52 flex-1">
         <Trans
           i18nKey={`calendar_list.invited_${invitation.role === "viewer" ? "view" : "edit"}`}
-          values={{ name: invitation.invitedBy || t("calendar_list.someone"), calendar: invitation.calendarName }}
-          components={{ b: <strong /> }}
+          // As elements, not as values: Trans would read markup in names written by someone else.
+          components={{ name: <strong>{invitation.invitedBy || t("calendar_list.someone")}</strong>, calendar: <span>{invitation.calendarName}</span> }}
         />
       </p>
       <Button variant="outline" disabled={busy} onClick={() => decline.mutate(invitation.id)}>{t("calendar_list.decline")}</Button>
