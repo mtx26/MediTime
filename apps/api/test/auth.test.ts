@@ -4,7 +4,8 @@ import { exportPKCS8, generateKeyPair, jwtVerify } from "jose";
 import { appleClientSecret } from "../src/apple.js";
 import { account, user } from "../src/db/auth-schema.js";
 import { db, pool } from "../src/db/client.js";
-import { app, lastLinkFor, post, signedIn } from "./helpers.js";
+import { createAuth } from "../src/auth.js";
+import { app, lastLinkFor, post, sentEmails, signedIn } from "./helpers.js";
 
 afterAll(() => pool.end());
 
@@ -85,4 +86,34 @@ test("the secret for Apple is a token signed with the key", async () => {
   expect(protectedHeader).toMatchObject({ alg: "ES256", kid: "KEY" });
   // Apple refuses more than six months.
   expect(payload.exp! - payload.iat!).toBeLessThanOrEqual(15_777_000);
+});
+
+test("adding or removing a provider asks for a recent sign-in", async () => {
+  const { id, headers } = await signedIn("fresh@auth.test");
+  const ask = async (path: string, body: unknown) => {
+    const res = await post(path, body, { ...headers, "expo-origin": "meditime://" });
+    return { status: res.status, code: (await res.json()).code };
+  };
+  const link = () => ask("/api/auth/link-social", { provider: "google", callbackURL: "/" });
+  // Just signed in: refused only because the test server has no provider.
+  expect((await link()).code).toBe("PROVIDER_NOT_FOUND");
+  await pool.query("update session set created_at = now() - interval '16 minutes' where user_id = $1", [id]);
+  const refused = { status: 403, code: "SESSION_NOT_FRESH" };
+  expect(await link()).toEqual(refused);
+  expect(await ask("/api/auth/unlink-account", { accountId: id })).toEqual(refused);
+});
+
+test("the owner of an account is told when a provider is added to it", async () => {
+  const email = "told@auth.test";
+  const { id } = await signedIn(email);
+  const { internalAdapter } = await createAuth(db, async (sent) => { sentEmails.push(sent); }).$context;
+  const add = (providerId: string) => internalAdapter.createAccount({ userId: id, providerId, accountId: `${providerId}-id` });
+  const last = () => sentEmails.findLast((sent) => sent.to === email)!;
+  // An account opened with a provider starts with it: no warning.
+  await add("google");
+  expect(last().html).not.toContain("/settings/security");
+  await pool.query(`update "user" set created_at = now() - interval '1 day' where id = $1`, [id]);
+  await add("apple");
+  expect(last().html).toContain("/settings/security");
+  expect(last().html).toContain("Apple");
 });

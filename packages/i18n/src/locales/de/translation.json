@@ -1525,7 +1525,11 @@
     "invitation_button": "Einladung ansehen",
     "ignore": "Sie haben diese E-Mail nicht erwartet? Ignorieren Sie sie.",
     "agenda_event": "Nachkaufen: {{medicine}}",
-    "agenda_detail": "{{calendar}}. Verbleibende Tabletten an diesem Tag: {{stock}}"
+    "agenda_detail": "{{calendar}}. Verbleibende Tabletten an diesem Tag: {{stock}}",
+    "linked_subject": "Ein Konto wurde mit Ihrem MediTime verknüpft",
+    "linked_text": "Mit einem {{provider}}-Konto kann man sich jetzt bei Ihrem MediTime-Konto anmelden.",
+    "linked_button": "Meine verknüpften Konten ansehen",
+    "linked_not_you": "Das waren nicht Sie? Entfernen Sie dieses Konto und ändern Sie dann Ihr Passwort."
   },
   "sharing": {
     "title": "Teilen",
@@ -1741,7 +1745,12 @@
     "password_changed": "Passwort geändert. Ihre anderen Geräte sind abgemeldet.",
     "no_password": "Sie melden sich ohne Passwort an. Sie können eines wählen, wenn Sie möchten.",
     "choose_password": "Passwort wählen",
-    "password_sent": "Ein Link zur Auswahl wurde an {{email}} gesendet."
+    "password_sent": "Ein Link zur Auswahl wurde an {{email}} gesendet.",
+    "unlink_text": "Sie können sich mit diesem Konto nicht mehr anmelden. Ein Link per E-Mail funktioniert immer.",
+    "confirm_you": "Bestätigen Sie, dass Sie es sind",
+    "confirm_you_text": "Um Ihre Anmeldewege zu ändern, öffnen Sie zuerst den Link, den wir Ihnen per E-Mail senden.",
+    "confirm_you_send": "Link erhalten",
+    "confirm_you_sent": "Der Link wurde an {{email}} gesendet. Er führt Sie auf diese Seite zurück."
   },
   "calendar_settings_page": {
     "title": "Kalendereinstellungen",
@@ -1762,5 +1771,42 @@
     "create": "PDF erstellen",
     "on": "Medikamente am {{date}}",
     "notice": "Mit MediTime erstellt, nur zur Information. Folgen Sie im Zweifel dem Rezept und dem Rat einer medizinischen Fachkraft."
+  },
+  "visit": {
+    "step": "{{step}} von {{count}}",
+    "skip": "Überspringen",
+    "next": "Weiter",
+    "done": "Verstanden",
+    "again": "Rundgang wiederholen",
+    "card": "Klicken Sie auf eine Karte, um sie zu öffnen",
+    "card_text": "Sie fasst die heutigen Einnahmen und den Vorrat zusammen.",
+    "boxes": "Hier fügen Sie die Medikamente hinzu",
+    "boxes_text": "Von Hand, durch Scannen einer Packung oder aus einem Rezept.",
+    "pillbox": "Hier füllen Sie die Pillendose",
+    "pillbox_text": "Ein Medikament nach dem anderen, die sieben Tage im Blick.",
+    "share": "Gemeinsam im Blick behalten",
+    "share_text": "Laden Sie Angehörige oder Pflegekräfte ein. Sie entscheiden, wer ändern darf.",
+    "more": "Alles Weitere ist hier",
+    "more_text": "Vergessene Einnahme, PDF-Export, Nachkäufe in Ihrem Terminkalender."
+  },
+  "landing": {
+    "sign_in": "Anmelden",
+    "create_short": "Konto erstellen",
+    "create": "Mein Konto erstellen",
+    "title": "Die Pillendose Ihrer Lieben, Fach für Fach",
+    "text": "Sehen Sie, was in jedes Fach gehört, werden Sie rechtzeitig vor dem Ende des Vorrats gewarnt und teilen Sie alles mit der Familie.",
+    "example": "Beispiel: die geführte Pillendose",
+    "guided": "Eine geführte Pillendose",
+    "guided_text": "Ein Medikament nach dem anderen, die sieben Tage im Blick. Folgen, füllen, fertig.",
+    "stock": "Nie mehr leere Packungen",
+    "stock_text": "Der Vorrat sinkt von selbst. Sie werden per Handy, E-Mail oder SMS vor der letzten Packung benachrichtigt.",
+    "together": "Gemeinsam",
+    "together_text": "Ein Bruder, eine Pflegekraft, ein Nachbar: Jeder sieht oder ändert, wie Sie es festlegen.",
+    "prescription": "Beginnen Sie mit einem Rezept",
+    "prescription_text": "Fotografieren Sie es: Medikamente und Einnahmen werden für Sie gelesen. Sie prüfen und speichern.",
+    "everywhere": "Auf iPhone, Android und Computer",
+    "everywhere_text": "Überall derselbe Kalender, und ein Link zum Ansehen für alle ohne Konto.",
+    "privacy": "Ihre Daten bleiben Ihre",
+    "privacy_text": "Sie liegen auf unserem Server und sind nur für die Personen sichtbar, die Sie einladen."
   }
 }

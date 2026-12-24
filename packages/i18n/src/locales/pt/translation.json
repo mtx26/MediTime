@@ -1537,7 +1537,11 @@
     "invitation_button": "Ver o convite",
     "ignore": "Não esperava este e-mail? Ignore-o.",
     "agenda_event": "Comprar de novo: {{medicine}}",
-    "agenda_detail": "{{calendar}}. Comprimidos restantes nesse dia: {{stock}}"
+    "agenda_detail": "{{calendar}}. Comprimidos restantes nesse dia: {{stock}}",
+    "linked_subject": "Uma conta foi vinculada ao seu MediTime",
+    "linked_text": "Agora é possível entrar na sua conta MediTime com uma conta {{provider}}.",
+    "linked_button": "Ver minhas contas vinculadas",
+    "linked_not_you": "Não foi você? Remova essa conta e depois mude sua senha."
   },
   "sharing": {
     "title": "Compartilhamento",
@@ -1758,7 +1762,12 @@
     "password_changed": "Senha alterada. Seus outros aparelhos foram desconectados.",
     "no_password": "Você entra sem senha. Pode escolher uma, se preferir.",
     "choose_password": "Escolher uma senha",
-    "password_sent": "Um link para escolhê-la foi enviado para {{email}}."
+    "password_sent": "Um link para escolhê-la foi enviado para {{email}}.",
+    "unlink_text": "Você não poderá mais entrar com esta conta. Um link recebido por e-mail sempre funciona.",
+    "confirm_you": "Confirme que é você",
+    "confirm_you_text": "Para mudar suas formas de entrar, abra primeiro o link que enviamos por e-mail.",
+    "confirm_you_send": "Receber o link",
+    "confirm_you_sent": "O link foi enviado para {{email}}. Ele traz você de volta a esta página."
   },
   "calendar_settings_page": {
     "title": "Configurações do calendário",
@@ -1779,5 +1788,42 @@
     "create": "Criar o PDF",
     "on": "Medicamentos em {{date}}",
     "notice": "Criado com o MediTime, a título informativo. Em caso de dúvida, siga a receita e a orientação de um profissional de saúde."
+  },
+  "visit": {
+    "step": "{{step}} de {{count}}",
+    "skip": "Pular",
+    "next": "Avançar",
+    "done": "Entendi",
+    "again": "Rever o tour",
+    "card": "Toque em um cartão para abrir",
+    "card_text": "Ele resume as tomas do dia e o estoque.",
+    "boxes": "Adicione os medicamentos aqui",
+    "boxes_text": "À mão, escaneando uma caixa ou a partir de uma receita.",
+    "pillbox": "Encha o porta-comprimidos aqui",
+    "pillbox_text": "Um medicamento por vez, com os sete dias à vista.",
+    "share": "Acompanhe em grupo",
+    "share_text": "Convide um familiar ou uma enfermeira. Você decide se podem editar.",
+    "more": "O resto está aqui",
+    "more_text": "Toma esquecida, exportação em PDF, compras na sua agenda."
+  },
+  "landing": {
+    "sign_in": "Entrar",
+    "create_short": "Criar uma conta",
+    "create": "Criar minha conta",
+    "title": "O porta-comprimidos da sua família, casa por casa",
+    "text": "Veja o que colocar em cada casa, seja avisado antes de o estoque acabar e compartilhe o acompanhamento em família.",
+    "example": "Exemplo: o porta-comprimidos guiado",
+    "guided": "Um porta-comprimidos guiado",
+    "guided_text": "Um medicamento por vez, com os sete dias à vista. Siga, encha e pronto.",
+    "stock": "Chega de caixas vazias",
+    "stock_text": "O estoque baixa sozinho. Você é avisado por celular, e-mail ou SMS antes da última caixa.",
+    "together": "Em grupo",
+    "together_text": "Um irmão, uma enfermeira, um vizinho: cada um vê ou edita, como você decidir.",
+    "prescription": "Comece com uma receita",
+    "prescription_text": "Tire uma foto: os medicamentos e as tomas são lidos para você. Você confere e salva.",
+    "everywhere": "No iPhone, Android e computador",
+    "everywhere_text": "O mesmo calendário em todo lugar, e um link de consulta para quem não tem conta.",
+    "privacy": "Seus dados continuam seus",
+    "privacy_text": "Ficam hospedados no nosso servidor e só são visíveis para quem você convida."
   }
 }

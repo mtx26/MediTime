@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Bell, Camera, Clock, Globe, LogOut, Mail, MessageSquare, ShieldCheck, Smartphone, UserRound } from "lucide-react";
+import { Bell, Camera, Clock, Globe, Lightbulb, LogOut, Mail, MessageSquare, ShieldCheck, Smartphone, UserRound, X } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, NavLink, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -14,6 +14,7 @@ import { auth, mutations, queries, queryClient, useAction, useErrorText } from "
 import { contactAddress } from "@/lib/contact";
 import { themes, useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+import { Confirm } from "@/shell/Confirm";
 import { Choice } from "@/shell/controls";
 import { Field } from "@/shell/Field";
 import { Line } from "@/shell/Line";
@@ -22,6 +23,7 @@ import { PersonAvatar } from "@/shell/PersonAvatar";
 import { providers } from "@/shell/provider-logos";
 import { PageHeader, useSignOut } from "@/shell/Shell";
 import { Failure, Loading } from "@/shell/states";
+import { restartTour } from "@/shell/Tour";
 import { PhotoDialog } from "./PhotoDialog";
 
 const sections = [
@@ -59,6 +61,7 @@ function Account() {
   const { data, refetch } = auth.useSession();
   const errorText = useErrorText();
   const signOut = useSignOut();
+  const navigate = useNavigate();
   const user = data!.user;
   const [name, setName] = useState(user.name);
   const [busy, setBusy] = useState(false);
@@ -98,6 +101,7 @@ function Account() {
       </Panel>
       <Panel title={t("preferences.help")} text={t("preferences.delete_account")}>
         <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => { restartTour(); void navigate(`/${lng}/calendars`); }}><Lightbulb />{t("visit.again")}</Button>
           <Button variant="outline" asChild><a href={`mailto:${contactAddress}`}><Mail />{t("preferences.write_us")}</a></Button>
           <Button variant="ghost" asChild><Link to={`/${lng}/privacy`}>{t("privacy.label")}</Link></Button>
           <Button variant="ghost" asChild><Link to={`/${lng}/terms`}>{t("terms.label")}</Link></Button>
@@ -212,26 +216,43 @@ function Security() {
   const [params] = useSearchParams();
   const errorText = useErrorText();
   const { data: enabled = [] } = useQuery(queries.signInProviders());
+  const [confirming, setConfirming] = useState(false);
+  const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null);
+  const [busy, setBusy] = useState(false);
   const accounts = useQuery({
     queryKey: ["accounts"],
     queryFn: async () => {
       const { data, error } = await auth.listAccounts();
       if (error) throw new Error(error.message);
-      return data.map((account) => account.providerId);
+      return data.map(({ id, providerId }) => ({ id, provider: providerId }));
     },
   });
   if (accounts.isError && !accounts.data) return <Failure error={accounts.error} onRetry={() => void accounts.refetch()} />;
   if (!accounts.data) return <Loading />;
   const page = `${location.origin}${pathname}`;
+  // The server wants a recent sign-in: whoever finds this page open must not add their own way in.
+  const refused = ({ status }: { status: number }) => {
+    if (status === 403) setConfirming(true);
+    else toast.error(status ? errorText(null) : t("errors.network_error"));
+  };
+  const linked = (id: string) => accounts.data.find(({ provider }) => provider === id);
   const link = async (provider: (typeof providers)[number]["id"]) => {
     const { error } = await auth.linkSocial({ provider, callbackURL: page, errorCallbackURL: page }).catch(() => ({ error: { status: 0 } }));
-    if (error) toast.error(error.status ? errorText(null) : t("errors.network_error"));
+    if (error) refused(error);
+  };
+  const unlink = async (accountId: string) => {
+    setBusy(true);
+    const { error } = await auth.unlinkAccount({ accountId }).catch(() => ({ error: { status: 0 } }));
+    setBusy(false);
+    setRemoving(null);
+    if (error) return refused(error);
+    await accounts.refetch();
   };
   // One set up on this server, or already linked before it was removed.
-  const shown = providers.filter(({ id }) => enabled.includes(id) || accounts.data.includes(id));
+  const shown = providers.filter(({ id }) => enabled.includes(id) || linked(id));
   return (
     <>
-      {accounts.data.includes("credential") ? <Password /> : <FirstPassword />}
+      {linked("credential") ? <Password /> : <FirstPassword />}
       {shown.length > 0 && (
         <Panel title={t("preferences.linked")} text={t("preferences.linked_text")}>
           {params.has("error") && <p role="alert" className="rounded-lg bg-warning p-3 text-sm text-warning-foreground">{t(params.get("error") === "account_already_linked_to_different_user" ? "preferences.link_taken" : "preferences.link_failed")}</p>}
@@ -239,15 +260,42 @@ function Security() {
             {shown.map(({ id, name, logo }) => (
               <li key={id} className="flex min-h-15 items-center gap-3 py-2 [&>svg]:size-6">
                 {logo}<strong className="flex-1">{name}</strong>
-                {accounts.data.includes(id)
-                  ? <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-800 dark:bg-green-950 dark:text-green-300">{t("preferences.is_linked")}</span>
+                {linked(id)
+                  ? <><span className="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-800 dark:bg-green-950 dark:text-green-300">{t("preferences.is_linked")}</span><Button variant="ghost" size="icon" aria-label={t("sharing.remove", { name })} onClick={() => setRemoving({ id: linked(id)!.id, name })}><X /></Button></>
                   : <Button variant="outline" onClick={() => void link(id)}>{t("preferences.link")}</Button>}
               </li>
             ))}
           </ul>
         </Panel>
       )}
+      {removing && <Confirm title={t("sharing.remove_title", { name: removing.name })} action={t("preferences.remove")} busy={busy} onClose={() => setRemoving(null)} onConfirm={() => void unlink(removing.id)}>{t("preferences.unlink_text")}</Confirm>}
+      {confirming && <SignInAgain page={page} onClose={() => setConfirming(false)} />}
     </>
+  );
+}
+
+/** Opening the link received by e-mail makes the recent sign-in that the server asks for. */
+function SignInAgain({ page, onClose }: { page: string; onClose: () => void }) {
+  const { t } = useTranslation();
+  const { data } = auth.useSession();
+  const errorText = useErrorText();
+  const [state, setState] = useState<"ready" | "busy" | "sent">("ready");
+  const email = data!.user.email;
+  const send = async () => {
+    setState("busy");
+    const { error } = await auth.signIn.magicLink({ email, callbackURL: page, errorCallbackURL: page }).catch(() => ({ error: { status: 0 } }));
+    setState(error ? "ready" : "sent");
+    if (error) toast.error(error.status === 429 ? t("errors.too_many_requests") : error.status ? errorText(null) : t("errors.network_error"));
+  };
+  return (
+    <Dialog open onOpenChange={onClose}>
+      <DialogContent>
+        <DialogHeader><DialogTitle>{t("preferences.confirm_you")}</DialogTitle><DialogDescription>{t("preferences.confirm_you_text")}</DialogDescription></DialogHeader>
+        {state === "sent"
+          ? <p role="status" className="rounded-lg bg-secondary p-3 text-sm break-words">{t("preferences.confirm_you_sent", { email })}</p>
+          : <DialogFooter><Button variant="outline" onClick={onClose}>{t("cancel")}</Button><Button disabled={state === "busy"} onClick={() => void send()}><Mail />{t("preferences.confirm_you_send")}</Button></DialogFooter>}
+      </DialogContent>
+    </Dialog>
   );
 }
 

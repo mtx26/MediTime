@@ -8,6 +8,7 @@ import { mutations, queries, useAction } from "@/lib/client";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/shell/Shell";
 import { Failure, Loading, Notice } from "@/shell/states";
+import { Tour } from "@/shell/Tour";
 import { Trash } from "@/shell/Trash";
 import { useAnswer } from "./invitations";
 import { useLowStock, useLowStockText } from "./stock";
@@ -27,6 +28,7 @@ export default function CalendarList() {
         ? <Notice icon={CalendarDays} title={t("calendar_list.empty_title")} actions={add}>{t("calendar_list.empty_text")}</Notice>
         : <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{calendars.data.map((calendar) => <li key={calendar.id}><Card calendar={calendar} /></li>)}</ul>}
       <Deleted />
+      {calendars.data.length > 0 && <Tour page="list" next={`/${lng}/calendar/${calendars.data[0].id}`} />}
     </>
   );
 }
@@ -42,7 +44,7 @@ function Card({ calendar }: { calendar: Calendar }) {
   const lowText = useLowStockText();
   const toFill = useWeekToFill(calendar);
   return (
-    <div className="relative flex h-full min-h-36 flex-col gap-2 rounded-xl border bg-card p-5 shadow-xs transition-colors hover:border-primary">
+    <div data-tour="card" className="relative flex h-full min-h-36 flex-col gap-2 rounded-xl border bg-card p-5 shadow-xs transition-colors hover:border-primary">
       <div className="flex items-center gap-2">
         <h2 className="min-w-0 flex-1 text-xl font-bold tracking-tight break-words"><Link to={`/${lng}/calendar/${calendar.id}`} className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50">{calendar.name}</Link></h2>
         <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">{t(calendar.role === "owner" ? "calendar_list.owner" : "calendar_list.shared")}</span>

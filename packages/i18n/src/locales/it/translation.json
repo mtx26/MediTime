@@ -1537,7 +1537,11 @@
     "invitation_button": "Vedi l'invito",
     "ignore": "Non aspettavi questa e-mail? Ignorala.",
     "agenda_event": "Ricomprare: {{medicine}}",
-    "agenda_detail": "{{calendar}}. Compresse rimaste quel giorno: {{stock}}"
+    "agenda_detail": "{{calendar}}. Compresse rimaste quel giorno: {{stock}}",
+    "linked_subject": "Un account è stato collegato al suo MediTime",
+    "linked_text": "Ora si può accedere al suo account MediTime con un account {{provider}}.",
+    "linked_button": "Vedi i miei account collegati",
+    "linked_not_you": "Non è stato lei? Rimuova questo account, poi cambi la password."
   },
   "sharing": {
     "title": "Condivisione",
@@ -1758,7 +1762,12 @@
     "password_changed": "Password cambiata. Gli altri dispositivi sono disconnessi.",
     "no_password": "Accede senza password. Può sceglierne una se preferisce.",
     "choose_password": "Scegli una password",
-    "password_sent": "Un link per sceglierla è stato inviato a {{email}}."
+    "password_sent": "Un link per sceglierla è stato inviato a {{email}}.",
+    "unlink_text": "Non potrà più accedere con questo account. Un link ricevuto via e-mail funziona sempre.",
+    "confirm_you": "Confermi che è lei",
+    "confirm_you_text": "Per cambiare i suoi metodi di accesso, apra prima il link che le inviamo via e-mail.",
+    "confirm_you_send": "Ricevi il link",
+    "confirm_you_sent": "Il link è stato inviato a {{email}}. La riporta su questa pagina."
   },
   "calendar_settings_page": {
     "title": "Impostazioni del calendario",
@@ -1779,5 +1788,42 @@
     "create": "Crea il PDF",
     "on": "Medicinali al {{date}}",
     "notice": "Creato con MediTime, a scopo informativo. In caso di dubbio, segua la ricetta e il parere di un professionista sanitario."
+  },
+  "visit": {
+    "step": "{{step}} di {{count}}",
+    "skip": "Salta",
+    "next": "Avanti",
+    "done": "Ho capito",
+    "again": "Rivedi la visita guidata",
+    "card": "Tocchi una scheda per aprirla",
+    "card_text": "Riassume le assunzioni di oggi e la scorta.",
+    "boxes": "Aggiunga qui i medicinali",
+    "boxes_text": "A mano, scansionando una scatola o da una ricetta.",
+    "pillbox": "Riempia qui il portapillole",
+    "pillbox_text": "Un medicinale alla volta, con i sette giorni sott'occhio.",
+    "share": "Lo segua insieme ad altri",
+    "share_text": "Inviti un familiare o un infermiere. Decide lei se possono modificare.",
+    "more": "Il resto è qui",
+    "more_text": "Assunzione dimenticata, esportazione in PDF, acquisti nella sua agenda."
+  },
+  "landing": {
+    "sign_in": "Accedi",
+    "create_short": "Crea un account",
+    "create": "Creo il mio account",
+    "title": "Il portapillole dei suoi cari, casella per casella",
+    "text": "Veda cosa mettere in ogni casella, riceva un avviso prima che la scorta finisca e condivida tutto in famiglia.",
+    "example": "Esempio: il portapillole guidato",
+    "guided": "Un portapillole guidato",
+    "guided_text": "Un medicinale alla volta, con i sette giorni sott'occhio. Segue, riempie, fatto.",
+    "stock": "Mai più scatole vuote",
+    "stock_text": "La scorta si aggiorna da sola. Riceve un avviso su telefono, e-mail o SMS prima dell'ultima scatola.",
+    "together": "Insieme",
+    "together_text": "Un fratello, un'infermiera, un vicino: ognuno vede o modifica, come decide lei.",
+    "prescription": "Inizi con una ricetta",
+    "prescription_text": "La fotografi: medicinali e assunzioni vengono letti per lei. Controlla e salva.",
+    "everywhere": "Su iPhone, Android e computer",
+    "everywhere_text": "Lo stesso calendario ovunque, e un link di consultazione per chi non ha un account.",
+    "privacy": "I suoi dati restano suoi",
+    "privacy_text": "Sono ospitati sul nostro server e visibili solo alle persone che invita."
   }
 }

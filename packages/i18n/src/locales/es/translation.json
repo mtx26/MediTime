@@ -1537,7 +1537,11 @@
     "invitation_button": "Ver la invitación",
     "ignore": "¿No esperaba este correo? Ignórelo.",
     "agenda_event": "Volver a comprar: {{medicine}}",
-    "agenda_detail": "{{calendar}}. Comprimidos restantes ese día: {{stock}}"
+    "agenda_detail": "{{calendar}}. Comprimidos restantes ese día: {{stock}}",
+    "linked_subject": "Se ha vinculado una cuenta a su MediTime",
+    "linked_text": "Ahora se puede entrar en su cuenta de MediTime con una cuenta de {{provider}}.",
+    "linked_button": "Ver mis cuentas vinculadas",
+    "linked_not_you": "¿No ha sido usted? Quite esta cuenta y cambie su contraseña."
   },
   "sharing": {
     "title": "Compartir",
@@ -1758,7 +1762,12 @@
     "password_changed": "Contraseña cambiada. Sus otros dispositivos se han desconectado.",
     "no_password": "Entra sin contraseña. Puede elegir una si lo prefiere.",
     "choose_password": "Elegir una contraseña",
-    "password_sent": "Se ha enviado un enlace para elegirla a {{email}}."
+    "password_sent": "Se ha enviado un enlace para elegirla a {{email}}.",
+    "unlink_text": "Ya no podrá entrar con esta cuenta. Un enlace recibido por correo siempre funciona.",
+    "confirm_you": "Confirme que es usted",
+    "confirm_you_text": "Para cambiar sus formas de entrar, abra primero el enlace que le enviamos por correo.",
+    "confirm_you_send": "Recibir el enlace",
+    "confirm_you_sent": "El enlace se ha enviado a {{email}}. Le trae de vuelta a esta página."
   },
   "calendar_settings_page": {
     "title": "Ajustes del calendario",
@@ -1779,5 +1788,42 @@
     "create": "Crear el PDF",
     "on": "Medicamentos a {{date}}",
     "notice": "Creado con MediTime, a título informativo. En caso de duda, siga la receta y el consejo de un profesional sanitario."
+  },
+  "visit": {
+    "step": "{{step}} de {{count}}",
+    "skip": "Saltar",
+    "next": "Siguiente",
+    "done": "Entendido",
+    "again": "Volver a ver la visita",
+    "card": "Pulse una tarjeta para abrirla",
+    "card_text": "Resume las tomas del día y las existencias.",
+    "boxes": "Añada aquí los medicamentos",
+    "boxes_text": "A mano, escaneando una caja o desde una receta.",
+    "pillbox": "Llene aquí el pastillero",
+    "pillbox_text": "Un medicamento cada vez, con los siete días a la vista.",
+    "share": "Sígalo entre varios",
+    "share_text": "Invite a un familiar o a una enfermera. Usted decide si pueden modificar.",
+    "more": "Lo demás está aquí",
+    "more_text": "Toma olvidada, exportación en PDF, compras en su agenda."
+  },
+  "landing": {
+    "sign_in": "Iniciar sesión",
+    "create_short": "Crear una cuenta",
+    "create": "Crear mi cuenta",
+    "title": "El pastillero de los suyos, casilla a casilla",
+    "text": "Vea qué poner en cada casilla, reciba un aviso antes de quedarse sin existencias y comparta el seguimiento en familia.",
+    "example": "Ejemplo: el pastillero guiado",
+    "guided": "Un pastillero guiado",
+    "guided_text": "Un medicamento cada vez, con los siete días a la vista. Siga, llene y listo.",
+    "stock": "Se acabaron las cajas vacías",
+    "stock_text": "Las existencias bajan solas. Recibe un aviso en el teléfono, por correo o SMS antes de la última caja.",
+    "together": "Entre varios",
+    "together_text": "Un hermano, una enfermera, un vecino: cada uno ve o modifica, según lo que usted decida.",
+    "prescription": "Empiece con una receta",
+    "prescription_text": "Hágale una foto: los medicamentos y las tomas se leen por usted. Usted comprueba y guarda.",
+    "everywhere": "En iPhone, Android y ordenador",
+    "everywhere_text": "El mismo calendario en todas partes, y un enlace de consulta para quien no tiene cuenta.",
+    "privacy": "Sus datos siguen siendo suyos",
+    "privacy_text": "Se alojan en nuestro servidor y solo las ven las personas que usted invita."
   }
 }

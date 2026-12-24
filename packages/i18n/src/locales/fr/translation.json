@@ -1535,7 +1535,11 @@
     "invitation_button": "Voir l'invitation",
     "ignore": "Vous n'attendiez pas cet e-mail ? Ignorez-le.",
     "agenda_event": "Racheter : {{medicine}}",
-    "agenda_detail": "{{calendar}}. Comprimés restants ce jour-là : {{stock}}"
+    "agenda_detail": "{{calendar}}. Comprimés restants ce jour-là : {{stock}}",
+    "linked_subject": "Un compte a été relié à votre MediTime",
+    "linked_text": "Un compte {{provider}} permet maintenant d'entrer dans votre compte MediTime.",
+    "linked_button": "Voir mes comptes reliés",
+    "linked_not_you": "Ce n'était pas vous ? Retirez ce compte, puis changez votre mot de passe."
   },
   "sharing": {
     "title": "Partage",
@@ -1756,7 +1760,12 @@
     "password_changed": "Mot de passe changé. Vos autres appareils sont déconnectés.",
     "no_password": "Vous entrez sans mot de passe. Vous pouvez en choisir un si vous préférez.",
     "choose_password": "Choisir un mot de passe",
-    "password_sent": "Un lien pour le choisir est parti vers {{email}}."
+    "password_sent": "Un lien pour le choisir est parti vers {{email}}.",
+    "unlink_text": "Vous ne pourrez plus vous connecter avec ce compte. Un lien reçu par e-mail marche toujours.",
+    "confirm_you": "Confirmez que c'est vous",
+    "confirm_you_text": "Pour changer vos moyens de connexion, ouvrez d'abord le lien que nous vous envoyons par e-mail.",
+    "confirm_you_send": "Recevoir le lien",
+    "confirm_you_sent": "Le lien est parti vers {{email}}. Il vous ramène sur cette page."
   },
   "calendar_settings_page": {
     "title": "Réglages du calendrier",
@@ -1777,5 +1786,42 @@
     "create": "Créer le PDF",
     "on": "Médicaments au {{date}}",
     "notice": "Créé avec MediTime, à titre d'information. En cas de doute, suivez l'ordonnance et l'avis d'un professionnel de santé."
+  },
+  "visit": {
+    "step": "{{step}} sur {{count}}",
+    "skip": "Passer",
+    "next": "Suivant",
+    "done": "J'ai compris",
+    "again": "Revoir la visite guidée",
+    "card": "Touchez une carte pour l'ouvrir",
+    "card_text": "Elle résume les prises du jour et le stock.",
+    "boxes": "Ajoutez les médicaments ici",
+    "boxes_text": "À la main, en scannant une boîte ou depuis une ordonnance.",
+    "pillbox": "Remplissez le pilulier ici",
+    "pillbox_text": "Un médicament à la fois, les sept jours sous les yeux.",
+    "share": "Suivez-le à plusieurs",
+    "share_text": "Invitez un proche ou une infirmière. Vous décidez s'ils peuvent modifier.",
+    "more": "Le reste est ici",
+    "more_text": "Prise oubliée, export en PDF, rachats dans votre agenda."
+  },
+  "landing": {
+    "sign_in": "Se connecter",
+    "create_short": "Créer un compte",
+    "create": "Je crée mon compte",
+    "title": "Le pilulier de vos proches, case par case",
+    "text": "Voyez quoi mettre dans chaque case, soyez prévenu avant la rupture de stock, et partagez le suivi en famille.",
+    "example": "Exemple : le pilulier guidé",
+    "guided": "Un pilulier guidé",
+    "guided_text": "Un médicament à la fois, les sept jours sous les yeux. Vous suivez, vous remplissez, c'est fait.",
+    "stock": "Plus de boîte vide",
+    "stock_text": "Le stock baisse tout seul. Vous êtes prévenu par téléphone, e-mail ou SMS avant la dernière boîte.",
+    "together": "À plusieurs",
+    "together_text": "Un frère, une infirmière, un voisin : chacun voit ou modifie, selon ce que vous décidez.",
+    "prescription": "Commencez avec une ordonnance",
+    "prescription_text": "Prenez-la en photo : les médicaments et les prises sont lus pour vous. Vous vérifiez, puis vous enregistrez.",
+    "everywhere": "Sur iPhone, Android et ordinateur",
+    "everywhere_text": "Le même calendrier partout, et un lien de consultation pour ceux qui n'ont pas de compte.",
+    "privacy": "Vos données restent les vôtres",
+    "privacy_text": "Elles sont hébergées sur notre serveur, et ne sont visibles que par les personnes que vous invitez."
   }
 }

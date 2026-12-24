@@ -10,6 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { mutations, queries, useAction } from "@/lib/client";
 import { Field } from "@/shell/Field";
 import { PageHeader } from "@/shell/Shell";
+import { Tour } from "@/shell/Tour";
 import { Failure, Loading } from "@/shell/states";
 import { DeleteCalendar } from "./CalendarSettings";
 import { PrintMedicines } from "./PrintMedicines";
@@ -38,9 +39,9 @@ export default function CalendarWeek() {
   return (
     <>
       <PageHeader title={calendar.data.name} back={{ to: `/${lng}/calendars`, label: t("calendar_list.title") }} menu={<Actions calendar={calendar.data} />}>
-        <Button variant="outline" asChild><Link to={`pillbox?week=${days[0]}`}><Pill />{t(calendar.data.role === "viewer" || pillbox.data?.fill ? "pillbox.see" : "pillbox.fill")}</Link></Button>
-        <Button variant="outline" asChild><Link to="boxes"><ClipboardList />{t("medicine_list.title")}</Link></Button>
-        <Button variant="outline" asChild><Link to="share"><Users />{t("sharing.title")}</Link></Button>
+        <Button variant="outline" asChild data-tour="pillbox"><Link to={`pillbox?week=${days[0]}`}><Pill />{t(calendar.data.role === "viewer" || pillbox.data?.fill ? "pillbox.see" : "pillbox.fill")}</Link></Button>
+        <Button variant="outline" asChild data-tour="boxes"><Link to="boxes"><ClipboardList />{t("medicine_list.title")}</Link></Button>
+        <Button variant="outline" asChild data-tour="share"><Link to="share"><Users />{t("sharing.title")}</Link></Button>
       </PageHeader>
       {low.length > 0 && (
         <Link to="stock-alerts" className="flex items-center gap-2.5 rounded-xl bg-warning px-4 py-3.5 text-sm font-semibold text-warning-foreground hover:opacity-90">
@@ -48,6 +49,7 @@ export default function CalendarWeek() {
         </Link>
       )}
       <WeekView intakes={schedule.isPlaceholderData ? null : schedule.data.intakes} day={day} onShow={show} />
+      <Tour page="calendar" />
     </>
   );
 }
@@ -70,7 +72,7 @@ function Actions({ calendar }: { calendar: { id: string; name: string; role: str
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild><Button variant="outline" size="icon" aria-label={t("calendar_week.more")}><Ellipsis /></Button></DropdownMenuTrigger>
+        <DropdownMenuTrigger asChild><Button variant="outline" size="icon" data-tour="more" aria-label={t("calendar_week.more")}><Ellipsis /></Button></DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-48">
           {byPillbox && <DropdownMenuItem asChild><Link to="pillbox-uses"><History />{t("pillbox_history.title")}</Link></DropdownMenuItem>}
           {edits && <DropdownMenuItem asChild><Link to="missed-intakes"><Undo2 />{t("missed.title")}</Link></DropdownMenuItem>}

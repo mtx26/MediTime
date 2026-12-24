@@ -1513,7 +1513,11 @@
     "invitation_button": "招待を見る",
     "ignore": "お心当たりがない場合は無視してください。",
     "agenda_event": "買い足し：{{medicine}}",
-    "agenda_detail": "{{calendar}}。この日の残り錠数：{{stock}}"
+    "agenda_detail": "{{calendar}}。この日の残り錠数：{{stock}}",
+    "linked_subject": "MediTimeにアカウントが連携されました",
+    "linked_text": "{{provider}}アカウントでMediTimeにログインできるようになりました。",
+    "linked_button": "連携アカウントを見る",
+    "linked_not_you": "心当たりがない場合は、このアカウントを外し、パスワードを変更してください。"
   },
   "sharing": {
     "title": "共有",
@@ -1724,7 +1728,12 @@
     "password_changed": "パスワードを変更しました。他の端末はログアウトされました。",
     "no_password": "パスワードなしでログインしています。必要なら設定できます。",
     "choose_password": "パスワードを設定",
-    "password_sent": "設定用のリンクを{{email}}に送りました。"
+    "password_sent": "設定用のリンクを{{email}}に送りました。",
+    "unlink_text": "このアカウントではログインできなくなります。メールで届くリンクはいつでも使えます。",
+    "confirm_you": "ご本人の確認",
+    "confirm_you_text": "ログイン方法を変更するには、まずメールで届くリンクを開いてください。",
+    "confirm_you_send": "リンクを受け取る",
+    "confirm_you_sent": "{{email}}にリンクを送りました。開くとこのページに戻ります。"
   },
   "calendar_settings_page": {
     "title": "カレンダーの設定",
@@ -1745,5 +1754,42 @@
     "create": "PDFを作成",
     "on": "{{date}}時点の薬",
     "notice": "MediTimeで作成した参考資料です。迷ったときは処方箋と医療専門家の指示に従ってください。"
+  },
+  "visit": {
+    "step": "{{step}}／{{count}}",
+    "skip": "スキップ",
+    "next": "次へ",
+    "done": "わかりました",
+    "again": "ガイドをもう一度見る",
+    "card": "カードを押すと開きます",
+    "card_text": "今日の服用と在庫がまとまっています。",
+    "boxes": "薬はここで追加します",
+    "boxes_text": "手入力、箱のスキャン、処方箋から追加できます。",
+    "pillbox": "ピルケースはここで準備します",
+    "pillbox_text": "薬を一つずつ、7日分を見ながら入れます。",
+    "share": "みんなで見守れます",
+    "share_text": "ご家族や看護師を招待できます。編集を許可するかは選べます。",
+    "more": "その他の機能はこちら",
+    "more_text": "飲み忘れ、PDFの書き出し、購入日のカレンダー連携。"
+  },
+  "landing": {
+    "sign_in": "ログイン",
+    "create_short": "アカウントを作成",
+    "create": "アカウントを作成する",
+    "title": "ご家族のピルケースを、ひとマスずつ",
+    "text": "各マスに入れる薬がわかり、在庫切れの前にお知らせ。ご家族とも共有できます。",
+    "example": "例：ピルケースのガイド",
+    "guided": "ガイド付きピルケース",
+    "guided_text": "薬を一つずつ、7日分を見ながら。順に入れるだけで完了です。",
+    "stock": "もう薬を切らしません",
+    "stock_text": "在庫は自動で減ります。最後の箱になる前に、スマホ・メール・SMSでお知らせします。",
+    "together": "みんなで",
+    "together_text": "ご兄弟、看護師、ご近所の方。閲覧か編集かはあなたが決めます。",
+    "prescription": "処方箋から始める",
+    "prescription_text": "写真を撮るだけで薬と服用方法を読み取ります。確認して保存してください。",
+    "everywhere": "iPhone、Android、パソコンで",
+    "everywhere_text": "どこでも同じカレンダー。アカウントのない方には閲覧用リンクも。",
+    "privacy": "データはあなたのものです",
+    "privacy_text": "当方のサーバーで保管し、招待した方だけが閲覧できます。"
   }
 }
