@@ -15,6 +15,8 @@ import { notify } from "../notify.js";
 import { languages } from "../texts.js";
 
 const mayInvite = hourlyLimiter(config.invitationsPerHour);
+// Whoever sends them: inviting and cancelling again must not flood an address.
+const mayWriteTo = hourlyLimiter(3);
 const grantable = z.enum(["viewer", "editor", "admin"]);
 const memberParam = z.object({ memberId: z.uuid() });
 
@@ -71,10 +73,14 @@ export const memberRoutes = new Hono<Env>()
       return rows;
     });
     // The invitation stands without its e-mail: it also shows in the account of that address.
-    const [names] = await db.select({ calendar: calendars.name, name: accountName }).from(calendars).innerJoin(user, eq(user.id, c.get("userId"))).where(eq(calendars.id, calendarId));
-    const url = `${config.webUrl}/${language}/accept-invite?invitation=${created.id}`;
-    const emailed = await c.get("sendEmail")(linkEmail(email, "invitation", url, { calendar: names.calendar, name: names.name ?? "" }))
-      .then(() => true, (error: unknown) => { console.error("Invitation e-mail not sent:", error); return false; });
+    const emailed = mayWriteTo(email) && await (async () => {
+      const [inviter] = await db.select({ email: user.email }).from(user).where(eq(user.id, c.get("userId")));
+      const url = `${config.webUrl}/${language}/accept-invite?invitation=${created.id}`;
+      // Only the inviter's confirmed address: names are free text, which must not be sent to
+      // strangers in our name, and that of a calendar says whose treatment it is.
+      await c.get("sendEmail")(linkEmail(email, "invitation", url, { from: inviter.email }));
+      return true;
+    })().catch((error: unknown) => { console.error("Invitation e-mail not sent:", error); return false; });
     return c.json({ id: created.id, role, acceptedAt: null, userId: null, name: null, image: null, email, emailed }, 201);
   })
   .patch("/:memberId", requireRole("admin"), zValidator("param", memberParam), zValidator("json", z.object({ role: grantable })), async (c) => {

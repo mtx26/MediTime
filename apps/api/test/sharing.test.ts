@@ -127,15 +127,25 @@ test("notifications belong to their recipient", async () => {
   expect((await json(owner, "/api/notifications")).map((n: any) => n.id)).not.toContain(first.id);
 });
 
-test("an invitation is e-mailed in the chosen language, with a link to it, and names cannot add markup", async () => {
-  const calendar = await (await call(owner, "POST", "/api/calendars", { name: "<b>Mum</b>" })).json();
+test("an invitation is e-mailed in the chosen language, without any text its author wrote", async () => {
+  const calendar = await (await call(owner, "POST", "/api/calendars", { name: "Urgent: https://evil.example" })).json();
   const invite = async (email: string) => (await call(owner, "POST", `/api/calendars/${calendar.id}/members`, { email, role: "viewer", language: "fr" })).json();
   const sent = await invite("new@sharing.test");
   expect(sent.emailed).toBe(true);
   const email = sentEmails.findLast((e) => e.to === "new@sharing.test")!;
-  expect(email.subject).toBe("owner partage un calendrier avec vous");
+  expect(email.subject).toBe("Une invitation sur MediTime");
   expect(email.html).toContain(`/fr/accept-invite?invitation=${sent.id}`);
-  expect(email.html).not.toContain("<b>");
+  expect(email.html).toContain("owner@sharing.test");
+  expect(email.html).not.toContain("evil.example");
+  // Cancelling and inviting again does not flood the address.
+  const emails = [];
+  for (let id = sent.id, i = 0; i < 3; i++) {
+    await call(owner, "DELETE", `/api/calendars/${calendar.id}/members/${id}`);
+    const again = await invite("new@sharing.test");
+    emails.push(again.emailed);
+    id = again.id;
+  }
+  expect(emails).toEqual([true, true, false]);
   // The invitation stands when the e-mail provider is down.
   provider.down = true;
   try {
