@@ -35,6 +35,8 @@ export const userSettings = pgTable("user_settings", {
   smsEnabled: boolean("sms_enabled").default(false).notNull(),
   phone: text(),
   notificationTime: time("notification_time").default("08:00:00").notNull(),
+  // Where that time is read (`Europe/Brussels`), as last given by a device of the user.
+  timeZone: text("time_zone"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });

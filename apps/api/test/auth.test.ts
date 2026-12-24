@@ -1,5 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, expect, test } from "vitest";
+import { exportPKCS8, generateKeyPair, jwtVerify } from "jose";
+import { appleClientSecret } from "../src/apple.js";
 import { account, user } from "../src/db/auth-schema.js";
 import { db, pool } from "../src/db/client.js";
 import { app, lastLinkFor, post, signedIn } from "./helpers.js";
@@ -56,4 +58,31 @@ test("an e-mailed sign-in link hands the session to the mobile app only", async 
   const target = new URL(opened.headers.get("location")!);
   expect(target.protocol).toBe("meditime:");
   expect(target.searchParams.get("cookie")).toContain("session_token");
+});
+
+test("someone who entered with a link can choose a password later", async () => {
+  const email = "link-only@auth.test", password = "a brand new password";
+  await post("/api/auth/sign-in/magic-link", { email });
+  await app.request(lastLinkFor(email));
+  await post("/api/auth/request-password-reset", { email, redirectTo: "/" });
+  const token = lastLinkFor(email).split("/reset-password/")[1].split("?")[0];
+  expect((await post("/api/auth/reset-password", { token, newPassword: password })).status).toBe(200);
+  expect((await post("/api/auth/sign-in/email", { email, password })).status).toBe(200);
+});
+
+test("a name is kept on one line and short", async () => {
+  const { headers } = await signedIn("name@auth.test");
+  const res = await post("/api/auth/update-user", { name: ` A\nB${"x".repeat(200)}` }, { ...headers, "expo-origin": "meditime://" });
+  expect(res.status).toBe(200);
+  const { user } = await (await app.request("/api/auth/get-session", { headers })).json();
+  expect(user.name).toBe(`A B${"x".repeat(97)}`);
+});
+
+test("the secret for Apple is a token signed with the key", async () => {
+  const { privateKey, publicKey } = await generateKeyPair("ES256", { extractable: true });
+  const secret = await appleClientSecret({ clientId: "org.example.web", teamId: "TEAM", keyId: "KEY", privateKey: await exportPKCS8(privateKey) });
+  const { payload, protectedHeader } = await jwtVerify(secret, publicKey, { issuer: "TEAM", subject: "org.example.web", audience: "https://appleid.apple.com" });
+  expect(protectedHeader).toMatchObject({ alg: "ES256", kid: "KEY" });
+  // Apple refuses more than six months.
+  expect(payload.exp! - payload.iat!).toBeLessThanOrEqual(15_777_000);
 });

@@ -1,11 +1,11 @@
-import { Bell as BellIcon, CalendarDays, ChevronLeft, LogOut, Pill } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import type { MouseEvent, ReactNode } from "react";
+import { Bell as BellIcon, CalendarDays, ChevronLeft, LogOut, Pill, Settings as SettingsIcon } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { type MouseEvent, type ReactNode, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { auth, queries } from "@/lib/client";
+import { auth, mutations, queries } from "@/lib/client";
 import { cn } from "@/lib/utils";
 import { nameOf, PersonAvatar } from "./PersonAvatar";
 
@@ -36,14 +36,28 @@ function Bell() {
   );
 }
 
+export function useSignOut() {
+  const { t } = useTranslation();
+  return async () => {
+    const { error } = await auth.signOut();
+    if (error) toast.error(t("errors.network_error"));
+  };
+}
+
+/** Reminders are sent at an hour of the person's day: the server learns once where that is. */
+function useTimeZone() {
+  const { data } = useQuery(queries.settings());
+  const { mutate } = useMutation(mutations.updateSettings());
+  const unknown = data?.timeZone === null;
+  useEffect(() => { if (unknown) mutate({ timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }); }, [unknown, mutate]);
+}
+
 export function SignedInShell({ user }: { user: User }) {
   const { t } = useTranslation();
   const { lng } = useParams();
   const name = nameOf(user);
-  const signOut = async () => {
-    const { error } = await auth.signOut();
-    if (error) toast.error(t("errors.network_error"));
-  };
+  const signOut = useSignOut();
+  useTimeZone();
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-40 border-b bg-card">
@@ -61,6 +75,7 @@ export function SignedInShell({ user }: { user: User }) {
             <DropdownMenuContent align="end" className="min-w-56">
               <DropdownMenuLabel className="truncate font-normal text-muted-foreground">{user.email}</DropdownMenuLabel>
               <DropdownMenuSeparator />
+              <DropdownMenuItem asChild><Link to={`/${lng}/settings`}><SettingsIcon />{t("preferences.title")}</Link></DropdownMenuItem>
               <DropdownMenuItem onSelect={() => void signOut()}><LogOut />{t("shell.sign_out")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

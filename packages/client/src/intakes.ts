@@ -160,3 +160,25 @@ export function intakeSentence(schedules: Schedule[], today: Day, words: IntakeW
   const found = sentence();
   return found.text.length <= longest ? found : varies;
 }
+
+/**
+ * The same intakes for paper, where the sheet is read on another day than it was made: every
+ * schedule on its own line, adding up, with its next date and never "tomorrow" or "varies".
+ * What is over is left out.
+ */
+export function intakeLines(schedules: Schedule[], today: Day, words: IntakeWords): string[] {
+  const { t } = words;
+  return schedules.flatMap(({ tabletCount, startDate, endDate, ...schedule }) => {
+    const interval = startDate ? schedule.intervalDays : 1;
+    const late = startDate ? Math.max(0, daysBetween(startDate, today)) : 0;
+    const next = startDate ? addDays(startDate, Math.ceil(late / interval) * interval) : today;
+    if (endDate && endDate < next) return [];
+    const tablets = words.tablets(tabletCount);
+    if (endDate && daysBetween(next, endDate) < interval) return [t("intakes.only", { tablets, date: words.day(next) })];
+    let text = tablets;
+    if (interval === 7) text = t("intakes.weekly", { tablets, days: words.weekday(next) });
+    else if (interval > 1) text = t("intakes.every", { tablets, days: interval });
+    if (startDate && (startDate > today || (interval > 1 && interval !== 7))) text = t("intakes.from", { text, date: words.day(next) });
+    return [endDate ? t("intakes.until", { text, date: words.day(endDate) }) : text];
+  });
+}

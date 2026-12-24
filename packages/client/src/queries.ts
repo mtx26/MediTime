@@ -12,6 +12,7 @@ export const keys = {
   invitations: ["invitations"] as const,
   notifications: ["notifications"] as const,
   settings: ["settings"] as const,
+  devices: ["devices"] as const,
   catalog: ["catalog"] as const,
   share: (token: string) => ["share", token] as const,
 };
@@ -80,6 +81,11 @@ export const createQueries = (api: Api) => {
     notifications: () => queryOptions({
       queryKey: keys.notifications,
       queryFn: () => parseResponse(api.notifications.$get()),
+    }),
+    /** Phones that receive the reminders of this account. */
+    devices: () => queryOptions({
+      queryKey: keys.devices,
+      queryFn: () => parseResponse(api.me.devices.$get()),
     }),
     settings: () => queryOptions({
       queryKey: keys.settings,

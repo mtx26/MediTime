@@ -11,11 +11,12 @@ const settings = z.object({
   smsEnabled: z.boolean(),
   // E.164, the format SMS providers expect.
   phone: z.string().regex(/^\+[1-9]\d{6,14}$/).nullable(),
+  timeZone: z.string().max(64).refine((zone) => { try { new Intl.DateTimeFormat("en", { timeZone: zone }); return true; } catch { return false; } }),
   notificationTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
 });
 const settingsFields = {
   emailEnabled: userSettings.emailEnabled, pushEnabled: userSettings.pushEnabled, smsEnabled: userSettings.smsEnabled,
-  phone: userSettings.phone, notificationTime: userSettings.notificationTime,
+  phone: userSettings.phone, notificationTime: userSettings.notificationTime, timeZone: userSettings.timeZone,
 };
 
 /** What belongs to the signed-in user alone. */
@@ -32,6 +33,10 @@ export const meRoutes = new Hono<Env>()
       .onConflictDoUpdate({ target: userSettings.userId, set: values }).returning(settingsFields);
     return c.json(row);
   })
+  // Names only: a token lets its holder send notifications to the device.
+  .get("/devices", async (c) => c.json(await c.get("db")
+    .select({ name: pushDevices.deviceName, platform: pushDevices.platform })
+    .from(pushDevices).where(eq(pushDevices.userId, c.get("userId"))).orderBy(pushDevices.createdAt)))
   // A device token belongs to whoever is signed in on that device now.
   .put(
     "/devices",
