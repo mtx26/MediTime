@@ -50,6 +50,13 @@
       "when": 1798149517795,
       "tag": "0006_time_zone",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798160519701,
+      "tag": "0007_device_session",
+      "breakpoints": true
     }
   ]
 }

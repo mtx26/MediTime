@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { db, pool } from "../src/db/client.js";
 import { calendarMembers, medicineCatalog } from "../src/db/schema.js";
-import { app, signedIn } from "./helpers.js";
+import { app, post, signedIn } from "./helpers.js";
 
 type User = Awaited<ReturnType<typeof signedIn>>;
 let owner: User, viewer: User, stranger: User;
@@ -142,6 +142,16 @@ test("a push token follows the account signed in on the device", async () => {
   expect((await pool.query("select count(*)::int as n from push_devices where token = $1", [device.token])).rows[0].n).toBe(1);
   await call(stranger, "DELETE", "/api/me/devices", { token: device.token });
   expect((await pool.query("select count(*)::int as n from push_devices where token = $1", [device.token])).rows[0].n).toBe(0);
+});
+
+test("a phone is no longer reached once its sign-in has ended, even if it could not say so", async () => {
+  const leaving = await signedIn("leaving@links.test");
+  const device = { token: "ExponentPushToken[leaving-phone]", provider: "expo", platform: "android" };
+  const count = async () => (await pool.query("select count(*)::int as n from push_devices where token = $1", [device.token])).rows[0].n;
+  expect((await call(leaving, "PUT", "/api/me/devices", device)).status).toBe(204);
+  expect(await count()).toBe(1);
+  expect((await post("/api/auth/sign-out", {}, { ...leaving.headers, "expo-origin": "meditime://" })).status).toBe(200);
+  expect(await count()).toBe(0);
 });
 
 test("the catalog is searched by name prefix or by code, wildcards being literal", async () => {

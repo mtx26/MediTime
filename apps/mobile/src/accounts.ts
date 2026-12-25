@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { auth } from "./client";
-import { forgetDevice } from "./push";
 import { toast } from "./ui/Toasts";
 
 /** The ways this person may sign in: a password (`credential`) and the providers linked. */
@@ -29,8 +28,6 @@ export function useTellFailure() {
 export function useSignOut() {
   const tell = useTellFailure();
   return async () => {
-    // Without a network the sign-out fails too, and the phone stays registered with its account.
-    await forgetDevice().catch(() => undefined);
     const failed = await failureOf(auth.signOut());
     if (failed) tell(failed);
   };

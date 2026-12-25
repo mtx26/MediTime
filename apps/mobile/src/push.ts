@@ -4,11 +4,8 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AppState, Platform } from "react-native";
 import { mutations, queryClient } from "./client";
-import { storage } from "./storage";
 
 const native = Platform.OS !== "web";
-/** The token this phone registered, kept to take it back when signing out. */
-const key = "push_token";
 
 // Shown even while the application is open: a reminder is not only for a phone left aside.
 if (native) Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }) });
@@ -30,7 +27,10 @@ export function usePushStatus() {
   return [status, setStatus] as const;
 }
 
-/** Asks once to notify, then tells the server where to reach this phone, for whoever is signed in on it now. */
+/**
+ * Asks once to notify, then tells the server where to reach this phone, for whoever is signed in
+ * on it now. The server forgets it by itself when that sign-in ends.
+ */
 export function usePushDevice() {
   const { t } = useTranslation();
   const [status, setStatus] = usePushStatus();
@@ -45,18 +45,9 @@ export function usePushDevice() {
       if (!projectId) return;
       const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
       await queryClient.getMutationCache().build(queryClient, mutations.registerDevice()).execute({ token, provider: "expo", platform: Platform.OS === "ios" ? "ios" : "android", projectId, deviceName: Constants.deviceName ?? null });
-      await storage.set(key, token);
       // The settings list the phones that are reached.
       void queryClient.invalidateQueries({ queryKey: ["devices"] });
       // Without a network or the provider, the next opening tries again.
     })().catch(() => undefined);
   }, [status, setStatus, channel]);
-}
-
-/** Before signing out: the next person on this phone must not receive this one's reminders. */
-export async function forgetDevice() {
-  const token = await storage.get(key).catch(() => null);
-  if (!token) return;
-  await queryClient.getMutationCache().build(queryClient, mutations.unregisterDevice()).execute(token);
-  await storage.remove(key);
 }
