@@ -1,0 +1,1 @@
+ALTER TABLE "calendars" ADD COLUMN "stock_decreased_through" date;

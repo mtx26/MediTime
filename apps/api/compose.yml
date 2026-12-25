@@ -64,6 +64,22 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # Scheduled work, apart from the API so that several API containers never run it twice.
+  jobs:
+    image: ${API_IMAGE:-ghcr.io/mtx26/meditime-api:edge}
+    command: ["npm", "run", "jobs"]
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-meditime}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-meditime}
+      DB_POOL_MAX: 2
+      JOBS_INTERVAL_SECONDS: ${JOBS_INTERVAL_SECONDS:-300}
+      DEFAULT_TIME_ZONE: ${DEFAULT_TIME_ZONE:-UTC}
+      TRASH_RETENTION_DAYS: ${TRASH_RETENTION_DAYS:-30}
+    depends_on:
+      # The API applies the migrations when it starts.
+      api:
+        condition: service_started
+    restart: unless-stopped
+
   backup:
     image: ${POSTGRES_IMAGE:-postgres:17.6-alpine}
     environment:
