@@ -73,7 +73,7 @@ export default function MissedIntake() {
                           <div className="min-w-0 flex-1">
                             <p className="font-semibold break-words">{intake.name}</p>
                             <p className="text-sm text-muted-foreground">
-                              {on ? t("missed.given_back") : [format.dose(intake.doseMg), t("medicine_list.tablets", { count: Math.ceil(intake.tabletCount), tablets: format.tablets(intake.tabletCount) }), !tracked && t("medicine_list.untracked")].filter(Boolean).join(", ")}
+                              {on ? t("missed.given_back") : [format.dose(intake.doseMg), format.quantity(intake.tabletCount, intake.form), !tracked && t("medicine_list.untracked")].filter(Boolean).join(", ")}
                             </p>
                           </div>
                           {canEdit && tracked && (!notPrepared || on) && (

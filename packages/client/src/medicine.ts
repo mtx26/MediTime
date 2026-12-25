@@ -4,11 +4,29 @@ import { parseTablets } from "./intakes";
 
 /** What a person fills in about a medicine, and what is made of it. */
 
-export const timesOfDay = ["morning", "noon", "evening"] as const;
+/** In the order of a day. One with no intake is never shown. */
+export const timesOfDay = ["morning", "noon", "afternoon", "evening", "bedtime"] as const;
 export type TimeOfDay = (typeof timesOfDay)[number];
+/** What a medicine is taken as. It gives the unit of its intakes and of its stock: tablets, millilitres, puffs… */
+export const forms = ["tablet", "capsule", "sachet", "syrup", "drops", "inhaler", "injection", "patch", "cream"] as const;
+export type Form = (typeof forms)[number];
+/** Whether a medicine of this form goes in the weekly pillbox, until the person says otherwise. */
+export const goesInPillbox = (form: Form) => form === "tablet" || form === "capsule" || form === "sachet";
+
+/** The form the reference list writes in full (`comprimé pelliculé`, `solution buvable`), tablets when it tells nothing. */
+export function formIn(text: string | null | undefined): Form {
+  const found: [RegExp, Form][] = [
+    [/inhal|aérosol|aerosol/, "inhaler"], [/inject|seringue|stylo/, "injection"], [/patch|transderm|pflaster/, "patch"],
+    [/crème|creme|cream|pommade|gel\b|salbe|onguent/, "cream"], [/goutte|drop|tropfen|druppel/, "drops"],
+    [/sirop|syrup|sirup|buvable|oral solution|suspension|siroop/, "syrup"], [/sachet|poudre|granul|beutel/, "sachet"],
+    [/gélule|gelule|capsule|kapsel/, "capsule"],
+  ];
+  const lower = text?.toLowerCase() ?? "";
+  return found.find(([pattern]) => pattern.test(lower))?.[1] ?? "tablet";
+}
 export type IntakeSchedule = Schedule & { timeOfDay: TimeOfDay };
 export type Medicine = {
-  id: string; name: string; doseMg: number | null; boxCapacity: number; stockAlertThreshold: number;
+  id: string; name: string; form: Form; inPillbox: boolean; doseMg: number | null; boxCapacity: number; stockAlertThreshold: number;
   fmdCode: string | null; stock: number; schedules: IntakeSchedule[];
 };
 
@@ -38,10 +56,12 @@ export function doseIn(text: string | null) {
   return String(Number((Number(match[1].replace(",", ".")) * factor).toFixed(3)));
 }
 
-export type MedicineDraft = { name: string; dose: string; box: string; stock: string; threshold: string; fmdCode: string | null; schedules: IntakeSchedule[] };
+export type MedicineDraft = { name: string; form: Form; inPillbox: boolean; dose: string; box: string; stock: string; threshold: string; fmdCode: string | null; schedules: IntakeSchedule[] };
 
 export const draftOf = (medicine: Medicine, language: string): MedicineDraft => ({
   name: medicine.name,
+  form: medicine.form,
+  inPillbox: medicine.inPillbox,
   dose: medicine.doseMg === null ? "" : typed(medicine.doseMg, language),
   box: medicine.boxCapacity ? String(medicine.boxCapacity) : "",
   stock: typed(medicine.stock, language),
@@ -49,7 +69,10 @@ export const draftOf = (medicine: Medicine, language: string): MedicineDraft => 
   fmdCode: medicine.fmdCode,
   schedules: medicine.schedules,
 });
-export const newDraft = (found: { name: string; dose: string; fmdCode: string | null }): MedicineDraft => ({ box: "", stock: "", threshold: "", schedules: [], ...found });
+export const newDraft = ({ form = "tablet", ...found }: { name: string; dose: string; fmdCode: string | null; form?: Form }): MedicineDraft =>
+  ({ box: "", stock: "", threshold: "", schedules: [], form, inPillbox: goesInPillbox(form), ...found });
+/** Choosing another form also answers the pillbox question, as it would for a new medicine. */
+export const withForm = <D extends { form: Form; inPillbox: boolean }>(draft: D, form: Form): D => ({ ...draft, form, inPillbox: goesInPillbox(form) });
 
 /** Reads what was typed: a field is undefined while it is not valid, and `values` null while any is. */
 export function readDraft(draft: MedicineDraft, medicine: Medicine | null, language: string) {
@@ -66,7 +89,7 @@ export function readDraft(draft: MedicineDraft, medicine: Medicine | null, langu
     /** To send as a difference, after the rest: it must not be added twice if the rest has to be tried again. */
     stockDelta: medicine && stock !== undefined ? Math.round((stock - medicine.stock) * 100) / 100 : 0,
     values: valid ? {
-      name, doseMg: dose, boxCapacity: box, stockAlertThreshold: threshold, fmdCode: draft.fmdCode,
+      name, form: draft.form, inPillbox: draft.inPillbox, doseMg: dose, boxCapacity: box, stockAlertThreshold: threshold, fmdCode: draft.fmdCode,
       schedules: draft.schedules.map(({ timeOfDay, intervalDays, tabletCount, startDate, endDate }) => ({ timeOfDay, intervalDays, tabletCount, startDate, endDate })),
     } : null,
   };
@@ -80,12 +103,12 @@ export function leafletUrl(items: { fmdCode: string | null; leafletUrlFr: string
 }
 
 /** Moments with their sentence, those taken alike together: `Matin et soir`, `1`. */
-export function intakesByMoment(schedules: IntakeSchedule[], format: Pick<ReturnType<typeof createFormat>, "intakes">) {
+export function intakesByMoment(schedules: IntakeSchedule[], format: Pick<ReturnType<typeof createFormat>, "intakes">, form: Form = "tablet") {
   const lines = new Map<string, TimeOfDay[]>();
   for (const time of timesOfDay) {
     const own = schedules.filter((s) => s.timeOfDay === time);
     if (own.length === 0) continue;
-    const text = format.intakes(own);
+    const text = format.intakes(own, form);
     lines.set(text, [...(lines.get(text) ?? []), time]);
   }
   return [...lines].map(([text, times]) => ({ text, times }));

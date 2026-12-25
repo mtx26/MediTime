@@ -1,4 +1,4 @@
-import { addDays, type Day, monthWeeks, today, weekDays, dayIn } from "@meditime/client";
+import { addDays, type Day, type Form, monthWeeks, today, weekDays, dayIn } from "@meditime/client";
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { MonthNav } from "@/shell/DayPicker";
 import { type Moment, moments } from "@/shell/moments";
 
-export type Intake = { date: Day; timeOfDay: Moment; medicineId: string; name: string; doseMg: number | null; tabletCount: number };
+export type Intake = { date: Day; timeOfDay: Moment; medicineId: string; name: string; form: Form; inPillbox: boolean; doseMg: number | null; tabletCount: number };
 
 /** The day on screen. In the address, so that reloading or sharing it opens the same week. */
 export function useShownDay() {
@@ -26,6 +26,8 @@ export function WeekView({ intakes, day, onShow }: { intakes: Intake[] | null; d
   const now = today();
   const days = weekDays(day);
   const at = (date: Day, moment: Moment) => intakes?.filter((i) => i.date === date && i.timeOfDay === moment) ?? [];
+  // A moment nobody takes anything at has no row.
+  const used = moments.filter(({ id }) => intakes?.some((i) => i.timeOfDay === id));
   const dayIsEmpty = intakes && !intakes.some((i) => i.date === day);
   return (
     <section className="rounded-xl border bg-card p-3 shadow-xs sm:p-5" aria-busy={!intakes}>
@@ -51,16 +53,16 @@ export function WeekView({ intakes, day, onShow }: { intakes: Intake[] | null; d
           </tr>
         </thead>
         <tbody>
-          {moments.map(({ id, icon: Icon, color }) => (
+          {used.map(({ id, icon: Icon, color }) => (
             <tr key={id}>
               <th scope="row" className="text-left align-middle"><span className="flex items-center gap-2 text-sm font-bold"><Icon className={cn("size-5 shrink-0", color)} aria-hidden />{t(id)}</span></th>
               {days.map((d) => (
                 <td key={d} className={cn("h-18 rounded-lg p-2.5 align-top", d === now ? "bg-secondary" : "bg-slot")}>
                   <ul className="flex flex-col gap-1.5 text-[0.8125rem] leading-snug">
                     {at(d, id).map((intake) => (
-                      <li key={intake.medicineId} className="flex gap-1.5">
-                        <span className="min-w-0 flex-1 break-words" title={format.dose(intake.doseMg) || undefined}>{intake.name}</span>
-                        <strong className={cn("text-[0.9375rem]", color)}>{format.tablets(intake.tabletCount)}</strong>
+                      <li key={intake.medicineId} className="flex flex-wrap justify-between gap-x-1.5">
+                        <span className="min-w-0 break-words" title={format.dose(intake.doseMg) || undefined}>{intake.name}</span>
+                        <strong className={cn("ml-auto text-right text-[0.9375rem]", color)}>{format.amount(intake.tabletCount, intake.form)}</strong>
                       </li>
                     ))}
                   </ul>
@@ -68,6 +70,7 @@ export function WeekView({ intakes, day, onShow }: { intakes: Intake[] | null; d
               ))}
             </tr>
           ))}
+          {intakes && used.length === 0 && <tr><td colSpan={8} className="py-6 text-center text-muted-foreground">{t("calendar_week.nothing_week")}</td></tr>}
         </tbody>
       </table>
 
@@ -89,7 +92,7 @@ export function WeekView({ intakes, day, onShow }: { intakes: Intake[] | null; d
               {at(day, id).map((intake) => (
                 <li key={intake.medicineId} className="flex items-center gap-3 py-2.5">
                   <div className="min-w-0 flex-1"><p className="font-semibold break-words">{intake.name}</p><p className="text-sm text-muted-foreground">{format.dose(intake.doseMg)}</p></div>
-                  <strong className={cn("text-xl", color)}>{format.tablets(intake.tabletCount)}</strong>
+                  <strong className={cn("text-right text-xl", color)}>{format.amount(intake.tabletCount, intake.form)}</strong>
                 </li>
               ))}
             </ul>

@@ -14,7 +14,9 @@ const secretToken = sql`replace(gen_random_uuid()::text || gen_random_uuid()::te
 
 export const memberRole = pgEnum("member_role", ["owner", "admin", "editor", "viewer"]);
 export const stockDecrement = pgEnum("stock_decrement", ["pillbox", "daily"]);
-export const timeOfDay = pgEnum("time_of_day", ["morning", "noon", "evening"]);
+export const timeOfDay = pgEnum("time_of_day", ["morning", "noon", "afternoon", "evening", "bedtime"]);
+// The form gives the unit intakes and stock are counted in: tablets, millilitres, puffs…
+export const medicineForm = pgEnum("medicine_form", ["tablet", "capsule", "sachet", "syrup", "drops", "inhaler", "injection", "patch", "cream"]);
 export const linkKind = pgEnum("link_kind", ["share", "ics"]);
 export const movementReason = pgEnum("movement_reason", [
   "initial", "refill", "correction", "daily_intake", "pillbox_fill", "pillbox_restore", "missed_intake",
@@ -105,9 +107,12 @@ export const medicines = pgTable("medicines", {
   id: id(),
   calendarId: uuid("calendar_id").notNull().references(() => calendars.id, { onDelete: "cascade" }),
   name: text().notNull(),
-  // Strength of one tablet, in milligrams; 2.5 mg and 0.25 mg tablets exist.
+  form: medicineForm().default("tablet").notNull(),
+  // Whether the weekly pillbox holds it: a syrup or an inhaler is taken but never put in it.
+  inPillbox: boolean("in_pillbox").default(true).notNull(),
+  // Strength of one unit, in milligrams; 2.5 mg and 0.25 mg tablets exist.
   doseMg: numeric("dose_mg", { precision: 9, scale: 3, mode: "number" }),
-  // Tablets in a full box; 0 when stock is not tracked for this medicine.
+  // Units of the form in a full box or bottle; 0 when stock is not tracked for this medicine.
   boxCapacity: integer("box_capacity").default(0).notNull(),
   stockAlertThreshold: integer("stock_alert_threshold").default(0).notNull(),
   fmdCode: text("fmd_code"),
@@ -125,6 +130,7 @@ export const medicineSchedules = pgTable("medicine_schedules", {
   medicineId: uuid("medicine_id").notNull().references(() => medicines.id, { onDelete: "cascade" }),
   timeOfDay: timeOfDay("time_of_day").notNull(),
   intervalDays: integer("interval_days").default(1).notNull(),
+  // Counted in the unit of the medicine's form; the name dates from when all were tablets.
   tabletCount: numeric("tablet_count", { precision: 6, scale: 2, mode: "number" }).notNull(),
   startDate: date("start_date"),
   endDate: date("end_date"),

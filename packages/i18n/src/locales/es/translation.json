@@ -540,7 +540,9 @@
     "create": "Crear el calendario",
     "first_title": "Su primer calendario",
     "first_text": "Un calendario reúne los medicamentos de una persona: usted, un padre o una madre, un hijo.",
-    "deleted_none": "Ningún calendario eliminado"
+    "deleted_none": "Ningún calendario eliminado",
+    "when_afternoon": "por la tarde",
+    "when_bedtime": "al acostarse"
   },
   "calendar_week": {
     "week_of": "Semana del {{from}} al {{to}}",
@@ -556,7 +558,8 @@
     "save": "Guardar",
     "delete": "Eliminar",
     "delete_title": "¿Eliminar {{name}}?",
-    "delete_text": "Las personas con quienes se comparte dejarán de verlo. Se puede recuperar durante 30 días."
+    "delete_text": "Las personas con quienes se comparte dejarán de verlo. Se puede recuperar durante 30 días.",
+    "nothing_week": "Nada que tomar esta semana."
   },
   "stock_alert_line": {
     "until": "{{name}}: hasta el {{date}}",
@@ -598,18 +601,11 @@
     "empty_stock": "Sin existencias",
     "refill": "He comprado una caja",
     "deleted": "Medicamentos eliminados",
-    "tablets_one": "{{tablets}} comprimido",
-    "tablets_many": "{{tablets}} comprimidos",
-    "tablets_other": "{{tablets}} comprimidos",
-    "missing_one": "Falta {{tablets}} comprimido",
-    "missing_many": "Faltan {{tablets}} comprimidos",
-    "missing_other": "Faltan {{tablets}} comprimidos",
-    "refilled_one": "{{name}}: {{count}} comprimido añadido",
-    "refilled_many": "{{name}}: {{count}} comprimidos añadidos",
-    "refilled_other": "{{name}}: {{count}} comprimidos añadidos",
     "stock_until": "{{stock}}, suficiente hasta el {{date}}",
     "deleted_none": "Ningún medicamento eliminado",
-    "left": "Quedan {{tablets}}"
+    "left": "Quedan {{tablets}}",
+    "missing": "Faltan {{quantity}}",
+    "refilled": "{{name}}: + {{quantity}}"
   },
   "medicine_form": {
     "edit": "Modificar {{name}}",
@@ -627,18 +623,19 @@
     "search": "Nombre del medicamento",
     "not_found": "No está en la base de medicamentos.",
     "add_by_hand": "Añadir «{{name}}» a mano",
-    "unit": "comprimidos",
     "new": "este medicamento",
     "leave_text": "Se perderán sus cambios en {{name}}.",
     "catalog": "En la base de medicamentos",
-    "not_listed": "¿No está en la lista?"
+    "not_listed": "¿No está en la lista?",
+    "form": "Forma",
+    "in_pillbox": "Va en el pastillero",
+    "in_pillbox_hint": "Si no, este medicamento sigue en el calendario pero no aparece al llenar el pastillero."
   },
   "intake_editor": {
     "title": "{{name}}: ¿cuándo tomarlo?",
     "colon": ": ",
     "next_days": "Los próximos 7 días",
     "moment": "Momento",
-    "tablets": "Comprimidos",
     "every": "Cada",
     "days_one": "día",
     "days_many": "días",
@@ -688,7 +685,11 @@
     "too_many": "Demasiadas tomas para un solo medicamento.",
     "submit_one": "Añadir esta toma",
     "submit_many": "Añadir estas {{count}} tomas",
-    "submit_other": "Añadir estas {{count}} tomas"
+    "submit_other": "Añadir estas {{count}} tomas",
+    "nth_afternoon": "Tarde {{nth}}",
+    "nth_bedtime": "Al acostarse {{nth}}",
+    "add_afternoon": "Añadir una tarde",
+    "add_bedtime": "Añadir al acostarse"
   },
   "shopping": {
     "title": "Para comprar",
@@ -732,13 +733,9 @@
     "intakes_many": "{{count}} tomas",
     "intakes_other": "{{count}} tomas",
     "stock_goes": "Sus existencias pasan de {{before}} a {{after}}.",
-    "submit_one": "Devolver {{tablets}} comprimido",
-    "submit_many": "Devolver {{tablets}} comprimidos",
-    "submit_other": "Devolver {{tablets}} comprimidos",
     "submit_empty": "Devolver a existencias",
-    "done_one": "{{tablets}} comprimido devuelto",
-    "done_many": "{{tablets}} comprimidos devueltos",
-    "done_other": "{{tablets}} comprimidos devueltos"
+    "submit": "Devolver {{quantity}}",
+    "done": "Devuelto: {{quantity}}"
   },
   "server": {
     "sign_in_subject": "Su enlace de acceso a MediTime",
@@ -755,7 +752,7 @@
     "invitation_button": "Ver la invitación",
     "ignore": "¿No esperaba este correo? Ignórelo.",
     "agenda_event": "Volver a comprar: {{medicine}}",
-    "agenda_detail": "{{calendar}}. Comprimidos restantes ese día: {{stock}}",
+    "agenda_detail": "{{calendar}}. Queda ese día: {{stock}}",
     "linked_subject": "Se ha vinculado una cuenta a su MediTime",
     "linked_text": "Ahora se puede entrar en su cuenta de MediTime con una cuenta de {{provider}}.",
     "linked_button": "Ver mis cuentas vinculadas",
@@ -849,12 +846,13 @@
     "empty_stock": "{{calendar}}, sin existencias",
     "accepted": "{{name}} aceptó su invitación",
     "declined": "{{name}} rechazó su invitación",
-    "left": "{{calendar}}, quedan {{tablets}}",
+    "left": "{{name}} salió del calendario",
     "removed": "Ya no tiene acceso a un calendario",
     "filled": "Pastillero llenado por {{name}}",
     "delete": "Borrar",
     "delete_title": "¿Borrar esta notificación?",
-    "push_off": "Las notificaciones están desactivadas en este teléfono. Permitirlas"
+    "push_off": "Las notificaciones están desactivadas en este teléfono. Permitirlas",
+    "stock_left": "{{calendar}}, quedan {{tablets}}"
   },
   "agenda": {
     "menu": "Compras en mi agenda",
@@ -1126,5 +1124,56 @@
     "people_one": "{{count}} persona",
     "people_many": "{{count}} personas",
     "people_other": "{{count}} personas"
+  },
+  "afternoon": "Tarde",
+  "bedtime": "Al acostarse",
+  "forms": {
+    "tablet": "Comprimido",
+    "capsule": "Cápsula",
+    "sachet": "Sobre",
+    "syrup": "Jarabe",
+    "drops": "Gotas",
+    "inhaler": "Inhalador",
+    "injection": "Inyección",
+    "patch": "Parche",
+    "cream": "Crema"
+  },
+  "units": {
+    "tablet_label": "Comprimidos",
+    "tablet_one": "{{amount}} comprimido",
+    "tablet_many": "{{amount}} comprimidos",
+    "tablet_other": "{{amount}} comprimidos",
+    "capsule_label": "Cápsulas",
+    "capsule_one": "{{amount}} cápsula",
+    "capsule_many": "{{amount}} cápsulas",
+    "capsule_other": "{{amount}} cápsulas",
+    "sachet_label": "Sobres",
+    "sachet_one": "{{amount}} sobre",
+    "sachet_many": "{{amount}} sobres",
+    "sachet_other": "{{amount}} sobres",
+    "syrup_label": "Mililitros",
+    "syrup_one": "{{amount}} ml",
+    "syrup_many": "{{amount}} ml",
+    "syrup_other": "{{amount}} ml",
+    "drops_label": "Gotas",
+    "drops_one": "{{amount}} gota",
+    "drops_many": "{{amount}} gotas",
+    "drops_other": "{{amount}} gotas",
+    "inhaler_label": "Inhalaciones",
+    "inhaler_one": "{{amount}} inhalación",
+    "inhaler_many": "{{amount}} inhalaciones",
+    "inhaler_other": "{{amount}} inhalaciones",
+    "injection_label": "Inyecciones",
+    "injection_one": "{{amount}} inyección",
+    "injection_many": "{{amount}} inyecciones",
+    "injection_other": "{{amount}} inyecciones",
+    "patch_label": "Parches",
+    "patch_one": "{{amount}} parche",
+    "patch_many": "{{amount}} parches",
+    "patch_other": "{{amount}} parches",
+    "cream_label": "Aplicaciones",
+    "cream_one": "{{amount}} aplicación",
+    "cream_many": "{{amount}} aplicaciones",
+    "cream_other": "{{amount}} aplicaciones"
   }
 }

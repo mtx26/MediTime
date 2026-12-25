@@ -1,8 +1,8 @@
-import { type Day, type Schedule, today as currentDay } from "./days";
-import { type IntakeSchedule, maxSchedules, type Medicine, timesOfDay } from "./medicine";
+import { type Day, today as currentDay } from "./days";
+import { type Form, type IntakeSchedule, maxSchedules, type Medicine, timesOfDay } from "./medicine";
 
-type Timed = Schedule & { timeOfDay: "morning" | "noon" | "evening" };
-export type ReadMedicine = { name: string; doseMg: number | null; schedules: Timed[] };
+type Timed = IntakeSchedule;
+export type ReadMedicine = { name: string; form?: Form; doseMg: number | null; schedules: Timed[] };
 type Known = ReadMedicine & { id: string };
 
 const plain = (name: string) => name.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -56,6 +56,8 @@ export function comparePrescription<K extends Known>(read: ReadMedicine[], known
       return {
         current,
         name: current?.name ?? line.name,
+        // A medicine of the calendar keeps the form its people gave it.
+        form: current?.form ?? line.form ?? "tablet",
         // What could not be read stays as it was.
         doseMg: line.doseMg ?? current?.doseMg ?? null,
         schedules: !current ? line.schedules.map((s) => begun(s, today)) : line.schedules.length === 0 ? scheduleChanges(current.schedules, [], today).removed : settle(current.schedules, line.schedules, today),
@@ -78,7 +80,7 @@ function settle(before: Timed[], after: Timed[], today: Day) {
 
 /** A medicine of the prescription, as it will be saved. `unread` is what the person still has to fill in. */
 export type PrescriptionLine = {
-  key: number; current: Medicine | null; name: string; doseMg: number | null; schedules: IntakeSchedule[];
+  key: number; current: Medicine | null; name: string; form?: Form; doseMg: number | null; schedules: IntakeSchedule[];
   unread: { dose: boolean; schedules: boolean };
 };
 export type LineChanges = { line: PrescriptionLine; changes: ReturnType<typeof scheduleChanges> };
@@ -116,7 +118,7 @@ export const unchangedLine = (line: PrescriptionLine, today = currentDay()): Pre
 export function changesToSave({ added, changed }: { added: LineChanges[]; changed: LineChanges[] }, remove: string[]) {
   const bare = (schedules: IntakeSchedule[]) => schedules.map(({ timeOfDay, intervalDays, tabletCount, startDate, endDate }) => ({ timeOfDay, intervalDays, tabletCount, startDate, endDate }));
   return {
-    create: added.map(({ line }) => ({ name: line.name, doseMg: line.doseMg, schedules: bare(line.schedules) })),
+    create: added.map(({ line }) => ({ name: line.name, form: line.form, doseMg: line.doseMg, schedules: bare(line.schedules) })),
     // Finished intakes stay, for the past weeks, as far as the API takes them.
     update: changed.map(({ line, changes }) => ({ id: line.current!.id, name: line.name, doseMg: line.doseMg, schedules: bare([...changes.over, ...line.schedules].slice(-maxSchedules)) })),
     remove,

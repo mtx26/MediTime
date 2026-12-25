@@ -1,4 +1,4 @@
-import { doseIn, draftOf, type IntakeLine, leafletUrl, maxSchedules, type Medicine, type MedicineDraft, newDraft, readDraft, typed } from "@meditime/client";
+import { doseIn, draftOf, formIn, forms, type IntakeLine, leafletUrl, maxSchedules, type Medicine, type MedicineDraft, newDraft, readDraft, typed, withForm } from "@meditime/client";
 import { usePreventRemove } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
@@ -11,9 +11,11 @@ import { mutations, queries, useAction } from "../client";
 import { useFormat } from "../i18n";
 import { useColors } from "../theme";
 import { Button } from "../ui/Button";
+import { Choice } from "../ui/Choice";
 import { confirm } from "../ui/confirm";
+import { Toggle } from "../ui/controls";
 import { Field, Fields } from "../ui/Field";
-import { Card, Label, Note } from "../ui/Group";
+import { Card, Group, Label, Note, Row } from "../ui/Group";
 import { Screen } from "../ui/Screen";
 import { Failure, Loading } from "../ui/states";
 import { Text } from "../ui/Text";
@@ -70,9 +72,9 @@ function Steps({ calendar, found, scan }: { calendar: { id: string; name: string
       <BoxScanner
         onLeave={leave}
         onSearch={draft ? undefined : () => setStep("search")}
-        onFound={({ name, dose, fmdCode }) => {
-          if (!draft) return pick({ name: name ?? "", dose: doseIn(dose), fmdCode });
-          // The box only fills in what is still empty: the name may have been chosen on purpose.
+        onFound={({ name, dose, pharmaceuticalForm, fmdCode }) => {
+          if (!draft) return pick({ name: name ?? "", dose: doseIn(dose), fmdCode, form: formIn(pharmaceuticalForm) });
+          // The box only fills in what is still empty: the name, like the form, may have been chosen on purpose.
           setDraft({ ...draft, name: draft.name || name || "", dose: draft.dose || doseIn(dose), fmdCode });
           setStep("form");
         }}
@@ -81,8 +83,8 @@ function Steps({ calendar, found, scan }: { calendar: { id: string; name: string
     );
   }
   if (!draft) return <MedicineSearch over={calendar.name} onPick={pick} onScan={() => setStep("scan")} />;
-  if (step === "add") return <AddIntake over={over} room={maxSchedules - lines.length} onLeave={leave} onAdd={(added) => { setLines([...lines, ...linesOf(added, format.tablets)]); setStep("intakes"); }} />;
-  if (step === "intakes") return <IntakeEditor over={over} lines={lines} onChange={setLines} onAdd={() => setStep("add")} onLeave={leave} onDone={(schedules) => { setDraft({ ...draft, schedules }); setStep("form"); }} />;
+  if (step === "add") return <AddIntake over={over} form={draft.form} room={maxSchedules - lines.length} onLeave={leave} onAdd={(added) => { setLines([...lines, ...linesOf(added, format.tablets)]); setStep("intakes"); }} />;
+  if (step === "intakes") return <IntakeEditor over={over} form={draft.form} lines={lines} onChange={setLines} onAdd={() => setStep("add")} onLeave={leave} onDone={(schedules) => { setDraft({ ...draft, schedules }); setStep("form"); }} />;
   return (
     <Form
       calendar={calendar}
@@ -102,6 +104,7 @@ function Form({ calendar, medicine, draft, onChange, onScan, onIntakes, onLeave,
   onScan: () => void; onIntakes: () => void; onLeave: () => void; onDone: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  const format = useFormat();
   const colors = useColors();
   const create = useAction(mutations.createMedicine(calendar.id));
   const update = useAction(mutations.updateMedicine(calendar.id));
@@ -128,8 +131,10 @@ function Form({ calendar, medicine, draft, onChange, onScan, onIntakes, onLeave,
     toast(t("medicine_form.deleted", { name }), { label: t("cancel"), onPress: () => restore.mutate(id) });
     onDone();
   }, () => undefined);
+  // After a number, the unit is a common noun; German writes those with a capital.
+  const unit = i18n.language.startsWith("de") ? format.unit(draft.form) : format.unit(draft.form).toLocaleLowerCase(i18n.language);
   const number = (label: string, key: "box" | "stock" | "threshold", decimal = false) =>
-    <Field label={label} suffix={t("medicine_form.unit")} keyboardType={decimal ? "decimal-pad" : "number-pad"} maxLength={8} value={draft[key]} onChangeText={(text) => onChange({ [key]: text })} />;
+    <Field label={label} suffix={unit} keyboardType={decimal ? "decimal-pad" : "number-pad"} maxLength={8} value={draft[key]} onChangeText={(text) => onChange({ [key]: text })} />;
 
   return (
     <Screen
@@ -148,10 +153,15 @@ function Form({ calendar, medicine, draft, onChange, onScan, onIntakes, onLeave,
         <Button kind="glass" small icon={ScanLine} style={styles.half} onPress={onScan}>{t("scan.this")}</Button>
         {leaflet && <Button kind="glass" small icon={FileText} style={styles.half} onPress={() => void Linking.openURL(leaflet).catch(() => undefined)}>{t("medicine_form.leaflet")}</Button>}
       </View>
+      <Group>
+        <Choice label={t("medicine_form.form")} value={draft.form} onChange={(form) => onChange(withForm(draft, form))} options={forms.map((id) => ({ id, label: t(`forms.${id}`) }))} />
+        <Row title={t("medicine_form.in_pillbox")} right={<Toggle label={t("medicine_form.in_pillbox")} on={draft.inPillbox} onChange={(inPillbox) => onChange({ inPillbox })} />} />
+      </Group>
+      <Note>{t("medicine_form.in_pillbox_hint")}</Note>
       <Label>{t("medicine_form.when")}</Label>
       <Pressable accessibilityRole="button" accessibilityHint={t("medicine_form.when")} onPress={onIntakes} style={({ pressed }) => pressed && { opacity: 0.6 }}>
         <Card style={styles.intakes}>
-          <View style={styles.fill}><IntakeSummary schedules={draft.schedules} icons /></View>
+          <View style={styles.fill}><IntakeSummary schedules={draft.schedules} form={draft.form} icons /></View>
           <ChevronRight size={18} color={colors.muted} strokeWidth={2.2} />
         </Card>
       </Pressable>

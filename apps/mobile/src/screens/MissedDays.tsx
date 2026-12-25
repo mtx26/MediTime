@@ -38,12 +38,13 @@ export default function MissedDays() {
 
   const tracked = medicines.data?.filter((m) => m.boxCapacity > 0 && m.schedules.length > 0);
   const back = preview.isPlaceholderData ? undefined : preview.data;
-  const number = (value: number) => (value < 0 ? `−${format.tablets(-value)}` : format.tablets(value));
+  const form = medicines.data?.find((m) => m.id === medicineId)?.form ?? "tablet";
+  const number = (value: number) => (value < 0 ? `−${format.amount(-value, form)}` : format.amount(value, form));
   // The two dates stay in order, and within what can be asked.
   const changeFrom = (day: string) => { setFrom(day); setTo(to < day ? day : to > addDays(day, longest) ? addDays(day, longest) : to); };
   const changeTo = (day: string) => { setTo(day); setFrom(from > day ? day : from < addDays(day, -longest) ? addDays(day, -longest) : from); };
   const submit = () => medicineId && void record.mutateAsync({ medicineId, from, to }).then(({ tablets }) => {
-    toast(t("missed.done", { count: Math.ceil(tablets), tablets: format.tablets(tablets) }));
+    toast(t("missed.done", { quantity: format.quantity(tablets, form) }));
     router.dismissTo(`/calendar/${calendarId}`);
   }, () => undefined);
   return (
@@ -68,7 +69,7 @@ export default function MissedDays() {
           </View>
         )}
         <Button busy={record.isPending} disabled={!back?.tablets} onPress={submit}>
-          {back?.tablets ? t("missed.submit", { count: Math.ceil(back.tablets), tablets: format.tablets(back.tablets) }) : t("missed.submit_empty")}
+          {back?.tablets ? t("missed.submit", { quantity: format.quantity(back.tablets, form) }) : t("missed.submit_empty")}
         </Button>
       </>}
     </Screen>

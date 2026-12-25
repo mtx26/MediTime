@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { addDays, doseIn, draftOf, durationAs, endOf, firstAnswers, leafletUrl, type Medicine, newDraft, readDraft, readLine, schedulesFrom, tabletsOn, today, toLine } from "../src/index";
+import { addDays, createFormat, doseIn, formIn, withForm, draftOf, durationAs, endOf, firstAnswers, leafletUrl, type Medicine, newDraft, readDraft, readLine, schedulesFrom, tabletsOn, today, toLine } from "../src/index";
 
-const medicine: Medicine = { id: "m", name: "Paracétamol", doseMg: 2.5, boxCapacity: 30, stockAlertThreshold: 5, fmdCode: null, stock: -1.5, schedules: [] };
+const medicine: Medicine = { id: "m", name: "Paracétamol", form: "tablet", inPillbox: true, doseMg: 2.5, boxCapacity: 30, stockAlertThreshold: 5, fmdCode: null, stock: -1.5, schedules: [] };
 
 it("reads the strength of the reference list only when it is sure", () => {
   expect(["500 mg", "1 g", "2,5 mg", "50 µg", "500 mg/30 mg", null].map(doseIn)).toEqual(["500", "1000", "2.5", "0.05", "", ""]);
@@ -49,4 +49,19 @@ it("gives an interval a first day, and leaves an everyday intake without one", (
 it("opens a leaflet only when it is a web address", () => {
   const item = { fmdCode: "1", leafletUrlFr: "https://a.example/fr", leafletUrlDe: "https://a.example/de", leafletUrlNl: null };
   expect([leafletUrl([item], "1", "de"), leafletUrl([item], "1", "en"), leafletUrl([item], "2", "fr"), leafletUrl([{ ...item, leafletUrlFr: "javascript:alert(1)" }], "1", "fr")]).toEqual(["https://a.example/de", "https://a.example/fr", null, null]);
+});
+
+it("counts each form in its own unit, tablets without naming them", () => {
+  const format = createFormat((key, values) => `${key}${values ? JSON.stringify(values) : ""}`, "fr");
+  expect(format.amount(1.5)).toBe("1½");
+  expect(format.amount(5, "syrup")).toBe('units.syrup{"count":5,"amount":"5"}');
+  expect(format.quantity(0.5, "tablet")).toBe('units.tablet{"count":1,"amount":"½"}');
+  expect(format.intakes([{ intervalDays: 1, tabletCount: 2, startDate: null, endDate: null }], "inhaler")).toBe('units.inhaler{"count":2,"amount":"2"}');
+});
+
+it("reads the form the reference list writes in full, and what it means for the pillbox", () => {
+  expect(["comprimé pelliculé", "gélule", "solution buvable en gouttes", "sirop", "poudre pour solution buvable en sachet", "suspension pour inhalation", "solution injectable", "dispositif transdermique", "crème", null].map(formIn))
+    .toEqual(["tablet", "capsule", "drops", "syrup", "syrup", "inhaler", "injection", "patch", "cream", "tablet"]);
+  expect(withForm({ form: "tablet", inPillbox: true }, "syrup")).toEqual({ form: "syrup", inPillbox: false });
+  expect(withForm({ form: "syrup", inPillbox: false }, "capsule").inPillbox).toBe(true);
 });

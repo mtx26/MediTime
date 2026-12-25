@@ -52,9 +52,10 @@ const compact = (day: string) => day.replaceAll("-", "");
 /** iCalendar feed of the reorder reminders of a calendar (RFC 5545, all-day events). */
 export function reorderFeed(
   calendar: { id: string; name: string },
-  medicines: { id: string; name: string; doseMg: number | null; stockAlertThreshold: number; boxCapacity: number; forecast: Forecast[] }[],
+  medicines: { id: string; name: string; form: string; doseMg: number | null; stockAlertThreshold: number; boxCapacity: number; forecast: Forecast[] }[],
   now: Date,
   text: Texts,
+  amount: (count: number, form: string) => string = String,
 ): string {
   const stamp = `${now.toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`;
   const lines = [
@@ -68,7 +69,7 @@ export function reorderFeed(
         "BEGIN:VEVENT", `UID:${medicine.id}-${compact(date)}@meditime`, `DTSTAMP:${stamp}`,
         `DTSTART;VALUE=DATE:${compact(date)}`, `DTEND;VALUE=DATE:${compact(addDays(date, 1))}`,
         `SUMMARY:${escapeText(`💊 ${text("agenda_event", { medicine: `${medicine.name}${dose}` })}`)}`,
-        `DESCRIPTION:${escapeText(text("agenda_detail", { calendar: calendar.name, stock: String(stock) }))}`,
+        `DESCRIPTION:${escapeText(text("agenda_detail", { calendar: calendar.name, stock: amount(stock, medicine.form) }))}`,
         "TRANSP:TRANSPARENT", "END:VEVENT",
       );
     }

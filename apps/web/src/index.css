@@ -24,7 +24,9 @@
   --warning-foreground: #92400e;
   --morning: #dc2626;
   --noon: #15803d;
+  --afternoon: #b45309;
   --evening: #2563eb;
+  --bedtime: #7c3aed;
 }
 
 .dark {
@@ -45,7 +47,9 @@
   --warning-foreground: #ffd166;
   --morning: #f87171;
   --noon: #4ade80;
+  --afternoon: #fbbf24;
   --evening: #7fb0ff;
+  --bedtime: #c4b5fd;
 }
 
 @theme inline {
@@ -70,7 +74,9 @@
   --color-warning-foreground: var(--warning-foreground);
   --color-morning: var(--morning);
   --color-noon: var(--noon);
+  --color-afternoon: var(--afternoon);
   --color-evening: var(--evening);
+  --color-bedtime: var(--bedtime);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--primary);

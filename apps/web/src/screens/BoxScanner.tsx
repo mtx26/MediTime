@@ -7,7 +7,7 @@ import { DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { queries, useErrorText } from "@/lib/client";
 
-export type CatalogItem = { id: number; name: string | null; dose: string | null; fmdCode: string | null };
+export type CatalogItem = { id: number; name: string | null; dose: string | null; pharmaceuticalForm: string | null; fmdCode: string | null };
 type State = { kind: "starting" | "looking" | "no_camera" | "nothing" } | { kind: "searching" | "unknown"; code: string } | { kind: "failed"; code: string; text: string };
 
 /** Finds a medicine by the square code of its box, through the camera or on a photo. */

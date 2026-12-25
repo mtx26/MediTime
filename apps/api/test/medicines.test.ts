@@ -134,3 +134,17 @@ test("grouped changes are saved together, or not at all", async () => {
   const all = await (await call(owner, "GET", base)).json();
   expect(all.find((m: any) => m.id === kept)).toMatchObject({ name: "Grouped kept", doseMg: 10, schedules: [] });
 });
+
+test("the form decides whether a medicine goes in the pillbox, until someone says otherwise", async () => {
+  const create = async (body: object) => (await call(editor, "POST", base, { name: "Form", ...body })).json();
+  expect(await create({})).toMatchObject({ form: "tablet", inPillbox: true });
+  expect(await create({ form: "sachet" })).toMatchObject({ form: "sachet", inPillbox: true });
+  const syrup = await create({ form: "syrup", schedules: [{ timeOfDay: "afternoon", tabletCount: 5 }, { timeOfDay: "bedtime", tabletCount: 2.5 }] });
+  expect(syrup).toMatchObject({ form: "syrup", inPillbox: false });
+  expect(syrup.schedules.map((s: { timeOfDay: string }) => s.timeOfDay)).toEqual(["afternoon", "bedtime"]);
+  expect(await create({ form: "inhaler", inPillbox: true })).toMatchObject({ inPillbox: true });
+  // Changing the form afterwards leaves the answer as it is: the client decides what to propose.
+  const changed = await (await call(editor, "PATCH", `${base}/${syrup.id}`, { form: "capsule" })).json();
+  expect(changed).toMatchObject({ form: "capsule", inPillbox: false });
+  expect((await call(editor, "POST", base, { name: "Bad", form: "powder" })).status).toBe(400);
+});

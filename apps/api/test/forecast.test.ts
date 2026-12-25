@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { textsIn } from "../src/texts.js";
+import { amountIn, textsIn } from "../src/texts.js";
 import { reorderDates, reorderFeed } from "../src/domain/forecast.js";
 
 const daily = [{ timeOfDay: "morning" as const, intervalDays: 1, tabletCount: 1, startDate: null, endDate: null }];
@@ -38,13 +38,13 @@ test("nothing to buy when the stock covers the rest of the treatment", () => {
 
 test("the feed is valid iCalendar text and escapes names", () => {
   const feed = reorderFeed({ id: "c1", name: "Mum; home, upstairs" }, [
-    { id: "m1", name: "Vitamin D, 1000", doseMg: 500, stockAlertThreshold: 5, boxCapacity: 30, forecast: [{ date: "2026-12-31", stock: 4.5 }] },
-  ], new Date("2026-06-01T10:20:30Z"), textsIn("en"));
+    { id: "m1", name: "Vitamin D, 1000", form: "syrup", doseMg: 500, stockAlertThreshold: 5, boxCapacity: 30, forecast: [{ date: "2026-12-31", stock: 4.5 }] },
+  ], new Date("2026-06-01T10:20:30Z"), textsIn("en"), (count, form) => amountIn("en", count, form));
   expect(feed.endsWith("END:VCALENDAR\r\n")).toBe(true);
   expect(feed.split("\r\n")).toEqual(expect.arrayContaining([
     "X-WR-CALNAME:Mum\\; home\\, upstairs", "UID:m1-20261231@meditime", "DTSTAMP:20260601T102030Z",
     "DTSTART;VALUE=DATE:20261231", "DTEND;VALUE=DATE:20270101", "SUMMARY:💊 Buy again: Vitamin D\\, 1000 (500 mg)",
-    "DESCRIPTION:Mum\\; home\\, upstairs. Tablets left that day: 4.5",
+    "DESCRIPTION:Mum\\; home\\, upstairs. Left that day: 4.5 ml",
   ]));
 });
 
@@ -52,4 +52,11 @@ test("a name cannot inject lines into the feed", () => {
   const feed = reorderFeed({ id: "c1", name: "A\rX-EVIL:1\r\nB\nC\u0000D" }, [], new Date("2026-06-01T10:20:30Z"), textsIn("en"));
   expect(feed.split("\r\n")).toContain("X-WR-CALNAME:A\\nX-EVIL:1\\nB\\nCD");
   expect(feed.split("\r\n").some((line) => line.startsWith("X-EVIL"))).toBe(false);
+});
+
+test("a quantity says its unit in each language, tablets none", () => {
+  expect(amountIn("fr", 4.5, "tablet")).toBe("4,5");
+  expect([1, 2].map((count) => amountIn("fr", count, "inhaler"))).toEqual(["1 bouffée", "2 bouffées"]);
+  expect([1, 3, 5].map((count) => amountIn("ru", count, "drops"))).toEqual(["1 капля", "3 капли", "5 капель"]);
+  expect(amountIn("ja", 2, "sachet")).toBe("2包");
 });

@@ -1,4 +1,4 @@
-import { type IntakeSchedule, intakesByMoment } from "@meditime/client";
+import { type Form, type IntakeSchedule, intakesByMoment } from "@meditime/client";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { useFormat } from "../i18n";
@@ -7,11 +7,11 @@ import { moments } from "../ui/moments";
 import { Text } from "../ui/Text";
 
 /** `Matin : 1`, `Soir : 1 puis ½, en alternance`: one line for each moment, or for those taken alike. */
-export function IntakeSummary({ schedules, icons, color, struck }: { schedules: IntakeSchedule[]; icons?: boolean; color?: string; struck?: boolean }) {
+export function IntakeSummary({ schedules, form = "tablet", icons, color, struck }: { schedules: IntakeSchedule[]; /** Gives the unit of what is taken. */ form?: Form; icons?: boolean; color?: string; struck?: boolean }) {
   const { t } = useTranslation();
   const format = useFormat();
   const colors = useColors();
-  const lines = intakesByMoment(schedules, format);
+  const lines = intakesByMoment(schedules, format, form);
   if (lines.length === 0) return <Text size={16} muted>{t("intakes.none")}</Text>;
   return (
     <View style={{ gap: icons ? 8 : 4 }}>

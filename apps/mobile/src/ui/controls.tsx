@@ -34,7 +34,7 @@ export function Segments<T extends string>({ label, options, value, onChange }: 
   );
 }
 
-/** One choice among a few, as separate buttons. */
+/** One choice among a few, as separate buttons. A last line that is not full keeps the width of the others. */
 export function Chips<T extends string>({ label, options, value, onChange, columns }: ChoiceProps<T> & { columns: 2 | 3 }) {
   const colors = useColors();
   return (
@@ -48,6 +48,7 @@ export function Chips<T extends string>({ label, options, value, onChange, colum
           </Pressable>
         );
       })}
+      {Array.from({ length: (columns - (options.length % columns)) % columns }, (_, i) => <View key={i} style={[styles.filler, { flexBasis: columns === 2 ? "46%" : "30%" }]} />)}
     </View>
   );
 }
@@ -136,6 +137,7 @@ const styles = StyleSheet.create({
   shrink: { flexShrink: 1 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   chip: { flexGrow: 1, minHeight: 48, borderRadius: shape.radius - 8, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 8, paddingVertical: 6 },
+  filler: { flexGrow: 1, paddingHorizontal: 8 },
   stepper: { flexDirection: "row", alignItems: "center", borderRadius: 22 },
   sign: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   number: { minWidth: 26 },

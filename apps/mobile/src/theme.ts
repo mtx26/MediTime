@@ -12,7 +12,7 @@ export type Colors = {
   /** Second-rank buttons, tiles and highlighted cards. */
   soft: Tone;
   warning: Tone; good: Tone; danger: Tone; neutral: Tone;
-  morning: string; noon: string; evening: string;
+  morning: string; noon: string; afternoon: string; evening: string; bedtime: string;
   /** Track of bars, segments and steppers. */
   track: string; segment: string; segmentOn: string; field: string; outline: string; switchOff: string; low: string;
   glass: string; glassBorder: string; selectedTab: string; tab: string;
@@ -25,7 +25,7 @@ const ios: Record<"light" | "dark", Colors> = {
     soft: { background: "#E9F2FF", text: "#007AFF" },
     warning: { background: "#FFF4D6", text: "#7A4200" }, good: { background: "#EAF8EE", text: "#1E7B34" },
     danger: { background: "#FFF1F0", text: "#C4231A" }, neutral: { background: "#F2F2F7", text: "#6E6E73" },
-    morning: "#FF3B30", noon: "#34C759", evening: "#5E9BFF",
+    morning: "#FF3B30", noon: "#34C759", afternoon: "#FF9500", evening: "#5E9BFF", bedtime: "#AF52DE",
     track: "#E9E9EE", segment: "#E3E3E9", segmentOn: "#FFFFFF", field: "#FFFFFF", outline: "#9A9AA2", switchOff: "#D5D5DA", low: "#FF9F0A",
     glass: "rgba(255,255,255,0.86)", glassBorder: "rgba(255,255,255,0.75)", selectedTab: "rgba(0,122,255,0.12)", tab: "#3A3A3C",
   },
@@ -35,7 +35,7 @@ const ios: Record<"light" | "dark", Colors> = {
     soft: { background: "#0B2942", text: "#64B5FF" },
     warning: { background: "#3A2A08", text: "#FFD166" }, good: { background: "#0F2F18", text: "#6EDC8C" },
     danger: { background: "#3A1010", text: "#FF6961" }, neutral: { background: "#2C2C2E", text: "#A1A1A6" },
-    morning: "#FF453A", noon: "#30D158", evening: "#5E9BFF",
+    morning: "#FF453A", noon: "#30D158", afternoon: "#FF9F0A", evening: "#5E9BFF", bedtime: "#BF5AF2",
     track: "#2C2C2E", segment: "#2C2C2E", segmentOn: "#636366", field: "#1C1C1E", outline: "#7C7C82", switchOff: "#39393D", low: "#FF9F0A",
     glass: "rgba(44,44,46,0.9)", glassBorder: "rgba(255,255,255,0.14)", selectedTab: "rgba(10,132,255,0.24)", tab: "#D1D1D6",
   },
@@ -48,7 +48,7 @@ const android: Record<"light" | "dark", Colors> = {
     soft: { background: "#D3E3FD", text: "#041E49" },
     warning: { background: "#FFDFA6", text: "#5C3D00" }, good: { background: "#C9EFD2", text: "#0B4F20" },
     danger: { background: "#F9DEDC", text: "#8C1D18" }, neutral: { background: "#E3E9F1", text: "#444746" },
-    morning: "#C5221F", noon: "#188038", evening: "#1A73E8",
+    morning: "#C5221F", noon: "#188038", afternoon: "#B06000", evening: "#1A73E8", bedtime: "#8430CE",
     track: "#D9E2EE", segment: "transparent", segmentOn: "transparent", field: "#E3E9F1", outline: "#747775", switchOff: "#E1E7EF", low: "#E37400",
     glass: "transparent", glassBorder: "#747775", selectedTab: "#D3E3FD", tab: "#444746",
   },
@@ -58,7 +58,7 @@ const android: Record<"light" | "dark", Colors> = {
     soft: { background: "#1F3F73", text: "#D7E3FF" },
     warning: { background: "#4A3300", text: "#FFDFA6" }, good: { background: "#0F3D1E", text: "#A8E5B8" },
     danger: { background: "#5C1A16", text: "#F2B8B5" }, neutral: { background: "#33363D", text: "#C4C6D0" },
-    morning: "#FF8A80", noon: "#7DD694", evening: "#8AB4F8",
+    morning: "#FF8A80", noon: "#7DD694", afternoon: "#FFB95C", evening: "#8AB4F8", bedtime: "#D7AEFB",
     track: "#33363D", segment: "transparent", segmentOn: "transparent", field: "#2A2D34", outline: "#8E9099", switchOff: "#33363D", low: "#FFB74D",
     glass: "transparent", glassBorder: "#8E9099", selectedTab: "#1F3F73", tab: "#C4C6D0",
   },

@@ -45,7 +45,7 @@ export default function Shopping() {
         {stock.map((medicine) => (
           <Row
             key={medicine.id} role="checkbox" checked={on(medicine)} height={62} left={<Tick on={on(medicine)} />}
-            title={format.medicine(medicine)} text={medicine.until < today() ? format.shortage(medicine.stock) : t("shopping.enough_until", { date: format.day(medicine.until) })}
+            title={format.medicine(medicine)} text={medicine.until < today() ? format.shortage(medicine.stock, medicine.form) : t("shopping.enough_until", { date: format.day(medicine.until) })}
             onPress={() => setTicked({ ...ticked, [medicine.id]: !on(medicine) })}
           />
         ))}

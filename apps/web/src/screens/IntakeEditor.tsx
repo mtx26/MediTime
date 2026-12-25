@@ -1,4 +1,4 @@
-import { addDays, firstOf, type IntakeLine, type IntakeSchedule, intervalOf, maxSchedules, parseTablets, readLine, tabletsOn, today, toLine } from "@meditime/client";
+import { addDays, firstOf, type Form, type IntakeLine, type IntakeSchedule, intervalOf, maxSchedules, parseTablets, readLine, tabletsOn, today, toLine } from "@meditime/client";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,14 +7,14 @@ import { DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input";
 import { useFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { Choice } from "@/shell/controls";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DayField, DurationField } from "@/shell/DayPicker";
-import { moments } from "@/shell/moments";
+import { type Moment, moments } from "@/shell/moments";
 import { AddIntake } from "./AddIntake";
 import { IntakeSummary } from "./IntakeSummary";
 
 /** Every intake of a medicine, one line each, with what they add up to over the coming week. */
-export function IntakeEditor({ name, schedules, onCancel, onDone }: { name: string; schedules: IntakeSchedule[]; onCancel: () => void; onDone: (schedules: IntakeSchedule[]) => void }) {
+export function IntakeEditor({ name, form, schedules, onCancel, onDone }: { name: string; form: Form; schedules: IntakeSchedule[]; onCancel: () => void; onDone: (schedules: IntakeSchedule[]) => void }) {
   const { t } = useTranslation();
   const format = useFormat();
   const lineOf = (schedule: IntakeSchedule) => toLine(schedule, format.tablets);
@@ -28,6 +28,7 @@ export function IntakeEditor({ name, schedules, onCancel, onDone }: { name: stri
     return (
       <AddIntake
         name={name}
+        form={form}
         room={maxSchedules - lines.length}
         onCancel={() => (lines.length ? setAdding(false) : onCancel())}
         onAdd={(added) => { setLines([...lines, ...added.map(lineOf)]); setAdding(false); }}
@@ -37,16 +38,20 @@ export function IntakeEditor({ name, schedules, onCancel, onDone }: { name: stri
   return (
     <>
       <DialogHeader><DialogTitle>{t("intake_editor.title", { name })}</DialogTitle></DialogHeader>
-      <div className="rounded-xl bg-secondary px-4 py-3"><IntakeSummary schedules={valid} className="text-base" /></div>
-      <ComingWeek schedules={valid} />
+      <div className="rounded-xl bg-secondary px-4 py-3"><IntakeSummary schedules={valid} form={form} className="text-base" /></div>
+      <ComingWeek schedules={valid} form={form} />
       <ul className="divide-y">
         {lines.map((line, i) => {
           const interval = intervalOf(line);
-          const labels = { moment: t("intake_editor.moment"), tablets: t("intake_editor.tablets"), every: t("intake_editor.every"), first: t("intake_editor.first"), until: t("intake_editor.until") };
+          const labels = { moment: t("intake_editor.moment"), tablets: format.unit(form), every: t("intake_editor.every"), first: t("intake_editor.first"), until: t("intake_editor.until") };
           return (
             <li key={line.key} className="relative grid grid-cols-2 items-end gap-x-2.5 gap-y-3 py-3 md:grid-cols-[minmax(0,1.7fr)_5rem_7.5rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem]">
               <Cell label={labels.moment} first={i === 0} className="col-span-2 pr-13 md:col-span-1 md:pr-0">
-                <Choice label={labels.moment} value={line.timeOfDay} onChange={(timeOfDay) => change(line.key, { timeOfDay })} options={moments.map(({ id }) => ({ id, label: t(id) }))} />
+                {/* Five moments do not fit side by side on a phone. */}
+                <Select value={line.timeOfDay} onValueChange={(timeOfDay: Moment) => change(line.key, { timeOfDay })}>
+                  <SelectTrigger aria-label={labels.moment} className="w-full rounded-lg bg-card text-base data-[size=default]:h-11"><SelectValue /></SelectTrigger>
+                  <SelectContent>{moments.map(({ id, icon: Icon, color }) => <SelectItem key={id} value={id}><Icon className={cn("size-4.5", color)} aria-hidden />{t(id)}</SelectItem>)}</SelectContent>
+                </Select>
               </Cell>
               <Cell label={labels.tablets} first={i === 0}>
                 <Input aria-label={labels.tablets} inputMode="text" value={line.tablets} aria-invalid={parseTablets(line.tablets) === null} onChange={(e) => change(line.key, { tablets: e.target.value })} />
@@ -83,14 +88,15 @@ function Cell({ label, first, className, children }: { label: string; first: boo
   return <div className={cn("min-w-0", className)}><span aria-hidden className={cn("mb-1.5 block text-xs font-semibold text-muted-foreground", !first && "md:hidden")}>{label}</span>{children}</div>;
 }
 
-export function ComingWeek({ schedules }: { schedules: IntakeSchedule[] }) {
+export function ComingWeek({ schedules, form }: { schedules: IntakeSchedule[]; form: Form }) {
   const { t } = useTranslation();
   const format = useFormat();
   const days = Array.from({ length: 7 }, (_, i) => addDays(today(), i));
   const used = moments.filter(({ id }) => schedules.some((s) => s.timeOfDay === id));
   return (
     <div className="flex flex-col gap-1.5">
-      <h3 className="text-sm font-semibold">{t("intake_editor.next_days")}</h3>
+      {/* Seven columns leave no room for a unit in each box: it is said once. */}
+      <h3 className="text-sm font-semibold">{t("intake_editor.next_days")}{form !== "tablet" && <span className="font-normal text-muted-foreground"> · {format.unit(form)}</span>}</h3>
       <table className="w-full table-fixed rounded-xl border border-separate border-spacing-0 px-2 text-center">
         <thead>
           <tr className="text-xs text-muted-foreground">

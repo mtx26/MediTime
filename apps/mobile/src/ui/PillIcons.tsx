@@ -1,3 +1,4 @@
+import type { Form } from "@meditime/client";
 import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
 import { useFormat } from "../i18n";
@@ -10,9 +11,13 @@ const pictures: Record<number, number> = {
   1: require("../../assets/icons/pills/1.00_pills.png") as number,
 };
 
-/** Tablets as they look in the box: whole ones, then the part of the last one. Beyond four, one and its number. */
-export function PillIcons({ count }: { count: number }) {
+/**
+ * Tablets as they look in the box: whole ones, then the part of the last one. Beyond four, one and its number.
+ * The pictures are tablets: what is neither a tablet nor a capsule is written, with its unit.
+ */
+export function PillIcons({ count, form = "tablet" }: { count: number; form?: Form }) {
   const format = useFormat();
+  if (form !== "tablet" && form !== "capsule") return <View style={styles.many}><Text size={18} weight="strong" center maxFontSizeMultiplier={1.2}>{format.quantity(count, form)}</Text></View>;
   const part = Math.round((count % 1) * 100) / 100;
   const pills = [...Array<number>(Math.floor(count)).fill(1), ...(part ? [part] : [])];
   if (pills.length > 4 || (part && !pictures[part])) {

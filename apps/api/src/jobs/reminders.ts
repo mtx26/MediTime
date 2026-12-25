@@ -5,11 +5,11 @@ import { calendarMembers, calendars, medicineSchedules, medicines, pillboxFills,
 import { addDays, type Day, type Schedule, tabletsDue, weekStart } from "../domain/schedule.js";
 import { reminderEmail, type SendEmail } from "../email.js";
 import { type Push, pushTo, type SendPush } from "../push.js";
-import { type Language, textsIn, toLanguage } from "../texts.js";
+import { amountIn, type Language, textsIn, toLanguage } from "../texts.js";
 import { dayIn } from "./stock.js";
 
 type Options = { timeZone: string; language: Language; webUrl: string; sendEmail: SendEmail; sendPush: SendPush };
-type Medicine = { id: string; name: string; doseMg: number | null; stock: number; boxCapacity: number; stockAlertThreshold: number; schedules: Schedule[] };
+type Medicine = { id: string; name: string; form: string; doseMg: number | null; stock: number; boxCapacity: number; stockAlertThreshold: number; schedules: Schedule[] };
 /** What to tell, and what to remember once it is told. */
 type Reminder = { push: Push; calendarId: string; medicineIds: (string | null)[]; week: Day | null };
 
@@ -33,7 +33,7 @@ export function isLow(medicine: Medicine, today: Day) {
 async function medicinesOf(db: Db, calendarId: string): Promise<Medicine[]> {
   const rows = await db
     .select({
-      id: medicines.id, name: medicines.name, doseMg: medicines.doseMg, boxCapacity: medicines.boxCapacity, stockAlertThreshold: medicines.stockAlertThreshold,
+      id: medicines.id, name: medicines.name, form: medicines.form, doseMg: medicines.doseMg, boxCapacity: medicines.boxCapacity, stockAlertThreshold: medicines.stockAlertThreshold,
       stock: sql<number>`coalesce((select sum(m.delta) from stock_movements m where m.medicine_id = "medicines"."id"), 0)::float`,
     })
     .from(medicines).where(and(eq(medicines.calendarId, calendarId), isNull(medicines.deletedAt)));
@@ -70,7 +70,7 @@ async function dueFor(db: Db, account: Account, today: Day, zone: string): Promi
         calendarId: calendar.id, medicineIds: toBuy.map((medicine) => medicine.id), week: null,
         push: {
           title: text("low_stock_title", { calendar: calendar.name }),
-          body: toBuy.length > 1 ? text("low_stock_several", { count: String(toBuy.length) }) : first.stock > 0 ? text("low_stock_one", { medicine: name, tablets: number(first.stock) }) : text("low_stock_none", { medicine: name }),
+          body: toBuy.length > 1 ? text("low_stock_several", { count: String(toBuy.length) }) : first.stock > 0 ? text("low_stock_one", { medicine: name, tablets: amountIn(account.language, first.stock, first.form) }) : text("low_stock_none", { medicine: name }),
           url: `/calendar/${calendar.id}/stock-alerts`,
         },
       });

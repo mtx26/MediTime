@@ -1,7 +1,11 @@
 /** Calendar dates are handled as `YYYY-MM-DD` strings: no time zone can shift them. */
 export type Day = string;
+/** In the order of a day. */
+export const timesOfDay = ["morning", "noon", "afternoon", "evening", "bedtime"] as const;
+/** Forms the weekly pillbox usually holds; the others are taken straight from their box. */
+export const pillboxForms: readonly string[] = ["tablet", "capsule", "sachet"];
 export type Schedule = {
-  timeOfDay: "morning" | "noon" | "evening";
+  timeOfDay: (typeof timesOfDay)[number];
   intervalDays: number;
   tabletCount: number;
   startDate: Day | null;

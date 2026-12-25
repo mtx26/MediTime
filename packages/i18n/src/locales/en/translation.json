@@ -535,7 +535,9 @@
     "create": "Create the calendar",
     "first_title": "Your first calendar",
     "first_text": "A calendar holds the medicines of one person: you, a parent, a child.",
-    "deleted_none": "No deleted calendars"
+    "deleted_none": "No deleted calendars",
+    "when_afternoon": "this afternoon",
+    "when_bedtime": "at bedtime"
   },
   "calendar_week": {
     "week_of": "Week of {{range}}",
@@ -551,7 +553,8 @@
     "save": "Save",
     "delete": "Delete",
     "delete_title": "Delete {{name}}?",
-    "delete_text": "The people it is shared with will no longer see it. It can be recovered for 30 days."
+    "delete_text": "The people it is shared with will no longer see it. It can be recovered for 30 days.",
+    "nothing_week": "Nothing to take this week."
   },
   "stock_alert_line": {
     "until": "{{name}}: until {{date}}",
@@ -592,15 +595,11 @@
     "empty_stock": "Out of stock",
     "refill": "I bought a box",
     "deleted": "Deleted medicines",
-    "tablets_one": "{{tablets}} tablet",
-    "tablets_other": "{{tablets}} tablets",
-    "missing_one": "{{tablets}} tablet missing",
-    "missing_other": "{{tablets}} tablets missing",
-    "refilled_one": "{{name}}: {{count}} tablet added",
-    "refilled_other": "{{name}}: {{count}} tablets added",
     "stock_until": "{{stock}}, enough until {{date}}",
     "deleted_none": "No deleted medicines",
-    "left": "{{tablets}} left"
+    "left": "{{tablets}} left",
+    "missing": "{{quantity}} missing",
+    "refilled": "{{name}}: + {{quantity}}"
   },
   "medicine_form": {
     "edit": "Edit {{name}}",
@@ -618,18 +617,19 @@
     "search": "Name of the medicine",
     "not_found": "Not in the medicine database.",
     "add_by_hand": "Add “{{name}}” by hand",
-    "unit": "tablets",
     "new": "this medicine",
     "leave_text": "Your changes to {{name}} will be lost.",
     "catalog": "In the medicine database",
-    "not_listed": "Not in the list?"
+    "not_listed": "Not in the list?",
+    "form": "Form",
+    "in_pillbox": "Goes in the pillbox",
+    "in_pillbox_hint": "Otherwise this medicine stays in the calendar but is not shown when you fill the pillbox."
   },
   "intake_editor": {
     "title": "{{name}}: when to take it?",
     "colon": ": ",
     "next_days": "The next 7 days",
     "moment": "Time of day",
-    "tablets": "Tablets",
     "every": "Every",
     "days_one": "day",
     "days_other": "days",
@@ -677,7 +677,11 @@
     "more": "More",
     "too_many": "Too many intakes for one medicine.",
     "submit_one": "Add this intake",
-    "submit_other": "Add these {{count}} intakes"
+    "submit_other": "Add these {{count}} intakes",
+    "nth_afternoon": "Afternoon {{nth}}",
+    "nth_bedtime": "Bedtime {{nth}}",
+    "add_afternoon": "Add an afternoon",
+    "add_bedtime": "Add a bedtime"
   },
   "shopping": {
     "title": "To buy again",
@@ -720,11 +724,9 @@
     "intakes_one": "{{count}} intake",
     "intakes_other": "{{count}} intakes",
     "stock_goes": "Your stock goes from {{before}} to {{after}}.",
-    "submit_one": "Put {{tablets}} tablet back",
-    "submit_other": "Put {{tablets}} tablets back",
     "submit_empty": "Put back into stock",
-    "done_one": "{{tablets}} tablet put back",
-    "done_other": "{{tablets}} tablets put back"
+    "submit": "Put {{quantity}} back",
+    "done": "Put back: {{quantity}}"
   },
   "server": {
     "sign_in_subject": "Your MediTime sign-in link",
@@ -741,7 +743,7 @@
     "invitation_button": "See the invitation",
     "ignore": "Not expecting this e-mail? Ignore it.",
     "agenda_event": "Buy again: {{medicine}}",
-    "agenda_detail": "{{calendar}}. Tablets left that day: {{stock}}",
+    "agenda_detail": "{{calendar}}. Left that day: {{stock}}",
     "linked_subject": "An account was linked to your MediTime",
     "linked_text": "A {{provider}} account can now be used to sign in to your MediTime account.",
     "linked_button": "See my linked accounts",
@@ -833,12 +835,13 @@
     "empty_stock": "{{calendar}}, out of stock",
     "accepted": "{{name}} accepted your invitation",
     "declined": "{{name}} declined your invitation",
-    "left": "{{calendar}}, {{tablets}} left",
+    "left": "{{name}} left the calendar",
     "removed": "You no longer have access to a calendar",
     "filled": "Pillbox filled by {{name}}",
     "delete": "Clear",
     "delete_title": "Clear this notification?",
-    "push_off": "Notifications are turned off on this phone. Allow them"
+    "push_off": "Notifications are turned off on this phone. Allow them",
+    "stock_left": "{{calendar}}, {{tablets}} left"
   },
   "agenda": {
     "menu": "Purchases in my agenda",
@@ -1105,5 +1108,47 @@
     "rename_title": "Rename the calendar",
     "people_one": "{{count}} person",
     "people_other": "{{count}} people"
+  },
+  "afternoon": "Afternoon",
+  "bedtime": "Bedtime",
+  "forms": {
+    "tablet": "Tablet",
+    "capsule": "Capsule",
+    "sachet": "Sachet",
+    "syrup": "Syrup",
+    "drops": "Drops",
+    "inhaler": "Inhaler",
+    "injection": "Injection",
+    "patch": "Patch",
+    "cream": "Cream"
+  },
+  "units": {
+    "tablet_label": "Tablets",
+    "tablet_one": "{{amount}} tablet",
+    "tablet_other": "{{amount}} tablets",
+    "capsule_label": "Capsules",
+    "capsule_one": "{{amount}} capsule",
+    "capsule_other": "{{amount}} capsules",
+    "sachet_label": "Sachets",
+    "sachet_one": "{{amount}} sachet",
+    "sachet_other": "{{amount}} sachets",
+    "syrup_label": "Millilitres",
+    "syrup_one": "{{amount}} ml",
+    "syrup_other": "{{amount}} ml",
+    "drops_label": "Drops",
+    "drops_one": "{{amount}} drop",
+    "drops_other": "{{amount}} drops",
+    "inhaler_label": "Puffs",
+    "inhaler_one": "{{amount}} puff",
+    "inhaler_other": "{{amount}} puffs",
+    "injection_label": "Injections",
+    "injection_one": "{{amount}} injection",
+    "injection_other": "{{amount}} injections",
+    "patch_label": "Patches",
+    "patch_one": "{{amount}} patch",
+    "patch_other": "{{amount}} patches",
+    "cream_label": "Applications",
+    "cream_one": "{{amount}} application",
+    "cream_other": "{{amount}} applications"
   }
 }

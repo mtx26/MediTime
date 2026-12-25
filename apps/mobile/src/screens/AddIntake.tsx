@@ -1,4 +1,4 @@
-import { addDays, firstAnswers, type IntakeAnswers, intakeModes, type IntakeSchedule, maxCycle, schedulesFrom, today, weekDays } from "@meditime/client";
+import { addDays, firstAnswers, type Form, type IntakeAnswers, intakeModes, type IntakeSchedule, maxCycle, schedulesFrom, today, weekDays } from "@meditime/client";
 import { Plus } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -16,7 +16,7 @@ import { ComingWeek } from "./IntakeEditor";
 import { IntakeSummary } from "./IntakeSummary";
 
 /** Asks how a medicine is taken in everyday words, and turns the answers into schedules. */
-export function AddIntake({ over, room, onLeave, onAdd }: { over: string; room: number; onLeave: () => void; onAdd: (schedules: IntakeSchedule[]) => void }) {
+export function AddIntake({ over, form, room, onLeave, onAdd }: { over: string; form: Form; room: number; onLeave: () => void; onAdd: (schedules: IntakeSchedule[]) => void }) {
   const { t } = useTranslation();
   const format = useFormat();
   const colors = useColors();
@@ -29,7 +29,7 @@ export function AddIntake({ over, room, onLeave, onAdd }: { over: string; room: 
 
   const tablets = (value: number, label: string, onChange: (value: number) => void, min = 0.5) =>
     <Stepper label={label} value={value} text={value ? format.tablets(value) : "–"} step={0.5} min={min} max={99} onChange={onChange} />;
-  const same = <Row title={t("intake_editor.tablets")} right={tablets(count, t("intake_editor.tablets"), (next) => answer({ count: next }))} />;
+  const same = <Row title={format.unit(form)} right={tablets(count, format.unit(form), (next) => answer({ count: next }))} />;
   const setDay = (index: number, value: number) => answer({ byDay: byDay.map((x, i) => (i === index ? value : x)) });
 
   return (
@@ -40,9 +40,9 @@ export function AddIntake({ over, room, onLeave, onAdd }: { over: string; room: 
       onLeave={onLeave}
       footer={<Button disabled={schedules.length === 0 || schedules.length > room || !ended} onPress={() => onAdd(schedules)}>{t("intake_add.submit", { count: Math.max(1, schedules.length) })}</Button>}
     >
-      <Card soft><IntakeSummary schedules={schedules} icons /></Card>
+      <Card soft><IntakeSummary schedules={schedules} form={form} icons /></Card>
       <Label>{t("intake_add.moment")}</Label>
-      <Chips columns={3} label={t("intake_add.moment")} value={moment} onChange={(id) => answer({ moment: id })} options={moments.map(({ id, icon }) => ({ id, icon, color: colors[id], label: t(id) }))} />
+      <Chips columns={2} label={t("intake_add.moment")} value={moment} onChange={(id) => answer({ moment: id })} options={moments.map(({ id, icon }) => ({ id, icon, color: colors[id], label: t(id) }))} />
       <Label>{t("intake_add.which_days")}</Label>
       <Chips columns={2} label={t("intake_add.which_days")} value={mode} onChange={(id) => answer({ mode: id })} options={intakeModes.map((id) => ({ id, label: t(`intake_add.mode_${id}`) }))} />
       <Label>{t("intake_add.how_many")}</Label>
@@ -67,7 +67,7 @@ export function AddIntake({ over, room, onLeave, onAdd }: { over: string; room: 
                 <Pressable
                   key={d}
                   accessibilityRole="button"
-                  accessibilityLabel={`${format.longWeekday(d)} : ${on ? format.tablets(byDay[i]) : "–"}`}
+                  accessibilityLabel={`${format.longWeekday(d)} : ${on ? format.quantity(byDay[i], form) : "–"}`}
                   accessibilityState={{ selected: on }}
                   // A first touch takes the day in; the stepper below then changes it.
                   onPress={() => { setSelected(i); if (!on) setDay(i, 1); }}

@@ -79,7 +79,7 @@ export default function MissedIntake() {
                       key={intake.medicineId}
                       height={64}
                       title={intake.name}
-                      text={on ? t("missed.given_back") : [format.dose(intake.doseMg), t("medicine_list.tablets", { count: Math.ceil(intake.tabletCount), tablets: format.tablets(intake.tabletCount) }), !tracked && t("medicine_list.untracked")].filter(Boolean).join(", ")}
+                      text={on ? t("missed.given_back") : [format.dose(intake.doseMg), format.quantity(intake.tabletCount, intake.form), !tracked && t("medicine_list.untracked")].filter(Boolean).join(", ")}
                       right={canEdit && tracked && (!notPrepared || on) && (
                         <Button kind={on ? "danger" : "soft"} small icon={on ? Check : undefined} selected={on} label={`${t("missed.missed")} : ${intake.name}`} disabled={record.isPending || undo.isPending} style={{ alignSelf: "center" }} onPress={toggle}>{t("missed.missed")}</Button>
                       )}

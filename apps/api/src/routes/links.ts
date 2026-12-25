@@ -8,7 +8,7 @@ import type { Db } from "../db/client.js";
 import { calendarLinks, calendars, pillboxFills } from "../db/schema.js";
 import { reorderDates, reorderFeed } from "../domain/forecast.js";
 import { weekStart } from "../domain/schedule.js";
-import { textsIn, toLanguage } from "../texts.js";
+import { amountIn, textsIn, toLanguage } from "../texts.js";
 import { listMedicines } from "./medicines.js";
 import { weekSchedule } from "./schedule.js";
 
@@ -113,7 +113,7 @@ export const publicRoutes = (db: Db) =>
     .get("/ics/:file{.+\\.ics}", async (c) => {
       const [token, language] = c.req.param("file").slice(0, -4).split("/").reverse();
       const calendar = await calendarOf(db, "ics", token, c.req.header("user-agent"));
-      return c.body(reorderFeed(calendar, await reorders(db, calendar), new Date(), textsIn(toLanguage(language))), 200, {
+      return c.body(reorderFeed(calendar, await reorders(db, calendar), new Date(), textsIn(toLanguage(language)), (count, form) => amountIn(toLanguage(language), count, form)), 200, {
         "Content-Type": "text/calendar; charset=utf-8",
         // The URL is a secret: it must not be stored by shared caches.
         "Cache-Control": "private, max-age=3600",

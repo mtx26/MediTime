@@ -43,7 +43,7 @@ export default function Shopping() {
                 <li key={medicine.id}>
                   <label className="flex cursor-pointer items-center gap-3 py-3">
                     <Checkbox className="size-5.5" checked={ticked[medicine.id] ?? medicine.low} onCheckedChange={(on) => setTicked({ ...ticked, [medicine.id]: on === true })} />
-                    <span className="min-w-0"><strong className="block break-words">{format.medicine(medicine)}</strong><span className="text-sm text-muted-foreground">{medicine.until < today() ? format.shortage(medicine.stock) : t("shopping.enough_until", { date: format.day(medicine.until) })}</span></span>
+                    <span className="min-w-0"><strong className="block break-words">{format.medicine(medicine)}</strong><span className="text-sm text-muted-foreground">{medicine.until < today() ? format.shortage(medicine.stock, medicine.form) : t("shopping.enough_until", { date: format.day(medicine.until) })}</span></span>
                   </label>
                 </li>
               ))}

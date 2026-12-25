@@ -1,4 +1,4 @@
-import { type Day, dayIn, leftEmpty, pillboxSteps, shortAfterFilling, today, weekDays } from "@meditime/client";
+import { type Day, dayIn, type Form, leftEmpty, pillboxSteps, shortAfterFilling, today, weekDays } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ArrowLeft, ArrowRight, Check, Pill, X } from "lucide-react-native";
@@ -67,7 +67,7 @@ function Completion({ calendarId, medicineId, onLeave }: { calendarId: string; m
   const missing = medicine && history.data.length > 0 ? Math.max(0, -medicine.stock) : 0;
   const steps = pillboxSteps(leftEmpty(schedule.data.intakes.filter((i) => i.medicineId === medicineId), missing));
   if (!medicine || steps.length === 0) return <Screen center leave="close" onLeave={onLeave}><Message icon={Pill} title={t("pillbox.empty")} actions={<Button onPress={onLeave}>{t("back")}</Button>}>{format.week(days[0], days[6])}</Message></Screen>;
-  if (step < steps.length) return <Step {...steps[step]} note={t("pillbox.missing_ones", { tablets: format.tablets(missing) })} days={days} step={step} count={steps.length} tablets={steps[step].count} onMove={(by) => setStep(step + by)} onLeave={onLeave} />;
+  if (step < steps.length) return <Step {...steps[step]} note={t("pillbox.missing_ones", { tablets: format.amount(missing, medicine.form) })} days={days} step={step} count={steps.length} tablets={steps[step].count} onMove={(by) => setStep(step + by)} onLeave={onLeave} />;
   return (
     <Screen center>
       <Text accessibilityRole="header" size={28} weight="bold" center>{t("pillbox.completed")}</Text>
@@ -80,10 +80,10 @@ function Completion({ calendarId, medicineId, onLeave }: { calendarId: string; m
 }
 
 /** White is written on them in both themes. */
-const banners = { morning: "#DC2626", noon: "#15803D", evening: "#2563EB" };
+const banners = { morning: "#DC2626", noon: "#15803D", afternoon: "#C2410C", evening: "#2563EB", bedtime: "#7C3AED" };
 
-function Step({ moment, name, doseMg, note, days, tablets, step, count, onMove, onLeave }: {
-  moment: keyof typeof banners; name: string; doseMg: number | null; /** After the name. */ note?: string; days: Day[]; tablets: (day: Day) => number; step: number; count: number; onMove: (by: number) => void; onLeave: () => void;
+function Step({ moment, name, form, doseMg, note, days, tablets, step, count, onMove, onLeave }: {
+  moment: keyof typeof banners; name: string; form: Form; doseMg: number | null; /** After the name. */ note?: string; days: Day[]; tablets: (day: Day) => number; step: number; count: number; onMove: (by: number) => void; onLeave: () => void;
 }) {
   const { t } = useTranslation();
   const format = useFormat();
@@ -108,10 +108,10 @@ function Step({ moment, name, doseMg, note, days, tablets, step, count, onMove, 
           {days.map((day) => {
             const now = day === today(), amount = tablets(day);
             return (
-              <View key={day} accessible accessibilityLabel={`${format.fullDay(day)} : ${amount ? t("medicine_list.tablets", { count: Math.ceil(amount), tablets: format.tablets(amount) }) : t("intakes.nothing")}`} style={{ width: box }}>
+              <View key={day} accessible accessibilityLabel={`${format.fullDay(day)} : ${amount ? format.quantity(amount, form) : t("intakes.nothing")}`} style={{ width: box }}>
                 <Text size={16} weight="strong" color={now ? colors.primary : undefined} center maxFontSizeMultiplier={1.2}>{format.weekday(day)}</Text>
                 <Text size={13} muted center maxFontSizeMultiplier={1.2}>{format.numericDay(day)}</Text>
-                <View style={[styles.box, { height: box, backgroundColor: colors.card, borderColor: now ? colors.primary : colors.separator, borderWidth: now ? 2 : 1 }]}>{amount > 0 && <PillIcons count={amount} />}</View>
+                <View style={[styles.box, { height: box, backgroundColor: colors.card, borderColor: now ? colors.primary : colors.separator, borderWidth: now ? 2 : 1 }]}>{amount > 0 && <PillIcons count={amount} form={form} />}</View>
               </View>
             );
           })}
@@ -175,7 +175,7 @@ function Finish({ calendar, days, onLeave, onAgain }: { calendar: Calendar; days
                 <View style={styles.line}>
                   <Text size={shape.title - 1} weight="strong" style={styles.shrink}>{medicine.name}</Text>
                   <Text size={14} weight="strong" color={medicine.left < 0 ? colors.danger.text : colors.warning.text}>
-                    {t(medicine.left < 0 ? "medicine_list.missing" : "pillbox.left", { count: Math.ceil(Math.abs(medicine.left)), tablets: format.tablets(Math.abs(medicine.left)) })}
+                    {medicine.left < 0 ? t("medicine_list.missing", { quantity: format.quantity(-medicine.left, medicine.form) }) : t("pillbox.left", { count: Math.ceil(medicine.left), tablets: format.amount(medicine.left, medicine.form) })}
                   </Text>
                 </View>
                 <StockBar share={medicine.left / medicine.box} low />
