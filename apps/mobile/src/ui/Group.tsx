@@ -35,11 +35,14 @@ type RowProps = {
   /** Replaces the title and text read aloud. */
   label?: string;
   selected?: boolean;
+  /** A box to tick, rather than a button. */
+  role?: "checkbox";
+  checked?: boolean;
   /** For a row that shows more under itself. */
   expanded?: boolean;
 };
 
-export function Row({ title, text, left, right, color, bold, height = 58, onPress, onLongPress, disabled, label, selected, expanded }: RowProps) {
+export function Row({ title, text, left, right, color, bold, height = 58, onPress, onLongPress, disabled, label, selected, expanded, role, checked }: RowProps) {
   const content = (
     <>
       {left}
@@ -54,9 +57,11 @@ export function Row({ title, text, left, right, color, bold, height = 58, onPres
   if (!onPress && !onLongPress) return <View style={style}>{content}</View>;
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={role ?? "button"}
       accessibilityLabel={label}
-      accessibilityState={{ disabled, selected, expanded }}
+      accessibilityState={{ disabled, selected, expanded, checked }}
+      aria-checked={checked}
+      aria-expanded={expanded}
       disabled={disabled}
       onPress={onPress}
       onLongPress={onLongPress}

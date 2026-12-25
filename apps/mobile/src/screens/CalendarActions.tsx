@@ -1,15 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
 import { type Href, useRouter } from "expo-router";
-import { CalendarPlus, ClipboardList, Clock, LogOut, Pencil, Pill, Settings, Trash2, Undo2, Users } from "lucide-react-native";
+import { CalendarPlus, ClipboardList, Clock, Download, LogOut, Pencil, Pill, Settings, Trash2, Undo2, Users } from "lucide-react-native";
+import { medicinesDocument, today } from "@meditime/client";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { auth, hooks, mutations, queries, useAction } from "../client";
+import { auth, hooks, mutations, queries, useAction, useErrorText } from "../client";
+import { useFormat } from "../i18n";
+import { sharePdf } from "../print";
+import { useColors } from "../theme";
 import { Button } from "../ui/Button";
 import { confirm } from "../ui/confirm";
 import { Field, Fields } from "../ui/Field";
-import { nameOf } from "../ui/Group";
+import { Toggle } from "../ui/controls";
+import { Group, nameOf, Row } from "../ui/Group";
 import { Menu } from "../ui/Menu";
 import { Sheet } from "../ui/Sheet";
+import { Text } from "../ui/Text";
+import { toast } from "../ui/Toasts";
 
 type Calendar = { id: string; name: string; role: string; stockDecrement: "daily" | "pillbox" };
 
@@ -18,6 +25,7 @@ export function CalendarActions({ calendar, visible, onClose }: { calendar: Cale
   const { t } = useTranslation();
   const router = useRouter();
   const [renaming, setRenaming] = useState(false);
+  const [printing, setPrinting] = useState(false);
   const week = hooks.useWeekToFill(calendar);
   const remove = useDeleteCalendar(calendar);
   const leave = useLeaveCalendar(calendar);
@@ -39,6 +47,7 @@ export function CalendarActions({ calendar, visible, onClose }: { calendar: Cale
           ],
           [
             { icon: Users, label: t("sharing.title"), onPress: to("share") },
+            { icon: Download, label: t("print.title"), onPress: () => setPrinting(true) },
             { icon: CalendarPlus, label: t("agenda.menu"), onPress: to("agenda") },
           ],
           [
@@ -48,6 +57,35 @@ export function CalendarActions({ calendar, visible, onClose }: { calendar: Cale
         ]}
       />
       <RenameCalendar calendar={calendar} visible={renaming} onClose={() => setRenaming(false)} />
+      <Sheet title={t("print.title")} text={t("print.phone_text")} visible={printing} onClose={() => setPrinting(false)}><PrintMedicines calendar={calendar} onClose={() => setPrinting(false)} /></Sheet>
+    </>
+  );
+}
+
+/** The list of medicines as a PDF, made on the phone: nothing leaves it until the person sends the file. */
+function PrintMedicines({ calendar, onClose }: { calendar: { id: string; name: string }; onClose: () => void }) {
+  const { t, i18n } = useTranslation();
+  const format = useFormat();
+  const errorText = useErrorText();
+  const colors = useColors();
+  const medicines = useQuery(queries.medicines(calendar.id));
+  const [withIdle, setWithIdle] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const create = async () => {
+    if (!medicines.data) return;
+    setBusy(true);
+    const day = today();
+    try {
+      await sharePdf(medicinesDocument({ name: calendar.name, day, medicines: medicines.data, withIdle, language: i18n.language, t: (key, values) => t(key, values ?? {}), format }), `${calendar.name} ${day}`);
+      onClose();
+    } catch { toast(t("errors.internal_error")); }
+    setBusy(false);
+  };
+  return (
+    <>
+      <Group><Row title={t("print.idle")} text={t("print.idle_text")} height={66} right={<Toggle label={t("print.idle")} on={withIdle} onChange={setWithIdle} />} /></Group>
+      {medicines.isError && !medicines.data && <Text accessibilityRole="alert" size={15} color={colors.danger.text}>{errorText(medicines.error)}</Text>}
+      <Button icon={Download} busy={busy} disabled={!medicines.data} onPress={() => void create()}>{t("print.create")}</Button>
     </>
   );
 }

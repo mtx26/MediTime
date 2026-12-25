@@ -1498,7 +1498,8 @@
     "copied": "Message copied",
     "nothing_chosen": "Tick what needs buying.",
     "empty_title": "Nothing to buy",
-    "empty_text": "Medicines whose stock is tracked appear here."
+    "empty_text": "Medicines whose stock is tracked appear here.",
+    "sms_text": "Your text messages open with this message. You choose who to send it to."
   },
   "pillbox_history": {
     "title": "Pillbox history",
@@ -1815,7 +1816,8 @@
     "idle_text": "Add them at the end of the document.",
     "create": "Create the PDF",
     "on": "Medicines on {{date}}",
-    "notice": "Made with MediTime, for information. If in doubt, follow the prescription and the advice of a health professional."
+    "notice": "Made with MediTime, for information. If in doubt, follow the prescription and the advice of a health professional.",
+    "phone_text": "To print it, or to give it to the doctor."
   },
   "visit": {
     "step": "{{step}} of {{count}}",

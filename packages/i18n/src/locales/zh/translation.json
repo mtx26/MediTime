@@ -1491,7 +1491,8 @@
     "copied": "消息已复制",
     "nothing_chosen": "勾选需要购买的药品。",
     "empty_title": "无需购买",
-    "empty_text": "跟踪库存的药品会显示在这里。"
+    "empty_text": "跟踪库存的药品会显示在这里。",
+    "sms_text": "短信应用会带着这条消息打开，由您选择发给谁。"
   },
   "pillbox_history": {
     "title": "药盒记录",
@@ -1800,7 +1801,8 @@
     "idle_text": "添加到文件末尾。",
     "create": "创建 PDF",
     "on": "{{date}}的药品",
-    "notice": "由 MediTime 生成，仅供参考。如有疑问，请遵照处方和医疗专业人员的建议。"
+    "notice": "由 MediTime 生成，仅供参考。如有疑问，请遵照处方和医疗专业人员的建议。",
+    "phone_text": "可打印或交给医生。"
   },
   "visit": {
     "step": "第 {{step}} 步，共 {{count}} 步",

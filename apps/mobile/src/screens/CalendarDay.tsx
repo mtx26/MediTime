@@ -4,7 +4,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ellipsis, EllipsisVertical, Pill, TriangleAlert } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { hooks, queries, queryClient } from "../client";
 import { useFormat } from "../i18n";
 import { isIos, useColors } from "../theme";
@@ -14,6 +15,7 @@ import { moments } from "../ui/moments";
 import { Screen } from "../ui/Screen";
 import { Failure, Loading } from "../ui/states";
 import { Text } from "../ui/Text";
+import { Tour } from "../ui/Tour";
 import { WeekStrip } from "../ui/WeekStrip";
 import { CalendarActions } from "./CalendarActions";
 
@@ -25,6 +27,8 @@ export default function CalendarDay() {
   const router = useRouter();
   const colors = useColors();
   const [menu, setMenu] = useState(false);
+  const { top } = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const [day, setDay] = useState<Day>(today);
   const calendar = useQuery(queries.calendar(calendarId));
   // One entry per week in the cache; the previous week stays on screen while the next loads.
@@ -37,6 +41,8 @@ export default function CalendarDay() {
   const intakes = schedule.data?.intakes.filter((intake) => intake.date === day);
   return (
     <Screen title={format.fullDay(day)} over={calendar.data?.name ?? " "} leave="back" tabs onRefresh={retry} action={calendar.data && { icon: isIos ? Ellipsis : EllipsisVertical, label: t("calendar_week.more"), onPress: () => setMenu(true) }}>
+      {/* Everything the visit tells about is in the menu of the round button, at the top right. */}
+      {calendar.data && !menu && <Tour page="calendar" target={{ x: Math.min(width, 640 + (width - 640) / 2) - 38, y: top + 66 }} />}
       {calendar.data && <CalendarActions calendar={calendar.data} visible={menu} onClose={() => setMenu(false)} />}
       <WeekStrip day={day} onShow={setDay} />
       {!weekDays(today()).includes(day) && <Button kind="text" small onPress={() => setDay(today())}>{t("calendar_week.today")}</Button>}

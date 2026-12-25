@@ -1509,7 +1509,8 @@
     "copied": "Mensaje copiado",
     "nothing_chosen": "Marque lo que hay que comprar.",
     "empty_title": "Nada que comprar",
-    "empty_text": "Aquí aparecen los medicamentos con existencias en seguimiento."
+    "empty_text": "Aquí aparecen los medicamentos con existencias en seguimiento.",
+    "sms_text": "Sus SMS se abren con este mensaje. Usted elige a quién enviarlo."
   },
   "pillbox_history": {
     "title": "Historial del pastillero",
@@ -1834,7 +1835,8 @@
     "idle_text": "Añadirlos al final del documento.",
     "create": "Crear el PDF",
     "on": "Medicamentos a {{date}}",
-    "notice": "Creado con MediTime, a título informativo. En caso de duda, siga la receta y el consejo de un profesional sanitario."
+    "notice": "Creado con MediTime, a título informativo. En caso de duda, siga la receta y el consejo de un profesional sanitario.",
+    "phone_text": "Para imprimirlo o dárselo al médico."
   },
   "visit": {
     "step": "{{step}} de {{count}}",

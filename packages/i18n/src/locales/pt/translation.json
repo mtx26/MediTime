@@ -1509,7 +1509,8 @@
     "copied": "Mensagem copiada",
     "nothing_chosen": "Marque o que é preciso comprar.",
     "empty_title": "Nada para comprar",
-    "empty_text": "Os medicamentos com estoque acompanhado aparecem aqui."
+    "empty_text": "Os medicamentos com estoque acompanhado aparecem aqui.",
+    "sms_text": "Seus SMS abrem com esta mensagem. Você escolhe para quem enviar."
   },
   "pillbox_history": {
     "title": "Histórico do porta-comprimidos",
@@ -1834,7 +1835,8 @@
     "idle_text": "Adicioná-los no fim do documento.",
     "create": "Criar o PDF",
     "on": "Medicamentos em {{date}}",
-    "notice": "Criado com o MediTime, a título informativo. Em caso de dúvida, siga a receita e a orientação de um profissional de saúde."
+    "notice": "Criado com o MediTime, a título informativo. Em caso de dúvida, siga a receita e a orientação de um profissional de saúde.",
+    "phone_text": "Para imprimir ou entregar ao médico."
   },
   "visit": {
     "step": "{{step}} de {{count}}",

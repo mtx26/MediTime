@@ -1507,7 +1507,8 @@
     "copied": "Message copié",
     "nothing_chosen": "Cochez ce qu'il faut racheter.",
     "empty_title": "Rien à racheter",
-    "empty_text": "Les médicaments dont le stock est suivi apparaissent ici."
+    "empty_text": "Les médicaments dont le stock est suivi apparaissent ici.",
+    "sms_text": "Vos SMS s'ouvrent avec ce message. Vous choisissez à qui l'envoyer."
   },
   "pillbox_history": {
     "title": "Historique du pilulier",
@@ -1832,7 +1833,8 @@
     "idle_text": "Les ajouter à la fin du document.",
     "create": "Créer le PDF",
     "on": "Médicaments au {{date}}",
-    "notice": "Créé avec MediTime, à titre d'information. En cas de doute, suivez l'ordonnance et l'avis d'un professionnel de santé."
+    "notice": "Créé avec MediTime, à titre d'information. En cas de doute, suivez l'ordonnance et l'avis d'un professionnel de santé.",
+    "phone_text": "Pour l'imprimer, ou le donner au médecin."
   },
   "visit": {
     "step": "{{step}} sur {{count}}",

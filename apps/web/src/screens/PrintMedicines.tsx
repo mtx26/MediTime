@@ -1,4 +1,4 @@
-import { type Medicine, today } from "@meditime/client";
+import { type Medicine, printedIntakes, printedMedicines, today } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
 import { Printer } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -9,7 +9,6 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Switch } from "@/components/ui/switch";
 import { queries, useErrorText } from "@/lib/client";
 import { useFormat } from "@/lib/format";
-import { moments } from "@/shell/moments";
 
 /**
  * The list of medicines on paper, or as a PDF: the browser makes both, with the fonts of
@@ -22,7 +21,7 @@ export function PrintMedicines({ calendar, onClose }: { calendar: { id: string; 
   const [idle, setIdle] = useState(false);
   const now = today();
   const format = useFormat();
-  const taken = (medicine: Medicine) => format.intakeLines(medicine.schedules).length > 0;
+  const printed = data && printedMedicines(data, format);
   // The browser names the file after the page.
   useEffect(() => {
     const title = document.title;
@@ -45,7 +44,7 @@ export function PrintMedicines({ calendar, onClose }: { calendar: { id: string; 
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      {data && createPortal(<Sheet name={calendar.name} medicines={data.filter(taken)} idle={idle ? data.filter((medicine) => !taken(medicine)) : []} />, document.body)}
+      {printed && createPortal(<Sheet name={calendar.name} medicines={printed.taken} idle={idle ? printed.idle : []} />, document.body)}
     </>
   );
 }
@@ -86,10 +85,7 @@ function List({ medicines }: { medicines: Medicine[] }) {
 function Intakes({ medicine }: { medicine: Medicine }) {
   const { t } = useTranslation();
   const format = useFormat();
-  const taken = moments.flatMap(({ id }) => {
-    const lines = format.intakeLines(medicine.schedules.filter((s) => s.timeOfDay === id));
-    return lines.length > 0 ? [{ id, lines }] : [];
-  });
+  const taken = printedIntakes(medicine, format);
   if (taken.length === 0) return <span className="text-muted-foreground">{t("intakes.none")}</span>;
   return (
     <ul>
