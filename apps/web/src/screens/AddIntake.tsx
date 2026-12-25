@@ -1,4 +1,4 @@
-import { addDays, firstAnswers, type Form, type IntakeAnswers, intakeModes, type IntakeSchedule, maxCycle, schedulesFrom, today, weekDays } from "@meditime/client";
+import { addDays, firstAnswers, stepOf, usualCount, type Form, type IntakeAnswers, intakeModes, type IntakeSchedule, maxCycle, schedulesFrom, today, weekDays } from "@meditime/client";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,15 +18,15 @@ export function AddIntake({ name, form, room, onCancel, onAdd }: { name: string;
   const format = useFormat();
   const now = today();
   const week = weekDays(now);
-  const [answers, setAnswers] = useState(firstAnswers);
+  const [answers, setAnswers] = useState(() => firstAnswers(form));
   const answer = (change: Partial<IntakeAnswers>) => setAnswers({ ...answers, ...change });
   const { moment, mode, count, cycle, byDay, interval, first, duration } = answers;
   const [selected, setSelected] = useState<number | null>(null);
   const { schedules, start, ended } = schedulesFrom(answers);
   const valid = schedules.length > 0 && schedules.length <= room && ended;
   const unit = format.unit(form);
-  const tablets = (value: number, label: string, onChange: (value: number) => void, min = 0.5) =>
-    <Stepper label={label} value={value} text={value ? format.amount(value, form) : "–"} step={0.5} min={min} max={99} onChange={onChange} />;
+  const tablets = (value: number, label: string, onChange: (value: number) => void, min = stepOf(form)) =>
+    <Stepper label={label} value={value} text={value ? format.amount(value, form) : "–"} step={stepOf(form)} min={min} max={99} onChange={onChange} />;
 
   return (
     <>
@@ -48,7 +48,7 @@ export function AddIntake({ name, form, room, onCancel, onAdd }: { name: string;
               return <Row key={i} label={label} hint={i === cycle.length - 1 ? t("intake_add.then_again", { day: when }) : when}>{tablets(value, label, (next) => answer({ cycle: cycle.map((x, j) => (j === i ? next : x)) }), 0)}</Row>;
             })}
             <div className="flex flex-wrap gap-2 pt-1">
-              {cycle.length < maxCycle && <Button type="button" variant="ghost" onClick={() => answer({ cycle: [...cycle, 1] })}><Plus />{t(`intake_add.add_${moment}`)}</Button>}
+              {cycle.length < maxCycle && <Button type="button" variant="ghost" onClick={() => answer({ cycle: [...cycle, usualCount(form)] })}><Plus />{t(`intake_add.add_${moment}`)}</Button>}
               {cycle.length > 2 && <Button type="button" variant="ghost" className="text-destructive" onClick={() => answer({ cycle: cycle.slice(0, -1) })}>{t("intake_add.remove_last")}</Button>}
             </div>
           </>
@@ -63,7 +63,7 @@ export function AddIntake({ name, form, room, onCancel, onAdd }: { name: string;
                   aria-pressed={byDay[i] > 0}
                   aria-label={`${format.longWeekday(d)} : ${byDay[i] ? format.tablets(byDay[i]) : "–"}`}
                   // A first touch takes the day in; the steppers below then change it.
-                  onClick={() => { setSelected(i); if (!byDay[i]) answer({ byDay: byDay.map((x, j) => (j === i ? 1 : x)) }); }}
+                  onClick={() => { setSelected(i); if (!byDay[i]) answer({ byDay: byDay.map((x, j) => (j === i ? usualCount(form) : x)) }); }}
                   className={cn("flex h-15 flex-col items-center justify-center rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", byDay[i] ? "bg-secondary text-secondary-foreground" : "bg-muted text-muted-foreground", selected === i && "outline-2 outline-primary")}
                 >
                   <span className="text-xs">{format.weekday(d)}</span><strong className="text-lg leading-tight">{byDay[i] ? format.tablets(byDay[i]) : "–"}</strong>

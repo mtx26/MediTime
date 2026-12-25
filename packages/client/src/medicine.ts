@@ -167,8 +167,12 @@ export type IntakeAnswers = {
   byDay: number[];
   interval: number; first: Day; duration: Duration;
 };
-export const firstAnswers = (): IntakeAnswers => ({
-  moment: "morning", mode: "daily", count: 1, cycle: [1, 0.5], byDay: Array<number>(7).fill(0), interval: 2, first: today(), duration: { kind: "none" },
+/** What one press adds to a quantity: tablets are cut in halves, a syrup is measured by half spoons, the rest is counted whole. */
+export const stepOf = (form: Form) => (form === "tablet" ? 0.5 : form === "syrup" ? 2.5 : 1);
+/** The quantity a new intake starts from: one tablet, one 5 ml spoon, one of anything else. */
+export const usualCount = (form: Form) => (form === "syrup" ? 5 : 1);
+export const firstAnswers = (form: Form = "tablet"): IntakeAnswers => ({
+  moment: "morning", mode: "daily", count: usualCount(form), cycle: form === "tablet" ? [1, 0.5] : [usualCount(form), usualCount(form) + stepOf(form)], byDay: Array<number>(7).fill(0), interval: 2, first: today(), duration: { kind: "none" },
 });
 
 export function schedulesFrom({ moment, mode, count, cycle, byDay, interval, first, duration }: IntakeAnswers) {
