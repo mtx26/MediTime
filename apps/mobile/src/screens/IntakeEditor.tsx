@@ -1,4 +1,4 @@
-import { addDays, firstOf, type Form, type IntakeLine, type IntakeSchedule, intervalOf, maxSchedules, parseTablets, readLine, tabletsOn, today, toLine } from "@meditime/client";
+import { addDays, firstOf, stepOf, type Form, type IntakeLine, type IntakeSchedule, intervalOf, maxSchedules, parseTablets, readLine, tabletsOn, today, toLine } from "@meditime/client";
 import { Plus, Trash2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -38,7 +38,7 @@ export function IntakeEditor({ over, form, lines, onChange, onAdd, onLeave, onDo
               </View>
               <Pressable accessibilityRole="button" accessibilityLabel={t("intake_editor.remove")} onPress={() => onChange(lines.filter((other) => other !== line))} style={styles.remove}><Trash2 size={20} color={colors.danger.text} strokeWidth={2} /></Pressable>
             </View>
-            <Row title={format.unit(form)} right={<Stepper label={format.unit(form)} value={tablets} text={format.tablets(tablets)} step={0.5} min={0.5} max={99} onChange={(next) => change({ tablets: format.tablets(next) })} />} />
+            <Row title={format.unit(form)} right={<Stepper label={format.unit(form)} value={tablets} text={format.tablets(tablets)} step={stepOf(form)} min={stepOf(form)} max={99} onChange={(next) => change({ tablets: format.tablets(next) })} />} />
             <Row title={t("intake_add.mode_every")} text={interval === 1 ? t("intake_editor.every_day_hint") : undefined} right={<Stepper label={t("intake_add.mode_every")} value={interval} text={String(interval)} min={1} max={365} onChange={(next) => change({ interval: String(next) })} />} />
             {/* An everyday intake that has begun has no first day worth showing. */}
             {(interval > 1 || firstOf(line) > today()) && <DayRow label={t("intake_editor.first")} value={firstOf(line)} onChange={(startDate) => change({ startDate })} />}

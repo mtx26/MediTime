@@ -1,4 +1,4 @@
-import { addDays, firstAnswers, type Form, type IntakeAnswers, intakeModes, type IntakeSchedule, maxCycle, schedulesFrom, today, weekDays } from "@meditime/client";
+import { addDays, firstAnswers, stepOf, usualCount, type Form, type IntakeAnswers, intakeModes, type IntakeSchedule, maxCycle, schedulesFrom, today, weekDays } from "@meditime/client";
 import { Plus } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,15 +20,15 @@ export function AddIntake({ over, form, room, onLeave, onAdd }: { over: string; 
   const { t } = useTranslation();
   const format = useFormat();
   const colors = useColors();
-  const [answers, setAnswers] = useState(firstAnswers);
+  const [answers, setAnswers] = useState(() => firstAnswers(form));
   const answer = (change: Partial<IntakeAnswers>) => setAnswers({ ...answers, ...change });
   const { moment, mode, count, cycle, byDay, interval, first, duration } = answers;
   const [selected, setSelected] = useState<number | null>(null);
   const { schedules, start, ended } = schedulesFrom(answers);
   const week = weekDays(today());
 
-  const tablets = (value: number, label: string, onChange: (value: number) => void, min = 0.5) =>
-    <Stepper label={label} value={value} text={value ? format.tablets(value) : "–"} step={0.5} min={min} max={99} onChange={onChange} />;
+  const tablets = (value: number, label: string, onChange: (value: number) => void, min = stepOf(form)) =>
+    <Stepper label={label} value={value} text={value ? format.tablets(value) : "–"} step={stepOf(form)} min={min} max={99} onChange={onChange} />;
   const same = <Row title={format.unit(form)} right={tablets(count, format.unit(form), (next) => answer({ count: next }))} />;
   const setDay = (index: number, value: number) => answer({ byDay: byDay.map((x, i) => (i === index ? value : x)) });
 
@@ -54,7 +54,7 @@ export function AddIntake({ over, form, room, onLeave, onAdd }: { over: string; 
             const when = i === 0 ? t("intake_add.today") : i === 1 ? t("intake_add.tomorrow") : format.fullDay(addDays(today(), i));
             return <Row key={i} title={label} text={i === cycle.length - 1 ? t("intake_add.then_again", { day: when }) : when} right={tablets(value, label, (next) => answer({ cycle: cycle.map((x, j) => (j === i ? next : x)) }), 0)} />;
           })}
-          {cycle.length < maxCycle && <Row title={t(`intake_add.add_${moment}`)} color={colors.primary} left={<Plus size={20} color={colors.primary} strokeWidth={2.4} />} onPress={() => answer({ cycle: [...cycle, 1] })} />}
+          {cycle.length < maxCycle && <Row title={t(`intake_add.add_${moment}`)} color={colors.primary} left={<Plus size={20} color={colors.primary} strokeWidth={2.4} />} onPress={() => answer({ cycle: [...cycle, usualCount(form)] })} />}
           {cycle.length > 2 && <Row title={t("intake_add.remove_last")} color={colors.danger.text} onPress={() => answer({ cycle: cycle.slice(0, -1) })} />}
         </Group>
       )}
@@ -70,7 +70,7 @@ export function AddIntake({ over, form, room, onLeave, onAdd }: { over: string; 
                   accessibilityLabel={`${format.longWeekday(d)} : ${on ? format.quantity(byDay[i], form) : "–"}`}
                   accessibilityState={{ selected: on }}
                   // A first touch takes the day in; the stepper below then changes it.
-                  onPress={() => { setSelected(i); if (!on) setDay(i, 1); }}
+                  onPress={() => { setSelected(i); if (!on) setDay(i, usualCount(form)); }}
                   style={[styles.day, { backgroundColor: on ? colors.soft.background : colors.neutral.background, borderColor: selected === i ? colors.primary : "transparent" }]}
                 >
                   <Text size={12} color={on ? colors.soft.text : colors.muted} maxFontSizeMultiplier={1.2}>{format.weekday(d)}</Text>

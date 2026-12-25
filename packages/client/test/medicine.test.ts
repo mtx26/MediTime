@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { addDays, createFormat, doseIn, formIn, withForm, draftOf, durationAs, endOf, firstAnswers, leafletUrl, type Medicine, newDraft, readDraft, readLine, schedulesFrom, tabletsOn, today, toLine } from "../src/index";
+import { addDays, createFormat, stepOf, doseIn, formIn, withForm, draftOf, durationAs, endOf, firstAnswers, leafletUrl, type Medicine, newDraft, readDraft, readLine, schedulesFrom, tabletsOn, today, toLine } from "../src/index";
 
 const medicine: Medicine = { id: "m", name: "Paracétamol", form: "tablet", inPillbox: true, doseMg: 2.5, boxCapacity: 30, stockAlertThreshold: 5, fmdCode: null, stock: -1.5, schedules: [] };
 
@@ -64,4 +64,11 @@ it("reads the form the reference list writes in full, and what it means for the 
     .toEqual(["tablet", "capsule", "drops", "syrup", "syrup", "inhaler", "injection", "patch", "cream", "tablet"]);
   expect(withForm({ form: "tablet", inPillbox: true }, "syrup")).toEqual({ form: "syrup", inPillbox: false });
   expect(withForm({ form: "syrup", inPillbox: false }, "capsule").inPillbox).toBe(true);
+});
+
+it("starts and steps a quantity as its form is measured", () => {
+  expect(["tablet", "capsule", "syrup", "drops"].map((form) => stepOf(form as "tablet"))).toEqual([0.5, 1, 2.5, 1]);
+  expect(firstAnswers().cycle).toEqual([1, 0.5]);
+  expect(firstAnswers("syrup")).toMatchObject({ count: 5, cycle: [5, 7.5] });
+  expect(firstAnswers("inhaler")).toMatchObject({ count: 1, cycle: [1, 2] });
 });
