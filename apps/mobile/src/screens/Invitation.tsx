@@ -2,10 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { TriangleAlert, Users } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
+import { View } from "react-native";
 import { auth, queries } from "../client";
 import { Button } from "../ui/Button";
 import { Screen } from "../ui/Screen";
-import { Failure, Message } from "../ui/states";
+import { Failure, Loading, Message } from "../ui/states";
 import { useAnswer } from "./invitations";
 
 /** Opened from the e-mail of an invitation. */
@@ -31,7 +32,7 @@ export default function Invitation() {
         <Message icon={TriangleAlert} tone="warning" title={t("invitation.gone_title")} actions={<Button onPress={leave}>{t("invitation.see_calendars")}</Button>}>
           {t("invitation.gone_text", { email: session?.user.email })}
         </Message>
-      ) : invitations.isError && <Failure error={invitations.error} onRetry={() => void invitations.refetch()} />}
+      ) : invitations.isError ? <Failure error={invitations.error} onRetry={() => void invitations.refetch()} /> : <View style={{ alignSelf: "stretch" }}><Loading cards={1} /></View>}
     </Screen>
   );
 }
