@@ -175,9 +175,11 @@ The frontend currently supports the following languages: English, French, Spanis
 ### Frontend
 
 `apps/web` builds to static files (`npm run build --workspace=apps/web`, output in
-`apps/web/dist`), to be served by any web server; `nginx.conf` at the repository root
-is a ready configuration. `VITE_*` variables are read at build time
-(see `apps/web/.env.example`).
+`apps/web/dist`). `apps/web/Dockerfile` makes the image that serves them with nginx
+(`apps/web/nginx.conf`) and passes `/api` to the API, so that one address is both the site
+and its API; the CI workflow publishes it as `ghcr.io/mtx26/meditime-web`. `VITE_*`
+variables are read at build time (see `apps/web/.env.example`), as build arguments of the
+image.
 
 > The repository uses **npm workspaces**: there is a single `package-lock.json`, at the
 > root. It is generated on Linux so that it carries the Linux native binaries

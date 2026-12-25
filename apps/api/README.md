@@ -23,6 +23,8 @@ curl http://127.0.0.1:3000/status
 | `POSTGRES_IMAGE` | `postgres:17.6-alpine` | PostgreSQL image |
 | `API_IMAGE` | `ghcr.io/mtx26/meditime-api:edge` | API image |
 | `API_HOST_PORT` | `3000` | Port published on the host |
+| `WEB_IMAGE` | `ghcr.io/mtx26/meditime-web:edge` | Image of the web client, which also passes `/api` to the API |
+| `WEB_HOST_PORT` | `8080` | Port of the web client on the host: the address people use |
 | `DB_POOL_MAX` | `10` | Connections kept by the API |
 | `BETTER_AUTH_SECRET` | required | Signs sessions (`openssl rand -base64 32`) |
 | `BETTER_AUTH_URL` | `http://localhost:3000` | Public URL of the API: OAuth callbacks and e-mail links |
@@ -76,10 +78,14 @@ on the server, with values that exist nowhere else:
 openssl rand -hex 32 | docker secret create meditime_next_postgres_password -
 openssl rand -base64 32 | docker secret create meditime_next_better_auth_secret -
 docker secret create meditime_next_anthropic_api_key <file holding the key>
+docker secret create meditime_next_resend_api_key <file holding the key>
 ```
 
-Then deploy the stack with `API_IMAGE` (an explicit tag published by the *API image*
-workflow) and `BETTER_AUTH_URL` (the public URL of the API). The other variables of
+Then deploy the stack with `API_IMAGE` and `WEB_IMAGE` (explicit tags published by the CI
+workflow, the same commit for both) and `BETTER_AUTH_URL`. The `web` service serves the web
+client and passes `/api` to the API: route the public address to its port (`WEB_HOST_PORT`,
+default 5011), give that address as `BETTER_AUTH_URL` and list it in `TRUSTED_ORIGINS` with
+`meditime://`. The mobile application uses the same address. The other variables of
 the table above keep their defaults; the host port is `API_HOST_PORT` (default 5010).
 
 ## Develop

@@ -64,6 +64,20 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # The web client, and the API under the same address (`/api`).
+  web:
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+    image: ${WEB_IMAGE:-ghcr.io/mtx26/meditime-web:edge}
+    environment:
+      API_UPSTREAM: http://api:3000
+    ports:
+      - "${WEB_HOST_PORT:-8080}:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
   # Scheduled work, apart from the API so that several API containers never run it twice.
   jobs:
     image: ${API_IMAGE:-ghcr.io/mtx26/meditime-api:edge}

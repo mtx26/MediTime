@@ -1,14 +1,15 @@
 const fs = require('fs');
 const path = require('path');
-const dotenv = require('dotenv');
 
 const webRoot = process.cwd();
 const outputPath = path.join(webRoot, 'public', '.well-known', 'apple-app-site-association');
 
+// Local files only: a build in a container or in CI gets its variables from the environment,
+// and does not need the module that reads them.
 for (const envFile of ['.env', '.env.local', '.env.prod', '.env.dev']) {
   const envPath = path.join(webRoot, envFile);
   if (fs.existsSync(envPath)) {
-    dotenv.config({ path: envPath, quiet: true });
+    require('dotenv').config({ path: envPath, quiet: true });
   }
 }
 
