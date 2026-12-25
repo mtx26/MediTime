@@ -1,10 +1,10 @@
-# Docker Swarm stack of the rewritten backend (issue #271): PostgreSQL, the API and
-# scheduled database dumps. It runs next to the current production backend
+# Docker Swarm stack of the rewritten MediTime (issue #271): PostgreSQL, the API, its
+# scheduled jobs, the web client and scheduled database dumps. It runs next to the current production backend
 # (root docker-compose.yml) until the cutover, on its own port and its own database.
 #
 # Secrets are created on the server, outside the repository:
 #   meditime_next_postgres_password, meditime_next_better_auth_secret,
-#   meditime_next_anthropic_api_key
+#   meditime_next_anthropic_api_key, meditime_next_resend_api_key
 # The API reads them from /run/secrets when it starts: they never appear in the
 # service environment (docker inspect, Portainer).
 
@@ -53,6 +53,7 @@ services:
       - meditime_next_postgres_password
       - meditime_next_better_auth_secret
       - meditime_next_anthropic_api_key
+      - meditime_next_resend_api_key
     volumes:
       - api-uploads:/data/uploads
     ports:
@@ -65,6 +66,7 @@ services:
       - |
         export BETTER_AUTH_SECRET="$$(cat /run/secrets/meditime_next_better_auth_secret)"
         export ANTHROPIC_API_KEY="$$(cat /run/secrets/meditime_next_anthropic_api_key)"
+        export RESEND_API_KEY="$$(cat /run/secrets/meditime_next_resend_api_key)"
         export DATABASE_URL="postgres://$$POSTGRES_USER:$$(cat /run/secrets/meditime_next_postgres_password)@postgres:5432/$$POSTGRES_DB"
         npm run migrate && exec npm start
     healthcheck:
@@ -95,14 +97,33 @@ services:
       EMAIL_FROM: ${EMAIL_FROM:-MediTime <noreply@localhost>}
     secrets:
       - meditime_next_postgres_password
+      - meditime_next_resend_api_key
     command:
       - sh
       - -c
       - |
+        export RESEND_API_KEY="$$(cat /run/secrets/meditime_next_resend_api_key)"
         export DATABASE_URL="postgres://$$POSTGRES_USER:$$(cat /run/secrets/meditime_next_postgres_password)@postgres:5432/$$POSTGRES_DB"
         exec npm run jobs
     deploy:
       replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+
+  # The web client, and the API under the same address (`/api`): this is the address people
+  # use, and the one to give as BETTER_AUTH_URL.
+  web:
+    image: ${WEB_IMAGE:?WEB_IMAGE is required}
+    environment:
+      API_UPSTREAM: http://api:3000
+    ports:
+      - "${WEB_HOST_PORT:-5011}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 30s
+      retries: 3
+    deploy:
       restart_policy:
         condition: any
         delay: 5s
@@ -152,6 +173,8 @@ secrets:
   meditime_next_better_auth_secret:
     external: true
   meditime_next_anthropic_api_key:
+    external: true
+  meditime_next_resend_api_key:
     external: true
 
 volumes:
