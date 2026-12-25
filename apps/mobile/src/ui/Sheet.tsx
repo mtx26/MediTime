@@ -6,12 +6,12 @@ import { isIos, useColors } from "../theme";
 import { Text } from "./Text";
 
 /** A short task over the page, from the bottom. Touching beside it closes it. */
-export function Sheet({ title, text, visible, onClose, children }: { title: string; text?: string; visible: boolean; onClose: () => void; children: ReactNode }) {
+export function Sheet({ title, text, visible, onClose, onDismiss, children }: { title: string; text?: string; visible: boolean; onClose: () => void; onDismiss?: () => void; children: ReactNode }) {
   const { t } = useTranslation();
   const colors = useColors();
   const { bottom } = useSafeAreaInsets();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onDismiss={onDismiss} statusBarTranslucent navigationBarTranslucent>
       <KeyboardAvoidingView behavior="padding" style={styles.page}>
         <Pressable accessibilityRole="button" accessibilityLabel={t("cancel")} onPress={onClose} style={[StyleSheet.absoluteFill, styles.veil]} />
         <View accessibilityViewIsModal style={[styles.sheet, { backgroundColor: colors.background, paddingBottom: Math.max(bottom, 12) + 12 }]}>

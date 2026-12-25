@@ -35,9 +35,11 @@ type RowProps = {
   /** Replaces the title and text read aloud. */
   label?: string;
   selected?: boolean;
+  /** For a row that shows more under itself. */
+  expanded?: boolean;
 };
 
-export function Row({ title, text, left, right, color, bold, height = 58, onPress, onLongPress, disabled, label, selected }: RowProps) {
+export function Row({ title, text, left, right, color, bold, height = 58, onPress, onLongPress, disabled, label, selected, expanded }: RowProps) {
   const content = (
     <>
       {left}
@@ -54,7 +56,7 @@ export function Row({ title, text, left, right, color, bold, height = 58, onPres
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled, selected }}
+      accessibilityState={{ disabled, selected, expanded }}
       disabled={disabled}
       onPress={onPress}
       onLongPress={onLongPress}
@@ -94,7 +96,7 @@ export function Avatar({ person, size = 40 }: { person: { name?: string | null; 
   const { background, text } = useColors().soft;
   const initials = nameOf(person).split(/[\s._-]+/).slice(0, 2).map((word) => word.charAt(0).toUpperCase()).join("");
   return (
-    <View accessible={false} style={{ width: size, height: size, borderRadius: size / 2, overflow: "hidden", backgroundColor: background, alignItems: "center", justifyContent: "center" }}>
+    <View aria-hidden style={{ width: size, height: size, borderRadius: size / 2, overflow: "hidden", backgroundColor: background, alignItems: "center", justifyContent: "center" }}>
       <Text size={Math.round(size * 0.37)} weight="semibold" color={text} maxFontSizeMultiplier={1}>{initials}</Text>
       {person.image && <Image source={{ uri: person.image }} style={StyleSheet.absoluteFill} />}
     </View>
@@ -127,8 +129,8 @@ export function Label({ children, icon: Icon, color }: { children: string; icon?
   );
 }
 
-export function Note({ children }: { children: string }) {
-  return <Text size={13} muted style={{ marginTop: -6, marginHorizontal: isIos ? 16 : 4 }}>{children}</Text>;
+export function Note({ children, color }: { children: string; color?: string }) {
+  return <Text accessibilityRole={color ? "alert" : undefined} size={13} muted color={color} style={{ marginTop: -6, marginHorizontal: isIos ? 16 : 4 }}>{children}</Text>;
 }
 
 export function Banner({ icon: Icon, children, onPress }: { icon: LucideIcon; children: string; onPress: () => void }) {

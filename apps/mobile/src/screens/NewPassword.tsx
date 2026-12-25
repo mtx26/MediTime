@@ -18,7 +18,7 @@ export default function NewPassword() {
   const colors = useColors();
   const router = useRouter();
   const [password, setPassword] = useState("");
-  const [state, setState] = useState<"ready" | "busy" | "offline" | "refused">("ready");
+  const [state, setState] = useState<"ready" | "busy" | "offline" | "refused" | "done">("ready");
   /** Undefined while the link is being checked; it can only be once. */
   const [token, setToken] = useState<string | null>();
   const url = Linking.useLinkingURL();
@@ -28,12 +28,20 @@ export default function NewPassword() {
     checked.current = url;
     resetToken(url).then(setToken, () => setToken(null));
   }, [url]);
+  const { data: session } = auth.useSession();
+  // The sign-in page only exists once the application knows that the session is closed.
+  const done = state === "done" && !session;
+  useEffect(() => { if (done) router.replace("/login?reset=1"); }, [done, router]);
   const leave = () => router.replace("/login");
 
   const save = async () => {
     setState("busy");
     const error = await auth.resetPassword({ newPassword: password, token: token ?? undefined }).then((r) => r.error, () => ({ status: 0 }));
-    if (!error) return router.replace("/login?reset=1");
+    if (!error) {
+      // Asked for from the settings: the server has just closed every session, this one included.
+      await auth.signOut().catch(() => undefined);
+      return setState("done");
+    }
     setState(error.status === 400 ? "refused" : "offline");
   };
 
@@ -52,7 +60,7 @@ export default function NewPassword() {
       </Fields>
       <Note>{t("new_password.rule")}</Note>
       {state === "offline" && <Text accessibilityRole="alert" size={15} color={colors.danger.text}>{t("errors.network_error")}</Text>}
-      <Button busy={state === "busy"} disabled={password.length < 8} onPress={() => void save()}>{t("new_password.save")}</Button>
+      <Button busy={state === "busy" || state === "done"} disabled={password.length < 8} onPress={() => void save()}>{t("new_password.save")}</Button>
     </Screen>
   );
 }

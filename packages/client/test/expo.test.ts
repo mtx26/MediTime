@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { app, lastLinkFor } from "../../../apps/api/test/helpers";
+import { app, lastLinkFor, sentEmails } from "../../../apps/api/test/helpers";
 import { createExpoClient } from "../src/expo";
 
 beforeAll(() => void vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => app.request(new Request(input, init))));
@@ -17,6 +17,7 @@ function phone() {
   return createExpoClient({
     baseUrl: "http://localhost:3000", scheme: "meditime", storage,
     crypto: { randomUUID, sha256: async (text) => createHash("sha256").update(text).digest("hex") },
+    language: () => "fr",
     openBrowser: async () => ({ type: "cancel" }),
   });
 }
@@ -36,6 +37,18 @@ it("opens the account the phone asked a link for, once", async () => {
   expect(await mine.openSession(url)).toBe(true);
   expect(await mine.queryClient.fetchQuery(mine.queries.calendars())).toEqual([]);
   expect(await mine.openSession(url)).toBe(false);
+});
+
+it("receives its e-mails in the language of the application", async () => {
+  const mine = phone();
+  await linkFor("langue@client.test", mine);
+  expect(sentEmails.filter(({ to }) => to === "langue@client.test").pop()!.subject).toBe("Votre lien de connexion MediTime");
+});
+
+it("links a provider only for a recent sign-in, and says why it was refused", async () => {
+  const mine = phone();
+  await mine.openSession(await linkFor("link@client.test", mine));
+  expect(await mine.linkWith("unknown", "settings/linked")).toMatchObject({ error: { status: expect.any(Number) as number } });
 });
 
 it("gives nothing to another application that receives the address, nor to a phone sent someone else's", async () => {

@@ -1801,7 +1801,18 @@
     "confirm_you": "Confirmez que c'est vous",
     "confirm_you_text": "Pour changer vos moyens de connexion, ouvrez d'abord le lien que nous vous envoyons par e-mail.",
     "confirm_you_send": "Recevoir le lien",
-    "confirm_you_sent": "Le lien est parti vers {{email}}. Il vous ramène sur cette page."
+    "confirm_you_sent": "Le lien est parti vers {{email}}. Il vous ramène sur cette page.",
+    "my_account": "Mon compte",
+    "application": "Application",
+    "sign_in": "Connexion",
+    "name_text": "Les personnes avec qui vous partagez voient ce nom.",
+    "change_password": "Changer le mot de passe",
+    "pick_photo": "Choisir dans mes photos",
+    "remove_photo": "Retirer la photo",
+    "need_camera": "Autorisez l'appareil photo dans les réglages du téléphone.",
+    "phone_short": "Numéro",
+    "texts": "Textes",
+    "touch_to_read": "Touchez un titre pour le lire."
   },
   "calendar_settings_page": {
     "title": "Réglages du calendrier",

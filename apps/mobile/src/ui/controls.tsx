@@ -1,7 +1,7 @@
 import { Check, type LucideIcon, Minus, Plus } from "lucide-react-native";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Switch, View } from "react-native";
 import { isIos, shape, useColors } from "../theme";
 import { Text } from "./Text";
 
@@ -88,6 +88,21 @@ export function Stepper({ label, value, text, step = 1, min, max, onChange }: {
       <Text accessibilityLiveRegion="polite" size={17} weight="strong" center style={styles.number}>{text}</Text>
       {sign(Plus, t("intake_add.more"), step, value >= max)}
     </View>
+  );
+}
+
+/** On or off, with the system's own switch. */
+export function Toggle({ label, on, disabled, onChange }: { label: string; on: boolean; disabled?: boolean; onChange: (on: boolean) => void }) {
+  const colors = useColors();
+  const track = isIos ? colors.noon : colors.primary;
+  return (
+    <Switch
+      accessibilityLabel={label} value={on} disabled={disabled} onValueChange={onChange}
+      trackColor={{ true: track, false: colors.switchOff }} ios_backgroundColor={colors.switchOff}
+      // The iPhone draws its own white button.
+      thumbColor={isIos ? (Platform.OS === "web" ? "#FFFFFF" : undefined) : on ? colors.onPrimary : colors.outline}
+      {...(Platform.OS === "web" && { activeThumbColor: isIos ? "#FFFFFF" : colors.onPrimary })}
+    />
   );
 }
 

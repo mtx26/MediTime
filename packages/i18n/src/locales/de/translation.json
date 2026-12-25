@@ -1786,7 +1786,18 @@
     "confirm_you": "Bestätigen Sie, dass Sie es sind",
     "confirm_you_text": "Um Ihre Anmeldewege zu ändern, öffnen Sie zuerst den Link, den wir Ihnen per E-Mail senden.",
     "confirm_you_send": "Link erhalten",
-    "confirm_you_sent": "Der Link wurde an {{email}} gesendet. Er führt Sie auf diese Seite zurück."
+    "confirm_you_sent": "Der Link wurde an {{email}} gesendet. Er führt Sie auf diese Seite zurück.",
+    "my_account": "Mein Konto",
+    "application": "App",
+    "sign_in": "Anmeldung",
+    "name_text": "Personen, mit denen Sie teilen, sehen diesen Namen.",
+    "change_password": "Passwort ändern",
+    "pick_photo": "Aus meinen Fotos wählen",
+    "remove_photo": "Foto entfernen",
+    "need_camera": "Erlauben Sie die Kamera in den Einstellungen des Telefons.",
+    "phone_short": "Nummer",
+    "texts": "Texte",
+    "touch_to_read": "Tippen Sie auf einen Titel, um ihn zu lesen."
   },
   "calendar_settings_page": {
     "title": "Kalendereinstellungen",

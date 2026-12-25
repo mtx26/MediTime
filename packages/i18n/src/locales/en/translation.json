@@ -1784,7 +1784,18 @@
     "confirm_you": "Confirm that it is you",
     "confirm_you_text": "To change how you sign in, first open the link we send you by e-mail.",
     "confirm_you_send": "Get the link",
-    "confirm_you_sent": "The link was sent to {{email}}. It brings you back to this page."
+    "confirm_you_sent": "The link was sent to {{email}}. It brings you back to this page.",
+    "my_account": "My account",
+    "application": "App",
+    "sign_in": "Sign-in",
+    "name_text": "The people you share with see this name.",
+    "change_password": "Change password",
+    "pick_photo": "Choose from my photos",
+    "remove_photo": "Remove photo",
+    "need_camera": "Allow the camera in the phone's settings.",
+    "phone_short": "Number",
+    "texts": "Texts",
+    "touch_to_read": "Tap a title to read it."
   },
   "calendar_settings_page": {
     "title": "Calendar settings",

@@ -1769,7 +1769,18 @@
     "confirm_you": "ご本人の確認",
     "confirm_you_text": "ログイン方法を変更するには、まずメールで届くリンクを開いてください。",
     "confirm_you_send": "リンクを受け取る",
-    "confirm_you_sent": "{{email}}にリンクを送りました。開くとこのページに戻ります。"
+    "confirm_you_sent": "{{email}}にリンクを送りました。開くとこのページに戻ります。",
+    "my_account": "マイアカウント",
+    "application": "アプリ",
+    "sign_in": "ログイン",
+    "name_text": "共有相手にこの名前が表示されます。",
+    "change_password": "パスワードを変更",
+    "pick_photo": "写真から選ぶ",
+    "remove_photo": "写真を削除",
+    "need_camera": "端末の設定でカメラを許可してください。",
+    "phone_short": "電話番号",
+    "texts": "規約など",
+    "touch_to_read": "タイトルをタップすると読めます。"
   },
   "calendar_settings_page": {
     "title": "カレンダーの設定",

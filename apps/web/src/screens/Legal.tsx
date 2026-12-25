@@ -1,3 +1,4 @@
+import { type LegalBlock, type LegalName, legalTexts } from "@meditime/client";
 import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -5,40 +6,13 @@ import { Link, useParams } from "react-router-dom";
 import { contactAddress } from "@/lib/contact";
 import { PageHeader, Logo } from "@/shell/Shell";
 
-/** What a section holds: titles, paragraphs and lists, by the end of their translation key. */
-type Block = { title: string } | { text: string } | { list: string[] } | "contact";
+export const Privacy = () => <Text name="privacy" sections={legalTexts.privacy} />;
+export const Terms = () => <Text name="terms" sections={legalTexts.terms} />;
 
-const privacy: Block[][] = [
-  [{ text: "content" }],
-  [
-    { title: "personal_data.title" }, { list: ["personal_data.email", "personal_data.uid"] },
-    { title: "treatment_data.title" }, { list: ["treatment_data.medicines", "treatment_data.boxes", "treatment_data.history"] },
-    { title: "tech_data.title" }, { list: ["tech_data.tokens", "tech_data.device"] },
-  ],
-  [{ list: ["sync", "reminders", "sharing", "stability"] }, { text: "no_ads" }],
-  [{ list: ["supabase", "firebase"] }, { text: "location" }],
-  [{ list: ["encryption", "auth", "passwords"] }],
-  [{ text: "intro" }, { list: ["access", "delete", "revoke", "disable"] }, { text: "contact" }, "contact"],
-  [{ text: "developer" }, "contact"],
-];
-const terms: Block[][] = [
-  [{ text: "p1" }, { text: "p2" }],
-  [{ text: "intro" }, { list: ["list.item1", "list.item2", "list.item3"] }, { text: "disclaimer" }],
-  [{ text: "intro" }, { list: ["list.item1", "list.item2"] }, { text: "conclusion" }],
-  [{ text: "content" }],
-  [{ text: "p1" }, { text: "p2" }, { list: ["list.item1", "list.item2", "list.item3"] }],
-  [{ text: "intro" }, { list: ["list.item1", "list.item2"] }, { text: "conclusion" }],
-  [{ text: "content" }],
-  [{ text: "intro" }, "contact"],
-];
-
-export const Privacy = () => <Text name="privacy" sections={privacy} />;
-export const Terms = () => <Text name="terms" sections={terms} />;
-
-function Text({ name, sections }: { name: "privacy" | "terms"; sections: Block[][] }) {
+function Text({ name, sections }: { name: LegalName; sections: LegalBlock[][] }) {
   const { t } = useTranslation();
   const { lng } = useParams();
-  const show = (block: Block, at: string): ReactNode => {
+  const show = (block: LegalBlock, at: string): ReactNode => {
     if (block === "contact") return <p><a className="font-semibold text-primary hover:underline" href={`mailto:${contactAddress}`}>{contactAddress}</a></p>;
     if ("title" in block) return <h3 className="mt-2 font-semibold text-foreground">{t(`${at}.${block.title}`)}</h3>;
     if ("text" in block) return <p className="whitespace-pre-line">{t(`${at}.${block.text}`)}</p>;

@@ -1803,7 +1803,18 @@
     "confirm_you": "Confermi che è lei",
     "confirm_you_text": "Per cambiare i suoi metodi di accesso, apra prima il link che le inviamo via e-mail.",
     "confirm_you_send": "Ricevi il link",
-    "confirm_you_sent": "Il link è stato inviato a {{email}}. La riporta su questa pagina."
+    "confirm_you_sent": "Il link è stato inviato a {{email}}. La riporta su questa pagina.",
+    "my_account": "Il mio account",
+    "application": "App",
+    "sign_in": "Accesso",
+    "name_text": "Le persone con cui condivide vedono questo nome.",
+    "change_password": "Cambia la password",
+    "pick_photo": "Scegli dalle mie foto",
+    "remove_photo": "Rimuovi la foto",
+    "need_camera": "Consenta la fotocamera nelle impostazioni del telefono.",
+    "phone_short": "Numero",
+    "texts": "Testi",
+    "touch_to_read": "Tocchi un titolo per leggerlo."
   },
   "calendar_settings_page": {
     "title": "Impostazioni del calendario",
