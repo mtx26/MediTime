@@ -18,6 +18,7 @@ import { Text } from "../ui/Text";
 import { Tour } from "../ui/Tour";
 import { WeekStrip } from "../ui/WeekStrip";
 import { CalendarActions } from "./CalendarActions";
+import { NoMedicines } from "./NoMedicines";
 
 /** A calendar opens on one day: today first. */
 export default function CalendarDay() {
@@ -34,6 +35,9 @@ export default function CalendarDay() {
   // One entry per week in the cache; the previous week stays on screen while the next loads.
   const schedule = useQuery({ ...queries.schedule(calendarId, weekDays(day)[0]), placeholderData: keepPreviousData });
   const low = hooks.useLowStock(calendar.data);
+  // Shared with the stock: already asked for. A calendar without medicines starts by adding some.
+  const medicines = useQuery(queries.medicines(calendarId));
+  const empty = medicines.data?.length === 0;
   const failed = [calendar, schedule].find((query) => query.isError && !query.data);
   const retry = () => void queryClient.invalidateQueries({ queryKey: keys.calendar(calendarId) });
   if (failed) return <Screen center leave="back" tabs><Failure error={failed.error} onRetry={retry} /></Screen>;
@@ -44,6 +48,8 @@ export default function CalendarDay() {
       {/* Everything the visit tells about is in the menu of the round button, at the top right. */}
       {calendar.data && !menu && <Tour page="calendar" target={{ x: Math.min(width, 640 + (width - 640) / 2) - 38, y: top + 66 }} />}
       {calendar.data && <CalendarActions calendar={calendar.data} visible={menu} onClose={() => setMenu(false)} />}
+      {empty && calendar.data && <View style={styles.empty}><NoMedicines calendarId={calendarId} canEdit={calendar.data.role !== "viewer"} /></View>}
+      {!empty && <>
       <WeekStrip day={day} onShow={setDay} />
       {!weekDays(today()).includes(day) && <Button kind="text" small onPress={() => setDay(today())}>{t("calendar_week.today")}</Button>}
       {calendar.data && <ToFill calendar={calendar.data} />}
@@ -59,6 +65,7 @@ export default function CalendarDay() {
           </View>
         );
       })}
+      </>}
     </Screen>
   );
 }
@@ -71,4 +78,4 @@ function ToFill({ calendar }: { calendar: { id: string; role: string; stockDecre
   return week && <Button icon={Pill} onPress={() => router.push(`/calendar/${calendar.id}/pillbox?week=${week}`)}>{t("pillbox.fill")}</Button>;
 }
 
-const styles = StyleSheet.create({ moment: { gap: 16 }, nothing: { paddingVertical: 24 } });
+const styles = StyleSheet.create({ moment: { gap: 16 }, nothing: { paddingVertical: 24 }, empty: { alignItems: "center", gap: 14, paddingHorizontal: 12, paddingVertical: 48 } });
