@@ -1,7 +1,7 @@
 import { type Medicine, today } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
 import { type Href, useLocalSearchParams, useRouter } from "expo-router";
-import { Camera, ChevronRight, Pill, Plus, ScanLine, ShoppingBag, Trash2 } from "lucide-react-native";
+import { Camera, ChevronRight, Plus, ShoppingBag, Trash2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 import { hooks, queries } from "../client";
@@ -11,9 +11,10 @@ import { Button } from "../ui/Button";
 import { StockBar } from "../ui/controls";
 import { Group, Row, Tile, Value } from "../ui/Group";
 import { Screen } from "../ui/Screen";
-import { Failure, Loading, Message } from "../ui/states";
+import { Failure, Loading } from "../ui/states";
 import { Text } from "../ui/Text";
 import { IntakeSummary } from "./IntakeSummary";
+import { NoMedicines } from "./NoMedicines";
 import { useRefill } from "./stock";
 
 export default function Medicines() {
@@ -48,17 +49,7 @@ export default function Medicines() {
       {!list || !calendar.data ? <Loading /> : empty ? (
         <>
           <View style={styles.empty}>
-            <Message
-              icon={Pill}
-              title={t("medicine_list.empty_title")}
-              actions={canEdit && <>
-                <Button icon={Camera} onPress={() => router.push(`/calendar/${calendarId}/prescription` as Href)}>{t("prescription.import")}</Button>
-                <Button kind="soft" icon={ScanLine} onPress={() => edit({ scan: "1" })}>{t("scan.title")}</Button>
-                <Button kind="text" onPress={() => edit()}>{t("prescription.by_hand")}</Button>
-              </>}
-            >
-              {canEdit && t("prescription.start")}
-            </Message>
+            <NoMedicines calendarId={calendarId} canEdit={canEdit} />
           </View>
           {trash}
         </>

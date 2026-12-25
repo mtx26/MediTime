@@ -14,6 +14,7 @@ import { PageHeader } from "@/shell/Shell";
 import { Tour } from "@/shell/Tour";
 import { Failure, Loading } from "@/shell/states";
 import { DeleteCalendar } from "./CalendarSettings";
+import { NoMedicines } from "./NoMedicines";
 import { PrintMedicines } from "./PrintMedicines";
 import { useLowStock } from "./stock";
 import { useShownDay, WeekView } from "./WeekView";
@@ -32,6 +33,9 @@ export default function CalendarWeek() {
   const pillbox = useQuery({ ...queries.pillbox(calendarId, days[0]), enabled: byPillbox });
   const low = useLowStock(calendar.data);
   const format = useFormat();
+  // Shared with the stock: already asked for. A calendar without medicines starts by adding some.
+  const medicines = useQuery(queries.medicines(calendarId));
+  const empty = medicines.data?.length === 0;
 
   const failed = [calendar, schedule].find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => { void calendar.refetch(); void schedule.refetch(); }} />;
@@ -49,7 +53,9 @@ export default function CalendarWeek() {
           <TriangleAlert className="size-4.5 shrink-0" aria-hidden /><span className="flex-1">{format.lowStock(low)}</span><ChevronRight className="size-4.5 shrink-0" aria-hidden />
         </Link>
       )}
-      <WeekView intakes={schedule.isPlaceholderData ? null : schedule.data.intakes} day={day} onShow={show} />
+      {empty
+        ? <NoMedicines canEdit={calendar.data.role !== "viewer"} boxes="boxes" />
+        : <WeekView intakes={schedule.isPlaceholderData ? null : schedule.data.intakes} day={day} onShow={show} />}
       <Tour page="calendar" />
     </>
   );
