@@ -155,3 +155,14 @@ test("in daily mode, a missed intake needs no pillbox; an untracked medicine has
   expect(await preview(ids.Daily)).toMatchObject({ tablets: 8 });
   expect(await preview(ids.Untracked)).toMatchObject({ tablets: 0, intakes: [] });
 });
+
+test("the total of a week counts tablets only: millilitres are not added to them", async () => {
+  await call(owner, "PATCH", calendarPath, { stockDecrement: "pillbox" });
+  await call(owner, "POST", `${calendarPath}/medicines`, { name: "Syrup", form: "syrup", boxCapacity: 150, stock: 150, schedules: [{ timeOfDay: "bedtime", tabletCount: 5 }] });
+  const before = (await (await call(viewer, "GET", `${base}?week=2026-07-06`)).json()).medicines;
+  const tablets = before.filter((m: { form: string }) => m.form === "tablet").reduce((sum: number, m: { tablets: number }) => sum + m.tablets, 0);
+  expect(before.find((m: { name: string }) => m.name === "Syrup")).toMatchObject({ tablets: 35, inPillbox: false });
+  expect((await call(owner, "POST", base, { week: "2026-07-06" })).status).toBe(201);
+  const [latest] = await (await call(viewer, "GET", `${base}/history`)).json();
+  expect(latest).toMatchObject({ weekStart: "2026-07-06", tablets });
+});
