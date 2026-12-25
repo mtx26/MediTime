@@ -2,13 +2,18 @@ import { describe, expect, it } from "vitest";
 import { dayIn, leftEmpty, pillboxSteps, shortAfterFilling } from "../src/index";
 
 const monday = "2026-12-21";
-const intake = (medicineId: string, timeOfDay: "morning" | "noon" | "evening", date: string, tabletCount = 1) => ({ medicineId, timeOfDay, date, tabletCount, name: medicineId, doseMg: null });
+const intake = (medicineId: string, timeOfDay: "morning" | "noon" | "evening" | "bedtime", date: string, tabletCount = 1, inPillbox = true) => ({ medicineId, timeOfDay, date, tabletCount, name: medicineId, doseMg: null, form: "tablet" as const, inPillbox });
 
 describe("filling the pillbox", () => {
   it("goes through the moments of the day, one medicine at a time", () => {
     const steps = pillboxSteps([intake("a", "evening", monday), intake("a", "morning", monday, 0.5), intake("b", "morning", monday), intake("a", "morning", "2026-12-23", 2)]);
     expect(steps.map((s) => [s.moment, s.name])).toEqual([["morning", "a"], ["morning", "b"], ["evening", "a"]]);
     expect([monday, "2026-12-22", "2026-12-23"].map(steps[0].count)).toEqual([0.5, 0, 2]);
+  });
+
+  it("leaves out what does not go in the pillbox, and ends the day at bedtime", () => {
+    const steps = pillboxSteps([intake("a", "bedtime", monday), intake("syrup", "morning", monday, 5, false), intake("a", "evening", monday)]);
+    expect(steps.map((s) => [s.moment, s.name])).toEqual([["evening", "a"], ["bedtime", "a"]]);
   });
 
   it("finds the boxes left empty, from the end of the week", () => {

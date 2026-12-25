@@ -60,7 +60,7 @@ export default function CalendarDay() {
           <View key={id} style={styles.moment}>
             <Label icon={icon} color={colors[id]}>{t(id)}</Label>
             <Group>
-              {taken.map(({ medicineId, name, doseMg, tabletCount }) => <Row key={medicineId} title={name} text={format.dose(doseMg)} right={<Text size={20} weight="strong">{format.tablets(tabletCount)}</Text>} />)}
+              {taken.map(({ medicineId, name, form, doseMg, tabletCount }) => <Row key={medicineId} title={name} text={format.dose(doseMg)} right={<Text size={20} weight="strong">{format.amount(tabletCount, form)}</Text>} />)}
             </Group>
           </View>
         );

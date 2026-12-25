@@ -1,4 +1,4 @@
-import { addDays, firstAnswers, type IntakeAnswers, intakeModes, type IntakeSchedule, maxCycle, schedulesFrom, today, weekDays } from "@meditime/client";
+import { addDays, firstAnswers, type Form, type IntakeAnswers, intakeModes, type IntakeSchedule, maxCycle, schedulesFrom, today, weekDays } from "@meditime/client";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,7 +13,7 @@ import { ComingWeek } from "./IntakeEditor";
 import { IntakeSummary } from "./IntakeSummary";
 
 /** Asks how a medicine is taken in everyday words, and turns the answers into schedules. */
-export function AddIntake({ name, room, onCancel, onAdd }: { name: string; room: number; onCancel: () => void; onAdd: (schedules: IntakeSchedule[]) => void }) {
+export function AddIntake({ name, form, room, onCancel, onAdd }: { name: string; form: Form; room: number; onCancel: () => void; onAdd: (schedules: IntakeSchedule[]) => void }) {
   const { t } = useTranslation();
   const format = useFormat();
   const now = today();
@@ -24,21 +24,22 @@ export function AddIntake({ name, room, onCancel, onAdd }: { name: string; room:
   const [selected, setSelected] = useState<number | null>(null);
   const { schedules, start, ended } = schedulesFrom(answers);
   const valid = schedules.length > 0 && schedules.length <= room && ended;
+  const unit = format.unit(form);
   const tablets = (value: number, label: string, onChange: (value: number) => void, min = 0.5) =>
-    <Stepper label={label} value={value} text={value ? format.tablets(value) : "–"} step={0.5} min={min} max={99} onChange={onChange} />;
+    <Stepper label={label} value={value} text={value ? format.amount(value, form) : "–"} step={0.5} min={min} max={99} onChange={onChange} />;
 
   return (
     <>
       <DialogHeader><DialogTitle>{t("intake_add.title", { name })}</DialogTitle></DialogHeader>
-      <div className="rounded-xl bg-secondary px-4 py-3"><IntakeSummary schedules={schedules} className="text-base" /></div>
+      <div className="rounded-xl bg-secondary px-4 py-3"><IntakeSummary schedules={schedules} form={form} className="text-base" /></div>
       <Question label={t("intake_add.moment")}>
-        <Chips className="grid-cols-3" value={moment} onChange={(id) => answer({ moment: id })} options={moments.map(({ id, icon: Icon }) => ({ id, label: <><Icon className="size-4.5" aria-hidden />{t(id)}</> }))} />
+        <Chips className="grid-cols-3 sm:grid-cols-5" value={moment} onChange={(id) => answer({ moment: id })} options={moments.map(({ id, icon: Icon }) => ({ id, label: <><Icon className="size-4.5" aria-hidden />{t(id)}</> }))} />
       </Question>
       <Question label={t("intake_add.which_days")}>
         <Chips className="grid-cols-2 sm:grid-cols-4" value={mode} onChange={(id) => answer({ mode: id })} options={intakeModes.map((id) => ({ id, label: t(`intake_add.mode_${id}`) }))} />
       </Question>
       <Question label={t("intake_add.how_many")}>
-        {mode === "daily" && <Row label={t("intake_editor.tablets")}>{tablets(count, t("intake_editor.tablets"), (next) => answer({ count: next }))}</Row>}
+        {mode === "daily" && <Row label={unit}>{tablets(count, unit, (next) => answer({ count: next }))}</Row>}
         {mode === "alternating" && (
           <>
             {cycle.map((value, i) => {
@@ -74,14 +75,14 @@ export function AddIntake({ name, room, onCancel, onAdd }: { name: string; room:
         )}
         {mode === "every" && (
           <>
-            <Row label={t("intake_editor.tablets")}>{tablets(count, t("intake_editor.tablets"), (next) => answer({ count: next }))}</Row>
+            <Row label={unit}>{tablets(count, unit, (next) => answer({ count: next }))}</Row>
             <Row label={t("intake_add.between")}><Stepper label={t("intake_add.between")} value={interval} text={String(interval)} min={2} max={365} onChange={(next) => answer({ interval: next })} /></Row>
             <Row label={t("intake_editor.first")}><div className="w-44"><DayField label={t("intake_editor.first")} value={first} onChange={(day) => answer({ first: day })} /></div></Row>
           </>
         )}
       </Question>
       <Question label={t("intake_add.how_long")}><DurationChoice value={duration} first={start} onChange={(next) => answer({ duration: next })} /></Question>
-      <ComingWeek schedules={schedules} />
+      <ComingWeek schedules={schedules} form={form} />
       {schedules.length > room && <p role="alert" className="text-sm text-destructive">{t("intake_add.too_many")}</p>}
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onCancel}>{t("cancel")}</Button>
@@ -108,7 +109,7 @@ function Chips<T extends string>({ options, value, onChange, className }: { opti
   return (
     <div className={cn("grid gap-2", className)}>
       {options.map((option) => (
-        <Button key={option.id} type="button" variant={option.id === value ? "default" : "outline"} aria-pressed={option.id === value} onClick={() => onChange(option.id)} className="h-11 px-2 whitespace-normal">{option.label}</Button>
+        <Button key={option.id} type="button" variant={option.id === value ? "default" : "outline"} aria-pressed={option.id === value} onClick={() => onChange(option.id)} className="h-auto min-h-11 px-2 py-1.5 whitespace-normal">{option.label}</Button>
       ))}
     </div>
   );

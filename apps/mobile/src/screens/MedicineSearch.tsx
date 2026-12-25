@@ -1,4 +1,4 @@
-import { doseIn } from "@meditime/client";
+import { doseIn, type Form, formIn } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { Plus, ScanLine, Search } from "lucide-react-native";
@@ -14,7 +14,7 @@ import { Screen } from "../ui/Screen";
 import { Loading } from "../ui/states";
 import { Text } from "../ui/Text";
 
-export function MedicineSearch({ over, onPick, onScan }: { over: string; onPick: (found: { name: string; dose: string; fmdCode: string | null }) => void; onScan: () => void }) {
+export function MedicineSearch({ over, onPick, onScan }: { over: string; onPick: (found: { name: string; dose: string; fmdCode: string | null; form?: Form }) => void; onScan: () => void }) {
   const { t } = useTranslation();
   const format = useFormat();
   const colors = useColors();
@@ -46,7 +46,7 @@ export function MedicineSearch({ over, onPick, onScan }: { over: string; onPick:
           <Group>
             {catalog.data.map((item) => {
               const dose = doseIn(item.dose);
-              return <Row key={item.id} title={item.name ?? name} text={[dose ? format.dose(Number(dose)) : item.dose, item.packaging].filter(Boolean).join(" · ")} right={<Value />} onPress={() => onPick({ name: item.name ?? name, dose, fmdCode: item.fmdCode })} />;
+              return <Row key={item.id} title={item.name ?? name} text={[dose ? format.dose(Number(dose)) : item.dose, item.packaging].filter(Boolean).join(" · ")} right={<Value />} onPress={() => onPick({ name: item.name ?? name, dose, fmdCode: item.fmdCode, form: formIn(item.pharmaceuticalForm) })} />;
             })}
           </Group>
         </>

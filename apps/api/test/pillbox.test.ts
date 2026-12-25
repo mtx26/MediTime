@@ -45,8 +45,8 @@ test("the preview lists what the week takes, from any day of that week", async (
     weekStart: "2026-06-01",
     fill: null,
     medicines: [
-      { id: ids.Daily, name: "Daily", stock: 30, tablets: 7.5 },
-      { id: ids.Ending, name: "Ending", stock: 2, tablets: 3 },
+      { id: ids.Daily, name: "Daily", form: "tablet", inPillbox: true, stock: 30, tablets: 7.5 },
+      { id: ids.Ending, name: "Ending", form: "tablet", inPillbox: true, stock: 2, tablets: 3 },
     ],
   });
 });

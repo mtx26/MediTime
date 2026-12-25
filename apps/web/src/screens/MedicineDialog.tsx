@@ -1,13 +1,15 @@
-import { doseIn, draftOf, leafletUrl, type Medicine, type MedicineDraft, newDraft, readDraft } from "@meditime/client";
+import { doseIn, draftOf, formIn, forms, leafletUrl, type Medicine, type MedicineDraft, type Form as MedicineForm, newDraft, readDraft, withForm } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, FileText, Plus, ScanLine, Trash2 } from "lucide-react";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { mutations, queries, useAction, useErrorText } from "@/lib/client";
-import { useFormat } from "@/lib/format";
+import { useFormat, useUnitSuffix } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Field } from "@/shell/Field";
 import { BoxScanner } from "./BoxScanner";
@@ -20,7 +22,7 @@ export function MedicineDialog({ calendarId, medicine, scan = false, onClose }: 
   const [draft, setDraft] = useState(medicine && draftOf(medicine, i18n.language));
   const [step, setStep] = useState<"form" | "intakes">("form");
   const [scanning, setScanning] = useState(scan);
-  const pick = (found: { name: string; dose: string; fmdCode: string | null }) => setDraft(newDraft(found));
+  const pick = (found: Found) => setDraft(newDraft(found));
   // An accidental click beside the window must not lose what was typed.
   const keep = (event: Event) => { if (draft) event.preventDefault(); };
   return (
@@ -28,20 +30,25 @@ export function MedicineDialog({ calendarId, medicine, scan = false, onClose }: 
       <DialogContent aria-describedby={undefined} onInteractOutside={keep} onEscapeKeyDown={keep} className={step === "intakes" ? "sm:max-w-4xl" : "sm:max-w-2xl"}>
         {!draft
           ? scanning
-            ? <BoxScanner onSearch={() => setScanning(false)} onByHand={(fmdCode) => pick({ name: "", dose: "", fmdCode })} onFound={(item) => pick({ name: item.name ?? "", dose: doseIn(item.dose), fmdCode: item.fmdCode })} />
+            ? <BoxScanner onSearch={() => setScanning(false)} onByHand={(fmdCode) => pick({ name: "", dose: "", fmdCode })} onFound={(item) => pick({ name: item.name ?? "", dose: doseIn(item.dose), fmdCode: item.fmdCode, form: formIn(item.pharmaceuticalForm) })} />
             : <Search onPick={pick} onScan={() => setScanning(true)} />
           : step === "intakes"
-            ? <IntakeEditor name={draft.name} schedules={draft.schedules} onCancel={() => setStep("form")} onDone={(schedules) => { setDraft({ ...draft, schedules }); setStep("form"); }} />
+            ? <IntakeEditor name={draft.name} form={draft.form} schedules={draft.schedules} onCancel={() => setStep("form")} onDone={(schedules) => { setDraft({ ...draft, schedules }); setStep("form"); }} />
             : <Form calendarId={calendarId} medicine={medicine} draft={draft} onChange={(change) => setDraft({ ...draft, ...change })} onIntakes={() => setStep("intakes")} onClose={onClose} />}
       </DialogContent>
     </Dialog>
   );
 }
 
+/** What the search or the box gives of a medicine; the form is a tablet when nothing tells it. */
+type Found = { name: string; dose: string; fmdCode: string | null; form?: MedicineForm };
+
 function Form({ calendarId, medicine, draft, onChange, onIntakes, onClose }: {
   calendarId: string; medicine: Medicine | null; draft: MedicineDraft; onChange: (change: Partial<MedicineDraft>) => void; onIntakes: () => void; onClose: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  const formId = useId();
+  const unit = useUnitSuffix()(draft.form);
   const create = useAction(mutations.createMedicine(calendarId));
   const update = useAction(mutations.updateMedicine(calendarId));
   const changeStock = useAction(mutations.changeStock(calendarId));
@@ -78,21 +85,32 @@ function Form({ calendarId, medicine, draft, onChange, onIntakes, onClose }: {
         <DialogTitle className="min-w-0 flex-1 basis-48 break-words">{medicine ? t("medicine_form.edit", { name: medicine.name }) : t("medicine_list.add")}</DialogTitle>
         <Leaflet code={draft.fmdCode} />
       </DialogHeader>
-      <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
-        <Field label={t("medicine_form.name")} required maxLength={200} value={draft.name} onChange={(e) => onChange({ name: e.target.value })} />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-[2fr_1fr_1fr]">
+        <Field label={t("medicine_form.name")} required maxLength={200} value={draft.name} onChange={(e) => onChange({ name: e.target.value })} className="col-span-2 sm:col-span-1" />
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <label htmlFor={formId} className="text-sm font-semibold">{t("medicine_form.form")}</label>
+          <Select value={draft.form} onValueChange={(form: MedicineForm) => onChange(withForm(draft, form))}>
+            <SelectTrigger id={formId} className="w-full rounded-lg bg-card text-base data-[size=default]:h-11"><SelectValue /></SelectTrigger>
+            <SelectContent>{forms.map((form) => <SelectItem key={form} value={form}>{t(`forms.${form}`)}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
         <Field label={t("medicine_form.dose")} inputMode="decimal" suffix="mg" value={draft.dose} error={invalid(dose)} onChange={(e) => onChange({ dose: e.target.value })} />
       </div>
       <div className="flex flex-col gap-1.5">
         <span className="text-sm font-semibold">{t("medicine_form.when")}</span>
         <button type="button" onClick={onIntakes} className="flex items-center gap-3 rounded-lg border bg-card px-4 py-3.5 text-left shadow-xs outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50">
-          <span className="flex-1"><IntakeSummary schedules={draft.schedules} className="text-base" /></span>
+          <span className="flex-1"><IntakeSummary schedules={draft.schedules} form={draft.form} className="text-base" /></span>
           <ChevronRight className="size-4.5 text-muted-foreground" aria-hidden />
         </button>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Field label={t("medicine_form.box")} inputMode="numeric" value={draft.box} error={invalid(box)} onChange={(e) => onChange({ box: e.target.value })} />
-        <Field label={t("medicine_form.left")} inputMode="decimal" value={draft.stock} error={invalid(stock)} onChange={(e) => onChange({ stock: e.target.value })} />
-        <Field label={t("medicine_form.warn_at")} inputMode="numeric" value={draft.threshold} error={invalid(threshold)} onChange={(e) => onChange({ threshold: e.target.value })} className="col-span-2 sm:col-span-1" />
+      <label className="flex cursor-pointer items-center gap-4">
+        <span className="min-w-0 flex-1"><strong className="block text-sm font-semibold">{t("medicine_form.in_pillbox")}</strong><span className="text-sm text-muted-foreground">{t("medicine_form.in_pillbox_hint")}</span></span>
+        <Switch checked={draft.inPillbox} onCheckedChange={(inPillbox) => onChange({ inPillbox })} />
+      </label>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Field label={t("medicine_form.box")} suffix={unit} inputMode="numeric" value={draft.box} error={invalid(box)} onChange={(e) => onChange({ box: e.target.value })} />
+        <Field label={t("medicine_form.left")} suffix={unit} inputMode="decimal" value={draft.stock} error={invalid(stock)} onChange={(e) => onChange({ stock: e.target.value })} />
+        <Field label={t("medicine_form.warn_at")} suffix={unit} inputMode="numeric" value={draft.threshold} error={invalid(threshold)} onChange={(e) => onChange({ threshold: e.target.value })} />
       </div>
       <p className={cn("-mt-2 text-sm text-muted-foreground", box !== 0 && "hidden")}>{t("medicine_form.untracked_hint")}</p>
       <DialogFooter className="sm:items-center">
@@ -113,7 +131,7 @@ function Leaflet({ code }: { code: string | null }) {
   return <Button variant="ghost" asChild className="-ml-4 sm:mr-6 sm:ml-0"><a href={url} target="_blank" rel="noreferrer"><FileText />{t("medicine_form.leaflet")}</a></Button>;
 }
 
-function Search({ onPick, onScan }: { onPick: (found: { name: string; dose: string; fmdCode: string | null }) => void; onScan: () => void }) {
+function Search({ onPick, onScan }: { onPick: (found: Found) => void; onScan: () => void }) {
   const { t } = useTranslation();
   const format = useFormat();
   const errorText = useErrorText();
@@ -139,7 +157,7 @@ function Search({ onPick, onScan }: { onPick: (found: { name: string; dose: stri
               const dose = doseIn(item.dose);
               return (
                 <li key={item.id}>
-                  <button type="button" onClick={() => onPick({ name: item.name ?? name, dose, fmdCode: item.fmdCode })} className="flex w-full items-center gap-3 rounded-md px-1 py-2.5 text-left outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset">
+                  <button type="button" onClick={() => onPick({ name: item.name ?? name, dose, fmdCode: item.fmdCode, form: formIn(item.pharmaceuticalForm) })} className="flex w-full items-center gap-3 rounded-md px-1 py-2.5 text-left outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset">
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold break-words">{item.name}</span>
                       <span className="block text-sm text-muted-foreground">{[dose ? format.dose(Number(dose)) : item.dose, item.packaging].filter(Boolean).join(" · ")}</span>

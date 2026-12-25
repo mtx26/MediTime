@@ -87,7 +87,7 @@ function ToBuy({ calendar }: { calendar: { id: string; name: string; role: strin
     <Line
       key={medicine.id} icon={TriangleAlert} tone="warning" wrap
       title={t("notice.buy", { name: medicine.name })}
-      text={medicine.until < today() ? t(medicine.stock > 0 ? "notice.left" : "notice.empty_stock", { calendar: calendar.name, tablets: format.tablets(medicine.stock) }) : t("notice.enough", { calendar: calendar.name, date: format.day(medicine.until) })}
+      text={medicine.until < today() ? t(medicine.stock > 0 ? "notice.stock_left" : "notice.empty_stock", { calendar: calendar.name, tablets: format.amount(medicine.stock, medicine.form) }) : t("notice.enough", { calendar: calendar.name, date: format.day(medicine.until) })}
     >
       {calendar.role !== "viewer" && <Button variant="secondary" disabled={busy} onClick={() => refill(medicine)}>{t("medicine_list.refill")}</Button>}
     </Line>

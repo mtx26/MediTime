@@ -32,6 +32,7 @@ export const documentRoutes = (ai: { client: PrescriptionClient | null; model: s
       return c.json({
         medicines: medicines.map((m) => ({
           name: m.name.replace(/[\x00-\x1f\x7f]/g, " ").trim().slice(0, 200),
+          form: m.form,
           doseMg: m.doseMg && m.doseMg > 0 && m.doseMg <= 100_000 ? Math.round(m.doseMg * 1000) / 1000 : null,
           schedules: m.schedules
             .filter((s) => s.tabletCount > 0 && s.tabletCount <= 9999)

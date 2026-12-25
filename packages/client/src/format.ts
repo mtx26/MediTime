@@ -1,6 +1,6 @@
 import { addDays, type Day, type Schedule, today } from "./days";
 import { intakeLines, intakeText, type IntakeWords } from "./intakes";
-import type { TimeOfDay } from "./medicine";
+import type { Form, TimeOfDay } from "./medicine";
 
 const date = (day: Day) => new Date(`${day}T00:00:00Z`);
 
@@ -23,6 +23,10 @@ export function createFormat(t: Translate, language: string) {
     const fraction = { 0.25: "¼", 0.5: "½", 0.75: "¾" }[Math.round((count - whole) * 100) / 100];
     return fraction ? `${whole || ""}${fraction}` : number(count);
   };
+  /** `2 gélules`, `5 ml`, `1½ comprimé`: a quantity with the unit of its form. */
+  const quantity = (count: number, form: Form) => t(`units.${form}`, { count: Math.ceil(count), amount: count === 0 ? "0" : tablets(count) });
+  /** Tablets are counted without their name, as they always were; the other forms say theirs. */
+  const amount = (count: number, form: Form = "tablet") => (form === "tablet" ? tablets(count) : quantity(count, form));
   /** `4 janv.`, with the year when it could be mistaken for another one. */
   const shortDay = (d: Day) => first(format({ day: "numeric", month: "short", year: d > addDays(today(), 300) || d < addDays(today(), -300) ? "numeric" : undefined }).format(date(d)));
   const longWeekday = (d: Day) => format({ weekday: "long" }).format(date(d));
@@ -39,8 +43,8 @@ export function createFormat(t: Translate, language: string) {
    * What to say of a stock that does not cover today: empty only when nothing is left. Some
    * tablets may remain, too few for the pillbox still to fill.
    */
-  const shortage = (stock: number) => (stock > 0 ? t("medicine_list.left", { tablets: tablets(stock) }) : t("medicine_list.empty_stock"));
-  const words: IntakeWords = { t, day: shortDay, weekday: longWeekday, tablets, list };
+  const shortage = (stock: number, form: Form = "tablet") => (stock > 0 ? t("medicine_list.left", { tablets: amount(stock, form) }) : t("medicine_list.empty_stock"));
+  const words = (form: Form): IntakeWords => ({ t, day: shortDay, weekday: longWeekday, tablets: (count) => amount(count, form), list });
   return {
     shortDay,
     longWeekday: (d: Day) => upperFirst(longWeekday(d)),
@@ -50,10 +54,14 @@ export function createFormat(t: Translate, language: string) {
     nth: (n: number) => (language === "fr" ? (n === 1 ? "1er" : `${n}e`) : String(n)),
     number,
     tablets,
+    quantity,
+    amount,
+    /** `Millilitres`: what a quantity of this form is counted in, as the name of a field. */
+    unit: (form: Form) => t(`units.${form}_label`),
     /** `1 puis ½, en alternance` */
-    intakes: (schedules: Schedule[]) => intakeText(schedules, today(), words),
+    intakes: (schedules: Schedule[], form: Form = "tablet") => intakeText(schedules, today(), words(form)),
     /** Same, for paper: one line for each schedule, with complete dates. */
-    intakeLines: (schedules: Schedule[]) => intakeLines(schedules, today(), { ...words, day: (d) => first(format({ day: "numeric", month: "short", year: "numeric" }).format(date(d))) }),
+    intakeLines: (schedules: Schedule[], form: Form = "tablet") => intakeLines(schedules, today(), { ...words(form), day: (d) => first(format({ day: "numeric", month: "short", year: "numeric" }).format(date(d))) }),
     weekday: (d: Day) => format({ weekday: "short" }).format(date(d)),
     /** `24 décembre` */
     day,
@@ -76,16 +84,16 @@ export function createFormat(t: Translate, language: string) {
     dose,
     medicine,
     /** What to buy again, as a message for whoever goes to the pharmacy. */
-    shoppingMessage: (calendarName: string, medicines: { name: string; doseMg: number | null; stock: number }[]) => [
+    shoppingMessage: (calendarName: string, medicines: { name: string; doseMg: number | null; stock: number; form?: Form }[]) => [
       t("shopping.message", { name: calendarName }),
-      ...medicines.map((m) => `• ${t(m.stock < 0 ? "shopping.line_missing" : "shopping.line_left", { medicine: medicine(m), tablets: m.stock === 0 ? 0 : tablets(Math.abs(m.stock)) })}`),
+      ...medicines.map((m) => `• ${t(m.stock < 0 ? "shopping.line_missing" : "shopping.line_left", { medicine: medicine(m), tablets: m.stock === 0 ? 0 : amount(Math.abs(m.stock), m.form) })}`),
     ].join("\n"),
     /** Medicines to buy again, in one line: the medicine and its date, or how many there are. */
-    lowStock: (low: { name: string; until: Day; stock: number }[]) => {
+    lowStock: (low: { name: string; until: Day; stock: number; form?: Form }[]) => {
       if (low.length > 1) return t("stock_alert_line.several", { count: low.length });
-      const [{ name, until, stock }] = low;
+      const [{ name, until, stock, form }] = low;
       if (until >= today()) return t("stock_alert_line.until", { name, date: day(until) });
-      return stock > 0 ? t("stock_alert_line.left", { name, tablets: tablets(stock) }) : t("stock_alert_line.empty", { name });
+      return stock > 0 ? t("stock_alert_line.left", { name, tablets: amount(stock, form) }) : t("stock_alert_line.empty", { name });
     },
     shortage,
     /** `4 prises aujourd'hui, dont 2 ce matin`: the total, then the first moment of the day. */

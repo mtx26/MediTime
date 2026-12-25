@@ -6,6 +6,7 @@ import { z } from "zod";
 import { type Env, requireRole } from "../access.js";
 import type { Db } from "../db/client.js";
 import { medicineSchedules, medicines, stockMovements } from "../db/schema.js";
+import { pillboxForms } from "../domain/schedule.js";
 
 const day = z.iso.date();
 const tablets = z.number().positive().max(9999).multipleOf(0.01);
@@ -20,6 +21,8 @@ const schedule = z
   .refine((s) => !s.startDate || !s.endDate || s.endDate >= s.startDate, "endDate before startDate");
 const medicine = z.object({
   name: z.string().trim().min(1).max(200).regex(/^[^\x00-\x1f\x7f]*$/),
+  form: z.enum(medicines.form.enumValues),
+  inPillbox: z.boolean(),
   doseMg: z.number().positive().max(100_000).multipleOf(0.001).nullable(),
   boxCapacity: z.number().int().min(0).max(10_000),
   stockAlertThreshold: z.number().int().min(0).max(10_000),
@@ -33,7 +36,7 @@ type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export async function listMedicines(db: Db | Tx, calendarId: string, options: { inTrash?: boolean; id?: string } = {}) {
   const rows = await db
     .select({
-      id: medicines.id, name: medicines.name, doseMg: medicines.doseMg, boxCapacity: medicines.boxCapacity,
+      id: medicines.id, name: medicines.name, form: medicines.form, inPillbox: medicines.inPillbox, doseMg: medicines.doseMg, boxCapacity: medicines.boxCapacity,
       stockAlertThreshold: medicines.stockAlertThreshold, fmdCode: medicines.fmdCode, deletedAt: medicines.deletedAt,
       // Written out by hand: Drizzle drops table names in selected fields, which made both ids ambiguous.
       stock: sql<number>`coalesce((select sum(m.delta) from stock_movements m where m.medicine_id = "medicines"."id"), 0)::float`,
@@ -69,7 +72,9 @@ const newMedicine = medicine.partial().required({ name: true }).extend({ schedul
 const changedMedicine = medicine.partial().extend({ schedules: z.array(schedule).max(20).optional() });
 
 async function add(tx: Tx, calendarId: string, userId: string, { schedules, stock, ...values }: z.infer<typeof newMedicine>) {
-  const [row] = await tx.insert(medicines).values({ ...values, calendarId }).returning();
+  // Unless told otherwise, the form decides: tablets go in the pillbox, a syrup does not.
+  const inPillbox = values.inPillbox ?? pillboxForms.includes(values.form ?? "tablet");
+  const [row] = await tx.insert(medicines).values({ ...values, inPillbox, calendarId }).returning();
   if (schedules.length) await tx.insert(medicineSchedules).values(schedules.map((s) => ({ ...s, medicineId: row.id })));
   if (stock) await tx.insert(stockMovements).values({ medicineId: row.id, delta: stock, reason: "initial", createdBy: userId });
   return one(tx, calendarId, row.id);

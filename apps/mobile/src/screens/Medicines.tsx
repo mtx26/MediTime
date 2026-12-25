@@ -57,7 +57,7 @@ export default function Medicines() {
         <>
           {low > 0 && <Group><Row title={t("shopping.title")} left={<Tile icon={ShoppingBag} tone="warning" />} right={<Value>{low}</Value>} onPress={() => router.push(`/calendar/${calendarId}/stock-alerts` as Href)} /></Group>}
           <Group>
-            {list.map((medicine) => <Line key={medicine.id} medicine={medicine} until={coverage?.(medicine) ?? null} busy={busy} onRefill={canEdit ? () => refill(medicine) : undefined} onComplete={canEdit && filled && medicine.stock < 0 ? () => router.push(`/calendar/${calendarId}/pillbox?medicine=${medicine.id}`) : undefined} onOpen={canEdit ? () => edit({ medicineId: medicine.id }) : undefined} />)}
+            {list.map((medicine) => <Line key={medicine.id} medicine={medicine} until={coverage?.(medicine) ?? null} busy={busy} onRefill={canEdit ? () => refill(medicine) : undefined} onComplete={canEdit && filled && medicine.inPillbox && medicine.stock < 0 ? () => router.push(`/calendar/${calendarId}/pillbox?medicine=${medicine.id}`) : undefined} onOpen={canEdit ? () => edit({ medicineId: medicine.id }) : undefined} />)}
           </Group>
           {canEdit && <Button kind="soft" icon={Camera} onPress={() => router.push(`/calendar/${calendarId}/prescription` as Href)}>{t("prescription.import")}</Button>}
           {trash}
@@ -74,8 +74,8 @@ function Line({ medicine, until, busy, onRefill, onComplete, onOpen }: { medicin
   const tracked = medicine.boxCapacity > 0;
   const low = tracked && medicine.stock <= medicine.stockAlertThreshold && until !== null;
   const stock = medicine.stock < 0
-    ? t("medicine_list.missing", { count: Math.ceil(-medicine.stock), tablets: format.tablets(-medicine.stock) })
-    : t("medicine_list.tablets", { count: Math.ceil(medicine.stock), tablets: format.tablets(medicine.stock) });
+    ? t("medicine_list.missing", { quantity: format.quantity(-medicine.stock, medicine.form) })
+    : format.quantity(medicine.stock, medicine.form);
   return (
     <View style={styles.line}>
       <Pressable accessibilityRole={onOpen && "button"} disabled={!onOpen} onPress={onOpen} style={({ pressed }) => [styles.medicine, pressed && { opacity: 0.55 }]}>
@@ -83,7 +83,7 @@ function Line({ medicine, until, busy, onRefill, onComplete, onOpen }: { medicin
           <Text weight="strong" style={styles.name}>{medicine.name}{medicine.doseMg !== null && <Text size={14} muted style={styles.dose}>{`  ${format.dose(medicine.doseMg)}`}</Text>}</Text>
           {onOpen && <ChevronRight size={18} color={colors.muted} strokeWidth={2.2} />}
         </View>
-        <IntakeSummary schedules={medicine.schedules} />
+        <IntakeSummary schedules={medicine.schedules} form={medicine.form} />
         {tracked && <StockBar share={medicine.stock / medicine.boxCapacity} low={low} />}
         <Text size={14} color={medicine.stock < 0 && tracked ? colors.danger.text : low ? colors.warning.text : colors.muted}>
           {!tracked ? t("medicine_list.untracked") : until && until >= today() ? t("medicine_list.stock_until", { stock, date: format.day(until) }) : stock}

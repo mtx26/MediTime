@@ -534,7 +534,9 @@
     "create": "创建日历",
     "first_title": "您的第一个日历",
     "first_text": "一个日历汇集一个人的药品：您、父母或孩子。",
-    "deleted_none": "没有已删除的日历"
+    "deleted_none": "没有已删除的日历",
+    "when_afternoon": "下午",
+    "when_bedtime": "睡前"
   },
   "calendar_week": {
     "week_of": "{{range}}",
@@ -550,7 +552,8 @@
     "save": "保存",
     "delete": "删除",
     "delete_title": "删除“{{name}}”？",
-    "delete_text": "与之共享的人将无法再看到它。30 天内可以恢复。"
+    "delete_text": "与之共享的人将无法再看到它。30 天内可以恢复。",
+    "nothing_week": "本周无需服药。"
   },
   "stock_alert_line": {
     "until": "{{name}}：可用至 {{date}}",
@@ -590,12 +593,11 @@
     "empty_stock": "无库存",
     "refill": "我买了一盒",
     "deleted": "已删除的药品",
-    "tablets_other": "{{tablets}}片",
-    "missing_other": "缺{{tablets}}片",
-    "refilled_other": "{{name}}：已添加{{count}}片",
     "stock_until": "{{stock}}，够用至{{date}}",
     "deleted_none": "没有已删除的药品",
-    "left": "剩余{{tablets}}"
+    "left": "剩余{{tablets}}",
+    "missing": "缺{{quantity}}",
+    "refilled": "{{name}}：+ {{quantity}}"
   },
   "medicine_form": {
     "edit": "编辑{{name}}",
@@ -613,18 +615,19 @@
     "search": "药品名称",
     "not_found": "药品数据库中没有。",
     "add_by_hand": "手动添加“{{name}}”",
-    "unit": "片",
     "new": "此药品",
     "leave_text": "对{{name}}的更改将丢失。",
     "catalog": "药品数据库中",
-    "not_listed": "列表中没有？"
+    "not_listed": "列表中没有？",
+    "form": "剂型",
+    "in_pillbox": "放入药盒",
+    "in_pillbox_hint": "否则该药品仍在日历中，但装药盒时不会显示。"
   },
   "intake_editor": {
     "title": "{{name}}：何时服用？",
     "colon": "：",
     "next_days": "未来7天",
     "moment": "时段",
-    "tablets": "片数",
     "every": "每隔",
     "days_other": "天",
     "first": "首次服药",
@@ -670,7 +673,11 @@
     "less": "减少",
     "more": "增加",
     "too_many": "一种药品的服药次数过多。",
-    "submit_other": "添加服药（{{count}}项）"
+    "submit_other": "添加服药（{{count}}项）",
+    "nth_afternoon": "下午 {{nth}}",
+    "nth_bedtime": "睡前 {{nth}}",
+    "add_afternoon": "添加下午",
+    "add_bedtime": "添加睡前"
   },
   "shopping": {
     "title": "需要购买",
@@ -712,9 +719,9 @@
     "to": "到",
     "intakes_other": "{{count}}次服药",
     "stock_goes": "库存将从{{before}}变为{{after}}。",
-    "submit_other": "退回{{tablets}}片",
     "submit_empty": "退回库存",
-    "done_other": "已退回{{tablets}}片"
+    "submit": "退回{{quantity}}",
+    "done": "已退回：{{quantity}}"
   },
   "server": {
     "sign_in_subject": "您的 MediTime 登录链接",
@@ -731,7 +738,7 @@
     "invitation_button": "查看邀请",
     "ignore": "如果您并未期待此邮件，请忽略。",
     "agenda_event": "需购买：{{medicine}}",
-    "agenda_detail": "{{calendar}}。当天剩余片数：{{stock}}",
+    "agenda_detail": "{{calendar}}。当天剩余：{{stock}}",
     "linked_subject": "有账户已关联到您的 MediTime",
     "linked_text": "现在可以使用 {{provider}} 账户登录您的 MediTime 账户。",
     "linked_button": "查看我的关联账户",
@@ -821,12 +828,13 @@
     "empty_stock": "{{calendar}}，库存为空",
     "accepted": "{{name}} 接受了您的邀请",
     "declined": "{{name}} 拒绝了您的邀请",
-    "left": "{{calendar}}，剩余{{tablets}}",
+    "left": "{{name}} 退出了日历",
     "removed": "您已无法访问某个日历",
     "filled": "{{name}} 已填充药盒",
     "delete": "清除",
     "delete_title": "清除这条通知？",
-    "push_off": "此手机已关闭通知。去允许"
+    "push_off": "此手机已关闭通知。去允许",
+    "stock_left": "{{calendar}}，剩余{{tablets}}"
   },
   "agenda": {
     "menu": "将购药加入我的日程",
@@ -1088,5 +1096,38 @@
     "medicines": "药品和库存",
     "rename_title": "重命名日历",
     "people_other": "{{count}}人"
+  },
+  "afternoon": "下午",
+  "bedtime": "睡前",
+  "forms": {
+    "tablet": "片剂",
+    "capsule": "胶囊",
+    "sachet": "袋装",
+    "syrup": "糖浆",
+    "drops": "滴剂",
+    "inhaler": "吸入器",
+    "injection": "注射",
+    "patch": "贴剂",
+    "cream": "乳膏"
+  },
+  "units": {
+    "tablet_label": "片数",
+    "tablet_other": "{{amount}}片",
+    "capsule_label": "粒数",
+    "capsule_other": "{{amount}}粒",
+    "sachet_label": "袋数",
+    "sachet_other": "{{amount}}袋",
+    "syrup_label": "毫升",
+    "syrup_other": "{{amount}}毫升",
+    "drops_label": "滴数",
+    "drops_other": "{{amount}}滴",
+    "inhaler_label": "吸数",
+    "inhaler_other": "{{amount}}吸",
+    "injection_label": "针数",
+    "injection_other": "{{amount}}针",
+    "patch_label": "贴数",
+    "patch_other": "{{amount}}贴",
+    "cream_label": "涂抹次数",
+    "cream_other": "{{amount}}次涂抹"
   }
 }

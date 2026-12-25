@@ -45,7 +45,8 @@ export default function PillboxHistory() {
             title={format.weekRange(fill.weekStart, addDays(fill.weekStart, 6))}
             text={[
               fill.preparedByName ? t("pillbox_history.filled_by", { date: format.day(today(new Date(fill.preparedAt))), name: fill.preparedByName }) : t("pillbox_history.filled", { date: format.day(today(new Date(fill.preparedAt))) }),
-              t("medicine_list.tablets", { count: Math.ceil(fill.tablets), tablets: fill.tablets ? format.tablets(fill.tablets) : 0 }),
+              // One total for the week: what a pillbox holds is counted as tablets.
+              format.quantity(fill.tablets, "tablet"),
             ].join(", ")}
           >
             {fill.weekStart < monday

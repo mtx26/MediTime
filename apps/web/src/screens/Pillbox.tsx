@@ -58,7 +58,7 @@ function Completion({ medicineId }: { medicineId: string }) {
     <PillboxSteps
       intakes={leftEmpty(schedule.data.intakes.filter((i) => i.medicineId === medicineId), missing)}
       days={days} name={calendar.data.name} back={back}
-      note={t("pillbox.missing_ones", { tablets: format.tablets(missing) })}
+      note={t("pillbox.missing_ones", { tablets: format.amount(missing, medicine?.form) })}
       summary={(again) => (
         <div className="flex flex-1 flex-col items-start gap-4">
           <h1 className="text-4xl font-extrabold tracking-tight">{t("pillbox.completed")}</h1>
@@ -118,7 +118,9 @@ function Finish({ calendar, days, back, again }: { calendar: Calendar; days: Day
               <p className="flex flex-wrap justify-between gap-x-3 font-bold">
                 <span className="break-words">{medicine.name}</span>
                 <span className={medicine.left < 0 ? "text-destructive" : "text-warning-foreground"}>
-                  {t(medicine.left < 0 ? "medicine_list.missing" : "pillbox.left", { count: Math.ceil(Math.abs(medicine.left)), tablets: medicine.left === 0 ? 0 : format.tablets(Math.abs(medicine.left)) })}
+                  {medicine.left < 0
+                    ? t("medicine_list.missing", { quantity: format.quantity(-medicine.left, medicine.form) })
+                    : t("pillbox.left", { count: Math.ceil(medicine.left), tablets: medicine.left === 0 ? 0 : format.amount(medicine.left, medicine.form) })}
                 </span>
               </p>
               <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-amber-600" style={{ width: `${Math.min(100, Math.max(0, (medicine.left / medicine.box) * 100))}%` }} /></div>

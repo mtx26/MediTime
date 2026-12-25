@@ -14,12 +14,12 @@ import { listMedicines } from "./medicines.js";
 
 const week = z.object({ week: z.iso.date() });
 
-/** Tablets each stock-tracked medicine needs for the week starting on `monday`. */
+/** What each stock-tracked medicine needs for the week starting on `monday`, in the unit of its form. */
 async function weekNeeds(db: Parameters<typeof listMedicines>[0], calendarId: string, monday: string) {
   const medicines = await listMedicines(db, calendarId);
   return medicines
     .filter((m) => m.boxCapacity > 0)
-    .map((m) => ({ id: m.id, name: m.name, stock: m.stock, tablets: tabletsDue(m.schedules, monday, 7) }))
+    .map((m) => ({ id: m.id, name: m.name, form: m.form, inPillbox: m.inPillbox, stock: m.stock, tablets: tabletsDue(m.schedules, monday, 7) }))
     .filter((m) => m.tablets > 0);
 }
 

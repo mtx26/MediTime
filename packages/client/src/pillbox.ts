@@ -1,14 +1,17 @@
 import { addDays, coveredUntil, type Day, type Schedule } from "./days";
-import { type TimeOfDay, timesOfDay } from "./medicine";
+import { type Form, type TimeOfDay, timesOfDay } from "./medicine";
 
-type Intake = { date: Day; timeOfDay: TimeOfDay; medicineId: string; name: string; doseMg: number | null; tabletCount: number };
+type Intake = { date: Day; timeOfDay: TimeOfDay; medicineId: string; name: string; form: Form; inPillbox: boolean; doseMg: number | null; tabletCount: number };
 
-/** The pillbox is filled one medicine at a time, for one moment of the day: each is a step. */
+/**
+ * The pillbox is filled one medicine at a time, for one moment of the day: each is a step.
+ * Medicines that do not go in it (a syrup, an inhaler) have none.
+ */
 export const pillboxSteps = (intakes: Intake[]) => timesOfDay.flatMap((moment) => {
-  const own = intakes.filter((i) => i.timeOfDay === moment);
+  const own = intakes.filter((i) => i.timeOfDay === moment && i.inPillbox);
   return [...new Set(own.map((i) => i.medicineId))].map((medicineId) => {
     const mine = own.filter((i) => i.medicineId === medicineId);
-    return { moment, name: mine[0].name, doseMg: mine[0].doseMg, count: (day: Day) => mine.find((i) => i.date === day)?.tabletCount ?? 0 };
+    return { moment, name: mine[0].name, form: mine[0].form, doseMg: mine[0].doseMg, count: (day: Day) => mine.find((i) => i.date === day)?.tabletCount ?? 0 };
   });
 });
 

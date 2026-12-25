@@ -7,14 +7,14 @@ const escape = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCode
 
 /** Medicines that are taken, and those that are not: these go last, when asked for. */
 export function printedMedicines(medicines: Medicine[], format: Format) {
-  const taken = (medicine: Medicine) => format.intakeLines(medicine.schedules).length > 0;
+  const taken = (medicine: Medicine) => format.intakeLines(medicine.schedules, medicine.form).length > 0;
   return { taken: medicines.filter(taken), idle: medicines.filter((medicine) => !taken(medicine)) };
 }
 
 /** What a medicine's line says of its intakes: each moment, then one line for each schedule. */
 export function printedIntakes(medicine: Medicine, format: Format) {
   return timesOfDay.flatMap((id) => {
-    const lines = format.intakeLines(medicine.schedules.filter((schedule) => schedule.timeOfDay === id));
+    const lines = format.intakeLines(medicine.schedules.filter((schedule) => schedule.timeOfDay === id), medicine.form);
     return lines.length > 0 ? [{ id, lines }] : [];
   });
 }

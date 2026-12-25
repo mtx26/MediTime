@@ -11,7 +11,7 @@ import { PillIcons } from "@/shell/PillIcons";
 import { Notice } from "@/shell/states";
 import type { Intake } from "./WeekView";
 
-const banner: Record<Moment, string> = { morning: "bg-red-600", noon: "bg-green-700", evening: "bg-blue-600" };
+const banner: Record<Moment, string> = { morning: "bg-red-600", noon: "bg-green-700", afternoon: "bg-amber-700", evening: "bg-blue-600", bedtime: "bg-violet-600" };
 
 /** Fills the real pillbox: one medicine at a time, the seven boxes in front of the person. Takes the whole screen. */
 export function PillboxSteps({ intakes, days, name: calendarName, note, back, summary }: {
@@ -51,7 +51,7 @@ export function PillboxSteps({ intakes, days, name: calendarName, note, back, su
     );
   }
 
-  const { moment, name, doseMg, count } = steps[step];
+  const { moment, name, form, doseMg, count } = steps[step];
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="text-center text-white">
@@ -67,7 +67,7 @@ export function PillboxSteps({ intakes, days, name: calendarName, note, back, su
             <li key={day} className="text-center">
               <p className={cn("text-lg leading-tight font-bold", day === today() && "text-secondary-foreground")}>{format.weekday(day)}</p>
               <p className="mb-2 text-sm text-muted-foreground">{format.numericDay(day)}</p>
-              <div className={cn("grid aspect-square place-items-center rounded-2xl border bg-card p-1.5", day === today() && "border-primary ring-2 ring-primary")}>{count(day) > 0 && <PillIcons count={count(day)} />}</div>
+              <div className={cn("grid aspect-square place-items-center rounded-2xl border bg-card p-1.5", day === today() && "border-primary ring-2 ring-primary")}>{count(day) > 0 && <PillIcons count={count(day)} form={form} />}</div>
             </li>
           ))}
         </ol>

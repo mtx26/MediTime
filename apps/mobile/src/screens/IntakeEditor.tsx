@@ -1,11 +1,12 @@
-import { addDays, firstOf, type IntakeLine, type IntakeSchedule, intervalOf, maxSchedules, parseTablets, readLine, tabletsOn, today, toLine } from "@meditime/client";
+import { addDays, firstOf, type Form, type IntakeLine, type IntakeSchedule, intervalOf, maxSchedules, parseTablets, readLine, tabletsOn, today, toLine } from "@meditime/client";
 import { Plus, Trash2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useFormat } from "../i18n";
 import { useColors } from "../theme";
 import { Button } from "../ui/Button";
-import { Segments, Stepper } from "../ui/controls";
+import { Choice } from "../ui/Choice";
+import { Stepper } from "../ui/controls";
 import { DayRow, DurationRow } from "../ui/Days";
 import { Card, Group, Label, Row } from "../ui/Group";
 import { moments } from "../ui/moments";
@@ -14,8 +15,8 @@ import { Text } from "../ui/Text";
 import { IntakeSummary } from "./IntakeSummary";
 
 /** Every intake of a medicine, one card each, with what they add up to over the coming week. */
-export function IntakeEditor({ over, lines, onChange, onAdd, onLeave, onDone }: {
-  over: string; lines: IntakeLine[]; onChange: (lines: IntakeLine[]) => void; onAdd: () => void; onLeave: () => void; onDone: (schedules: IntakeSchedule[]) => void;
+export function IntakeEditor({ over, form, lines, onChange, onAdd, onLeave, onDone }: {
+  over: string; form: Form; lines: IntakeLine[]; onChange: (lines: IntakeLine[]) => void; onAdd: () => void; onLeave: () => void; onDone: (schedules: IntakeSchedule[]) => void;
 }) {
   const { t } = useTranslation();
   const format = useFormat();
@@ -23,7 +24,7 @@ export function IntakeEditor({ over, lines, onChange, onAdd, onLeave, onDone }: 
   const valid = lines.map(readLine).filter((schedule) => schedule !== null);
   return (
     <Screen title={t("medicine_form.when")} over={over} leave="close" onLeave={onLeave} footer={<Button disabled={valid.length < lines.length} onPress={() => onDone(valid)}>{t("intake_editor.ok")}</Button>}>
-      <Card soft><IntakeSummary schedules={valid} icons /></Card>
+      <Card soft><IntakeSummary schedules={valid} form={form} icons /></Card>
       {valid.length > 0 && <ComingWeek schedules={valid} />}
       {lines.length > 0 && <Label>{t("intake_editor.list")}</Label>}
       {lines.map((line) => {
@@ -33,15 +34,15 @@ export function IntakeEditor({ over, lines, onChange, onAdd, onLeave, onDone }: 
           <Group key={line.key}>
             <View style={styles.head}>
               <View style={styles.fill}>
-                <Segments label={t("intake_editor.moment")} value={line.timeOfDay} onChange={(timeOfDay) => change({ timeOfDay })} options={moments.map(({ id }) => ({ id, label: t(id) }))} />
+                <Choice label={t("intake_editor.moment")} value={line.timeOfDay} onChange={(timeOfDay) => change({ timeOfDay })} options={moments.map(({ id, icon }) => ({ id, icon, color: colors[id], label: t(id) }))} />
               </View>
               <Pressable accessibilityRole="button" accessibilityLabel={t("intake_editor.remove")} onPress={() => onChange(lines.filter((other) => other !== line))} style={styles.remove}><Trash2 size={20} color={colors.danger.text} strokeWidth={2} /></Pressable>
             </View>
-            <Row title={t("intake_editor.tablets")} right={<Stepper label={t("intake_editor.tablets")} value={tablets} text={format.tablets(tablets)} step={0.5} min={0.5} max={99} onChange={(next) => change({ tablets: format.tablets(next) })} />} />
+            <Row title={format.unit(form)} right={<Stepper label={format.unit(form)} value={tablets} text={format.tablets(tablets)} step={0.5} min={0.5} max={99} onChange={(next) => change({ tablets: format.tablets(next) })} />} />
             <Row title={t("intake_add.mode_every")} text={interval === 1 ? t("intake_editor.every_day_hint") : undefined} right={<Stepper label={t("intake_add.mode_every")} value={interval} text={String(interval)} min={1} max={365} onChange={(next) => change({ interval: String(next) })} />} />
             {/* An everyday intake that has begun has no first day worth showing. */}
             {(interval > 1 || firstOf(line) > today()) && <DayRow label={t("intake_editor.first")} value={firstOf(line)} onChange={(startDate) => change({ startDate })} />}
-            <DurationRow value={line.duration} first={firstOf(line)} text={schedule ? `${t(line.timeOfDay)}${t("intake_editor.colon")}${format.intakes([{ ...schedule, endDate: null }])}` : t(line.timeOfDay)} onChange={(duration) => change({ duration })} />
+            <DurationRow value={line.duration} first={firstOf(line)} text={schedule ? `${t(line.timeOfDay)}${t("intake_editor.colon")}${format.intakes([{ ...schedule, endDate: null }], form)}` : t(line.timeOfDay)} onChange={(duration) => change({ duration })} />
           </Group>
         );
       })}
@@ -83,7 +84,7 @@ export function ComingWeek({ schedules, single }: { schedules: IntakeSchedule[];
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: "row", alignItems: "center", gap: 6, paddingLeft: 16, paddingRight: 6, paddingVertical: 10 },
+  head: { flexDirection: "row", alignItems: "center", paddingRight: 6 },
   fill: { flex: 1 },
   remove: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   week: { paddingVertical: 12, paddingHorizontal: 10, gap: 8 },

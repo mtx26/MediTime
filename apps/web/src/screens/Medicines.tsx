@@ -72,12 +72,12 @@ function Row({ calendarId, medicine, until, filled, onOpen }: { calendarId: stri
           : <p className="font-bold break-words">{medicine.name}</p>}
         <p className="text-sm text-muted-foreground">{format.dose(medicine.doseMg)}</p>
       </div>
-      <IntakeSummary schedules={medicine.schedules} />
+      <IntakeSummary schedules={medicine.schedules} form={medicine.form} />
       <div>
         <p className={cn("mb-1 text-sm", low ? "font-semibold text-warning-foreground" : "text-muted-foreground")}>
           {!tracked ? t("medicine_list.untracked")
-            : medicine.stock < 0 ? t("medicine_list.missing", { count: Math.ceil(-medicine.stock), tablets: format.tablets(-medicine.stock) })
-            : t("medicine_list.tablets", { count: Math.ceil(medicine.stock), tablets: format.tablets(medicine.stock) })}
+            : medicine.stock < 0 ? t("medicine_list.missing", { quantity: format.quantity(-medicine.stock, medicine.form) })
+            : format.quantity(medicine.stock, medicine.form)}
         </p>
         {tracked && (
           <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-muted">
@@ -86,7 +86,7 @@ function Row({ calendarId, medicine, until, filled, onOpen }: { calendarId: stri
         )}
       </div>
       <p className={cn("text-sm font-bold empty:hidden lg:empty:block", low && "text-warning-foreground")}>
-        {until && <><span className="font-normal text-muted-foreground lg:sr-only">{t("medicine_list.enough_until")} </span>{until < today() ? format.shortage(medicine.stock) : format.day(until)}</>}
+        {until && <><span className="font-normal text-muted-foreground lg:sr-only">{t("medicine_list.enough_until")} </span>{until < today() ? format.shortage(medicine.stock, medicine.form) : format.day(until)}</>}
       </p>
       <div className="flex items-center justify-end gap-3">
         {low && onOpen && (filled && medicine.stock < 0

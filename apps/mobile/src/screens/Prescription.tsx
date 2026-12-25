@@ -1,5 +1,5 @@
 import {
-  changesToSave, comparePrescription, type IntakeLine, type IntakeSchedule, isUnread, type LineChanges, maxSchedules, type Medicine, momentChanges, type PrescriptionLine,
+  changesToSave, comparePrescription, type Form, type IntakeLine, type IntakeSchedule, isUnread, type LineChanges, maxSchedules, type Medicine, momentChanges, type PrescriptionLine,
   readDose, reviewLines, today, typed, unchangedLine,
 } from "@meditime/client";
 import { usePreventRemove } from "@react-navigation/native";
@@ -106,9 +106,10 @@ export default function Prescription() {
 
   const over = t("prescription.title", { name: calendar.data.name });
   if (draft) {
+    const form = draft.line.form ?? "tablet";
     const editing = [draft.name, draft.dose && `${draft.dose} mg`].filter(Boolean).join(" ") || over;
-    if (step === "add") return <AddIntake over={editing} room={maxSchedules - intakes.length} onLeave={leave} onAdd={(added) => { setIntakes([...intakes, ...linesOf(added, format.tablets)]); setStep("intakes"); }} />;
-    if (step === "intakes") return <IntakeEditor over={editing} lines={intakes} onChange={setIntakes} onAdd={() => setStep("add")} onLeave={leave} onDone={(schedules) => { setDraft({ ...draft, schedules }); setStep("line"); }} />;
+    if (step === "add") return <AddIntake over={editing} form={form} room={maxSchedules - intakes.length} onLeave={leave} onAdd={(added) => { setIntakes([...intakes, ...linesOf(added, format.tablets)]); setStep("intakes"); }} />;
+    if (step === "intakes") return <IntakeEditor over={editing} form={form} lines={intakes} onChange={setIntakes} onAdd={() => setStep("add")} onLeave={leave} onDone={(schedules) => { setDraft({ ...draft, schedules }); setStep("line"); }} />;
     return (
       <LineForm
         over={over} draft={draft} shown={shown} onChange={(change) => setDraft({ ...draft, ...change })} onLeave={leave}
@@ -249,8 +250,8 @@ function Changed({ item, onEdit }: { item: LineChanges; onEdit: () => void }) {
       <View style={styles.head}><Name line={line} /><Edit line={line} onEdit={onEdit} /></View>
       {touched.map(({ moment, before, after }) => (
         <View key={moment} style={styles.moment}>
-          {before.length > 0 && <Change gone schedules={before} />}
-          {after.length > 0 && <Change schedules={after} />}
+          {before.length > 0 && <Change gone schedules={before} form={line.form} />}
+          {after.length > 0 && <Change schedules={after} form={line.form} />}
         </View>
       ))}
       {!line.schedules.length && !touched.length && <Text size={14} muted>{t("intakes.none")}</Text>}
@@ -259,7 +260,7 @@ function Changed({ item, onEdit }: { item: LineChanges; onEdit: () => void }) {
   );
 }
 
-function Change({ gone, schedules }: { gone?: boolean; schedules: IntakeSchedule[] }) {
+function Change({ gone, schedules, form }: { gone?: boolean; schedules: IntakeSchedule[]; form?: Form }) {
   const { t } = useTranslation();
   const colors = useColors();
   const { background, text } = gone ? colors.danger : colors.good;
@@ -267,7 +268,7 @@ function Change({ gone, schedules }: { gone?: boolean; schedules: IntakeSchedule
   return (
     <View accessible style={[styles.change, { backgroundColor: background, borderRadius: shape.radius - 8 }]}>
       <Icon size={18} color={text} strokeWidth={2.4} />
-      <View style={styles.fill}><IntakeSummary schedules={schedules} color={text} struck={gone} /></View>
+      <View style={styles.fill}><IntakeSummary schedules={schedules} form={form} color={text} struck={gone} /></View>
       <Text size={13} weight="strong" color={text}>{t(gone ? "prescription.gone" : "prescription.come")}</Text>
     </View>
   );
@@ -296,7 +297,7 @@ function LineForm({ over, draft, shown, onChange, onIntakes, onLeave, onDone }: 
       <Label>{t(line.unread.schedules ? "medicine_form.when" : "prescription.read")}</Label>
       <Pressable accessibilityRole="button" accessibilityHint={t("prescription.edit")} onPress={onIntakes} style={({ pressed }) => pressed && { opacity: 0.6 }}>
         <Card style={styles.head}>
-          <View style={styles.fill}><IntakeSummary schedules={schedules} icons /></View>
+          <View style={styles.fill}><IntakeSummary schedules={schedules} form={line.form} icons /></View>
           <ChevronRight size={18} color={colors.muted} strokeWidth={2.2} />
         </Card>
       </Pressable>

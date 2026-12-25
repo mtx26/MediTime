@@ -13,7 +13,7 @@ import { Screen } from "../ui/Screen";
 import { Message } from "../ui/states";
 import { Text } from "../ui/Text";
 
-type Item = { name: string | null; dose: string | null; fmdCode: string | null };
+type Item = { name: string | null; dose: string | null; pharmaceuticalForm: string | null; fmdCode: string | null };
 type State = { kind: "looking" } | { kind: "searching" | "unknown"; code: string } | { kind: "failed"; code: string; text: string };
 
 /** Finds a medicine by the square code of its box. */

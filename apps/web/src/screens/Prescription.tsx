@@ -1,4 +1,4 @@
-import { changesToSave, comparePrescription, type IntakeSchedule, isUnread, type LineChanges, type Medicine, momentChanges, type PrescriptionLine as Line, readDose, reviewLines, today, typed, unchangedLine } from "@meditime/client";
+import { changesToSave, comparePrescription, type Form, type IntakeSchedule, isUnread, type LineChanges, type Medicine, momentChanges, type PrescriptionLine as Line, readDose, reviewLines, today, typed, unchangedLine } from "@meditime/client";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowRight, Camera, FileText, FileUp, Minus, Pencil, Plus } from "lucide-react";
 import { type ChangeEvent, type FormEvent, type ReactNode, useEffect, useState } from "react";
@@ -262,8 +262,8 @@ function Section({ title, items, onEdit }: { title: string; items: LineChanges[]
               <div className="flex items-center gap-3"><Name line={line} /><Edit line={line} onEdit={onEdit} /></div>
               {touched.map(({ moment, before, after }) => (
                 <div key={moment} className="flex flex-col gap-1.5">
-                  {before.length > 0 && <Change gone schedules={before} />}
-                  {after.length > 0 && <Change schedules={after} />}
+                  {before.length > 0 && <Change gone schedules={before} form={line.form} />}
+                  {after.length > 0 && <Change schedules={after} form={line.form} />}
                 </div>
               ))}
               {!line.schedules.length && !touched.length && <p className="text-sm text-muted-foreground">{t("intakes.none")}</p>}
@@ -276,13 +276,13 @@ function Section({ title, items, onEdit }: { title: string; items: LineChanges[]
   );
 }
 
-function Change({ gone, schedules }: { gone?: boolean; schedules: IntakeSchedule[] }) {
+function Change({ gone, schedules, form }: { gone?: boolean; schedules: IntakeSchedule[]; form?: Form }) {
   const { t } = useTranslation();
   const Icon = gone ? Minus : Plus;
   return (
     <div className={cn("flex items-center gap-3 rounded-lg px-3 py-2.5", gone ? "bg-red-50 text-red-800 dark:bg-red-950/50 dark:text-red-200" : "bg-green-50 text-green-900 dark:bg-green-950/50 dark:text-green-200")}>
       <Icon className="size-4 shrink-0" aria-hidden />
-      <span className={cn("min-w-0 flex-1", gone && "line-through")}><IntakeSummary schedules={schedules} /></span>
+      <span className={cn("min-w-0 flex-1", gone && "line-through")}><IntakeSummary schedules={schedules} form={form} /></span>
       <span className="text-xs font-bold">{t(gone ? "prescription.gone" : "prescription.come")}</span>
     </div>
   );
@@ -306,7 +306,7 @@ function LineDialog({ line, document, onDone, onClose }: { line: Line; document:
   return (
     <Dialog open onOpenChange={() => { if (!missing) onClose(); }}>
       <DialogContent showCloseButton={!missing} onInteractOutside={keep} onEscapeKeyDown={keep} className={intakes ? "sm:max-w-4xl" : "sm:max-w-xl"} {...(missing ? {} : { "aria-describedby": undefined })}>
-        {intakes ? <IntakeEditor name={name} schedules={schedules} onCancel={() => setIntakes(false)} onDone={(next) => { setSchedules(next); setIntakes(false); }} /> : (
+        {intakes ? <IntakeEditor name={name} form={line.form ?? "tablet"} schedules={schedules} onCancel={() => setIntakes(false)} onDone={(next) => { setSchedules(next); setIntakes(false); }} /> : (
           <form onSubmit={submit} className="flex min-w-0 flex-col gap-4">
             <DialogHeader>
               <DialogTitle className="break-words">{t(missing ? "prescription.complete" : "medicine_form.edit", { name: line.name })}</DialogTitle>
@@ -318,7 +318,7 @@ function LineDialog({ line, document, onDone, onClose }: { line: Line; document:
               <Field label={t("medicine_form.dose")} inputMode="decimal" suffix="mg" autoFocus={line.unread.dose} value={dose} error={doseMg === undefined ? t("medicine_form.invalid_number") : null} onChange={(e) => setDose(e.target.value)} />
             </div>
             <div className="flex items-center gap-3 rounded-lg border bg-card px-4 py-3">
-              <div className="min-w-0 flex-1"><p className="text-sm text-muted-foreground">{t(line.unread.schedules ? "medicine_form.when" : "prescription.read")}</p><IntakeSummary schedules={schedules} className="text-base" /></div>
+              <div className="min-w-0 flex-1"><p className="text-sm text-muted-foreground">{t(line.unread.schedules ? "medicine_form.when" : "prescription.read")}</p><IntakeSummary schedules={schedules} form={line.form} className="text-base" /></div>
               <Button type="button" variant="outline" onClick={() => setIntakes(true)}>{t("prescription.edit")}</Button>
             </div>
             <DialogFooter>

@@ -534,7 +534,9 @@
     "create": "カレンダーを作成",
     "first_title": "最初のカレンダー",
     "first_text": "カレンダーは1人分の薬をまとめます：ご自身、親、お子さま。",
-    "deleted_none": "削除したカレンダーはありません"
+    "deleted_none": "削除したカレンダーはありません",
+    "when_afternoon": "午後",
+    "when_bedtime": "就寝前"
   },
   "calendar_week": {
     "week_of": "{{range}}",
@@ -550,7 +552,8 @@
     "save": "保存",
     "delete": "削除",
     "delete_title": "「{{name}}」を削除しますか？",
-    "delete_text": "共有している方には表示されなくなります。30日間は元に戻せます。"
+    "delete_text": "共有している方には表示されなくなります。30日間は元に戻せます。",
+    "nothing_week": "今週は服用するものがありません。"
   },
   "stock_alert_line": {
     "until": "{{name}}：{{date}}まで",
@@ -590,12 +593,11 @@
     "empty_stock": "在庫なし",
     "refill": "1箱買いました",
     "deleted": "削除した薬",
-    "tablets_other": "{{tablets}}錠",
-    "missing_other": "{{tablets}}錠不足",
-    "refilled_other": "{{name}}：{{count}}錠を追加しました",
     "stock_until": "{{stock}}、{{date}}まで足ります",
     "deleted_none": "削除した薬はありません",
-    "left": "残り{{tablets}}"
+    "left": "残り{{tablets}}",
+    "missing": "{{quantity}}不足",
+    "refilled": "{{name}}：+ {{quantity}}"
   },
   "medicine_form": {
     "edit": "{{name}}を編集",
@@ -613,18 +615,19 @@
     "search": "薬の名前",
     "not_found": "薬のデータベースにありません。",
     "add_by_hand": "「{{name}}」を手入力で追加",
-    "unit": "錠",
     "new": "この薬",
     "leave_text": "{{name}}の変更は失われます。",
     "catalog": "薬データベース",
-    "not_listed": "一覧にありませんか？"
+    "not_listed": "一覧にありませんか？",
+    "form": "剤形",
+    "in_pillbox": "ピルケースに入れる",
+    "in_pillbox_hint": "オフにすると、この薬はカレンダーには残りますが、ピルケースの準備には表示されません。"
   },
   "intake_editor": {
     "title": "{{name}}：いつ飲みますか？",
     "colon": "：",
     "next_days": "これからの7日間",
     "moment": "時間帯",
-    "tablets": "錠数",
     "every": "間隔",
     "days_other": "日",
     "first": "最初の服用",
@@ -670,7 +673,11 @@
     "less": "減らす",
     "more": "増やす",
     "too_many": "1つの薬に対して服用が多すぎます。",
-    "submit_other": "服用を追加（{{count}}件）"
+    "submit_other": "服用を追加（{{count}}件）",
+    "nth_afternoon": "午後 {{nth}}",
+    "nth_bedtime": "就寝前 {{nth}}",
+    "add_afternoon": "午後を追加",
+    "add_bedtime": "就寝前を追加"
   },
   "shopping": {
     "title": "買い足すもの",
@@ -712,9 +719,9 @@
     "to": "終了",
     "intakes_other": "{{count}}回分",
     "stock_goes": "在庫が{{before}}から{{after}}になります。",
-    "submit_other": "{{tablets}}錠を在庫に戻す",
     "submit_empty": "在庫に戻す",
-    "done_other": "{{tablets}}錠を在庫に戻しました"
+    "submit": "{{quantity}}を在庫に戻す",
+    "done": "在庫に戻しました：{{quantity}}"
   },
   "server": {
     "sign_in_subject": "MediTimeのログインリンク",
@@ -731,7 +738,7 @@
     "invitation_button": "招待を見る",
     "ignore": "お心当たりがない場合は無視してください。",
     "agenda_event": "買い足し：{{medicine}}",
-    "agenda_detail": "{{calendar}}。この日の残り錠数：{{stock}}",
+    "agenda_detail": "{{calendar}}。この日の残り：{{stock}}",
     "linked_subject": "MediTimeにアカウントが連携されました",
     "linked_text": "{{provider}}アカウントでMediTimeにログインできるようになりました。",
     "linked_button": "連携アカウントを見る",
@@ -821,12 +828,13 @@
     "empty_stock": "{{calendar}}、在庫なし",
     "accepted": "{{name}}さんが招待を承認しました",
     "declined": "{{name}}さんが招待を断りました",
-    "left": "{{calendar}}、残り{{tablets}}",
+    "left": "{{name}}さんがカレンダーから抜けました",
     "removed": "カレンダーを見られなくなりました",
     "filled": "{{name}}さんがピルケースを準備しました",
     "delete": "消去",
     "delete_title": "この通知を消しますか？",
-    "push_off": "この端末では通知がオフになっています。許可する"
+    "push_off": "この端末では通知がオフになっています。許可する",
+    "stock_left": "{{calendar}}、残り{{tablets}}"
   },
   "agenda": {
     "menu": "買い足しを予定表に",
@@ -1088,5 +1096,38 @@
     "medicines": "薬と在庫",
     "rename_title": "カレンダー名を変更",
     "people_other": "{{count}}人"
+  },
+  "afternoon": "午後",
+  "bedtime": "就寝前",
+  "forms": {
+    "tablet": "錠剤",
+    "capsule": "カプセル",
+    "sachet": "分包",
+    "syrup": "シロップ",
+    "drops": "滴剤",
+    "inhaler": "吸入器",
+    "injection": "注射",
+    "patch": "貼付剤",
+    "cream": "クリーム"
+  },
+  "units": {
+    "tablet_label": "錠数",
+    "tablet_other": "{{amount}}錠",
+    "capsule_label": "カプセル数",
+    "capsule_other": "{{amount}}カプセル",
+    "sachet_label": "包数",
+    "sachet_other": "{{amount}}包",
+    "syrup_label": "mL",
+    "syrup_other": "{{amount}} mL",
+    "drops_label": "滴数",
+    "drops_other": "{{amount}}滴",
+    "inhaler_label": "吸入回数",
+    "inhaler_other": "{{amount}}吸入",
+    "injection_label": "注射回数",
+    "injection_other": "{{amount}}回注射",
+    "patch_label": "枚数",
+    "patch_other": "{{amount}}枚",
+    "cream_label": "塗布回数",
+    "cream_other": "{{amount}}回塗布"
   }
 }

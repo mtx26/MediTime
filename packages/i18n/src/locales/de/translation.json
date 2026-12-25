@@ -537,7 +537,9 @@
     "create": "Kalender erstellen",
     "first_title": "Ihr erster Kalender",
     "first_text": "Ein Kalender enthält die Medikamente einer Person: Ihre eigenen, die eines Elternteils oder Kindes.",
-    "deleted_none": "Keine gelöschten Kalender"
+    "deleted_none": "Keine gelöschten Kalender",
+    "when_afternoon": "am Nachmittag",
+    "when_bedtime": "vor dem Schlafengehen"
   },
   "calendar_week": {
     "week_of": "Woche {{range}}",
@@ -553,7 +555,8 @@
     "save": "Speichern",
     "delete": "Löschen",
     "delete_title": "{{name}} löschen?",
-    "delete_text": "Personen, mit denen er geteilt ist, sehen ihn nicht mehr. 30 Tage lang wiederherstellbar."
+    "delete_text": "Personen, mit denen er geteilt ist, sehen ihn nicht mehr. 30 Tage lang wiederherstellbar.",
+    "nothing_week": "Diese Woche ist nichts einzunehmen."
   },
   "stock_alert_line": {
     "until": "{{name}}: bis {{date}}",
@@ -594,15 +597,11 @@
     "empty_stock": "Vorrat leer",
     "refill": "Packung nachgekauft",
     "deleted": "Gelöschte Medikamente",
-    "tablets_one": "{{tablets}} Tablette",
-    "tablets_other": "{{tablets}} Tabletten",
-    "missing_one": "{{tablets}} Tablette fehlt",
-    "missing_other": "{{tablets}} Tabletten fehlen",
-    "refilled_one": "{{name}}: {{count}} Tablette hinzugefügt",
-    "refilled_other": "{{name}}: {{count}} Tabletten hinzugefügt",
     "stock_until": "{{stock}}, reicht bis {{date}}",
     "deleted_none": "Keine gelöschten Medikamente",
-    "left": "Noch {{tablets}}"
+    "left": "Noch {{tablets}}",
+    "missing": "Es fehlen {{quantity}}",
+    "refilled": "{{name}}: + {{quantity}}"
   },
   "medicine_form": {
     "edit": "{{name}} bearbeiten",
@@ -620,18 +619,19 @@
     "search": "Name des Medikaments",
     "not_found": "Nicht in der Medikamentendatenbank.",
     "add_by_hand": "„{{name}}“ von Hand hinzufügen",
-    "unit": "Tabletten",
     "new": "dieses Medikament",
     "leave_text": "Ihre Änderungen an {{name}} gehen verloren.",
     "catalog": "In der Medikamentendatenbank",
-    "not_listed": "Nicht in der Liste?"
+    "not_listed": "Nicht in der Liste?",
+    "form": "Form",
+    "in_pillbox": "Kommt in die Pillenbox",
+    "in_pillbox_hint": "Andernfalls bleibt dieses Medikament im Kalender, erscheint aber nicht beim Befüllen der Pillenbox."
   },
   "intake_editor": {
     "title": "{{name}}: wann einnehmen?",
     "colon": ": ",
     "next_days": "Die nächsten 7 Tage",
     "moment": "Tageszeit",
-    "tablets": "Tabletten",
     "every": "Alle",
     "days_one": "Tag",
     "days_other": "Tage",
@@ -679,7 +679,11 @@
     "more": "Mehr",
     "too_many": "Zu viele Einnahmen für ein Medikament.",
     "submit_one": "Diese Einnahme hinzufügen",
-    "submit_other": "Diese {{count}} Einnahmen hinzufügen"
+    "submit_other": "Diese {{count}} Einnahmen hinzufügen",
+    "nth_afternoon": "Nachmittag {{nth}}",
+    "nth_bedtime": "Schlafenszeit {{nth}}",
+    "add_afternoon": "Nachmittag hinzufügen",
+    "add_bedtime": "Schlafenszeit hinzufügen"
   },
   "shopping": {
     "title": "Nachkaufen",
@@ -722,11 +726,9 @@
     "intakes_one": "{{count}} Einnahme",
     "intakes_other": "{{count}} Einnahmen",
     "stock_goes": "Ihr Vorrat steigt von {{before}} auf {{after}}.",
-    "submit_one": "{{tablets}} Tablette zurücklegen",
-    "submit_other": "{{tablets}} Tabletten zurücklegen",
     "submit_empty": "In den Vorrat zurücklegen",
-    "done_one": "{{tablets}} Tablette zurückgelegt",
-    "done_other": "{{tablets}} Tabletten zurückgelegt"
+    "submit": "{{quantity}} zurücklegen",
+    "done": "Zurückgelegt: {{quantity}}"
   },
   "server": {
     "sign_in_subject": "Ihr MediTime-Anmeldelink",
@@ -743,7 +745,7 @@
     "invitation_button": "Einladung ansehen",
     "ignore": "Sie haben diese E-Mail nicht erwartet? Ignorieren Sie sie.",
     "agenda_event": "Nachkaufen: {{medicine}}",
-    "agenda_detail": "{{calendar}}. Verbleibende Tabletten an diesem Tag: {{stock}}",
+    "agenda_detail": "{{calendar}}. Rest an diesem Tag: {{stock}}",
     "linked_subject": "Ein Konto wurde mit Ihrem MediTime verknüpft",
     "linked_text": "Mit einem {{provider}}-Konto kann man sich jetzt bei Ihrem MediTime-Konto anmelden.",
     "linked_button": "Meine verknüpften Konten ansehen",
@@ -835,12 +837,13 @@
     "empty_stock": "{{calendar}}, Vorrat leer",
     "accepted": "{{name}} hat Ihre Einladung angenommen",
     "declined": "{{name}} hat Ihre Einladung abgelehnt",
-    "left": "{{calendar}}, noch {{tablets}}",
+    "left": "{{name}} hat den Kalender verlassen",
     "removed": "Sie haben keinen Zugriff mehr auf einen Kalender",
     "filled": "Pillenbox gefüllt von {{name}}",
     "delete": "Entfernen",
     "delete_title": "Diese Mitteilung löschen?",
-    "push_off": "Mitteilungen sind auf diesem Telefon ausgeschaltet. Erlauben"
+    "push_off": "Mitteilungen sind auf diesem Telefon ausgeschaltet. Erlauben",
+    "stock_left": "{{calendar}}, noch {{tablets}}"
   },
   "agenda": {
     "menu": "Nachkäufe in meinem Kalender",
@@ -1107,5 +1110,47 @@
     "rename_title": "Kalender umbenennen",
     "people_one": "{{count}} Person",
     "people_other": "{{count}} Personen"
+  },
+  "afternoon": "Nachmittag",
+  "bedtime": "Schlafenszeit",
+  "forms": {
+    "tablet": "Tablette",
+    "capsule": "Kapsel",
+    "sachet": "Beutel",
+    "syrup": "Sirup",
+    "drops": "Tropfen",
+    "inhaler": "Inhalator",
+    "injection": "Injektion",
+    "patch": "Pflaster",
+    "cream": "Creme"
+  },
+  "units": {
+    "tablet_label": "Tabletten",
+    "tablet_one": "{{amount}} Tablette",
+    "tablet_other": "{{amount}} Tabletten",
+    "capsule_label": "Kapseln",
+    "capsule_one": "{{amount}} Kapsel",
+    "capsule_other": "{{amount}} Kapseln",
+    "sachet_label": "Beutel",
+    "sachet_one": "{{amount}} Beutel",
+    "sachet_other": "{{amount}} Beutel",
+    "syrup_label": "Milliliter",
+    "syrup_one": "{{amount}} ml",
+    "syrup_other": "{{amount}} ml",
+    "drops_label": "Tropfen",
+    "drops_one": "{{amount}} Tropfen",
+    "drops_other": "{{amount}} Tropfen",
+    "inhaler_label": "Hübe",
+    "inhaler_one": "{{amount}} Hub",
+    "inhaler_other": "{{amount}} Hübe",
+    "injection_label": "Injektionen",
+    "injection_one": "{{amount}} Injektion",
+    "injection_other": "{{amount}} Injektionen",
+    "patch_label": "Pflaster",
+    "patch_one": "{{amount}} Pflaster",
+    "patch_other": "{{amount}} Pflaster",
+    "cream_label": "Anwendungen",
+    "cream_one": "{{amount}} Anwendung",
+    "cream_other": "{{amount}} Anwendungen"
   }
 }
