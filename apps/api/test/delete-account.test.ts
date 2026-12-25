@@ -1,8 +1,8 @@
-import { mkdir, readdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { readdir } from "node:fs/promises";
 import { expect, test } from "vitest";
 import { config } from "../src/config.js";
 import { pool } from "../src/db/client.js";
+import { avatarsIn } from "../src/routes/photo.js";
 import { app, lastLinkFor, post, sentEmails, signedIn } from "./helpers.js";
 
 type User = Awaited<ReturnType<typeof signedIn>>;
@@ -19,9 +19,12 @@ test("an account is deleted only by its owner confirming, signed in, from the e-
   const theirs = await (await call(friend, "POST", "/api/calendars", { name: "Theirs" })).json();
   const invited = await (await call(friend, "POST", `/api/calendars/${theirs.id}/members`, { email: "leaving@delete.test", role: "viewer", language: "en" })).json();
   await call(leaving, "POST", `/api/invitations/${invited.id}/accept`);
-  await mkdir(config.uploadDir, { recursive: true });
-  const photo = `${leaving.id}.${leaving.id}.jpg`;
-  await writeFile(join(config.uploadDir, photo), "x");
+  // A picture sent the way the clients do: it lands where the server keeps them.
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]).toString("base64");
+  const { image } = await (await call(leaving, "PUT", "/api/me/photo", { data: jpeg })).json();
+  const photo = (image as string).split("/").pop()!;
+  const pictures = () => readdir(avatarsIn(config.uploadDir));
+  expect(await pictures()).toContain(photo);
 
   // Asking sends the link, written in the language of the page it comes back to.
   expect((await call(leaving, "POST", "/api/auth/delete-user", { callbackURL: `${origin}/fr/delete-account` })).status).toBe(200);
@@ -49,7 +52,7 @@ test("an account is deleted only by its owner confirming, signed in, from the e-
   expect(await count("calendars where id = $1", [own.id])).toBe(0);
   expect((await call(friend, "GET", `/api/calendars/${own.id}`)).status).toBe(404);
   expect(await (await call(friend, "GET", `/api/calendars/${theirs.id}/members`)).json()).toHaveLength(1);
-  expect((await readdir(config.uploadDir)).includes(photo)).toBe(false);
+  expect(await pictures()).not.toContain(photo);
 });
 
 test("the link of an application carries a code, never the token", async () => {

@@ -11,7 +11,7 @@ import type { Db } from "./db/client.js";
 import { appleClientSecret } from "./apple.js";
 import { appReturn } from "./app-return.js";
 import { calendarMembers, calendars } from "./db/schema.js";
-import { removeOthers } from "./routes/photo.js";
+import { avatarsIn, removeOthers } from "./routes/photo.js";
 import { preferredLanguage } from "./texts.js";
 import { linkEmail, sendEmail as defaultSendEmail, type SendEmail } from "./email.js";
 
@@ -81,7 +81,7 @@ export function createAuth(db: Db, sendEmail: SendEmail = defaultSendEmail) {
           const owned = db.select({ id: calendarMembers.calendarId }).from(calendarMembers).where(and(eq(calendarMembers.userId, id), eq(calendarMembers.role, "owner")));
           await db.delete(calendars).where(inArray(calendars.id, owned));
         },
-        afterDelete: ({ id }) => removeOthers(config.uploadDir, id),
+        afterDelete: ({ id }) => removeOthers(avatarsIn(config.uploadDir), id),
       },
     },
     session: { freshAge },

@@ -19,6 +19,8 @@ const formats = [
 // never depends on a value the user can edit, and the random part keeps the URL unguessable.
 const fileName = /^[0-9a-f-]{36}\.[0-9a-f-]{36}\.(jpg|png|webp)$/;
 const prefix = "/api/public/avatars/";
+/** Where the pictures are kept, under the directory of uploaded files. */
+export const avatarsIn = (uploadDir: string) => join(uploadDir, "avatars");
 
 /** Deletes every picture of a user except `keep`. */
 export async function removeOthers(directory: string, userId: string, keep?: string) {
