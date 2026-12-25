@@ -1,4 +1,3 @@
-import { join } from "node:path";
 import { sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -15,12 +14,12 @@ import { publicRoutes } from "./routes/links.js";
 import { catalogRoutes, meRoutes } from "./routes/me.js";
 import { invitationRoutes } from "./routes/members.js";
 import { notificationRoutes } from "./routes/notifications.js";
-import { avatarRoutes, photoRoutes } from "./routes/photo.js";
+import { avatarRoutes, avatarsIn, photoRoutes } from "./routes/photo.js";
 
 const noAi = { client: null, model: "", perHour: 0 };
 
 export function createApp(db: Db, auth: Auth, ai: Parameters<typeof documentRoutes>[0] = noAi, sendEmail: SendEmail = defaultSendEmail) {
-  const avatars = join(config.uploadDir, "avatars");
+  const avatars = avatarsIn(config.uploadDir);
   const api = new Hono<Env>()
     .use(async (c, next) => {
       c.set("db", db);
