@@ -4,6 +4,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import type { Env } from "../access.js";
 import { medicineCatalog, pushDevices, userSettings } from "../db/schema.js";
+import { languages } from "../texts.js";
 
 const settings = z.object({
   emailEnabled: z.boolean(),
@@ -13,10 +14,14 @@ const settings = z.object({
   phone: z.string().regex(/^\+[1-9]\d{6,14}$/).nullable(),
   timeZone: z.string().max(64).refine((zone) => { try { new Intl.DateTimeFormat("en", { timeZone: zone }); return true; } catch { return false; } }),
   notificationTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  language: z.enum(languages),
+  lowStockRepeat: z.enum(userSettings.lowStockRepeat.enumValues),
+  pillboxDay: z.number().int().min(1).max(7).nullable(),
 });
 const settingsFields = {
   emailEnabled: userSettings.emailEnabled, pushEnabled: userSettings.pushEnabled, smsEnabled: userSettings.smsEnabled,
   phone: userSettings.phone, notificationTime: userSettings.notificationTime, timeZone: userSettings.timeZone,
+  language: userSettings.language, lowStockRepeat: userSettings.lowStockRepeat, pillboxDay: userSettings.pillboxDay,
 };
 
 /** What belongs to the signed-in user alone. */

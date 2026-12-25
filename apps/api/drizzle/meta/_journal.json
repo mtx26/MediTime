@@ -64,6 +64,13 @@
       "when": 1798162397790,
       "tag": "0008_stock_decreased_through",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798163836597,
+      "tag": "0009_reminder_settings",
+      "breakpoints": true
     }
   ]
 }

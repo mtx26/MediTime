@@ -974,7 +974,7 @@
     "phone_text": "Serve somente para enviar seus lembretes.",
     "phone": "Número de telefone",
     "phone_refused": "Comece pelo código do país: +55, +351…",
-    "when": "A que horas",
+    "when": "Quando avisar você",
     "time": "Hora dos lembretes",
     "time_text": "Hora do seu celular ou computador.",
     "look": "Aparência",
@@ -1021,7 +1021,15 @@
     "delete_final": "Excluir definitivamente",
     "delete_keep": "Manter minha conta",
     "deleted": "Sua conta foi excluída.",
-    "delete_expired": "Este link não funciona mais, ou foi pedido de outra conta. Peça um novo nas configurações."
+    "delete_expired": "Este link não funciona mais, ou foi pedido de outra conta. Peça um novo nas configurações.",
+    "low_stock": "Estoque baixo",
+    "low_stock_text": "Quando um medicamento fica abaixo do limite, com que frequência lembrar.",
+    "repeat_once": "Uma única vez",
+    "repeat_daily": "Todos os dias",
+    "repeat_weekly": "Toda semana",
+    "pillbox_day": "Dia do porta-comprimidos",
+    "pillbox_day_text": "Um lembrete nesse dia, se o porta-comprimidos ainda não estiver cheio.",
+    "no_reminder": "Sem lembrete"
   },
   "calendar_settings_page": {
     "title": "Configurações do calendário",

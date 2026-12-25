@@ -974,7 +974,7 @@
     "phone_text": "Serve solo a inviarle i promemoria.",
     "phone": "Numero di telefono",
     "phone_refused": "Inizi con il prefisso del paese: +39, +41…",
-    "when": "A che ora",
+    "when": "Quando avvisarla",
     "time": "Ora dei promemoria",
     "time_text": "Ora del suo telefono o computer.",
     "look": "Aspetto",
@@ -1021,7 +1021,15 @@
     "delete_final": "Elimina definitivamente",
     "delete_keep": "Mantieni il mio account",
     "deleted": "Il suo account è stato eliminato.",
-    "delete_expired": "Questo link non funziona più, o è stato richiesto da un altro account. Ne richieda uno nuovo dalle impostazioni."
+    "delete_expired": "Questo link non funziona più, o è stato richiesto da un altro account. Ne richieda uno nuovo dalle impostazioni.",
+    "low_stock": "Scorta bassa",
+    "low_stock_text": "Quando un medicinale scende sotto la soglia, quante volte ricordarlo.",
+    "repeat_once": "Una sola volta",
+    "repeat_daily": "Ogni giorno",
+    "repeat_weekly": "Ogni settimana",
+    "pillbox_day": "Giorno del portapillole",
+    "pillbox_day_text": "Un promemoria quel giorno, se il portapillole non è ancora riempito.",
+    "no_reminder": "Nessun promemoria"
   },
   "calendar_settings_page": {
     "title": "Impostazioni del calendario",

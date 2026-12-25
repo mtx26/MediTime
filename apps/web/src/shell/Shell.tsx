@@ -1,4 +1,5 @@
 import { Bell as BellIcon, CalendarDays, ChevronLeft, LogOut, Pill, Settings as SettingsIcon } from "lucide-react";
+import { deviceSettings } from "@meditime/client";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { type MouseEvent, type ReactNode, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -44,12 +45,13 @@ export function useSignOut() {
   };
 }
 
-/** Reminders are sent at an hour of the person's day: the server learns once where that is. */
-function useTimeZone() {
+/** Reminders are sent at an hour of the person's day, in their language: the server learns both from here. */
+function useDeviceSettings() {
+  const { i18n } = useTranslation();
   const { data } = useQuery(queries.settings());
   const { mutate } = useMutation(mutations.updateSettings());
-  const unknown = data?.timeZone === null;
-  useEffect(() => { if (unknown) mutate({ timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }); }, [unknown, mutate]);
+  const news = JSON.stringify(deviceSettings(data, i18n.language));
+  useEffect(() => { if (news !== "null") mutate(JSON.parse(news) as Parameters<typeof mutate>[0]); }, [news, mutate]);
 }
 
 export function SignedInShell({ user }: { user: User }) {
@@ -57,7 +59,7 @@ export function SignedInShell({ user }: { user: User }) {
   const { lng } = useParams();
   const name = nameOf(user);
   const signOut = useSignOut();
-  useTimeZone();
+  useDeviceSettings();
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-40 border-b bg-card">
