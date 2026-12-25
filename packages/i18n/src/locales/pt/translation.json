@@ -1733,7 +1733,10 @@
     "leave_title": "Sair sem salvar?",
     "leave_text": "Você terá que importar a receita de novo.",
     "leave": "Sair",
-    "stay": "Ficar"
+    "stay": "Ficar",
+    "from_photos": "Escolher das minhas fotos",
+    "from_files": "Escolher um PDF",
+    "need_camera": "O MediTime precisa da câmara para fotografar a receita."
   },
   "preferences": {
     "title": "Configurações",

@@ -22,7 +22,7 @@ export function Segments<T extends string>({ label, options, value, onChange }: 
             accessibilityState={{ checked: on }}
             onPress={() => onChange(option.id)}
             style={[styles.segment, isIos
-              ? [styles.pill, on && { backgroundColor: colors.card, boxShadow: "0 1px 4px rgba(0,0,0,0.12)" }]
+              ? [styles.pill, on && { backgroundColor: colors.segmentOn, boxShadow: "0 1px 4px rgba(0,0,0,0.12)" }]
               : [index > 0 && { borderLeftWidth: 1, borderLeftColor: colors.outline }, on && { backgroundColor: colors.soft.background }]]}
           >
             {on && !isIos && <Check size={16} color={colors.soft.text} strokeWidth={2.4} />}

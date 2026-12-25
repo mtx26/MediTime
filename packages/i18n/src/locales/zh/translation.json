@@ -1699,7 +1699,10 @@
     "leave_title": "不保存就离开？",
     "leave_text": "您需要重新导入处方。",
     "leave": "离开",
-    "stay": "留下"
+    "stay": "留下",
+    "from_photos": "从我的照片中选择",
+    "from_files": "选择 PDF",
+    "need_camera": "MediTime 需要使用相机来拍摄处方。"
   },
   "preferences": {
     "title": "设置",

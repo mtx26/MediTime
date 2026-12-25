@@ -1699,7 +1699,10 @@
     "leave_title": "保存せずに離れますか？",
     "leave_text": "処方箋をもう一度取り込む必要があります。",
     "leave": "離れる",
-    "stay": "とどまる"
+    "stay": "とどまる",
+    "from_photos": "写真から選ぶ",
+    "from_files": "PDFを選ぶ",
+    "need_camera": "処方箋を撮影するには、MediTimeにカメラの使用を許可してください。"
   },
   "preferences": {
     "title": "設定",

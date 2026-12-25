@@ -1716,7 +1716,10 @@
     "leave_title": "Ohne Speichern verlassen?",
     "leave_text": "Sie müssen das Rezept erneut importieren.",
     "leave": "Verlassen",
-    "stay": "Bleiben"
+    "stay": "Bleiben",
+    "from_photos": "Aus meinen Fotos wählen",
+    "from_files": "Ein PDF wählen",
+    "need_camera": "MediTime benötigt die Kamera, um das Rezept zu fotografieren."
   },
   "preferences": {
     "title": "Einstellungen",
