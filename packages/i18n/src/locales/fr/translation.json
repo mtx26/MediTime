@@ -972,7 +972,7 @@
     "phone_text": "Il sert seulement à vous envoyer vos rappels.",
     "phone": "Numéro de téléphone",
     "phone_refused": "Commencez par l'indicatif du pays : +32, +33…",
-    "when": "À quelle heure",
+    "when": "Quand vous prévenir",
     "time": "Heure des rappels",
     "time_text": "Heure de votre téléphone ou de votre ordinateur.",
     "look": "Apparence",
@@ -1019,7 +1019,15 @@
     "delete_final": "Supprimer définitivement",
     "delete_keep": "Garder mon compte",
     "deleted": "Votre compte est supprimé.",
-    "delete_expired": "Ce lien ne marche plus, ou il a été demandé depuis un autre compte. Demandez-en un nouveau depuis vos réglages."
+    "delete_expired": "Ce lien ne marche plus, ou il a été demandé depuis un autre compte. Demandez-en un nouveau depuis vos réglages.",
+    "low_stock": "Stock faible",
+    "low_stock_text": "Quand un médicament passe sous son seuil, combien de fois le rappeler.",
+    "repeat_once": "Une seule fois",
+    "repeat_daily": "Tous les jours",
+    "repeat_weekly": "Chaque semaine",
+    "pillbox_day": "Jour du pilulier",
+    "pillbox_day_text": "Un rappel ce jour-là, si le pilulier n'est pas encore rempli.",
+    "no_reminder": "Pas de rappel"
   },
   "calendar_settings_page": {
     "title": "Réglages du calendrier",

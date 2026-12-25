@@ -1,7 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
-  bigint, boolean, check, date, index, integer, jsonb, numeric, pgEnum, pgTable, text, time,
-  timestamp, uniqueIndex, uuid,
+  bigint, boolean, check, date, index, integer, jsonb, numeric, pgEnum, pgTable, smallint, text, time, timestamp, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 import { session, user } from "./auth-schema.js";
 
@@ -20,6 +19,8 @@ export const linkKind = pgEnum("link_kind", ["share", "ics"]);
 export const movementReason = pgEnum("movement_reason", [
   "initial", "refill", "correction", "daily_intake", "pillbox_fill", "pillbox_restore", "missed_intake",
 ]);
+/** How often a medicine that stays under its threshold is told again. */
+export const lowStockRepeat = pgEnum("low_stock_repeat", ["once", "daily", "weekly"]);
 export const pushProvider = pgEnum("push_provider", ["expo", "fcm"]);
 export const devicePlatform = pgEnum("device_platform", ["ios", "android", "web"]);
 export const notificationType = pgEnum("notification_type", [
@@ -37,9 +38,15 @@ export const userSettings = pgTable("user_settings", {
   notificationTime: time("notification_time").default("08:00:00").notNull(),
   // Where that time is read (`Europe/Brussels`), as last given by a device of the user.
   timeZone: text("time_zone"),
+  // Language of the client the person used last: reminders are written without a page to tell it.
+  language: text(),
+  lowStockRepeat: lowStockRepeat("low_stock_repeat").default("once").notNull(),
+  // Day the person prepares the pillbox, 1 (Monday) to 7: a reminder goes that day when it is
+  // not filled yet. Empty for no reminder.
+  pillboxDay: smallint("pillbox_day").default(1),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
-});
+}, (t) => [check("user_settings_pillbox_day", sql`${t.pillboxDay} between 1 and 7`)]);
 
 export const calendars = pgTable("calendars", {
   id: id(),

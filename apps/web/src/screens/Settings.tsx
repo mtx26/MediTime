@@ -1,6 +1,6 @@
-import { readPhone } from "@meditime/client";
+import { aMonday, addDays, lowStockRepeats, weekDayNumbers } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, Camera, Clock, Globe, Lightbulb, LogOut, Mail, MessageSquare, ShieldCheck, Smartphone, UserRound, UserX, X } from "lucide-react";
+import { Bell, Camera, Clock, Globe, Lightbulb, LogOut, Mail, Pill, ShieldCheck, Smartphone, TriangleAlert, UserRound, UserX, X } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, NavLink, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { auth, mutations, queries, queryClient, useAction, useErrorText } from "@/lib/client";
 import { contactAddress } from "@/lib/contact";
+import { useFormat } from "@/lib/format";
 import { themes, useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { Confirm } from "@/shell/Confirm";
@@ -141,12 +142,12 @@ function Reminders() {
   const settings = useQuery(queries.settings());
   const { data: devices = [] } = useQuery(queries.devices());
   const update = useAction(mutations.updateSettings());
-  const [phoneOpen, setPhoneOpen] = useState(false);
+  const format = useFormat();
   if (settings.isError && !settings.data) return <Failure error={settings.error} onRetry={() => void settings.refetch()} />;
   if (!settings.data) return <Loading />;
   // Shown as asked while it is being saved.
   const current = { ...settings.data, ...(update.isPending ? update.variables : null) };
-  const toggle = (key: "pushEnabled" | "emailEnabled" | "smsEnabled", label: string) => (
+  const toggle = (key: "pushEnabled" | "emailEnabled", label: string) => (
     <Switch aria-label={label} checked={current[key]} disabled={update.isPending} onCheckedChange={(on) => update.mutate({ [key]: on })} />
   );
   const names = devices.map((device) => device.name ?? t(device.platform === "ios" ? "preferences.iphone" : "preferences.android"));
@@ -156,52 +157,34 @@ function Reminders() {
         <ul className="-my-2 divide-y">
           <Line icon={Smartphone} title={t("preferences.phones")} text={names.length ? names.join(", ") : t("preferences.no_phone")}>{toggle("pushEnabled", t("preferences.phones"))}</Line>
           <Line icon={Mail} title={t("preferences.by_email")} text={session?.user.email}>{toggle("emailEnabled", t("preferences.by_email"))}</Line>
-          <Line icon={MessageSquare} title={t("preferences.by_sms")} text={current.phone ?? t("preferences.sms_text")}>
-            <Button variant="outline" size="sm" onClick={() => setPhoneOpen(true)}>{t(current.phone ? "prescription.edit" : "preferences.add_phone")}</Button>
-            {current.phone && toggle("smsEnabled", t("preferences.by_sms"))}
-          </Line>
         </ul>
       </Panel>
       <Panel title={t("preferences.when")}>
-        <ul className="-my-2">
+        <ul className="-my-2 divide-y">
           <Line icon={Clock} title={t("preferences.time")} text={t("preferences.time_text")}>
             <Input
               key={settings.data.notificationTime} type="time" required aria-label={t("preferences.time")} className="w-36" defaultValue={settings.data.notificationTime.slice(0, 5)}
               onBlur={(event) => { const { value } = event.target; if (value && value !== settings.data.notificationTime.slice(0, 5)) update.mutate({ notificationTime: value, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }, { onSuccess: () => toast.success(t("preferences.saved")) }); }}
             />
           </Line>
+          <Line icon={TriangleAlert} title={t("preferences.low_stock")} text={t("preferences.low_stock_text")}>
+            <Select value={current.lowStockRepeat} onValueChange={(lowStockRepeat: (typeof lowStockRepeats)[number]) => update.mutate({ lowStockRepeat })}>
+              <SelectTrigger aria-label={t("preferences.low_stock")} className="w-44"><SelectValue /></SelectTrigger>
+              <SelectContent>{lowStockRepeats.map((id) => <SelectItem key={id} value={id}>{t(`preferences.repeat_${id}`)}</SelectItem>)}</SelectContent>
+            </Select>
+          </Line>
+          <Line icon={Pill} title={t("preferences.pillbox_day")} text={t("preferences.pillbox_day_text")}>
+            <Select value={String(current.pillboxDay ?? 0)} onValueChange={(day) => update.mutate({ pillboxDay: Number(day) || null })}>
+              <SelectTrigger aria-label={t("preferences.pillbox_day")} className="w-44"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {weekDayNumbers.map((day) => <SelectItem key={day} value={String(day)}>{format.longWeekday(addDays(aMonday, day - 1))}</SelectItem>)}
+                <SelectItem value="0">{t("preferences.no_reminder")}</SelectItem>
+              </SelectContent>
+            </Select>
+          </Line>
         </ul>
       </Panel>
-      {phoneOpen && <PhoneDialog phone={current.phone} onClose={() => setPhoneOpen(false)} />}
     </>
-  );
-}
-
-function PhoneDialog({ phone, onClose }: { phone: string | null; onClose: () => void }) {
-  const { t } = useTranslation();
-  const [text, setText] = useState(phone ?? "");
-  const [refused, setRefused] = useState(false);
-  const update = useAction(mutations.updateSettings());
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const read = readPhone(text);
-    if (!read) return setRefused(true);
-    update.mutate(phone ? { phone: read } : { phone: read, smsEnabled: true }, { onSuccess: onClose });
-  };
-  return (
-    <Dialog open onOpenChange={onClose}>
-      <DialogContent>
-        <form onSubmit={submit} className="flex flex-col gap-4">
-          <DialogHeader><DialogTitle>{t("preferences.phone_title")}</DialogTitle><DialogDescription>{t("preferences.phone_text")}</DialogDescription></DialogHeader>
-          <Field label={t("preferences.phone")} type="tel" autoComplete="tel" placeholder="+32 470 12 34 56" autoFocus required value={text} error={refused ? t("preferences.phone_refused") : null} onChange={(event) => { setText(event.target.value); setRefused(false); }} />
-          <DialogFooter>
-            {phone && <Button type="button" variant="ghost" className="text-destructive sm:mr-auto" disabled={update.isPending} onClick={() => update.mutate({ phone: null, smsEnabled: false }, { onSuccess: onClose })}>{t("preferences.remove")}</Button>}
-            <Button type="button" variant="outline" onClick={onClose}>{t("cancel")}</Button>
-            <Button disabled={update.isPending || !text.trim()}>{t("calendar_week.save")}</Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
   );
 }
 

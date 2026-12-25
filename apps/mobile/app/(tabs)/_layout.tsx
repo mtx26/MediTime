@@ -1,5 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { DarkTheme, DefaultTheme, ThemeProvider } from "@react-navigation/native";
+import { deviceSettings } from "@meditime/client";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Badge, Icon, Label, NativeTabs, VectorIcon } from "expo-router/unstable-native-tabs";
 import { useEffect } from "react";
@@ -10,12 +11,13 @@ import { usePushDevice } from "../../src/push";
 import { isIos, useTheme } from "../../src/theme";
 import { BrowserTabs } from "../../src/ui/BrowserTabs";
 
-/** Reminders are sent at an hour of the person's day: the server learns once where that is. */
-function useTimeZone() {
+/** Reminders are sent at an hour of the person's day, in their language: the server learns both from here. */
+function useDeviceSettings() {
+  const { i18n } = useTranslation();
   const { data } = useQuery(queries.settings());
   const { mutate } = useMutation(mutations.updateSettings());
-  const unknown = data?.timeZone === null;
-  useEffect(() => { if (unknown) mutate({ timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }); }, [unknown, mutate]);
+  const news = JSON.stringify(deviceSettings(data, i18n.language));
+  useEffect(() => { if (news !== "null") mutate(JSON.parse(news) as Parameters<typeof mutate>[0]); }, [news, mutate]);
 }
 
 /** The tab bar is the system's own: Liquid Glass on iPhone, Material on Android. */
@@ -24,7 +26,7 @@ export default function TabsLayout() {
   const { colors, dark } = useTheme();
   const { data: notifications = [] } = useQuery(queries.notifications());
   const unread = notifications.filter((n) => !n.readAt).length;
-  useTimeZone();
+  useDeviceSettings();
   usePushDevice();
   const badge = unread > 9 ? "9+" : unread ? String(unread) : undefined;
   if (Platform.OS === "web") return <BrowserTabs badge={badge} />;

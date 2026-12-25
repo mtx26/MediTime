@@ -1,17 +1,14 @@
-import { readPhone } from "@meditime/client";
+import { aMonday, addDays, lowStockRepeats, weekDayNumbers } from "@meditime/client";
 import { enabledLanguageCodes, getLabel } from "@meditime/config";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
 import { useSignOut } from "../accounts";
 import { auth, mutations, queries, useAction } from "../client";
-import { chooseLanguage } from "../i18n";
+import { chooseLanguage, useFormat } from "../i18n";
 import { appearances, useTheme } from "../theme";
-import { Button } from "../ui/Button";
 import { Mark, Toggle } from "../ui/controls";
-import { Field, Fields } from "../ui/Field";
 import { Avatar, Group, Label, nameOf, Note, Row, Value } from "../ui/Group";
 import { Screen } from "../ui/Screen";
 import { Sheet } from "../ui/Sheet";
@@ -55,15 +52,18 @@ function Reminders() {
   const settings = useQuery(queries.settings());
   const { data: devices = [] } = useQuery(queries.devices());
   const update = useAction(mutations.updateSettings());
-  const [open, setOpen] = useState<"phone" | "time" | null>(null);
+  const [open, setOpen] = useState<"time" | "repeat" | "day" | null>(null);
+  const format = useFormat();
   if (settings.isError && !settings.data) return <Failure error={settings.error} onRetry={() => void settings.refetch()} />;
   if (!settings.data) return <Loading cards={1} />;
   // Shown as asked while it is being saved.
   const current = { ...settings.data, ...(update.isPending ? update.variables : null) };
-  const toggle = (key: "pushEnabled" | "emailEnabled" | "smsEnabled", label: string) => <Toggle label={label} on={current[key]} disabled={update.isPending} onChange={(on) => update.mutate({ [key]: on })} />;
+  const toggle = (key: "pushEnabled" | "emailEnabled", label: string) => <Toggle label={label} on={current[key]} disabled={update.isPending} onChange={(on) => update.mutate({ [key]: on })} />;
   const names = devices.map((device) => device.name ?? t(device.platform === "ios" ? "preferences.iphone" : "preferences.android"));
   const time = current.notificationTime.slice(0, 5);
   const [hours, minutes] = time.split(":").map(Number);
+  const close = () => setOpen(null);
+  const day = (number: number | null) => (number ? format.longWeekday(addDays(aMonday, number - 1)) : t("preferences.no_reminder"));
   const saveTime = (next: string) => {
     if (next !== time) update.mutate({ notificationTime: next, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }, { onSuccess: () => toast(t("preferences.saved")) });
   };
@@ -73,39 +73,21 @@ function Reminders() {
       <Group>
         <Row title={t("preferences.phones")} text={names.length ? names.join(", ") : t("preferences.no_phone")} height={52} right={toggle("pushEnabled", t("preferences.phones"))} />
         <Row title={t("preferences.by_email")} height={52} right={toggle("emailEnabled", t("preferences.by_email"))} />
-        {current.phone
-          ? <Row title={t("preferences.by_sms")} height={52} right={toggle("smsEnabled", t("preferences.by_sms"))} />
-          : <Row title={t("preferences.by_sms")} text={t("preferences.sms_text")} height={52} right={<Value />} onPress={() => setOpen("phone")} />}
-        {current.phone && <Row title={t("preferences.phone_short")} height={52} right={<Value>{current.phone}</Value>} onPress={() => setOpen("phone")} />}
-        <Row title={t("preferences.time")} right={<Value>{new Date(2000, 0, 1, hours, minutes).toLocaleTimeString(i18n.language, { hour: "numeric", minute: "2-digit" })}</Value>} height={52} onPress={() => setOpen("time")} />
       </Group>
       <Note>{t("preferences.how_text")}</Note>
-      <Sheet title={t("preferences.phone_title")} text={t("preferences.phone_text")} visible={open === "phone"} onClose={() => setOpen(null)}><Phone phone={current.phone} onClose={() => setOpen(null)} /></Sheet>
+      <Label>{t("preferences.when")}</Label>
+      <Group>
+        <Row title={t("preferences.time")} right={<Value>{new Date(2000, 0, 1, hours, minutes).toLocaleTimeString(i18n.language, { hour: "numeric", minute: "2-digit" })}</Value>} height={52} onPress={() => setOpen("time")} />
+        <Row title={t("preferences.low_stock")} right={<Value>{t(`preferences.repeat_${current.lowStockRepeat}`)}</Value>} height={52} onPress={() => setOpen("repeat")} />
+        <Row title={t("preferences.pillbox_day")} right={<Value>{day(current.pillboxDay)}</Value>} height={52} onPress={() => setOpen("day")} />
+      </Group>
+      <Sheet title={t("preferences.low_stock")} text={t("preferences.low_stock_text")} visible={open === "repeat"} onClose={close}>
+        <Group>{lowStockRepeats.map((id) => <Row key={id} title={t(`preferences.repeat_${id}`)} selected={id === current.lowStockRepeat} right={<Mark on={id === current.lowStockRepeat} />} height={52} onPress={() => { if (id !== current.lowStockRepeat) update.mutate({ lowStockRepeat: id }); close(); }} />)}</Group>
+      </Sheet>
+      <Sheet title={t("preferences.pillbox_day")} text={t("preferences.pillbox_day_text")} visible={open === "day"} onClose={close}>
+        <Group>{[...weekDayNumbers, null].map((id) => <Row key={id ?? 0} title={day(id)} selected={id === current.pillboxDay} right={<Mark on={id === current.pillboxDay} />} height={48} onPress={() => { if (id !== current.pillboxDay) update.mutate({ pillboxDay: id }); close(); }} />)}</Group>
+      </Sheet>
       <TimePicker title={t("preferences.time")} text={t("preferences.time_text")} value={time} visible={open === "time"} onClose={() => setOpen(null)} onPick={saveTime} />
-    </>
-  );
-}
-
-/** Mounted with its sheet: it starts from the saved number each time. */
-function Phone({ phone, onClose }: { phone: string | null; onClose: () => void }) {
-  const { t } = useTranslation();
-  const { colors } = useTheme();
-  const [text, setText] = useState(phone ?? "");
-  const [refused, setRefused] = useState(false);
-  const update = useAction(mutations.updateSettings());
-  const save = () => {
-    const read = readPhone(text);
-    if (!read) return setRefused(true);
-    update.mutate(phone ? { phone: read } : { phone: read, smsEnabled: true }, { onSuccess: onClose });
-  };
-  return (
-    <>
-      <Fields><Field label={t("preferences.phone_short")} placeholder="+32 470 12 34 56" keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" autoFocus value={text} onChangeText={(next) => { setText(next); setRefused(false); }} /></Fields>
-      {refused && <Note color={colors.danger.text}>{t("preferences.phone_refused")}</Note>}
-      <View style={{ gap: 8 }}>
-        <Button busy={update.isPending} disabled={!text.trim()} onPress={save}>{t("calendar_week.save")}</Button>
-        {phone && <Button kind="text" disabled={update.isPending} onPress={() => update.mutate({ phone: null, smsEnabled: false }, { onSuccess: onClose })}>{t("preferences.remove")}</Button>}
-      </View>
     </>
   );
 }

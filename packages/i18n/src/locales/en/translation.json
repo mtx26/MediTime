@@ -955,7 +955,7 @@
     "phone_text": "It is only used to send you your reminders.",
     "phone": "Phone number",
     "phone_refused": "Start with the country code: +32, +44…",
-    "when": "At what time",
+    "when": "When to tell you",
     "time": "Time of the reminders",
     "time_text": "Time of your phone or computer.",
     "look": "Appearance",
@@ -1002,7 +1002,15 @@
     "delete_final": "Delete for good",
     "delete_keep": "Keep my account",
     "deleted": "Your account is deleted.",
-    "delete_expired": "This link no longer works, or it was asked for from another account. Ask for a new one from your settings."
+    "delete_expired": "This link no longer works, or it was asked for from another account. Ask for a new one from your settings.",
+    "low_stock": "Low stock",
+    "low_stock_text": "When a medicine goes under its threshold, how often to remind you.",
+    "repeat_once": "Only once",
+    "repeat_daily": "Every day",
+    "repeat_weekly": "Every week",
+    "pillbox_day": "Pillbox day",
+    "pillbox_day_text": "A reminder that day, if the pillbox is not filled yet.",
+    "no_reminder": "No reminder"
   },
   "calendar_settings_page": {
     "title": "Calendar settings",

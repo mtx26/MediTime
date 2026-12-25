@@ -95,3 +95,11 @@ test("the trash is emptied after the delay people are told, not before", async (
   // What was deleted less than the delay ago is still in the trash.
   expect((await pool.query("select count(*)::int as n from medicines where id = $1 and deleted_at is not null", [box("Recent box")])).rows[0].n).toBe(1);
 });
+
+test("an account says how often to be reminded, which day the pillbox is done, and in which language", async () => {
+  const settings = (body?: object) => call(body ? "PATCH" : "GET", "/api/me/settings", body);
+  expect(await (await settings()).json()).toMatchObject({ lowStockRepeat: "once", pillboxDay: 1 });
+  expect(await (await settings({ lowStockRepeat: "weekly", pillboxDay: null, language: "de" })).json()).toMatchObject({ lowStockRepeat: "weekly", pillboxDay: null, language: "de" });
+  for (const refused of [{ pillboxDay: 0 }, { pillboxDay: 8 }, { lowStockRepeat: "hourly" }, { language: "xx" }]) expect((await settings(refused)).status).toBe(400);
+  await settings({ lowStockRepeat: "once", pillboxDay: 1 });
+});

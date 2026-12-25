@@ -974,7 +974,7 @@
     "phone_text": "Solo sirve para enviarle sus recordatorios.",
     "phone": "Número de teléfono",
     "phone_refused": "Empiece por el prefijo del país: +34, +52…",
-    "when": "A qué hora",
+    "when": "Cuándo avisarle",
     "time": "Hora de los recordatorios",
     "time_text": "Hora de su teléfono u ordenador.",
     "look": "Apariencia",
@@ -1021,7 +1021,15 @@
     "delete_final": "Eliminar definitivamente",
     "delete_keep": "Conservar mi cuenta",
     "deleted": "Su cuenta se ha eliminado.",
-    "delete_expired": "Este enlace ya no funciona, o se pidió desde otra cuenta. Pida uno nuevo desde sus ajustes."
+    "delete_expired": "Este enlace ya no funciona, o se pidió desde otra cuenta. Pida uno nuevo desde sus ajustes.",
+    "low_stock": "Existencias bajas",
+    "low_stock_text": "Cuando un medicamento baja de su umbral, con qué frecuencia recordarlo.",
+    "repeat_once": "Una sola vez",
+    "repeat_daily": "Todos los días",
+    "repeat_weekly": "Cada semana",
+    "pillbox_day": "Día del pastillero",
+    "pillbox_day_text": "Un recordatorio ese día, si el pastillero aún no está lleno.",
+    "no_reminder": "Sin recordatorio"
   },
   "calendar_settings_page": {
     "title": "Ajustes del calendario",
