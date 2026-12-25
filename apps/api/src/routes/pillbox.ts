@@ -46,7 +46,8 @@ export const pillboxRoutes = new Hono<Env>()
     c.json(await c.get("db")
       .select({
         id: pillboxFills.id, weekStart: pillboxFills.weekStart, preparedByName: accountName, preparedAt: pillboxFills.preparedAt,
-        tablets: sql<number>`coalesce((select -sum(m.delta) from stock_movements m where m.pillbox_fill_id = "pillbox_fills"."id" and m.reason = 'pillbox_fill'), 0)::float`,
+        // Tablets only: a week's millilitres and puffs cannot be added to them.
+        tablets: sql<number>`coalesce((select -sum(m.delta) from stock_movements m join medicines d on d.id = m.medicine_id where m.pillbox_fill_id = "pillbox_fills"."id" and m.reason = 'pillbox_fill' and d.form = 'tablet'), 0)::float`,
       })
       .from(pillboxFills).leftJoin(user, eq(user.id, pillboxFills.preparedBy))
       .where(and(eq(pillboxFills.calendarId, c.req.param("calendarId")!), isNull(pillboxFills.restoredAt)))
