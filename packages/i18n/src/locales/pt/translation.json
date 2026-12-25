@@ -773,7 +773,8 @@
     "reminder_button": "Abrir o MediTime",
     "reminder_why": "Você recebe este e-mail porque os lembretes por e-mail estão ativados nas configurações do MediTime.",
     "invited_title": "Novo convite",
-    "invited_text": "{{from}} convida você a acompanhar um calendário de medicamentos."
+    "invited_text": "{{from}} convida você a acompanhar um calendário de medicamentos.",
+    "link_fallback": "O botão não funciona? Copie esta ligação para o seu navegador:"
   },
   "sharing": {
     "title": "Compartilhamento",

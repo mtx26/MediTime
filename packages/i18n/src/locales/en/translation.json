@@ -759,7 +759,8 @@
     "reminder_button": "Open MediTime",
     "reminder_why": "You receive this email because email reminders are turned on in your MediTime settings.",
     "invited_title": "New invitation",
-    "invited_text": "{{from}} invites you to follow a medicine calendar."
+    "invited_text": "{{from}} invites you to follow a medicine calendar.",
+    "link_fallback": "Button not working? Copy this link into your browser:"
   },
   "sharing": {
     "title": "Sharing",

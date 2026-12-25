@@ -749,7 +749,8 @@
     "reminder_button": "打开 MediTime",
     "reminder_why": "您收到此邮件是因为在 MediTime 设置中开启了邮件提醒。",
     "invited_title": "新邀请",
-    "invited_text": "{{from}} 邀请您关注一个用药日历。"
+    "invited_text": "{{from}} 邀请您关注一个用药日历。",
+    "link_fallback": "按钮无法使用？请将此链接复制到浏览器中："
   },
   "sharing": {
     "title": "共享",

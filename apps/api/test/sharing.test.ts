@@ -137,6 +137,10 @@ test("an invitation is e-mailed in the chosen language, without any text its aut
   expect(email.html).toContain(`/fr/accept-invite?invitation=${sent.id}`);
   expect(email.html).toContain("owner@sharing.test");
   expect(email.html).not.toContain("evil.example");
+  // The same message without HTML, for mail clients that show text only.
+  expect(email.text).toContain(`/fr/accept-invite?invitation=${sent.id}`);
+  expect(email.text).toContain("owner@sharing.test");
+  expect(email.text).not.toContain("<");
   // Cancelling and inviting again does not flood the address.
   const emails = [];
   for (let id = sent.id, i = 0; i < 3; i++) {
