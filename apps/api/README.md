@@ -63,6 +63,7 @@ or after a restart is harmless.
 |---|---|
 | Daily stock | For calendars whose stock follows the days, takes the tablets of each finished day out of the stock, in the owner's time zone. Days missed while the container was down are caught up |
 | Reminders | Once a day for each account, from its reminder time and in its time zone and language: medicines to buy again, as often as the account's setting says (once, every day, every week), and the pillbox to fill on the day the account prepares it. By push (Expo's service) and by e-mail, each obeying its switch. What was told is recorded, so nothing is told twice and a send that failed is tried again at the next pass |
+| Ended sessions | Erases sign-ins that expired, and with them the phones they had registered for notifications |
 | Trash | Erases calendars and medicines deleted more than `TRASH_RETENTION_DAYS` ago |
 
 ## Production (Docker Swarm)

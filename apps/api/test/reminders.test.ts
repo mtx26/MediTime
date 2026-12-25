@@ -1,7 +1,8 @@
 import { beforeAll, beforeEach, expect, test } from "vitest";
 import { db, pool } from "../src/db/client.js";
 import { sendReminders } from "../src/jobs/reminders.js";
-import { app, gonePhones, provider, push, sendTestEmail, sentEmails, sentPushes, signedIn } from "./helpers.js";
+import { purgeSessions } from "../src/jobs/trash.js";
+import { app, gonePhones, post, provider, push, sendTestEmail, sentEmails, sentPushes, signedIn } from "./helpers.js";
 
 type User = Awaited<ReturnType<typeof signedIn>>;
 let owner: User, friend: User;
@@ -17,6 +18,11 @@ async function pass(now: Date) {
   await sendReminders(db, now, options);
   const mine = ["owner@reminders.test", "friend@reminders.test"];
   return { emails: sentEmails.slice(emails).filter((e) => mine.includes(e.to)), pushes: sentPushes.slice(pushes).filter((p) => p.tokens.some((token) => token.includes("reminders"))) };
+}
+/** A new session for an account that exists. */
+async function signedInAgain(email: string) {
+  const res = await post("/api/auth/sign-in/email", { email, password: "correct horse battery" });
+  return { headers: { cookie: res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ") } };
 }
 const phone = (user: User, name: string) => call(user, "PUT", "/api/me/devices", { token: `ExponentPushToken[reminders-${name}]`, provider: "expo", platform: "ios" });
 
@@ -111,10 +117,32 @@ test("the pillbox is recalled on the day it is prepared, while it is not filled,
   expect((await pass(at("2032-04-18"))).pushes.filter(({ push: p }) => p.url.includes("pillbox")).map(({ push: p }) => p.url)).toEqual([`/calendar/${calendarId}/pillbox?week=2032-04-19`]);
 });
 
+test("a phone whose sign-in has ended receives nothing, and an end date far away costs nothing", async () => {
+  await settings(owner, { lowStockRepeat: "daily", pillboxDay: null });
+  // A treatment said to end in the year 9999 is not walked day by day.
+  await json(owner, "POST", `/api/calendars/${calendarId}/medicines`, { name: "Sans fin", stock: 1, boxCapacity: 30, stockAlertThreshold: 5, schedules: [{ timeOfDay: "noon", tabletCount: 1, endDate: "9999-12-31" }] });
+  const started = Date.now();
+  const toOwner = (sent: Awaited<ReturnType<typeof pass>>) => sent.pushes.filter(({ tokens }) => tokens.includes("ExponentPushToken[reminders-owner]"));
+  expect(toOwner(await pass(at("2032-05-03")))).toHaveLength(1);
+  expect(Date.now() - started).toBeLessThan(5000);
+  // The session that registered the phone expires: the phone is no longer written to.
+  await pool.query(`update session set expires_at = '2020-01-01' where id in (select session_id from push_devices where token = $1)`, ["ExponentPushToken[reminders-owner]"]);
+  const later = await pass(at("2032-05-04"));
+  expect(toOwner(later)).toEqual([]);
+  expect(later.emails.map((e) => e.to)).toContain("owner@reminders.test");
+  // The real present: only sign-ins that truly ended go, not those of the other test files.
+  expect(await purgeSessions(db, new Date())).toBeGreaterThan(0);
+  expect((await pool.query("select count(*)::int as n from push_devices where token = $1", ["ExponentPushToken[reminders-owner]"])).rows[0].n).toBe(0);
+  // Signed in again for the tests that follow.
+  owner = { ...owner, ...(await signedInAgain("owner@reminders.test")) };
+  await phone(owner, "owner");
+  await settings(owner, { lowStockRepeat: "once" });
+});
+
 test("an invitation reaches the phones of the account invited", async () => {
   const other = (await json(friend, "POST", "/api/calendars", { name: "Autre" })).id;
   const before = sentPushes.length;
   const invited = await json(friend, "POST", `/api/calendars/${other}/members`, { email: "owner@reminders.test", role: "viewer", language: "en" });
   await expect.poll(() => sentPushes.length).toBe(before + 1);
-  expect(sentPushes.at(-1)).toEqual({ tokens: ["ExponentPushToken[reminders-owner]"], push: { title: "Nouvelle invitation", body: "friend vous invite à suivre un calendrier de médicaments.", url: `/accept-invite?invitation=${invited.id}` } });
+  expect(sentPushes.at(-1)).toEqual({ tokens: ["ExponentPushToken[reminders-owner]"], push: { title: "Nouvelle invitation", body: "friend@reminders.test vous invite à suivre un calendrier de médicaments.", url: `/accept-invite?invitation=${invited.id}` } });
 });

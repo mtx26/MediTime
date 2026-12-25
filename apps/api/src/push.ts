@@ -1,6 +1,7 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, gt, inArray } from "drizzle-orm";
 import { config } from "./config.js";
 import type { Db } from "./db/client.js";
+import { session } from "./db/auth-schema.js";
 import { pushDevices } from "./db/schema.js";
 
 /** `url` is the page of the application that touching the notification opens. */
@@ -30,7 +31,11 @@ export const sendPush: SendPush = async (tokens, { title, body, url }) => {
 
 /** Notifies every phone of an account, and forgets those that are gone. Returns how many were written to. */
 export async function pushTo(db: Db, send: SendPush, userId: string, push: Push) {
-  const devices = await db.select({ token: pushDevices.token }).from(pushDevices).where(and(eq(pushDevices.userId, userId), eq(pushDevices.provider, "expo")));
+  // Only phones whose sign-in still stands. One carried over from the previous version has
+  // none: nobody is known to be signed in on it, so nothing about a treatment goes there.
+  const devices = await db.select({ token: pushDevices.token }).from(pushDevices)
+    .innerJoin(session, eq(session.id, pushDevices.sessionId))
+    .where(and(eq(pushDevices.userId, userId), eq(pushDevices.provider, "expo"), gt(session.expiresAt, new Date())));
   if (devices.length === 0) return 0;
   const gone = await send(devices.map(({ token }) => token), push);
   if (gone.length > 0) await db.delete(pushDevices).where(inArray(pushDevices.token, gone));

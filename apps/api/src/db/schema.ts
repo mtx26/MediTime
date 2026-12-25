@@ -202,7 +202,8 @@ export const pushDevices = pgTable("push_devices", {
   userId: userRef("user_id").notNull(),
   // A phone is reached for as long as the sign-in that registered it lasts: signing out, a
   // password reset or an expired session end it by themselves, whatever the phone manages
-  // to tell. Null for devices carried over from the previous version, until they sign in.
+  // to tell. Null for devices carried over from the previous version: nothing is sent to them
+  // until their application signs in.
   sessionId: uuid("session_id").references(() => session.id, { onDelete: "cascade" }),
   provider: pushProvider().notNull(),
   platform: devicePlatform(),

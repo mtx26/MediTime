@@ -23,9 +23,11 @@ export function isLow(medicine: Medicine, today: Day) {
   if (medicine.boxCapacity <= 0 || medicine.stock > medicine.stockAlertThreshold) return false;
   const ends = medicine.schedules.map((schedule) => schedule.endDate);
   const last = ends.every((end) => end !== null) ? ends.sort().at(-1) : null;
-  // A treatment without an end is looked at over a year.
-  const need = tabletsDue(medicine.schedules, today, last ? daysBetween(today, last) + 1 : 365);
-  return need > 0 && !(last && medicine.stock >= need);
+  // Never further than a year, whatever end date someone typed: a treatment without an end,
+  // or one that ends later, is not covered by a stock under its threshold anyway.
+  const days = last ? daysBetween(today, last) + 1 : Infinity;
+  const need = tabletsDue(medicine.schedules, today, Math.min(days, 365));
+  return need > 0 && !(days <= 365 && medicine.stock >= need);
 }
 
 async function medicinesOf(db: Db, calendarId: string): Promise<Medicine[]> {
