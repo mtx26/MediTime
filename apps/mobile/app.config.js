@@ -13,8 +13,11 @@ const appleTeamId = (process.env.EXPO_PUBLIC_APPLE_TEAM_ID || '').trim();
 const webHosts = (process.env.WEB_HOSTS || 'meditime-app.com').split(',').map((host) => host.trim()).filter(Boolean);
 const webPaths = ['calendars', 'calendar/.*', 'shared-user-calendar/.*', 'notifications', 'settings.*', 'accept-invite'];
 
-const googleServicesJsonPath = process.env.GOOGLE_SERVICES_JSON || './google-services.json';
-const googleServicesInfoPlistPath = process.env.GOOGLE_SERVICES_INFO_PLIST || './GoogleService-Info.plist';
+// Notifications go through Expo's service. On Android it delivers them with Firebase, which
+// needs this file; an iPhone needs none. Without the file the application builds and simply
+// receives no notification on Android.
+const googleServicesJsonPath = path.resolve(__dirname, process.env.GOOGLE_SERVICES_JSON || './google-services.json');
+const hasGoogleServices = require('fs').existsSync(googleServicesJsonPath);
 
 // EAS expose le profil de build courant. Les .env ne sont pas versionnés, donc
 // une variable manquante dans EAS passait inaperçue jusqu'au test sur device.
@@ -61,7 +64,6 @@ const config = {
   ],
   ios: {
     ...appJson.expo.ios,
-    googleServicesFile: googleServicesInfoPlistPath,
     entitlements: {
       ...appJson.expo.ios.entitlements,
       'aps-environment': apsEnvironment,
@@ -104,7 +106,7 @@ const config = {
   },
   android: {
     ...appJson.expo.android,
-    googleServicesFile: googleServicesJsonPath,
+    ...(hasGoogleServices && { googleServicesFile: googleServicesJsonPath }),
     permissions: [
       'android.permission.CAMERA',
       'android.permission.READ_MEDIA_IMAGES',
