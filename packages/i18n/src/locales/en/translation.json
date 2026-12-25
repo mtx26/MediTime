@@ -1714,7 +1714,10 @@
     "leave_title": "Leave without saving?",
     "leave_text": "You will have to import the prescription again.",
     "leave": "Leave",
-    "stay": "Stay"
+    "stay": "Stay",
+    "from_photos": "Choose from my photos",
+    "from_files": "Choose a PDF",
+    "need_camera": "MediTime needs the camera to photograph the prescription."
   },
   "preferences": {
     "title": "Settings",

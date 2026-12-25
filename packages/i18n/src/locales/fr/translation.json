@@ -1731,7 +1731,10 @@
     "leave_title": "Quitter sans enregistrer ?",
     "leave_text": "Il faudra importer l'ordonnance à nouveau.",
     "leave": "Quitter",
-    "stay": "Rester"
+    "stay": "Rester",
+    "from_photos": "Choisir dans mes photos",
+    "from_files": "Choisir un PDF",
+    "need_camera": "MediTime a besoin de l'appareil photo pour photographier l'ordonnance."
   },
   "preferences": {
     "title": "Réglages",

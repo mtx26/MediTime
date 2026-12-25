@@ -1,4 +1,5 @@
-import type { Day, Schedule } from "./days";
+import { type Day, type Schedule, today as currentDay } from "./days";
+import { type IntakeSchedule, maxSchedules, type Medicine, timesOfDay } from "./medicine";
 
 type Timed = Schedule & { timeOfDay: "morning" | "noon" | "evening" };
 export type ReadMedicine = { name: string; doseMg: number | null; schedules: Timed[] };
@@ -73,4 +74,51 @@ const begun = (s: Timed, today: Day): Timed =>
 function settle(before: Timed[], after: Timed[], today: Day) {
   const { kept, added } = scheduleChanges(before, after, today);
   return [...kept, ...added.map((s) => begun(s, today))];
+}
+
+/** A medicine of the prescription, as it will be saved. `unread` is what the person still has to fill in. */
+export type PrescriptionLine = {
+  key: number; current: Medicine | null; name: string; doseMg: number | null; schedules: IntakeSchedule[];
+  unread: { dose: boolean; schedules: boolean };
+};
+export type LineChanges = { line: PrescriptionLine; changes: ReturnType<typeof scheduleChanges> };
+
+export const isUnread = ({ unread }: PrescriptionLine) => unread.dose || unread.schedules;
+
+/** Sorts the lines by what they do to the calendar. */
+export function reviewLines(lines: PrescriptionLine[], today = currentDay()) {
+  const compared: LineChanges[] = lines.map((line) => ({ line, changes: scheduleChanges(line.current?.schedules ?? [], line.schedules, today) }));
+  const isSame = ({ line, changes }: LineChanges) =>
+    !!line.current && line.name === line.current.name && line.doseMg === line.current.doseMg && !changes.added.length && !changes.removed.length;
+  return {
+    added: compared.filter(({ line }) => !line.current),
+    changed: compared.filter((item) => item.line.current && !isSame(item)),
+    same: compared.filter(isSame),
+  };
+}
+
+/** Moments whose intakes change, shown whole before and after: an alternation split in two would not be understood. */
+export function momentChanges({ line, changes }: LineChanges) {
+  const at = (schedules: IntakeSchedule[], moment: string) => schedules.filter((s) => s.timeOfDay === moment);
+  const touched = timesOfDay.filter((moment) => at([...changes.added, ...changes.removed], moment).length > 0);
+  return {
+    touched: touched.map((moment) => ({ moment, before: at(changes.removed, moment).length > 0 ? at([...changes.kept, ...changes.removed], moment) : [], after: at(line.schedules, moment) })),
+    still: line.current ? timesOfDay.filter((moment) => !touched.includes(moment) && at(changes.kept, moment).length > 0) : [],
+  };
+}
+
+/** The line put back as the calendar has it; null for a medicine it does not have. */
+export const unchangedLine = (line: PrescriptionLine, today = currentDay()): PrescriptionLine | null => line.current && {
+  ...line, name: line.current.name, doseMg: line.current.doseMg, schedules: scheduleChanges(line.current.schedules, [], today).removed, unread: { dose: false, schedules: false },
+};
+
+/** What the API is asked to save. */
+export function changesToSave({ added, changed }: { added: LineChanges[]; changed: LineChanges[] }, remove: string[]) {
+  const bare = (schedules: IntakeSchedule[]) => schedules.map(({ timeOfDay, intervalDays, tabletCount, startDate, endDate }) => ({ timeOfDay, intervalDays, tabletCount, startDate, endDate }));
+  return {
+    create: added.map(({ line }) => ({ name: line.name, doseMg: line.doseMg, schedules: bare(line.schedules) })),
+    // Finished intakes stay, for the past weeks, as far as the API takes them.
+    update: changed.map(({ line, changes }) => ({ id: line.current!.id, name: line.name, doseMg: line.doseMg, schedules: bare([...changes.over, ...line.schedules].slice(-maxSchedules)) })),
+    remove,
+  };
 }

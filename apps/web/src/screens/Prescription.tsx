@@ -1,4 +1,4 @@
-import { comparePrescription, type IntakeSchedule, type Medicine, readDose, scheduleChanges, today, typed } from "@meditime/client";
+import { changesToSave, comparePrescription, type IntakeSchedule, isUnread, type LineChanges, type Medicine, momentChanges, type PrescriptionLine as Line, readDose, reviewLines, today, typed, unchangedLine } from "@meditime/client";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowRight, Camera, FileText, FileUp, Minus, Pencil, Plus } from "lucide-react";
 import { type ChangeEvent, type FormEvent, type ReactNode, useEffect, useState } from "react";
@@ -15,25 +15,14 @@ import { cn } from "@/lib/utils";
 import { Confirm } from "@/shell/Confirm";
 import { Choice } from "@/shell/controls";
 import { Field } from "@/shell/Field";
-import { moments } from "@/shell/moments";
 import { PageHeader } from "@/shell/Shell";
 import { Failure, Loading, Notice } from "@/shell/states";
 import { IntakeEditor } from "./IntakeEditor";
 import { IntakeSummary } from "./IntakeSummary";
 import { MedicineDialog } from "./MedicineDialog";
 
-/** A medicine of the prescription, as it will be saved. `unread` is what the person still has to fill in. */
-type Line = {
-  key: number; current: Medicine | null; name: string; doseMg: number | null; schedules: IntakeSchedule[];
-  unread: { dose: boolean; schedules: boolean };
-};
 type Review = { lines: Line[]; absent: Medicine[] };
 type Shown = { url: string; name: string; image: boolean };
-
-const compareLine = (line: Line) => {
-  const changes = scheduleChanges(line.current?.schedules ?? [], line.schedules, today());
-  return { ...changes, same: !!line.current && line.name === line.current.name && line.doseMg === line.current.doseMg && !changes.added.length && !changes.removed.length };
-};
 
 /** Reads a prescription, shows what it changes, and saves only what the person agrees to. */
 export default function Prescription() {
@@ -169,27 +158,19 @@ function ReviewPage({ calendarId, calendarName, list, review, shown, change, onC
   const [editing, setEditing] = useState<number | null>(null);
   const [removed, setRemoved] = useState<string[]>([]);
   const { lines, absent } = review;
-  const compared = lines.map((line) => ({ line, changes: compareLine(line) }));
-  const added = compared.filter(({ line }) => !line.current);
-  const changed = compared.filter(({ line, changes }) => line.current && !changes.same);
-  const same = compared.filter(({ changes }) => changes.same);
+  const compared = reviewLines(lines);
+  const { added, changed, same } = compared;
   const nothing = !added.length && !changed.length && !removed.length;
 
   // What could not be read is asked first, one medicine at a time.
-  const incomplete = lines.find((line) => line.unread.dose || line.unread.schedules);
+  const incomplete = lines.find(isUnread);
   const open = incomplete ?? lines.find((line) => line.key === editing);
   const replace = (key: number, next: Line | null) => {
     setEditing(null);
     onChange({ ...review, lines: lines.flatMap((line) => (line.key !== key ? [line] : next ? [next] : [])) });
   };
 
-  const bare = (schedules: IntakeSchedule[]) => schedules.map(({ timeOfDay, intervalDays, tabletCount, startDate, endDate }) => ({ timeOfDay, intervalDays, tabletCount, startDate, endDate }));
-  const submit = () => save.mutate({
-    create: added.map(({ line }) => ({ name: line.name, doseMg: line.doseMg, schedules: bare(line.schedules) })),
-    // Finished intakes stay, for the past weeks; the API takes 20 lines.
-    update: changed.map(({ line, changes }) => ({ id: line.current!.id, name: line.name, doseMg: line.doseMg, schedules: bare([...changes.over, ...line.schedules].slice(-20)) })),
-    remove: removed,
-  }, { onSuccess: () => { toast.success(t("prescription.saved")); onSaved(); } });
+  const submit = () => save.mutate(changesToSave(compared, removed), { onSuccess: () => { toast.success(t("prescription.saved")); onSaved(); } });
 
   const counts = [["added", added.length], ["changed", changed.length], ["removed", removed.length]] as const;
   const summary = counts.filter(([, count]) => count > 0).map(([key, count]) => t(`prescription.count_${key}`, { count })).join(", ");
@@ -267,29 +248,26 @@ function Edit({ line, onEdit }: { line: Line; onEdit: (key: number) => void }) {
   return <Button variant="ghost" size="icon" aria-label={t("medicine_form.edit", { name: line.name })} onClick={() => onEdit(line.key)}><Pencil className="text-primary" /></Button>;
 }
 
-function Section({ title, items, onEdit }: { title: string; items: { line: Line; changes: ReturnType<typeof compareLine> }[]; onEdit: (key: number) => void }) {
+function Section({ title, items, onEdit }: { title: string; items: LineChanges[]; onEdit: (key: number) => void }) {
   const { t } = useTranslation();
   if (items.length === 0) return null;
   return (
     <section className="flex flex-col gap-2">
       <h2 className="font-bold">{title}</h2>
       <ul className="flex flex-col gap-3">
-        {items.map(({ line, changes }) => {
-          const touched = moments.filter(({ id }) => [...changes.added, ...changes.removed].some((s) => s.timeOfDay === id));
-          const still = moments.filter(({ id }) => changes.kept.some((s) => s.timeOfDay === id) && !touched.some((moment) => moment.id === id));
-          // A moment is shown whole, before and after: an alternation split in two would not be understood.
-          const at = (schedules: IntakeSchedule[], id: string) => schedules.filter((s) => s.timeOfDay === id);
+        {items.map((item) => {
+          const { line } = item, { touched, still } = momentChanges(item);
           return (
             <li key={line.key} className="flex flex-col gap-2 rounded-xl border bg-card p-4 shadow-xs">
               <div className="flex items-center gap-3"><Name line={line} /><Edit line={line} onEdit={onEdit} /></div>
-              {touched.map(({ id }) => (
-                <div key={id} className="flex flex-col gap-1.5">
-                  {line.current && at(changes.removed, id).length > 0 && <Change gone schedules={at([...changes.kept, ...changes.removed], id)} />}
-                  {at(line.schedules, id).length > 0 && <Change schedules={at(line.schedules, id)} />}
+              {touched.map(({ moment, before, after }) => (
+                <div key={moment} className="flex flex-col gap-1.5">
+                  {before.length > 0 && <Change gone schedules={before} />}
+                  {after.length > 0 && <Change schedules={after} />}
                 </div>
               ))}
               {!line.schedules.length && !touched.length && <p className="text-sm text-muted-foreground">{t("intakes.none")}</p>}
-              {still.length > 0 && line.current && <p className="text-sm text-muted-foreground">{t("prescription.still", { moments: still.map(({ id }) => t(id)).join(", ") })}</p>}
+              {still.length > 0 && <p className="text-sm text-muted-foreground">{t("prescription.still", { moments: still.map((moment) => t(moment)).join(", ") })}</p>}
             </li>
           );
         })}
@@ -317,13 +295,13 @@ function LineDialog({ line, document, onDone, onClose }: { line: Line; document:
   const [dose, setDose] = useState(line.doseMg === null ? "" : typed(line.doseMg, i18n.language));
   const [schedules, setSchedules] = useState(line.schedules);
   const [intakes, setIntakes] = useState(false);
-  const missing = line.unread.dose || line.unread.schedules;
+  const missing = isUnread(line);
   const doseMg = readDose(dose);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (name.trim() && doseMg !== undefined) onDone({ ...line, name: name.trim(), doseMg, schedules, unread: { dose: false, schedules: false } });
   };
-  const back = line.current && { ...line, name: line.current.name, doseMg: line.current.doseMg, schedules: scheduleChanges(line.current.schedules, [], today()).removed, unread: { dose: false, schedules: false } };
+  const back = unchangedLine(line);
   const keep = (event: Event) => event.preventDefault();
   return (
     <Dialog open onOpenChange={() => { if (!missing) onClose(); }}>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { comparePrescription, productCode, scheduleChanges } from "../src";
+import { changesToSave, comparePrescription, type Medicine, momentChanges, type PrescriptionLine, productCode, reviewLines, scheduleChanges, unchangedLine } from "../src";
 
 const today = "2026-12-24";
 const at = (timeOfDay: "morning" | "noon" | "evening", tabletCount = 1, x = {}) => ({ timeOfDay, tabletCount, intervalDays: 1, startDate: null, endDate: null, ...x });
@@ -58,5 +58,28 @@ describe("prescription against the calendar", () => {
     const over = at("noon", 1, { endDate: "2026-12-01" });
     const changes = scheduleChanges([at("morning"), at("evening"), over], [at("morning"), at("evening", 2)], today);
     expect(changes).toEqual({ kept: [at("morning")], added: [at("evening", 2)], removed: [at("evening")], over: [over] });
+  });
+});
+
+describe("reviewing the lines", () => {
+  const now = "2026-12-24";
+  const intake = (timeOfDay: "morning" | "noon" | "evening", rest = {}) => ({ timeOfDay, tabletCount: 1, intervalDays: 1, startDate: null, endDate: null, ...rest });
+  const known = { id: "p", name: "Paracétamol", doseMg: 500, stock: 0, boxCapacity: 0, stockAlertThreshold: 0, fmdCode: null, schedules: [intake("morning"), intake("evening"), intake("noon", { endDate: "2026-12-01" })] } as unknown as Medicine;
+  const line = (rest: Partial<PrescriptionLine>): PrescriptionLine => ({ key: 0, current: known, name: known.name, doseMg: 500, schedules: [intake("morning"), intake("evening")], unread: { dose: false, schedules: false }, ...rest });
+
+  it("sorts them by what they change", () => {
+    const { added, changed, same } = reviewLines([line({}), line({ key: 1, current: null }), line({ key: 2, doseMg: 1000 })], now);
+    expect([added, changed, same].map((items) => items.map((item) => item.line.key))).toEqual([[1], [2], [0]]);
+  });
+
+  it("shows the moments that change, saves the finished intakes too, and can go back", () => {
+    const review = reviewLines([line({ schedules: [intake("morning"), intake("evening", { tabletCount: 2 })] })], now);
+    const { touched, still } = momentChanges(review.changed[0]);
+    expect(touched.map(({ moment, before, after }) => [moment, before[0].tabletCount, after[0].tabletCount])).toEqual([["evening", 1, 2]]);
+    expect(still).toEqual(["morning"]);
+    const { create, update, remove } = changesToSave(review, ["x"]);
+    expect([create, update[0].schedules.map((s) => s.timeOfDay), remove]).toEqual([[], ["noon", "morning", "evening"], ["x"]]);
+    expect(reviewLines([unchangedLine(review.changed[0].line, now)!], now).same).toHaveLength(1);
+    expect(unchangedLine(line({ current: null }), now)).toBeNull();
   });
 });

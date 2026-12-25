@@ -53,6 +53,7 @@ function Application() {
           <Stack.Screen name="medicine" options={{ presentation: "fullScreenModal" }} />
           {/* The boxes are wide: the system turns the page, then back when leaving it. */}
           <Stack.Screen name="calendar/[calendarId]/pillbox" options={{ orientation: "landscape", presentation: "fullScreenModal" }} />
+          <Stack.Screen name="calendar/[calendarId]/prescription" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen name="accept-invite" />
         </Stack.Protected>
         <Stack.Protected guard={!userId}>
