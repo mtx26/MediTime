@@ -1,3 +1,4 @@
+import { readPhone } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
 import { Bell, Camera, Clock, Globe, Lightbulb, LogOut, Mail, MessageSquare, ShieldCheck, Smartphone, UserRound, X } from "lucide-react";
 import { type FormEvent, useState } from "react";
@@ -153,12 +154,6 @@ function Reminders() {
       {phoneOpen && <PhoneDialog phone={current.phone} onClose={() => setPhoneOpen(false)} />}
     </>
   );
-}
-
-/** `0032 470 12 34 56` or `+32 470/12.34.56`, as the providers expect it. Null when the country is missing. */
-function readPhone(text: string) {
-  const digits = text.replace(/[\s./()-]/g, "").replace(/^00/, "+");
-  return /^\+[1-9]\d{6,14}$/.test(digits) ? digits : null;
 }
 
 function PhoneDialog({ phone, onClose }: { phone: string | null; onClose: () => void }) {

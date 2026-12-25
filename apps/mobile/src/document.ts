@@ -31,10 +31,10 @@ export async function shrink({ uri, width, height }: { uri: string; width: numbe
   } catch { throw new DocumentError("unreadable"); } finally { forget(uri); }
 }
 
-/** A photo taken now or chosen among those of the phone. Null when the person gives up. */
-export async function pickImage(from: "camera" | "library"): Promise<ImagePicker.ImagePickerAsset | null> {
+/** A photo taken now or chosen among those of the phone, `framed` in a square or whole. Null when the person gives up. */
+export async function pickImage(from: "camera" | "library", framed = false): Promise<ImagePicker.ImagePickerAsset | null> {
   if (from === "camera" && Platform.OS !== "web" && !(await ImagePicker.requestCameraPermissionsAsync()).granted) throw new DocumentError("no_camera");
-  const options: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 1 };
+  const options: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 1, ...(framed && { allowsEditing: true, aspect: [1, 1] }) };
   const result = await (from === "camera" ? ImagePicker.launchCameraAsync(options) : ImagePicker.launchImageLibraryAsync(options));
   return result.canceled ? null : result.assets[0];
 }

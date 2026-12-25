@@ -28,6 +28,7 @@ export const appReturn = () => ({
         for (const name of secrets) url.searchParams.delete(name);
         const challenge = url.searchParams.get("challenge");
         url.searchParams.delete("challenge");
+        url.searchParams.delete("lang");
         if (challenge && /^[0-9a-f]{64}$/.test(challenge)) {
           const code = randomBytes(32).toString("hex");
           await ctx.context.internalAdapter.createVerificationValue({

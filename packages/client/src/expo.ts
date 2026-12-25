@@ -15,11 +15,13 @@ type ExpoOptions = {
   storage: Storage;
   /** `expo-crypto` */
   crypto: { randomUUID: () => string; sha256: (text: string) => Promise<string> };
+  /** Language of the application, for the e-mails it asks for. */
+  language: () => string;
   /** `openAuthSessionAsync` of `expo-web-browser` */
   openBrowser: (url: string, returnUrl: string) => Promise<{ type: string; url?: string }>;
 };
 
-export function createExpoClient({ baseUrl, scheme, storage, crypto, openBrowser }: ExpoOptions) {
+export function createExpoClient({ baseUrl, scheme, storage, crypto, language, openBrowser }: ExpoOptions) {
   const auth = createAuthClient({
     baseURL: baseUrl,
     plugins: [expoClient({ scheme, storagePrefix: scheme, storage }), magicLinkClient()],
@@ -40,7 +42,7 @@ export function createExpoClient({ baseUrl, scheme, storage, crypto, openBrowser
     // The same until it has served: every link asked for in the meantime works.
     let verifier = await kept.getItemAsync(verifierKey);
     if (!verifier) await kept.setItemAsync(verifierKey, verifier = crypto.randomUUID() + crypto.randomUUID());
-    return `${scheme}://${page}?challenge=${await crypto.sha256(verifier)}`;
+    return `${scheme}://${page}?challenge=${await crypto.sha256(verifier)}&lang=${language()}`;
   };
 
   /** Uses the code of an address received from the API. Null when it is not one for this phone. */
@@ -64,6 +66,15 @@ export function createExpoClient({ baseUrl, scheme, storage, crypto, openBrowser
     return true;
   };
 
+  /** Asks a provider who the person is, in the system's browser window. `url` is null when it was closed. */
+  const askProvider = async (page: string, start: (callbackURL: string) => Promise<{ data: { url?: string } | null; error: { status: number } | null }>) => {
+    const { data, error } = await start(await returnTo(page));
+    if (error || !data?.url) return { error: error ?? { status: 500 }, url: null };
+    // The state of the request becomes a cookie of that browser window.
+    const result = await openBrowser(`${baseUrl}/api/auth/expo-authorization-proxy?${new URLSearchParams({ authorizationURL: data.url }).toString()}`, `${scheme}://${page}`);
+    return { error: null, url: (result.type === "success" && result.url) || null };
+  };
+
   return {
     ...createClient({ baseUrl, getCookie: () => auth.getCookie() }),
     auth,
@@ -71,16 +82,16 @@ export function createExpoClient({ baseUrl, scheme, storage, crypto, openBrowser
     openSession,
     /** Token of a password reset link. */
     resetToken: async (url: string) => (await receive(url))?.token ?? null,
-    /** Signs in with a provider, in the system's browser window. Nothing happens if it is closed. */
+    // `disableRedirect`: not opened by the library, which expects the session itself in the address.
+    /** Signs in with a provider. Nothing happens if the person gives up. */
     signInWith: async (provider: string) => {
-      const callbackURL = await returnTo("login");
-      // Not opened by the library, which expects the session itself in the address.
-      const { data, error } = await auth.signIn.social({ provider, callbackURL, errorCallbackURL: callbackURL, disableRedirect: true });
-      if (error || !data.url) return { error: error ?? { status: 500 } };
-      // The state of the request becomes a cookie of that browser window.
-      const result = await openBrowser(`${baseUrl}/api/auth/expo-authorization-proxy?${new URLSearchParams({ authorizationURL: data.url }).toString()}`, `${scheme}://login`);
-      if (result.type !== "success" || !result.url) return { error: null };
-      return { error: (await openSession(result.url)) ? null : { status: 500 } };
+      const { error, url } = await askProvider("login", (callbackURL) => auth.signIn.social({ provider, callbackURL, errorCallbackURL: callbackURL, disableRedirect: true }));
+      return { error: !url || (await openSession(url)) ? error : { status: 500 } };
+    },
+    /** Adds a provider to the account signed in. `refused` is why the provider's answer was not accepted. */
+    linkWith: async (provider: string, page: string): Promise<{ error: { status: number } | null; refused?: string | null }> => {
+      const { error, url } = await askProvider(page, (callbackURL) => auth.linkSocial({ provider, callbackURL, errorCallbackURL: callbackURL, disableRedirect: true }));
+      return { error, refused: url && new URL(url).searchParams.get("error") };
     },
   };
 }

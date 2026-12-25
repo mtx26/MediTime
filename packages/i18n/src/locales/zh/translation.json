@@ -1769,7 +1769,18 @@
     "confirm_you": "确认是您本人",
     "confirm_you_text": "要更改登录方式，请先打开我们通过邮件发送给您的链接。",
     "confirm_you_send": "获取链接",
-    "confirm_you_sent": "链接已发送至 {{email}}，打开后会返回此页面。"
+    "confirm_you_sent": "链接已发送至 {{email}}，打开后会返回此页面。",
+    "my_account": "我的账户",
+    "application": "应用",
+    "sign_in": "登录",
+    "name_text": "与您共享的人会看到这个名称。",
+    "change_password": "更改密码",
+    "pick_photo": "从我的照片中选择",
+    "remove_photo": "移除照片",
+    "need_camera": "请在手机设置中允许使用相机。",
+    "phone_short": "号码",
+    "texts": "文本",
+    "touch_to_read": "点按标题即可阅读。"
   },
   "calendar_settings_page": {
     "title": "日历设置",

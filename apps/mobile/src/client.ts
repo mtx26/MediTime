@@ -1,6 +1,7 @@
 import { clearCacheOnAccountChange, errorCode } from "@meditime/client";
 import { createExpoClient } from "@meditime/client/expo";
 import { createWebClient } from "@meditime/client/web";
+import i18next from "i18next";
 import { useMutation, type UseMutationOptions } from "@tanstack/react-query";
 import * as Crypto from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
@@ -17,23 +18,25 @@ type Client = Omit<ReturnType<typeof createExpoClient>, "auth"> & { auth: Return
 // In a browser (development only) the session is a cookie the browser keeps by itself.
 function browserClient(baseUrl: string): Client {
   const client = createWebClient({ baseUrl });
-  const returnTo = async (page: string) => `${location.origin}/${page}`;
+  const returnTo = async (page: string) => `${location.origin}/${page}?lang=${i18next.language}`;
   return {
     ...client,
     returnTo,
     openSession: async () => false,
     resetToken: async (url) => new URL(url).searchParams.get("token"),
     signInWith: async (provider) => client.auth.signIn.social({ provider, callbackURL: await returnTo("calendars") }),
+    linkWith: async (provider, page) => client.auth.linkSocial({ provider, callbackURL: await returnTo(page), errorCallbackURL: await returnTo(page) }),
   };
 }
 
-export const { auth, queries, mutations, queryClient, hooks, returnTo, openSession, resetToken, signInWith }: Client = Platform.OS === "web"
+export const { auth, queries, mutations, queryClient, hooks, returnTo, openSession, resetToken, signInWith, linkWith }: Client = Platform.OS === "web"
   ? browserClient(baseUrl)
   : createExpoClient({
       baseUrl,
       scheme: "meditime",
       storage: SecureStore,
       crypto: { randomUUID: Crypto.randomUUID, sha256: (text) => Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, text) },
+      language: () => i18next.language,
       openBrowser: openAuthSessionAsync,
     });
 export const onAccount = clearCacheOnAccountChange(queryClient);

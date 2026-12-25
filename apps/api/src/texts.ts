@@ -19,8 +19,12 @@ export type Texts = (key: string, values?: Record<string, string>) => string;
 export const textsIn = (language: Language): Texts => (key, values = {}) =>
   locales[language].server[key].replace(/\{\{(\w+)\}\}/g, (_, name: string) => values[name] ?? "");
 
-/** Every page of the site starts with its language: a link sent by the server tells which one to write in. */
+/**
+ * A link sent by the server tells which language to write in: every page of the site starts
+ * with it, and the addresses of the mobile application carry it as `lang`.
+ */
 export function languageOf(url: string): Language {
   const { searchParams, href } = new URL(url);
-  return toLanguage(new URL(searchParams.get("callbackURL") ?? href, href).pathname.split("/")[1]);
+  const page = new URL(searchParams.get("callbackURL") ?? href, href);
+  return toLanguage(page.searchParams.get("lang") ?? page.pathname.split("/")[1]);
 }

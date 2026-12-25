@@ -4,11 +4,13 @@ import { createHooks } from "./hooks";
 import { createMutations } from "./mutations";
 import { createQueries } from "./queries";
 
+export * from "./account";
 export { errorCode, errorStatus } from "./api";
 export * from "./days";
 export * from "./format";
 export * from "./gs1";
 export * from "./intakes";
+export * from "./legal";
 export * from "./medicine";
 export * from "./pillbox";
 export * from "./prescription";

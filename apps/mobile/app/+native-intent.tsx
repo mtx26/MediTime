@@ -7,7 +7,8 @@ export function redirectSystemPath({ path }: { path: string; initial: boolean })
   try {
     if (!/^https?:/.test(path)) return path;
     const { pathname, search } = new URL(path);
-    const page = pathname.replace(/^\/[a-z]{2}(?=\/|$)/, "").replace(/^\/shared-user-calendar\//, "/calendar/").replace(/\/ics-tokens$/, "/agenda").replace(/\/missed-intakes\/days$/, "/missed-days");
+    const page = pathname.replace(/^\/[a-z]{2}(?=\/|$)/, "").replace(/^\/shared-user-calendar\//, "/calendar/").replace(/\/ics-tokens$/, "/agenda").replace(/\/missed-intakes\/days$/, "/missed-days")
+      .replace(/^\/settings\/(reminders|appearance)$/, "/settings").replace(/^\/settings\/security$/, "/settings/linked");
     return `${page || "/"}${search}`;
   } catch {
     return "/";
