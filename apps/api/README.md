@@ -103,6 +103,12 @@ keep its port unreachable from anywhere else.
 
 Passwords are hashed with bcrypt so that accounts copied from Supabase keep theirs.
 
+People delete their own account from the settings of a client. The address is confirmed
+first: the e-mailed link (`/api/auth/delete-user/return`) only leads back to the client,
+where the person, signed in, confirms. The account, the calendars it owns (for the people
+they were shared with too), its picture and everything attached to it are then erased at
+once; calendars owned by others only lose that member.
+
 ## Prescription analysis
 
 `POST /api/documents/analyze` sends a photo or a PDF of a prescription to the Anthropic

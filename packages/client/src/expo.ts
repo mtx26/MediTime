@@ -80,8 +80,8 @@ export function createExpoClient({ baseUrl, scheme, storage, crypto, language, o
     auth,
     returnTo,
     openSession,
-    /** Token of a password reset link. */
-    resetToken: async (url: string) => (await receive(url))?.token ?? null,
+    /** Token of a link that confirms something: a password reset, the deletion of the account. */
+    receivedToken: async (url: string) => (await receive(url))?.token ?? null,
     // `disableRedirect`: not opened by the library, which expects the session itself in the address.
     /** Signs in with a provider. Nothing happens if the person gives up. */
     signInWith: async (provider: string) => {

@@ -5,17 +5,18 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import * as Linking from "expo-linking";
 import { failureOf, useAccounts, useSignOut, useTellFailure } from "../accounts";
-import { auth, mutations, queryClient, useAction } from "../client";
+import { auth, mutations, queryClient, returnTo, useAction } from "../client";
 import { DocumentError, forget, pickImage, shrink } from "../document";
 import { useColors } from "../theme";
 import { useAfterClose } from "../ui/afterClose";
 import { Button } from "../ui/Button";
 import { confirm } from "../ui/confirm";
 import { Field, Fields } from "../ui/Field";
-import { Avatar, Group, Label, nameOf, Note, Row, Tile, Value } from "../ui/Group";
+import { Avatar, Card, Group, Label, nameOf, Note, Row, Tile, Value } from "../ui/Group";
 import { providers } from "../ui/provider-logos";
 import { Screen } from "../ui/Screen";
 import { Sheet } from "../ui/Sheet";
+import { Text } from "../ui/Text";
 import { toast } from "../ui/Toasts";
 
 /** Side of the stored picture: it is never shown larger than a third of this. */
@@ -65,8 +66,24 @@ function Profile({ user }: { user: User }) {
       </Group>
       <Button kind="danger" icon={LogOut} onPress={() => void signOut()}>{t("shell.sign_out")}</Button>
       <Note>{t("preferences.sign_out_text")}</Note>
+      <DeleteAccount email={user.email} />
     </Screen>
   );
+}
+
+/** The address is confirmed first: a link received by e-mail leads to the page that deletes. */
+function DeleteAccount({ email }: { email: string }) {
+  const { t } = useTranslation();
+  const tell = useTellFailure();
+  const [state, setState] = useState<"ready" | "busy" | "sent">("ready");
+  const send = async () => {
+    setState("busy");
+    const failed = await failureOf(returnTo("delete-account").then((callbackURL) => auth.deleteUser({ callbackURL })));
+    setState(failed ? "ready" : "sent");
+    if (failed) tell(failed);
+  };
+  if (state === "sent") return <Card soft><Text accessibilityLiveRegion="polite" size={15}>{t("preferences.delete_sent", { email })}</Text></Card>;
+  return <Button kind="text" busy={state === "busy"} onPress={() => confirm({ title: t("preferences.delete_title"), text: t("preferences.delete_text"), yes: t("preferences.delete_send"), no: t("preferences.delete_keep"), onYes: () => void send() })}>{t("preferences.delete")}</Button>;
 }
 
 function Photo({ user, onChanged }: { user: User; onChanged: () => Promise<void> }) {

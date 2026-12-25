@@ -733,7 +733,11 @@
     "linked_subject": "MediTimeにアカウントが連携されました",
     "linked_text": "{{provider}}アカウントでMediTimeにログインできるようになりました。",
     "linked_button": "連携アカウントを見る",
-    "linked_not_you": "心当たりがない場合は、このアカウントを外し、パスワードを変更してください。"
+    "linked_not_you": "心当たりがない場合は、このアカウントを外し、パスワードを変更してください。",
+    "delete_subject": "MediTimeアカウントの削除",
+    "delete_text": "MediTimeアカウントの削除が依頼されました。このリンクをタップして確認してください。確認するまで何も削除されません。",
+    "delete_button": "削除を確認",
+    "delete_not_you": "心当たりがない場合は、このメールを無視してパスワードを変更してください。"
   },
   "sharing": {
     "title": "共有",
@@ -919,7 +923,7 @@
     "name": "表示名",
     "email": "アカウントのメールアドレス：{{email}}",
     "help": "ヘルプと情報",
-    "delete_account": "ご質問はメールでどうぞ。アカウントとデータの削除もメールで承ります。",
+    "delete_account": "ご質問はメールでお寄せください。",
     "write_us": "メールを送る",
     "sign_out_text": "この端末のみ。",
     "how": "お知らせの方法",
@@ -974,7 +978,16 @@
     "need_camera": "端末の設定でカメラを許可してください。",
     "phone_short": "電話番号",
     "texts": "規約など",
-    "touch_to_read": "タイトルをタップすると読めます。"
+    "touch_to_read": "タイトルをタップすると読めます。",
+    "delete": "アカウントを削除",
+    "delete_title": "アカウントを削除しますか？",
+    "delete_text": "アカウント、カレンダー、その薬の情報は完全に削除されます。共有しているカレンダーは、他の人からも見えなくなります。",
+    "delete_send": "確認リンクを受け取る",
+    "delete_sent": "確認リンクを {{email}} に送信しました。開くまで何も削除されません。",
+    "delete_final": "完全に削除",
+    "delete_keep": "アカウントを残す",
+    "deleted": "アカウントを削除しました。",
+    "delete_expired": "このリンクは無効か、別のアカウントから依頼されたものです。設定からもう一度依頼してください。"
   },
   "calendar_settings_page": {
     "title": "カレンダーの設定",

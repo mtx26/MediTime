@@ -757,7 +757,11 @@
     "linked_subject": "Se ha vinculado una cuenta a su MediTime",
     "linked_text": "Ahora se puede entrar en su cuenta de MediTime con una cuenta de {{provider}}.",
     "linked_button": "Ver mis cuentas vinculadas",
-    "linked_not_you": "¿No ha sido usted? Quite esta cuenta y cambie su contraseña."
+    "linked_not_you": "¿No ha sido usted? Quite esta cuenta y cambie su contraseña.",
+    "delete_subject": "Eliminar su cuenta de MediTime",
+    "delete_text": "Ha pedido eliminar su cuenta de MediTime. Toque este enlace para confirmar: antes no se elimina nada.",
+    "delete_button": "Confirmar la eliminación",
+    "delete_not_you": "¿No fue usted? Ignore este correo y cambie su contraseña."
   },
   "sharing": {
     "title": "Compartir",
@@ -953,7 +957,7 @@
     "name": "Nombre visible",
     "email": "Correo de la cuenta: {{email}}",
     "help": "Ayuda e información",
-    "delete_account": "¿Una pregunta? Escríbanos. Así también se eliminan la cuenta y los datos.",
+    "delete_account": "¿Una pregunta? Escríbanos.",
     "write_us": "Escribirnos",
     "sign_out_text": "Solo en este dispositivo.",
     "how": "Cómo avisarle",
@@ -1008,7 +1012,16 @@
     "need_camera": "Permita la cámara en los ajustes del teléfono.",
     "phone_short": "Número",
     "texts": "Textos",
-    "touch_to_read": "Toque un título para leerlo."
+    "touch_to_read": "Toque un título para leerlo.",
+    "delete": "Eliminar mi cuenta",
+    "delete_title": "¿Eliminar su cuenta?",
+    "delete_text": "Su cuenta, sus calendarios y sus medicamentos se borrarán definitivamente. Los calendarios que comparte desaparecerán también para las demás personas.",
+    "delete_send": "Recibir el enlace de confirmación",
+    "delete_sent": "Se ha enviado un enlace de confirmación a {{email}}. No se elimina nada hasta que lo abra.",
+    "delete_final": "Eliminar definitivamente",
+    "delete_keep": "Conservar mi cuenta",
+    "deleted": "Su cuenta se ha eliminado.",
+    "delete_expired": "Este enlace ya no funciona, o se pidió desde otra cuenta. Pida uno nuevo desde sus ajustes."
   },
   "calendar_settings_page": {
     "title": "Ajustes del calendario",

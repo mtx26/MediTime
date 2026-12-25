@@ -61,6 +61,8 @@ function Application() {
           <Stack.Screen name="login" options={{ animation: "fade" }} />
         </Stack.Protected>
         <Stack.Screen name="reset-password-confirm" />
+        {/* Outside the pages of an account: it must outlive the session it ends, to say so. */}
+        <Stack.Screen name="delete-account" />
       </Stack>
     </>
   );

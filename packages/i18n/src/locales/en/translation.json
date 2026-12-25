@@ -743,7 +743,11 @@
     "linked_subject": "An account was linked to your MediTime",
     "linked_text": "A {{provider}} account can now be used to sign in to your MediTime account.",
     "linked_button": "See my linked accounts",
-    "linked_not_you": "This was not you? Remove this account, then change your password."
+    "linked_not_you": "This was not you? Remove this account, then change your password.",
+    "delete_subject": "Delete your MediTime account",
+    "delete_text": "You asked to delete your MediTime account. Tap this link to confirm: nothing is deleted before that.",
+    "delete_button": "Confirm the deletion",
+    "delete_not_you": "Wasn't you? Ignore this email, then change your password."
   },
   "sharing": {
     "title": "Sharing",
@@ -934,7 +938,7 @@
     "name": "Displayed name",
     "email": "E-mail address of the account: {{email}}",
     "help": "Help and information",
-    "delete_account": "A question? Write to us. That is also how to delete your account and your data.",
+    "delete_account": "A question? Write to us.",
     "write_us": "Write to us",
     "sign_out_text": "On this device only.",
     "how": "How to reach you",
@@ -989,7 +993,16 @@
     "need_camera": "Allow the camera in the phone's settings.",
     "phone_short": "Number",
     "texts": "Texts",
-    "touch_to_read": "Tap a title to read it."
+    "touch_to_read": "Tap a title to read it.",
+    "delete": "Delete my account",
+    "delete_title": "Delete your account?",
+    "delete_text": "Your account, your calendars and their medicines will be erased for good. The calendars you share will disappear for the other people too.",
+    "delete_send": "Receive the confirmation link",
+    "delete_sent": "A confirmation link was sent to {{email}}. Nothing is deleted until you open it.",
+    "delete_final": "Delete for good",
+    "delete_keep": "Keep my account",
+    "deleted": "Your account is deleted.",
+    "delete_expired": "This link no longer works, or it was asked for from another account. Ask for a new one from your settings."
   },
   "calendar_settings_page": {
     "title": "Calendar settings",

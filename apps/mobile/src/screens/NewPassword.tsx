@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { Clock } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { auth, resetToken } from "../client";
+import { auth, receivedToken } from "../client";
 import { useColors } from "../theme";
 import { Button } from "../ui/Button";
 import { Field, Fields } from "../ui/Field";
@@ -26,7 +26,7 @@ export default function NewPassword() {
   useEffect(() => {
     if (!url || checked.current === url) return;
     checked.current = url;
-    resetToken(url).then(setToken, () => setToken(null));
+    receivedToken(url).then(setToken, () => setToken(null));
   }, [url]);
   const { data: session } = auth.useSession();
   // The sign-in page only exists once the application knows that the session is closed.
