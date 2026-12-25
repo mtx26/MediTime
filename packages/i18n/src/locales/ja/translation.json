@@ -555,7 +555,8 @@
   "stock_alert_line": {
     "until": "{{name}}：{{date}}まで",
     "empty": "{{name}}：在庫なし",
-    "several_other": "買い足しが必要な薬：{{count}}種類"
+    "several_other": "買い足しが必要な薬：{{count}}種類",
+    "left": "{{name}}：残り{{tablets}}"
   },
   "intakes": {
     "none": "服用予定なし",
@@ -593,7 +594,8 @@
     "missing_other": "{{tablets}}錠不足",
     "refilled_other": "{{name}}：{{count}}錠を追加しました",
     "stock_until": "{{stock}}、{{date}}まで足ります",
-    "deleted_none": "削除した薬はありません"
+    "deleted_none": "削除した薬はありません",
+    "left": "残り{{tablets}}"
   },
   "medicine_form": {
     "edit": "{{name}}を編集",
@@ -818,7 +820,7 @@
     "empty_stock": "{{calendar}}、在庫なし",
     "accepted": "{{name}}さんが招待を承認しました",
     "declined": "{{name}}さんが招待を断りました",
-    "left": "{{name}}さんがカレンダーから抜けました",
+    "left": "{{calendar}}、残り{{tablets}}",
     "removed": "カレンダーを見られなくなりました",
     "filled": "{{name}}さんがピルケースを準備しました",
     "delete": "消去",

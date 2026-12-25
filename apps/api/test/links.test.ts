@@ -120,7 +120,7 @@ test("links stop working when revoked, when their creator is removed, and when t
 });
 
 test("settings are created on first use and validated", async () => {
-  expect(await json(stranger, "/api/me/settings")).toEqual({ emailEnabled: true, pushEnabled: true, smsEnabled: false, phone: null, notificationTime: "08:00:00", timeZone: null, language: null, lowStockRepeat: "once", pillboxDay: 1 });
+  expect(await json(stranger, "/api/me/settings")).toEqual({ emailEnabled: true, pushEnabled: true, smsEnabled: false, phone: null, notificationTime: "08:00:00", timeZone: null, language: null, lowStockRepeat: "daily", pillboxDay: 7 });
   const res = await call(stranger, "PATCH", "/api/me/settings", { smsEnabled: true, phone: "+32470123456", notificationTime: "07:30", timeZone: "Europe/Brussels" });
   expect(await res.json()).toMatchObject({ smsEnabled: true, phone: "+32470123456", notificationTime: "07:30:00", timeZone: "Europe/Brussels", emailEnabled: true });
   for (const body of [{}, { phone: "0470123456" }, { notificationTime: "25:00" }, { timeZone: "Mars/Olympus" }, { emailEnabled: "yes" }]) {

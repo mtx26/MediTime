@@ -35,7 +35,7 @@ beforeAll(async () => {
   await add("Bisoprolol", 25);
   await phone(owner, "owner");
   // No pillbox reminder in these first tests, and French for the owner.
-  await settings(owner, { language: "fr", pillboxDay: null, notificationTime: "08:00", timeZone: "UTC" });
+  await settings(owner, { language: "fr", lowStockRepeat: "once", pillboxDay: null, notificationTime: "08:00", timeZone: "UTC" });
 });
 beforeEach(() => { provider.down = false; gonePhones.clear(); });
 
@@ -74,7 +74,7 @@ test("switches are obeyed, a failed send is tried again, a removed application i
   const invited = await json(owner, "POST", `/api/calendars/${calendarId}/members`, { email: "friend@reminders.test", role: "editor", language: "en" });
   await call(friend, "POST", `/api/invitations/${invited.id}/accept`);
   await phone(friend, "friend");
-  await settings(friend, { language: "de", pushEnabled: false, pillboxDay: null, notificationTime: "08:00", timeZone: "Pacific/Auckland" });
+  await settings(friend, { language: "de", lowStockRepeat: "once", pushEnabled: false, pillboxDay: null, notificationTime: "08:00", timeZone: "Pacific/Auckland" });
   // 20:30 UTC is 09:30 the next morning in Auckland; the owner was already told.
   const first = await pass(at("2032-03-11", "20:30"));
   expect(first.pushes).toEqual([]);

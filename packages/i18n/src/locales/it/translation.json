@@ -563,7 +563,8 @@
     "empty": "{{name}}: scorta esaurita",
     "several_one": "{{count}} farmaco da ricomprare",
     "several_many": "{{count}} farmaci da ricomprare",
-    "several_other": "{{count}} farmaci da ricomprare"
+    "several_other": "{{count}} farmaci da ricomprare",
+    "left": "{{name}}: ne restano {{tablets}}"
   },
   "intakes": {
     "none": "Nessuna assunzione prevista",
@@ -607,7 +608,8 @@
     "refilled_many": "{{name}}: {{count}} compresse aggiunte",
     "refilled_other": "{{name}}: {{count}} compresse aggiunte",
     "stock_until": "{{stock}}, sufficiente fino al {{date}}",
-    "deleted_none": "Nessun medicinale eliminato"
+    "deleted_none": "Nessun medicinale eliminato",
+    "left": "Ne restano {{tablets}}"
   },
   "medicine_form": {
     "edit": "Modifica {{name}}",
@@ -846,7 +848,7 @@
     "empty_stock": "{{calendar}}, scorta esaurita",
     "accepted": "{{name}} ha accettato il tuo invito",
     "declined": "{{name}} ha rifiutato il tuo invito",
-    "left": "{{name}} ha lasciato il calendario",
+    "left": "{{calendar}}, ne restano {{tablets}}",
     "removed": "Non hai più accesso a un calendario",
     "filled": "Portapillole riempito da {{name}}",
     "delete": "Elimina",

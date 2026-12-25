@@ -21,3 +21,11 @@ it("never reads a name as HTML", () => {
 it("writes the message to send to whoever buys", () => {
   expect(format.shoppingMessage("Papi", [{ name: "A", doseMg: 500, stock: -3 }, { name: "B", doseMg: null, stock: 0 }]).split("\n")).toHaveLength(3);
 });
+
+it("says a stock is empty only when nothing is left", () => {
+  const past = "2020-01-01";
+  expect(format.lowStock([{ name: "A", until: past, stock: 4 }])).toContain("stock_alert_line.left");
+  expect(format.lowStock([{ name: "A", until: past, stock: 0 }])).toContain("stock_alert_line.empty");
+  expect(format.lowStock([{ name: "A", until: "2999-01-01", stock: 4 }])).toContain("stock_alert_line.until");
+  expect(format.shortage(-2)).toBe("medicine_list.empty_stock");
+});

@@ -557,7 +557,8 @@
     "until": "{{name}}: until {{date}}",
     "empty": "{{name}}: out of stock",
     "several_one": "{{count}} medicine to buy again",
-    "several_other": "{{count}} medicines to buy again"
+    "several_other": "{{count}} medicines to buy again",
+    "left": "{{name}}: {{tablets}} left"
   },
   "intakes": {
     "none": "No intake planned",
@@ -598,7 +599,8 @@
     "refilled_one": "{{name}}: {{count}} tablet added",
     "refilled_other": "{{name}}: {{count}} tablets added",
     "stock_until": "{{stock}}, enough until {{date}}",
-    "deleted_none": "No deleted medicines"
+    "deleted_none": "No deleted medicines",
+    "left": "{{tablets}} left"
   },
   "medicine_form": {
     "edit": "Edit {{name}}",
@@ -830,7 +832,7 @@
     "empty_stock": "{{calendar}}, out of stock",
     "accepted": "{{name}} accepted your invitation",
     "declined": "{{name}} declined your invitation",
-    "left": "{{name}} left the calendar",
+    "left": "{{calendar}}, {{tablets}} left",
     "removed": "You no longer have access to a calendar",
     "filled": "Pillbox filled by {{name}}",
     "delete": "Clear",

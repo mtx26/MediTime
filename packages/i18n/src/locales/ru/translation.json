@@ -567,7 +567,8 @@
     "several_one": "Нужно купить {{count}} лекарство",
     "several_many": "Нужно купить {{count}} лекарств",
     "several_other": "Нужно купить {{count}} лекарства",
-    "several_few": "Нужно купить {{count}} лекарства"
+    "several_few": "Нужно купить {{count}} лекарства",
+    "left": "{{name}}: осталось {{tablets}}"
   },
   "intakes": {
     "none": "Приём не назначен",
@@ -614,7 +615,8 @@
     "refilled_other": "{{name}}: добавлено {{count}} таблетки",
     "refilled_few": "{{name}}: добавлено {{count}} таблетки",
     "stock_until": "{{stock}}, хватит до {{date}}",
-    "deleted_none": "Нет удалённых лекарств"
+    "deleted_none": "Нет удалённых лекарств",
+    "left": "Осталось {{tablets}}"
   },
   "medicine_form": {
     "edit": "Изменить: {{name}}",
@@ -860,7 +862,7 @@
     "empty_stock": "{{calendar}}, запас пуст",
     "accepted": "{{name}}: приглашение принято",
     "declined": "{{name}}: приглашение отклонено",
-    "left": "{{name}}: выход из календаря",
+    "left": "{{calendar}}, осталось {{tablets}}",
     "removed": "У вас больше нет доступа к календарю",
     "filled": "Таблетница заполнена: {{name}}",
     "delete": "Удалить",
