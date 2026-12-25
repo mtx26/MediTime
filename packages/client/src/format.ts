@@ -8,6 +8,7 @@ export type Translate = (key: string, values?: Record<string, unknown>) => strin
 
 
 /** Dates, quantities and the short sentences made of them, in one language. */
+export type Format = ReturnType<typeof createFormat>;
 export function createFormat(t: Translate, language: string) {
   const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(language, { timeZone: "UTC", ...options });
   // French says "1er janvier", which Intl does not.
@@ -31,6 +32,9 @@ export function createFormat(t: Translate, language: string) {
     typeof dayMonth.formatRange === "function" ? dayMonth.formatRange(date(from), date(to)) : `${day(from)} – ${day(to)}`;
   /** `Matin et soir`. German writes nouns with a capital anywhere in the sentence. */
   const moments = (times: TimeOfDay[]) => list(times.map((time, i) => (i > 0 && language !== "de" ? t(time).toLocaleLowerCase(language) : t(time))));
+  const dose = (doseMg: number | null) => (doseMg === null ? "" : `${number(doseMg)} mg`);
+  /** `Paracétamol 500 mg` */
+  const medicine = (m: { name: string; doseMg: number | null }) => [m.name, dose(m.doseMg)].filter(Boolean).join(" ");
   const words: IntakeWords = { t, day: shortDay, weekday: longWeekday, tablets, list };
   return {
     shortDay,
@@ -64,7 +68,13 @@ export function createFormat(t: Translate, language: string) {
       to: day(to),
       range: weekRange(from, to),
     }),
-    dose: (doseMg: number | null) => (doseMg === null ? "" : `${number(doseMg)} mg`),
+    dose,
+    medicine,
+    /** What to buy again, as a message for whoever goes to the pharmacy. */
+    shoppingMessage: (calendarName: string, medicines: { name: string; doseMg: number | null; stock: number }[]) => [
+      t("shopping.message", { name: calendarName }),
+      ...medicines.map((m) => `• ${t(m.stock < 0 ? "shopping.line_missing" : "shopping.line_left", { medicine: medicine(m), tablets: m.stock === 0 ? 0 : tablets(Math.abs(m.stock)) })}`),
+    ].join("\n"),
     /** Medicines to buy again, in one line: the medicine and its date, or how many there are. */
     lowStock: (low: { name: string; until: Day }[]) => {
       if (low.length > 1) return t("stock_alert_line.several", { count: low.length });

@@ -4,6 +4,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { ChevronRight, Pill, Plus, Trash2, TriangleAlert } from "lucide-react-native";
 import { Trans, useTranslation } from "react-i18next";
+import { useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { hooks, queries, queryClient } from "../client";
 import { useFormat } from "../i18n";
@@ -13,6 +14,7 @@ import { Card, Group, Row, Tag, Tile, Value } from "../ui/Group";
 import { Screen } from "../ui/Screen";
 import { Failure, Loading } from "../ui/states";
 import { Text } from "../ui/Text";
+import { Tour, type TourTarget } from "../ui/Tour";
 import { useAnswer } from "./invitations";
 
 export default function CalendarList() {
@@ -22,6 +24,8 @@ export default function CalendarList() {
   const invitations = useQuery(queries.invitations());
   const deleted = useQuery(queries.calendars({ trash: true }));
   const add = () => router.push("/add-calendar");
+  const first = useRef<View>(null);
+  const [target, setTarget] = useState<TourTarget | null>(null);
   const trash = !!deleted.data?.length && (
     <Group><Row title={t("calendar_list.deleted")} left={<Tile icon={Trash2} tone="neutral" />} right={<Value>{deleted.data.length}</Value>} onPress={() => router.push("/deleted-calendars")} /></Group>
   );
@@ -54,8 +58,14 @@ export default function CalendarList() {
       floating={!isIos && <Floating onPress={add} />}
     >
       {invitations.data?.map((invitation) => <Invited key={invitation.id} invitation={invitation} />)}
-      {calendars.data.map((calendar) => <CalendarCard key={calendar.id} calendar={calendar} />)}
+      {calendars.data.map((calendar, index) => (
+        // The visit shows the first card: where it is on the page is only known once drawn.
+        <View key={calendar.id} ref={index === 0 ? first : undefined} collapsable={false} onLayout={index === 0 ? () => first.current?.measureInWindow((x, y, width, height) => setTarget({ x: x + 56, y: y + height + 14 })) : undefined}>
+          <CalendarCard calendar={calendar} />
+        </View>
+      ))}
       {trash}
+      {calendars.data.length > 0 && <Tour page="list" target={target} onNext={() => router.push(`/calendar/${calendars.data[0].id}`)} />}
     </Screen>
   );
 }

@@ -1500,7 +1500,8 @@
     "copied": "Nachricht kopiert",
     "nothing_chosen": "Wählen Sie aus, was nachgekauft werden soll.",
     "empty_title": "Nichts nachzukaufen",
-    "empty_text": "Medikamente mit verfolgtem Vorrat erscheinen hier."
+    "empty_text": "Medikamente mit verfolgtem Vorrat erscheinen hier.",
+    "sms_text": "Ihre SMS-App öffnet sich mit dieser Nachricht. Sie wählen, an wen sie geht."
   },
   "pillbox_history": {
     "title": "Verlauf der Pillenbox",
@@ -1817,7 +1818,8 @@
     "idle_text": "Am Ende des Dokuments hinzufügen.",
     "create": "PDF erstellen",
     "on": "Medikamente am {{date}}",
-    "notice": "Mit MediTime erstellt, nur zur Information. Folgen Sie im Zweifel dem Rezept und dem Rat einer medizinischen Fachkraft."
+    "notice": "Mit MediTime erstellt, nur zur Information. Folgen Sie im Zweifel dem Rezept und dem Rat einer medizinischen Fachkraft.",
+    "phone_text": "Zum Ausdrucken oder für den Arzt."
   },
   "visit": {
     "step": "{{step}} von {{count}}",

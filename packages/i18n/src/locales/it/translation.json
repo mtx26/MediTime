@@ -1509,7 +1509,8 @@
     "copied": "Messaggio copiato",
     "nothing_chosen": "Selezioni cosa ricomprare.",
     "empty_title": "Niente da ricomprare",
-    "empty_text": "Qui compaiono i medicinali di cui si segue la scorta."
+    "empty_text": "Qui compaiono i medicinali di cui si segue la scorta.",
+    "sms_text": "I suoi SMS si aprono con questo messaggio. Sceglie lei a chi inviarlo."
   },
   "pillbox_history": {
     "title": "Cronologia del portapillole",
@@ -1834,7 +1835,8 @@
     "idle_text": "Aggiungerli alla fine del documento.",
     "create": "Crea il PDF",
     "on": "Medicinali al {{date}}",
-    "notice": "Creato con MediTime, a scopo informativo. In caso di dubbio, segua la ricetta e il parere di un professionista sanitario."
+    "notice": "Creato con MediTime, a scopo informativo. In caso di dubbio, segua la ricetta e il parere di un professionista sanitario.",
+    "phone_text": "Per stamparlo o darlo al medico."
   },
   "visit": {
     "step": "{{step}} di {{count}}",

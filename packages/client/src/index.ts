@@ -14,6 +14,7 @@ export * from "./legal";
 export * from "./medicine";
 export * from "./pillbox";
 export * from "./prescription";
+export * from "./print";
 export * from "./sharing";
 export { keys } from "./queries";
 export * from "./version";

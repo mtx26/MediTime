@@ -106,6 +106,12 @@ export function Toggle({ label, on, disabled, onChange }: { label: string; on: b
   );
 }
 
+/** The box of a line that can be ticked. */
+export function Tick({ on }: { on: boolean }) {
+  const colors = useColors();
+  return <View style={[styles.tick, { borderRadius: isIos ? 8 : 4, borderColor: on ? colors.primary : colors.outline, backgroundColor: on ? colors.primary : "transparent" }]}>{on && <Check size={17} color={colors.onPrimary} strokeWidth={3} />}</View>;
+}
+
 /** The mark of the chosen line in a list of choices. */
 export function Mark({ on }: { on: boolean }) {
   const colors = useColors();
@@ -134,6 +140,7 @@ const styles = StyleSheet.create({
   sign: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   number: { minWidth: 26 },
   mark: { width: 26 },
+  tick: { width: 26, height: 26, borderWidth: 2, alignItems: "center", justifyContent: "center" },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, alignItems: "center", justifyContent: "center" },
   dot: { width: 10, height: 10, borderRadius: 5 },
   bar: { height: isIos ? 8 : 4, borderRadius: 4, overflow: "hidden" },

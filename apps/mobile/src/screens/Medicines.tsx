@@ -1,7 +1,7 @@
 import { type Medicine, today } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
 import { type Href, useLocalSearchParams, useRouter } from "expo-router";
-import { Camera, ChevronRight, Pill, Plus, ScanLine, Trash2 } from "lucide-react-native";
+import { Camera, ChevronRight, Pill, Plus, ScanLine, ShoppingBag, Trash2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 import { hooks, queries } from "../client";
@@ -29,6 +29,7 @@ export default function Medicines() {
   const filled = byPillbox && !!history.data?.length;
   const deleted = useQuery({ ...queries.medicines(calendarId, { trash: true }), enabled: canEdit });
   const coverage = hooks.useCoverage(calendar.data);
+  const low = hooks.useLowStock(calendar.data).length;
   const { refill, busy } = useRefill(calendarId);
 
   const retry = () => { void calendar.refetch(); void medicines.refetch(); };
@@ -63,6 +64,7 @@ export default function Medicines() {
         </>
       ) : (
         <>
+          {low > 0 && <Group><Row title={t("shopping.title")} left={<Tile icon={ShoppingBag} tone="warning" />} right={<Value>{low}</Value>} onPress={() => router.push(`/calendar/${calendarId}/stock-alerts` as Href)} /></Group>}
           <Group>
             {list.map((medicine) => <Line key={medicine.id} medicine={medicine} until={coverage?.(medicine) ?? null} busy={busy} onRefill={canEdit ? () => refill(medicine) : undefined} onComplete={canEdit && filled && medicine.stock < 0 ? () => router.push(`/calendar/${calendarId}/pillbox?medicine=${medicine.id}`) : undefined} onOpen={canEdit ? () => edit({ medicineId: medicine.id }) : undefined} />)}
           </Group>

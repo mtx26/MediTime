@@ -29,12 +29,8 @@ export default function Shopping() {
   if (failed) return <Failure error={failed.error} onRetry={() => { void calendar.refetch(); void medicines.refetch(); }} />;
   if (!calendar.data || !stock) return <Loading />;
 
-  const full = (medicine: { name: string; doseMg: number | null }) => [medicine.name, format.dose(medicine.doseMg)].filter(Boolean).join(" ");
   const chosen = stock.filter((medicine) => ticked[medicine.id] ?? medicine.low);
-  const message = [
-    t("shopping.message", { name: calendar.data.name }),
-    ...chosen.map((m) => `• ${t(m.stock < 0 ? "shopping.line_missing" : "shopping.line_left", { medicine: full(m), tablets: m.stock === 0 ? 0 : format.tablets(Math.abs(m.stock)) })}`),
-  ].join("\n");
+  const message = format.shoppingMessage(calendar.data.name, chosen);
   return (
     <>
       <PageHeader title={t("shopping.title")} back={{ to: `/${lng}/calendar/${calendarId}`, label: calendar.data.name }} />
@@ -47,7 +43,7 @@ export default function Shopping() {
                 <li key={medicine.id}>
                   <label className="flex cursor-pointer items-center gap-3 py-3">
                     <Checkbox className="size-5.5" checked={ticked[medicine.id] ?? medicine.low} onCheckedChange={(on) => setTicked({ ...ticked, [medicine.id]: on === true })} />
-                    <span className="min-w-0"><strong className="block break-words">{full(medicine)}</strong><span className="text-sm text-muted-foreground">{medicine.until < today() ? t("medicine_list.empty_stock") : t("shopping.enough_until", { date: format.day(medicine.until) })}</span></span>
+                    <span className="min-w-0"><strong className="block break-words">{format.medicine(medicine)}</strong><span className="text-sm text-muted-foreground">{medicine.until < today() ? t("medicine_list.empty_stock") : t("shopping.enough_until", { date: format.day(medicine.until) })}</span></span>
                   </label>
                 </li>
               ))}
