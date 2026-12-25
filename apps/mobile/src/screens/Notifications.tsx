@@ -1,6 +1,7 @@
 import { addDays, today } from "@meditime/client";
 import { useIsFocused } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
+import * as Linking from "expo-linking";
 import { useRouter } from "expo-router";
 import { Bell, Check, type LucideIcon, LogOut, Pill, TriangleAlert, UserX, Users, X } from "lucide-react-native";
 import { type ReactNode, useEffect } from "react";
@@ -8,9 +9,10 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { hooks, mutations, queries, queryClient, useAction } from "../client";
 import { useFormat } from "../i18n";
+import { usePushStatus } from "../push";
 import { Button } from "../ui/Button";
 import { confirm } from "../ui/confirm";
-import { Card, Group, Label, Row, Tile, type ToneName } from "../ui/Group";
+import { Banner, Card, Group, Label, Row, Tile, type ToneName } from "../ui/Group";
 import { Screen } from "../ui/Screen";
 import { Failure, Loading, Message } from "../ui/states";
 import { Text } from "../ui/Text";
@@ -40,6 +42,9 @@ export default function Notifications() {
   const focused = useIsFocused();
   useEffect(() => { if (unread && focused) readAll(); }, [unread, focused, readAll]);
   const toBuy = hooks.useToBuy(calendars.data ?? []);
+  const [push] = usePushStatus();
+  // Once refused, only the system's settings can allow them again.
+  const off = push === "denied" && <Banner icon={Bell} onPress={() => void Linking.openSettings().catch(() => undefined)}>{t("notice.push_off")}</Banner>;
 
   const all = [calendars, notifications, invitations];
   const title = t("notice.title");
@@ -53,10 +58,11 @@ export default function Notifications() {
     const day = today(new Date(at));
     return day === today() ? t("calendar_week.today") : day > addDays(today(), -7) ? format.weekday(day) : format.shortDay(day);
   };
-  if (toBuy.length + invitations.data.length + info.length === 0) return <Screen title={title} tabs center><Message icon={Bell} title={t("notice.empty_title")}>{t("notice.empty_text")}</Message></Screen>;
+  if (toBuy.length + invitations.data.length + info.length === 0) return <Screen title={title} tabs center above={off}><Message icon={Bell} title={t("notice.empty_title")}>{t("notice.empty_text")}</Message></Screen>;
   const erase = (id: string, line: string) => confirm({ title: t("notice.delete_title"), text: line, yes: t("notice.delete"), no: t("cancel"), onYes: () => remove.mutate(id) });
   return (
     <Screen title={title} tabs onRefresh={() => void queryClient.invalidateQueries()}>
+      {off}
       {toBuy.length + invitations.data.length > 0 && <Label>{t("notice.todo")}</Label>}
       {toBuy.map(({ calendar, medicine }) => <ToBuy key={medicine.id} calendar={calendar} medicine={medicine} />)}
       {invitations.data.map((invitation) => <Invited key={invitation.id} invitation={invitation} />)}

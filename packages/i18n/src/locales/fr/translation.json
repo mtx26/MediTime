@@ -1642,7 +1642,8 @@
     "removed": "Vous n'avez plus accès à un calendrier",
     "filled": "Pilulier rempli par {{name}}",
     "delete": "Effacer",
-    "delete_title": "Effacer cette notification ?"
+    "delete_title": "Effacer cette notification ?",
+    "push_off": "Les notifications sont coupées sur ce téléphone. Les autoriser"
   },
   "agenda": {
     "menu": "Rachats dans mon agenda",

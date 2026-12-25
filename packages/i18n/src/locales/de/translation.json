@@ -1630,7 +1630,8 @@
     "removed": "Sie haben keinen Zugriff mehr auf einen Kalender",
     "filled": "Pillenbox gefüllt von {{name}}",
     "delete": "Entfernen",
-    "delete_title": "Diese Mitteilung löschen?"
+    "delete_title": "Diese Mitteilung löschen?",
+    "push_off": "Mitteilungen sind auf diesem Telefon ausgeschaltet. Erlauben"
   },
   "agenda": {
     "menu": "Nachkäufe in meinem Kalender",

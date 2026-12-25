@@ -24,7 +24,8 @@ development`), not Expo Go. The API must list `meditime://` in `TRUSTED_ORIGINS`
 
 `npm run web --workspace=apps/mobile` opens it in a browser, to look at screens without a
 phone; add that address to `TRUSTED_ORIGINS`. It shows the iPhone look, and the Android one
-after `localStorage.look = "android"`. System parts (tab bar, dialogs, camera, notifications)
+after `localStorage.look = "android"`. `localStorage.push = "denied"` shows the
+screens of a phone that refused notifications. System parts (tab bar, dialogs, camera, notifications)
 are replaced or missing there.
 
 ## Settings

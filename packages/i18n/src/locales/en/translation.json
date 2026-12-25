@@ -1628,7 +1628,8 @@
     "removed": "You no longer have access to a calendar",
     "filled": "Pillbox filled by {{name}}",
     "delete": "Clear",
-    "delete_title": "Clear this notification?"
+    "delete_title": "Clear this notification?",
+    "push_off": "Notifications are turned off on this phone. Allow them"
   },
   "agenda": {
     "menu": "Purchases in my agenda",

@@ -24,6 +24,8 @@ type Props = {
   /** Over everything else: the floating button of Android. */
   floating?: ReactNode;
   onRefresh?: () => void;
+  /** Stays at the top of a centred screen. */
+  above?: ReactNode;
   /** Vertical centring, for screens that hold one message. */
   center?: boolean;
   children: ReactNode;
@@ -33,7 +35,7 @@ type Props = {
 export const tabBarHeight = isIos ? 66 : 80;
 
 /** Every page: its header the way each system draws it, then the content. */
-export function Screen({ title, over, leave, onLeave, action, footer, tabs, floating, onRefresh, center, children }: Props) {
+export function Screen({ title, over, leave, onLeave, action, footer, tabs, floating, onRefresh, center, above, children }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -71,6 +73,7 @@ export function Screen({ title, over, leave, onLeave, action, footer, tabs, floa
             <Text accessibilityRole="header" size={34} weight="bold" style={{ letterSpacing: -0.6 }}>{title}</Text>
           </View>
         )}
+        {above}
         {center ? <View style={styles.centered}>{children}</View> : children}
       </ScrollView>
       {isIos && (

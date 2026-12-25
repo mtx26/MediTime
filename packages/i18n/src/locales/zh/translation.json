@@ -1616,7 +1616,8 @@
     "removed": "您已无法访问某个日历",
     "filled": "{{name}} 已填充药盒",
     "delete": "清除",
-    "delete_title": "清除这条通知？"
+    "delete_title": "清除这条通知？",
+    "push_off": "此手机已关闭通知。去允许"
   },
   "agenda": {
     "menu": "将购药加入我的日程",

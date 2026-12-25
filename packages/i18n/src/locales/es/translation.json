@@ -1644,7 +1644,8 @@
     "removed": "Ya no tiene acceso a un calendario",
     "filled": "Pastillero llenado por {{name}}",
     "delete": "Borrar",
-    "delete_title": "¿Borrar esta notificación?"
+    "delete_title": "¿Borrar esta notificación?",
+    "push_off": "Las notificaciones están desactivadas en este teléfono. Permitirlas"
   },
   "agenda": {
     "menu": "Compras en mi agenda",
