@@ -1594,7 +1594,10 @@
     "always": "ずっと",
     "days_other": "{{count}}日間",
     "until_date": "{{date}}まで",
-    "pick_date": "日付を選ぶ"
+    "pick_date": "日付を選ぶ",
+    "access": "アクセス権",
+    "copy": "コピー",
+    "email_short": "メール"
   },
   "notice": {
     "title": "お知らせ",

@@ -1605,7 +1605,10 @@
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
     "until_date": "Until {{date}}",
-    "pick_date": "Choose a date"
+    "pick_date": "Choose a date",
+    "access": "Access",
+    "copy": "Copy",
+    "email_short": "Email"
   },
   "notice": {
     "title": "Notifications",

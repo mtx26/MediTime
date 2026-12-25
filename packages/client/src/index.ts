@@ -12,6 +12,7 @@ export * from "./intakes";
 export * from "./medicine";
 export * from "./pillbox";
 export * from "./prescription";
+export * from "./sharing";
 export { keys } from "./queries";
 export * from "./version";
 

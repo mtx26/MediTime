@@ -37,6 +37,8 @@ const apsEnvironment = easBuildProfile === 'development' ? 'development' : 'prod
 
 const config = {
   ...appJson.expo,
+  // Where the links people copy lead.
+  extra: { ...appJson.expo.extra, webUrl: `https://${webHosts[0]}` },
   plugins: [
     ...(appJson.expo.plugins ?? []),
     'expo-localization',

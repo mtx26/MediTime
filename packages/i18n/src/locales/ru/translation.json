@@ -1633,7 +1633,10 @@
     "days_other": "{{count}} дня",
     "days_few": "{{count}} дня",
     "until_date": "До {{date}}",
-    "pick_date": "Выбрать дату"
+    "pick_date": "Выбрать дату",
+    "access": "Доступ",
+    "copy": "Копировать",
+    "email_short": "Эл. почта"
   },
   "notice": {
     "title": "Уведомления",

@@ -20,10 +20,16 @@ export function Message({ icon, tone, title, children, actions }: { icon: Lucide
   );
 }
 
+/** Gone, or never this person's to see. */
+export function NotFound() {
+  const { t } = useTranslation();
+  return <Message icon={SearchX} tone="neutral" title={t("states.not_found_title")}>{t("states.not_found_text")}</Message>;
+}
+
 export function Failure({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const { t } = useTranslation();
   // The API answers 404 for what the person may not see: trying again would not help.
-  if (errorStatus(error) === 404) return <Message icon={SearchX} tone="neutral" title={t("states.not_found_title")}>{t("states.not_found_text")}</Message>;
+  if (errorStatus(error) === 404) return <NotFound />;
   return (
     <Message icon={WifiOff} tone="warning" title={t("states.offline_title")} actions={<Button icon={Undo2} onPress={onRetry}>{t("retry")}</Button>}>
       {t("states.offline_text")}

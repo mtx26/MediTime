@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
 import { toast } from "./ui/Toasts";
 
-const baseUrl = process.env.EXPO_PUBLIC_API_URL;
+export const baseUrl = process.env.EXPO_PUBLIC_API_URL ?? "";
 if (!baseUrl) throw new Error("EXPO_PUBLIC_API_URL is not set");
 
 type Client = Omit<ReturnType<typeof createExpoClient>, "auth"> & { auth: ReturnType<typeof createWebClient>["auth"] };
