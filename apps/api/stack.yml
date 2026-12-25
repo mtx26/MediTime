@@ -4,7 +4,8 @@
 #
 # Secrets are created on the server, outside the repository:
 #   meditime_next_postgres_password, meditime_next_better_auth_secret,
-#   meditime_next_anthropic_api_key, meditime_next_resend_api_key
+#   meditime_next_anthropic_api_key, meditime_next_resend_api_key,
+#   meditime_next_google_client_secret, meditime_next_apple_private_key
 # The API reads them from /run/secrets when it starts: they never appear in the
 # service environment (docker inspect, Portainer).
 
@@ -47,6 +48,12 @@ services:
       MOBILE_IOS_URL: ${MOBILE_IOS_URL:-}
       MOBILE_ANDROID_URL: ${MOBILE_ANDROID_URL:-}
       WEB_URL: ${WEB_URL:-}
+      # Sign-in with Google and with Apple: each is offered only when its identifiers are set.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+      APPLE_KEY_ID: ${APPLE_KEY_ID:-}
+      APPLE_BUNDLE_ID: ${APPLE_BUNDLE_ID:-}
       INVITATIONS_PER_HOUR: ${INVITATIONS_PER_HOUR:-20}
       UPLOAD_DIR: /data/uploads
     secrets:
@@ -54,6 +61,8 @@ services:
       - meditime_next_better_auth_secret
       - meditime_next_anthropic_api_key
       - meditime_next_resend_api_key
+      - meditime_next_google_client_secret
+      - meditime_next_apple_private_key
     volumes:
       - api-uploads:/data/uploads
     ports:
@@ -67,6 +76,8 @@ services:
         export BETTER_AUTH_SECRET="$$(cat /run/secrets/meditime_next_better_auth_secret)"
         export ANTHROPIC_API_KEY="$$(cat /run/secrets/meditime_next_anthropic_api_key)"
         export RESEND_API_KEY="$$(cat /run/secrets/meditime_next_resend_api_key)"
+        export GOOGLE_CLIENT_SECRET="$$(cat /run/secrets/meditime_next_google_client_secret)"
+        export APPLE_PRIVATE_KEY="$$(cat /run/secrets/meditime_next_apple_private_key)"
         export DATABASE_URL="postgres://$$POSTGRES_USER:$$(cat /run/secrets/meditime_next_postgres_password)@postgres:5432/$$POSTGRES_DB"
         npm run migrate && exec npm start
     healthcheck:
@@ -175,6 +186,10 @@ secrets:
   meditime_next_anthropic_api_key:
     external: true
   meditime_next_resend_api_key:
+    external: true
+  meditime_next_google_client_secret:
+    external: true
+  meditime_next_apple_private_key:
     external: true
 
 volumes:
