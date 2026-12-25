@@ -757,7 +757,11 @@
     "linked_subject": "Un account è stato collegato al suo MediTime",
     "linked_text": "Ora si può accedere al suo account MediTime con un account {{provider}}.",
     "linked_button": "Vedi i miei account collegati",
-    "linked_not_you": "Non è stato lei? Rimuova questo account, poi cambi la password."
+    "linked_not_you": "Non è stato lei? Rimuova questo account, poi cambi la password.",
+    "delete_subject": "Eliminare il suo account MediTime",
+    "delete_text": "Ha chiesto di eliminare il suo account MediTime. Tocchi questo link per confermare: prima non viene eliminato nulla.",
+    "delete_button": "Confermare l'eliminazione",
+    "delete_not_you": "Non era lei? Ignori questa e-mail, poi cambi la password."
   },
   "sharing": {
     "title": "Condivisione",
@@ -953,7 +957,7 @@
     "name": "Nome visualizzato",
     "email": "Indirizzo e-mail dell'account: {{email}}",
     "help": "Aiuto e informazioni",
-    "delete_account": "Una domanda? Ci scriva. È anche il modo per eliminare l'account e i dati.",
+    "delete_account": "Una domanda? Ci scriva.",
     "write_us": "Scriveteci",
     "sign_out_text": "Solo su questo dispositivo.",
     "how": "Come avvisarla",
@@ -1008,7 +1012,16 @@
     "need_camera": "Consenta la fotocamera nelle impostazioni del telefono.",
     "phone_short": "Numero",
     "texts": "Testi",
-    "touch_to_read": "Tocchi un titolo per leggerlo."
+    "touch_to_read": "Tocchi un titolo per leggerlo.",
+    "delete": "Elimina il mio account",
+    "delete_title": "Eliminare il suo account?",
+    "delete_text": "Il suo account, i suoi calendari e i relativi medicinali saranno cancellati definitivamente. I calendari che condivide spariranno anche per le altre persone.",
+    "delete_send": "Ricevere il link di conferma",
+    "delete_sent": "Un link di conferma è stato inviato a {{email}}. Nulla viene eliminato finché non lo apre.",
+    "delete_final": "Elimina definitivamente",
+    "delete_keep": "Mantieni il mio account",
+    "deleted": "Il suo account è stato eliminato.",
+    "delete_expired": "Questo link non funziona più, o è stato richiesto da un altro account. Ne richieda uno nuovo dalle impostazioni."
   },
   "calendar_settings_page": {
     "title": "Impostazioni del calendario",

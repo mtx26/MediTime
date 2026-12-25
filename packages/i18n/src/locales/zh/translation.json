@@ -733,7 +733,11 @@
     "linked_subject": "有账户已关联到您的 MediTime",
     "linked_text": "现在可以使用 {{provider}} 账户登录您的 MediTime 账户。",
     "linked_button": "查看我的关联账户",
-    "linked_not_you": "不是您本人操作？请移除此账户，然后更改密码。"
+    "linked_not_you": "不是您本人操作？请移除此账户，然后更改密码。",
+    "delete_subject": "删除您的 MediTime 账户",
+    "delete_text": "您已申请删除 MediTime 账户。点按此链接确认：在此之前不会删除任何内容。",
+    "delete_button": "确认删除",
+    "delete_not_you": "不是您本人操作？请忽略此邮件，然后更改密码。"
   },
   "sharing": {
     "title": "共享",
@@ -919,7 +923,7 @@
     "name": "显示名称",
     "email": "账户邮箱：{{email}}",
     "help": "帮助与信息",
-    "delete_account": "有问题？请写信给我们。删除账户和数据也请来信。",
+    "delete_account": "有疑问？请写信给我们。",
     "write_us": "写信给我们",
     "sign_out_text": "仅限此设备。",
     "how": "如何通知您",
@@ -974,7 +978,16 @@
     "need_camera": "请在手机设置中允许使用相机。",
     "phone_short": "号码",
     "texts": "文本",
-    "touch_to_read": "点按标题即可阅读。"
+    "touch_to_read": "点按标题即可阅读。",
+    "delete": "删除我的账户",
+    "delete_title": "删除您的账户？",
+    "delete_text": "您的账户、日历及其中的药品将被永久删除。您共享的日历也会从其他人那里消失。",
+    "delete_send": "接收确认链接",
+    "delete_sent": "确认链接已发送至 {{email}}。在您打开之前不会删除任何内容。",
+    "delete_final": "永久删除",
+    "delete_keep": "保留我的账户",
+    "deleted": "您的账户已删除。",
+    "delete_expired": "此链接已失效，或是从其他账户申请的。请在设置中重新申请。"
   },
   "calendar_settings_page": {
     "title": "日历设置",

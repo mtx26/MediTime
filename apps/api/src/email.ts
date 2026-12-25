@@ -25,13 +25,13 @@ export const sendEmail: SendEmail = async (email) => {
 const escapeHtml = (text: string) => text.replaceAll("&", "&amp;").replace(/[<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** An e-mail with one link, written in the language of the page that link opens. */
-export function linkEmail(to: string, kind: "sign_in" | "reset" | "confirm" | "invitation" | "linked", url: string, values: Record<string, string> = {}): Email {
+export function linkEmail(to: string, kind: "sign_in" | "reset" | "confirm" | "invitation" | "linked" | "delete", url: string, values: Record<string, string> = {}): Email {
   const text = textsIn(languageOf(url));
   const href = escapeHtml(url);
   return {
     to,
     subject: text(`${kind}_subject`, values).replace(/\s+/g, " "),
     // The whole text is escaped: names in it were written by someone else.
-    html: `<p>${escapeHtml(text(`${kind}_text`, values))}</p><p><a href="${href}">${escapeHtml(text(`${kind}_button`))}</a></p><p>${escapeHtml(text(kind === "linked" ? "linked_not_you" : "ignore"))}</p>`,
+    html: `<p>${escapeHtml(text(`${kind}_text`, values))}</p><p><a href="${href}">${escapeHtml(text(`${kind}_button`))}</a></p><p>${escapeHtml(text(kind === "linked" || kind === "delete" ? `${kind}_not_you` : "ignore"))}</p>`,
   };
 }

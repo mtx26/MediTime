@@ -1,6 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { BetterAuthPlugin } from "better-auth";
-import { APIError, createAuthEndpoint, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthEndpoint, createAuthMiddleware, originCheck } from "better-auth/api";
 import * as z from "zod";
 
 /** What would open the account, in an address that returns to the application. */
@@ -43,6 +43,20 @@ export const appReturn = () => ({
     }],
   },
   endpoints: {
+    /**
+     * Where the e-mail that confirms the deletion of an account leads: back to the client that
+     * asked, with the token. Opening it deletes nothing, since mail scanners open links too:
+     * the person confirms there, signed in.
+     */
+    deleteUserReturn: createAuthEndpoint("/delete-user/return", {
+      method: "GET",
+      query: z.object({ token: z.string().max(100), callbackURL: z.string().max(2000) }),
+      use: [originCheck((ctx) => (ctx.query as { callbackURL: string }).callbackURL)],
+    }, async (ctx) => {
+      const to = new URL(ctx.query.callbackURL);
+      to.searchParams.set("token", ctx.query.token);
+      throw ctx.redirect(to.href);
+    }),
     appReturn: createAuthEndpoint("/app-return", {
       method: "POST",
       body: z.object({ code: z.string().max(100), verifier: z.string().max(200) }),

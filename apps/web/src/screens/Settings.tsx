@@ -1,6 +1,6 @@
 import { readPhone } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, Camera, Clock, Globe, Lightbulb, LogOut, Mail, MessageSquare, ShieldCheck, Smartphone, UserRound, X } from "lucide-react";
+import { Bell, Camera, Clock, Globe, Lightbulb, LogOut, Mail, MessageSquare, ShieldCheck, Smartphone, UserRound, UserX, X } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, NavLink, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -109,8 +109,29 @@ function Account() {
         </div>
       </Panel>
       <Panel title={t("shell.sign_out")} text={t("preferences.sign_out_text")} side={<Button variant="outline" onClick={() => void signOut()}><LogOut />{t("shell.sign_out")}</Button>} />
+      <DeleteAccount email={user.email} />
       {cropping && <PhotoDialog file={cropping} onClose={() => setCropping(null)} onSaved={async () => { await changed(); setCropping(null); }} />}
     </>
+  );
+}
+
+/** The address is confirmed first: a link received by e-mail leads to the page that deletes. */
+function DeleteAccount({ email }: { email: string }) {
+  const { t } = useTranslation();
+  const { lng } = useParams();
+  const errorText = useErrorText();
+  const [state, setState] = useState<"ready" | "asking" | "busy" | "sent">("ready");
+  const send = async () => {
+    setState("busy");
+    const { error } = await auth.deleteUser({ callbackURL: `${location.origin}/${lng}/delete-account` }).catch(() => ({ error: { status: 0 } }));
+    setState(error ? "ready" : "sent");
+    if (error) toast.error(error.status === 429 ? t("errors.too_many_requests") : error.status ? errorText(null) : t("errors.network_error"));
+  };
+  return (
+    <Panel title={t("preferences.delete")} text={t("preferences.delete_text")} side={state !== "sent" && <Button variant="outline" className="text-destructive" onClick={() => setState("asking")}><UserX />{t("preferences.delete")}</Button>}>
+      {state === "sent" && <p role="status" className="rounded-lg bg-secondary p-3 text-sm break-words">{t("preferences.delete_sent", { email })}</p>}
+      {(state === "asking" || state === "busy") && <Confirm title={t("preferences.delete_title")} action={t("preferences.delete_send")} keep={t("preferences.delete_keep")} busy={state === "busy"} onClose={() => setState("ready")} onConfirm={() => void send()}>{t("preferences.delete_text")}</Confirm>}
+    </Panel>
   );
 }
 

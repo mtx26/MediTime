@@ -21,7 +21,7 @@ const fileName = /^[0-9a-f-]{36}\.[0-9a-f-]{36}\.(jpg|png|webp)$/;
 const prefix = "/api/public/avatars/";
 
 /** Deletes every picture of a user except `keep`. */
-async function removeOthers(directory: string, userId: string, keep?: string) {
+export async function removeOthers(directory: string, userId: string, keep?: string) {
   const names = await readdir(directory).catch(() => [] as string[]);
   await Promise.all(names
     .filter((name) => name.startsWith(`${userId}.`) && fileName.test(name) && name !== keep)

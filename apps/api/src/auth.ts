@@ -1,6 +1,6 @@
 import { expo } from "@better-auth/expo";
 import bcrypt from "bcryptjs";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
@@ -10,6 +10,8 @@ import * as authSchema from "./db/auth-schema.js";
 import type { Db } from "./db/client.js";
 import { appleClientSecret } from "./apple.js";
 import { appReturn } from "./app-return.js";
+import { calendarMembers, calendars } from "./db/schema.js";
+import { removeOthers } from "./routes/photo.js";
 import { preferredLanguage } from "./texts.js";
 import { linkEmail, sendEmail as defaultSendEmail, type SendEmail } from "./email.js";
 
@@ -65,6 +67,21 @@ export function createAuth(db: Db, sendEmail: SendEmail = defaultSendEmail) {
         allowDifferentEmails: true,
         // Nobody is locked out: a link by e-mail always opens the account.
         allowUnlinkingAll: true,
+      },
+    },
+    user: {
+      deleteUser: {
+        enabled: true,
+        // The address is confirmed first; the link of the e-mail leads to the page that deletes
+        // (`/delete-user/return`), not to the library's callback, which deletes when opened.
+        sendDeleteAccountVerification: ({ user, url }) => sendEmail(linkEmail(user.email, "delete", url.replace("/delete-user/callback?", "/delete-user/return?"))),
+        // Everything else of the account goes with its row. Calendars have no owner column:
+        // those the person owns would stay, shared with people who could no longer manage them.
+        beforeDelete: async ({ id }) => {
+          const owned = db.select({ id: calendarMembers.calendarId }).from(calendarMembers).where(and(eq(calendarMembers.userId, id), eq(calendarMembers.role, "owner")));
+          await db.delete(calendars).where(inArray(calendars.id, owned));
+        },
+        afterDelete: ({ id }) => removeOthers(config.uploadDir, id),
       },
     },
     session: { freshAge },

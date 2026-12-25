@@ -745,7 +745,11 @@
     "linked_subject": "Ein Konto wurde mit Ihrem MediTime verknüpft",
     "linked_text": "Mit einem {{provider}}-Konto kann man sich jetzt bei Ihrem MediTime-Konto anmelden.",
     "linked_button": "Meine verknüpften Konten ansehen",
-    "linked_not_you": "Das waren nicht Sie? Entfernen Sie dieses Konto und ändern Sie dann Ihr Passwort."
+    "linked_not_you": "Das waren nicht Sie? Entfernen Sie dieses Konto und ändern Sie dann Ihr Passwort.",
+    "delete_subject": "Ihr MediTime-Konto löschen",
+    "delete_text": "Sie möchten Ihr MediTime-Konto löschen. Tippen Sie zur Bestätigung auf diesen Link: Vorher wird nichts gelöscht.",
+    "delete_button": "Löschen bestätigen",
+    "delete_not_you": "Das waren nicht Sie? Ignorieren Sie diese E-Mail und ändern Sie Ihr Passwort."
   },
   "sharing": {
     "title": "Teilen",
@@ -936,7 +940,7 @@
     "name": "Angezeigter Name",
     "email": "E-Mail-Adresse des Kontos: {{email}}",
     "help": "Hilfe und Infos",
-    "delete_account": "Eine Frage? Schreiben Sie uns. So lassen Sie auch Ihr Konto und Ihre Daten löschen.",
+    "delete_account": "Eine Frage? Schreiben Sie uns.",
     "write_us": "Uns schreiben",
     "sign_out_text": "Nur auf diesem Gerät.",
     "how": "Wie wir Sie benachrichtigen",
@@ -991,7 +995,16 @@
     "need_camera": "Erlauben Sie die Kamera in den Einstellungen des Telefons.",
     "phone_short": "Nummer",
     "texts": "Texte",
-    "touch_to_read": "Tippen Sie auf einen Titel, um ihn zu lesen."
+    "touch_to_read": "Tippen Sie auf einen Titel, um ihn zu lesen.",
+    "delete": "Mein Konto löschen",
+    "delete_title": "Ihr Konto löschen?",
+    "delete_text": "Ihr Konto, Ihre Kalender und deren Medikamente werden endgültig gelöscht. Die von Ihnen geteilten Kalender verschwinden auch für die anderen Personen.",
+    "delete_send": "Bestätigungslink erhalten",
+    "delete_sent": "Ein Bestätigungslink wurde an {{email}} gesendet. Bis Sie ihn öffnen, wird nichts gelöscht.",
+    "delete_final": "Endgültig löschen",
+    "delete_keep": "Mein Konto behalten",
+    "deleted": "Ihr Konto wurde gelöscht.",
+    "delete_expired": "Dieser Link funktioniert nicht mehr oder wurde von einem anderen Konto angefordert. Fordern Sie in den Einstellungen einen neuen an."
   },
   "calendar_settings_page": {
     "title": "Kalendereinstellungen",

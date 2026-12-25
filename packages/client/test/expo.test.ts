@@ -67,7 +67,7 @@ it("receives a password reset the same way", async () => {
   await mine.auth.requestPasswordReset({ email, redirectTo: await mine.returnTo("reset-password-confirm") });
   const url = await follow(email);
   expect(url).toMatch(/^meditime:\/\/reset-password-confirm\?code=[0-9a-f]{64}$/);
-  const token = await mine.resetToken(url);
+  const token = await mine.receivedToken(url);
   expect((await mine.auth.resetPassword({ newPassword, token: token! })).error).toBeNull();
   expect((await mine.auth.signIn.email({ email, password: newPassword })).error).toBeNull();
 });

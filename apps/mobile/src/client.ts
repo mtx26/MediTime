@@ -23,13 +23,13 @@ function browserClient(baseUrl: string): Client {
     ...client,
     returnTo,
     openSession: async () => false,
-    resetToken: async (url) => new URL(url).searchParams.get("token"),
+    receivedToken: async (url) => new URL(url).searchParams.get("token"),
     signInWith: async (provider) => client.auth.signIn.social({ provider, callbackURL: await returnTo("calendars") }),
     linkWith: async (provider, page) => client.auth.linkSocial({ provider, callbackURL: await returnTo(page), errorCallbackURL: await returnTo(page) }),
   };
 }
 
-export const { auth, queries, mutations, queryClient, hooks, returnTo, openSession, resetToken, signInWith, linkWith }: Client = Platform.OS === "web"
+export const { auth, queries, mutations, queryClient, hooks, returnTo, openSession, receivedToken, signInWith, linkWith }: Client = Platform.OS === "web"
   ? browserClient(baseUrl)
   : createExpoClient({
       baseUrl,

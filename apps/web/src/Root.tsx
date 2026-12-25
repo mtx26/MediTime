@@ -17,6 +17,7 @@ import Medicines from "@/screens/Medicines";
 import MissedDays from "@/screens/MissedDays";
 import MissedIntake from "@/screens/MissedIntake";
 import NewCalendar from "@/screens/NewCalendar";
+import DeleteAccount from "@/screens/DeleteAccount";
 import NewPassword from "@/screens/NewPassword";
 import Notifications from "@/screens/Notifications";
 import Pillbox from "@/screens/Pillbox";
@@ -84,6 +85,7 @@ export default function Root() {
             <Route path="notifications" element={<Notifications />} />
             <Route path="accept-invite" element={<Invitation />} />
             <Route path="settings/:section?" element={<Settings />} />
+            <Route path="delete-account" element={<DeleteAccount />} />
             <Route path="calendar/:calendarId/settings" element={<CalendarSettings />} />
             <Route path="calendar/:calendarId/share" element={<Sharing />} />
             <Route path="calendar/:calendarId/agenda" element={<Agenda />} />

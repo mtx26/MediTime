@@ -117,6 +117,7 @@ export default function SignIn() {
           <p className="mt-1 text-muted-foreground">{t("sign_in.first_time")}</p>
         </div>
         {params.has("reset") && <p role="status" className="rounded-lg bg-secondary p-3 text-sm">{t("sign_in.password_changed")}</p>}
+        {params.has("deleted") && <p role="status" className="rounded-lg bg-secondary p-3 text-sm">{t("preferences.deleted")}</p>}
         {params.has("error") && !error && <p role="alert" className="rounded-lg bg-warning p-3 text-sm text-warning-foreground">{t("sign_in.link_refused")}</p>}
         <form onSubmit={submit(sendLink)} className="flex flex-col gap-4">
           <Field label={t("sign_in.email")} type="email" autoComplete="username" placeholder={t("sign_in.email_example")} required value={email} onChange={(e) => setEmail(e.target.value.trim())} error={error} />

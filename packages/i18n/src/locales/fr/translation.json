@@ -755,7 +755,11 @@
     "linked_subject": "Un compte a été relié à votre MediTime",
     "linked_text": "Un compte {{provider}} permet maintenant d'entrer dans votre compte MediTime.",
     "linked_button": "Voir mes comptes reliés",
-    "linked_not_you": "Ce n'était pas vous ? Retirez ce compte, puis changez votre mot de passe."
+    "linked_not_you": "Ce n'était pas vous ? Retirez ce compte, puis changez votre mot de passe.",
+    "delete_subject": "Supprimer votre compte MediTime",
+    "delete_text": "Vous avez demandé à supprimer votre compte MediTime. Touchez ce lien pour confirmer : rien n'est supprimé avant.",
+    "delete_button": "Confirmer la suppression",
+    "delete_not_you": "Ce n'était pas vous ? Ignorez cet e-mail, puis changez votre mot de passe."
   },
   "sharing": {
     "title": "Partage",
@@ -951,7 +955,7 @@
     "name": "Nom affiché",
     "email": "Adresse e-mail du compte : {{email}}",
     "help": "Aide et infos",
-    "delete_account": "Une question ? Écrivez-nous. C'est aussi ainsi que l'on supprime son compte et ses données.",
+    "delete_account": "Une question ? Écrivez-nous.",
     "write_us": "Nous écrire",
     "sign_out_text": "Sur cet appareil seulement.",
     "how": "Comment vous prévenir",
@@ -1006,7 +1010,16 @@
     "need_camera": "Autorisez l'appareil photo dans les réglages du téléphone.",
     "phone_short": "Numéro",
     "texts": "Textes",
-    "touch_to_read": "Touchez un titre pour le lire."
+    "touch_to_read": "Touchez un titre pour le lire.",
+    "delete": "Supprimer mon compte",
+    "delete_title": "Supprimer votre compte ?",
+    "delete_text": "Votre compte, vos calendriers et leurs médicaments seront effacés pour de bon. Les calendriers que vous partagez disparaîtront aussi pour les autres personnes.",
+    "delete_send": "Recevoir le lien de confirmation",
+    "delete_sent": "Un lien de confirmation est parti vers {{email}}. Rien n'est supprimé tant que vous ne l'avez pas ouvert.",
+    "delete_final": "Supprimer définitivement",
+    "delete_keep": "Garder mon compte",
+    "deleted": "Votre compte est supprimé.",
+    "delete_expired": "Ce lien ne marche plus, ou il a été demandé depuis un autre compte. Demandez-en un nouveau depuis vos réglages."
   },
   "calendar_settings_page": {
     "title": "Réglages du calendrier",
