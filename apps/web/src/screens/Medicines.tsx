@@ -83,7 +83,7 @@ function Row({ calendarId, medicine, until, filled, onOpen }: { calendarId: stri
         )}
       </div>
       <p className={cn("text-sm font-bold empty:hidden lg:empty:block", low && "text-warning-foreground")}>
-        {until && <><span className="font-normal text-muted-foreground lg:sr-only">{t("medicine_list.enough_until")} </span>{until < today() ? t("medicine_list.empty_stock") : format.day(until)}</>}
+        {until && <><span className="font-normal text-muted-foreground lg:sr-only">{t("medicine_list.enough_until")} </span>{until < today() ? format.shortage(medicine.stock) : format.day(until)}</>}
       </p>
       <div className="flex items-center justify-end gap-3">
         {low && onOpen && (filled && medicine.stock < 0

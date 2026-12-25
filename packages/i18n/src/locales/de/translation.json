@@ -559,7 +559,8 @@
     "until": "{{name}}: bis {{date}}",
     "empty": "{{name}}: Vorrat leer",
     "several_one": "{{count}} Medikament nachkaufen",
-    "several_other": "{{count}} Medikamente nachkaufen"
+    "several_other": "{{count}} Medikamente nachkaufen",
+    "left": "{{name}}: noch {{tablets}}"
   },
   "intakes": {
     "none": "Keine Einnahme geplant",
@@ -600,7 +601,8 @@
     "refilled_one": "{{name}}: {{count}} Tablette hinzugefügt",
     "refilled_other": "{{name}}: {{count}} Tabletten hinzugefügt",
     "stock_until": "{{stock}}, reicht bis {{date}}",
-    "deleted_none": "Keine gelöschten Medikamente"
+    "deleted_none": "Keine gelöschten Medikamente",
+    "left": "Noch {{tablets}}"
   },
   "medicine_form": {
     "edit": "{{name}} bearbeiten",
@@ -832,7 +834,7 @@
     "empty_stock": "{{calendar}}, Vorrat leer",
     "accepted": "{{name}} hat Ihre Einladung angenommen",
     "declined": "{{name}} hat Ihre Einladung abgelehnt",
-    "left": "{{name}} hat den Kalender verlassen",
+    "left": "{{calendar}}, noch {{tablets}}",
     "removed": "Sie haben keinen Zugriff mehr auf einen Kalender",
     "filled": "Pillenbox gefüllt von {{name}}",
     "delete": "Entfernen",

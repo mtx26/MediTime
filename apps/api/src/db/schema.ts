@@ -40,10 +40,10 @@ export const userSettings = pgTable("user_settings", {
   timeZone: text("time_zone"),
   // Language of the client the person used last: reminders are written without a page to tell it.
   language: text(),
-  lowStockRepeat: lowStockRepeat("low_stock_repeat").default("once").notNull(),
+  lowStockRepeat: lowStockRepeat("low_stock_repeat").default("daily").notNull(),
   // Day the person prepares the pillbox, 1 (Monday) to 7: a reminder goes that day when it is
-  // not filled yet. Empty for no reminder.
-  pillboxDay: smallint("pillbox_day").default(1),
+  // not filled yet. Empty for no reminder. Sunday unless chosen: the pillbox of the coming week.
+  pillboxDay: smallint("pillbox_day").default(7),
   // Last day, where the person lives, the reminders job looked at what to tell this account.
   remindedOn: date("reminded_on"),
   createdAt: createdAt(),

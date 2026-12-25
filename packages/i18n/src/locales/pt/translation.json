@@ -563,7 +563,8 @@
     "empty": "{{name}}: estoque vazio",
     "several_one": "{{count}} medicamento a repor",
     "several_many": "{{count}} medicamentos a repor",
-    "several_other": "{{count}} medicamentos a repor"
+    "several_other": "{{count}} medicamentos a repor",
+    "left": "{{name}}: restam {{tablets}}"
   },
   "intakes": {
     "none": "Nenhuma toma prevista",
@@ -607,7 +608,8 @@
     "refilled_many": "{{name}}: {{count}} comprimidos adicionados",
     "refilled_other": "{{name}}: {{count}} comprimidos adicionados",
     "stock_until": "{{stock}}, suficiente até {{date}}",
-    "deleted_none": "Nenhum medicamento excluído"
+    "deleted_none": "Nenhum medicamento excluído",
+    "left": "Restam {{tablets}}"
   },
   "medicine_form": {
     "edit": "Editar {{name}}",
@@ -846,7 +848,7 @@
     "empty_stock": "{{calendar}}, estoque vazio",
     "accepted": "{{name}} aceitou seu convite",
     "declined": "{{name}} recusou seu convite",
-    "left": "{{name}} saiu do calendário",
+    "left": "{{calendar}}, restam {{tablets}}",
     "removed": "Você não tem mais acesso a um calendário",
     "filled": "Porta-comprimidos enchido por {{name}}",
     "delete": "Apagar",

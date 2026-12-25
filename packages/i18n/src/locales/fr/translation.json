@@ -561,7 +561,8 @@
     "empty": "{{name}} : stock vide",
     "several_one": "{{count}} médicament à racheter",
     "several_many": "{{count}} médicaments à racheter",
-    "several_other": "{{count}} médicaments à racheter"
+    "several_other": "{{count}} médicaments à racheter",
+    "left": "{{name}} : il en reste {{tablets}}"
   },
   "intakes": {
     "none": "Aucune prise prévue",
@@ -605,7 +606,8 @@
     "refilled_many": "{{name}} : {{count}} comprimés ajoutés",
     "refilled_other": "{{name}} : {{count}} comprimés ajoutés",
     "stock_until": "{{stock}}, assez jusqu'au {{date}}",
-    "deleted_none": "Aucun médicament supprimé"
+    "deleted_none": "Aucun médicament supprimé",
+    "left": "Il en reste {{tablets}}"
   },
   "medicine_form": {
     "edit": "Modifier {{name}}",
@@ -844,7 +846,7 @@
     "empty_stock": "{{calendar}}, stock vide",
     "accepted": "{{name}} a accepté votre invitation",
     "declined": "{{name}} a refusé votre invitation",
-    "left": "{{name}} a quitté le calendrier",
+    "left": "{{calendar}}, il en reste {{tablets}}",
     "removed": "Vous n'avez plus accès à un calendrier",
     "filled": "Pilulier rempli par {{name}}",
     "delete": "Effacer",

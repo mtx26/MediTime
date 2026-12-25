@@ -35,6 +35,11 @@ export function createFormat(t: Translate, language: string) {
   const dose = (doseMg: number | null) => (doseMg === null ? "" : `${number(doseMg)} mg`);
   /** `Paracétamol 500 mg` */
   const medicine = (m: { name: string; doseMg: number | null }) => [m.name, dose(m.doseMg)].filter(Boolean).join(" ");
+  /**
+   * What to say of a stock that does not cover today: empty only when nothing is left. Some
+   * tablets may remain, too few for the pillbox still to fill.
+   */
+  const shortage = (stock: number) => (stock > 0 ? t("medicine_list.left", { tablets: tablets(stock) }) : t("medicine_list.empty_stock"));
   const words: IntakeWords = { t, day: shortDay, weekday: longWeekday, tablets, list };
   return {
     shortDay,
@@ -76,11 +81,13 @@ export function createFormat(t: Translate, language: string) {
       ...medicines.map((m) => `• ${t(m.stock < 0 ? "shopping.line_missing" : "shopping.line_left", { medicine: medicine(m), tablets: m.stock === 0 ? 0 : tablets(Math.abs(m.stock)) })}`),
     ].join("\n"),
     /** Medicines to buy again, in one line: the medicine and its date, or how many there are. */
-    lowStock: (low: { name: string; until: Day }[]) => {
+    lowStock: (low: { name: string; until: Day; stock: number }[]) => {
       if (low.length > 1) return t("stock_alert_line.several", { count: low.length });
-      const [{ name, until }] = low;
-      return until < today() ? t("stock_alert_line.empty", { name }) : t("stock_alert_line.until", { name, date: day(until) });
+      const [{ name, until, stock }] = low;
+      if (until >= today()) return t("stock_alert_line.until", { name, date: day(until) });
+      return stock > 0 ? t("stock_alert_line.left", { name, tablets: tablets(stock) }) : t("stock_alert_line.empty", { name });
     },
+    shortage,
     /** `4 prises aujourd'hui, dont 2 ce matin`: the total, then the first moment of the day. */
     dayCount: (times: TimeOfDay[]) => {
       if (times.length === 0) return t("calendar_list.today_none");

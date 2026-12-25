@@ -555,7 +555,8 @@
   "stock_alert_line": {
     "until": "{{name}}：可用至 {{date}}",
     "empty": "{{name}}：库存已空",
-    "several_other": "有 {{count}} 种药需要补充"
+    "several_other": "有 {{count}} 种药需要补充",
+    "left": "{{name}}：剩余{{tablets}}"
   },
   "intakes": {
     "none": "没有服药安排",
@@ -593,7 +594,8 @@
     "missing_other": "缺{{tablets}}片",
     "refilled_other": "{{name}}：已添加{{count}}片",
     "stock_until": "{{stock}}，够用至{{date}}",
-    "deleted_none": "没有已删除的药品"
+    "deleted_none": "没有已删除的药品",
+    "left": "剩余{{tablets}}"
   },
   "medicine_form": {
     "edit": "编辑{{name}}",
@@ -818,7 +820,7 @@
     "empty_stock": "{{calendar}}，库存为空",
     "accepted": "{{name}} 接受了您的邀请",
     "declined": "{{name}} 拒绝了您的邀请",
-    "left": "{{name}} 退出了日历",
+    "left": "{{calendar}}，剩余{{tablets}}",
     "removed": "您已无法访问某个日历",
     "filled": "{{name}} 已填充药盒",
     "delete": "清除",

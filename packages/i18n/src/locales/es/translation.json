@@ -563,7 +563,8 @@
     "empty": "{{name}}: sin existencias",
     "several_one": "{{count}} medicamento por reponer",
     "several_many": "{{count}} medicamentos por reponer",
-    "several_other": "{{count}} medicamentos por reponer"
+    "several_other": "{{count}} medicamentos por reponer",
+    "left": "{{name}}: quedan {{tablets}}"
   },
   "intakes": {
     "none": "Ninguna toma prevista",
@@ -607,7 +608,8 @@
     "refilled_many": "{{name}}: {{count}} comprimidos añadidos",
     "refilled_other": "{{name}}: {{count}} comprimidos añadidos",
     "stock_until": "{{stock}}, suficiente hasta el {{date}}",
-    "deleted_none": "Ningún medicamento eliminado"
+    "deleted_none": "Ningún medicamento eliminado",
+    "left": "Quedan {{tablets}}"
   },
   "medicine_form": {
     "edit": "Modificar {{name}}",
@@ -846,7 +848,7 @@
     "empty_stock": "{{calendar}}, sin existencias",
     "accepted": "{{name}} aceptó su invitación",
     "declined": "{{name}} rechazó su invitación",
-    "left": "{{name}} salió del calendario",
+    "left": "{{calendar}}, quedan {{tablets}}",
     "removed": "Ya no tiene acceso a un calendario",
     "filled": "Pastillero llenado por {{name}}",
     "delete": "Borrar",

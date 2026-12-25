@@ -94,14 +94,14 @@ function Task({ icon, tone, title, text, children }: { icon: LucideIcon; tone?: 
   );
 }
 
-type Medicine = { id: string; name: string; boxCapacity: number; until: string };
+type Medicine = { id: string; name: string; boxCapacity: number; stock: number; until: string };
 
 function ToBuy({ calendar, medicine }: { calendar: { id: string; name: string; role: string }; medicine: Medicine }) {
   const { t } = useTranslation();
   const format = useFormat();
   const { refill, busy } = useRefill(calendar.id);
   return (
-    <Task icon={TriangleAlert} tone="warning" title={t("notice.buy", { name: medicine.name })} text={medicine.until < today() ? t("notice.empty_stock", { calendar: calendar.name }) : t("notice.enough", { calendar: calendar.name, date: format.day(medicine.until) })}>
+    <Task icon={TriangleAlert} tone="warning" title={t("notice.buy", { name: medicine.name })} text={medicine.until < today() ? t(medicine.stock > 0 ? "notice.left" : "notice.empty_stock", { calendar: calendar.name, tablets: format.tablets(medicine.stock) }) : t("notice.enough", { calendar: calendar.name, date: format.day(medicine.until) })}>
       {calendar.role !== "viewer" && <Button kind="soft" small style={styles.fill} busy={busy} label={`${t("medicine_list.refill")} : ${medicine.name}`} onPress={() => refill(medicine)}>{t("medicine_list.refill")}</Button>}
     </Task>
   );
