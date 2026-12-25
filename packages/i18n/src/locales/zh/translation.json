@@ -1594,7 +1594,10 @@
     "always": "始终",
     "days_other": "{{count}}天",
     "until_date": "至{{date}}",
-    "pick_date": "选择日期"
+    "pick_date": "选择日期",
+    "access": "访问权限",
+    "copy": "复制",
+    "email_short": "电子邮件"
   },
   "notice": {
     "title": "通知",

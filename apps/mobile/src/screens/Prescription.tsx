@@ -22,7 +22,7 @@ import { Field, Fields } from "../ui/Field";
 import { Card, Group, Label } from "../ui/Group";
 import { ImageViewer } from "../ui/ImageViewer";
 import { Screen } from "../ui/Screen";
-import { Failure, Loading, Message } from "../ui/states";
+import { Failure, Loading, Message, NotFound } from "../ui/states";
 import { Text } from "../ui/Text";
 import { toast } from "../ui/Toasts";
 import { AddIntake } from "./AddIntake";
@@ -72,7 +72,7 @@ export default function Prescription() {
   const failed = [calendar, medicines].find((query) => query.isError && !query.data);
   if (failed) return <Screen center leave="close" onLeave={leave}><Failure error={failed.error} onRetry={() => { void calendar.refetch(); void medicines.refetch(); }} /></Screen>;
   if (!calendar.data || !medicines.data) return <Screen leave="close" onLeave={leave}><Loading cards={2} /></Screen>;
-  if (calendar.data.role === "viewer") return <Screen center leave="close" onLeave={leave}><Failure error={{ status: 404 }} onRetry={leave} /></Screen>;
+  if (calendar.data.role === "viewer") return <Screen center leave="close" onLeave={leave}><NotFound /></Screen>;
 
   const edit = (line: PrescriptionLine) => { setDraft({ line, name: line.name, dose: line.doseMg === null ? "" : typed(line.doseMg, i18n.language), schedules: line.schedules }); setStep("line"); };
   /** What could not be read is asked first, one medicine at a time. */

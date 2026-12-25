@@ -1620,7 +1620,10 @@
     "days_many": "{{count}} días",
     "days_other": "{{count}} días",
     "until_date": "Hasta el {{date}}",
-    "pick_date": "Elegir una fecha"
+    "pick_date": "Elegir una fecha",
+    "access": "Acceso",
+    "copy": "Copiar",
+    "email_short": "Correo"
   },
   "notice": {
     "title": "Notificaciones",

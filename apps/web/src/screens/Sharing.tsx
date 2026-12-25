@@ -1,4 +1,4 @@
-import { addDays, today } from "@meditime/client";
+import { addDays, expiryOf, lastDayOf, type LinkEnd as End, type Role, roles, sharedCalendarUrl, today } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
 import { Copy, LogOut, Plus, Trash2, X, Link as LinkIcon } from "lucide-react";
 import { type FormEvent, useState } from "react";
@@ -20,8 +20,6 @@ import { nameOf, PersonAvatar } from "@/shell/PersonAvatar";
 import { PageHeader } from "@/shell/Shell";
 import { Failure, Loading } from "@/shell/states";
 
-const roles = ["viewer", "editor", "admin"] as const;
-type Role = (typeof roles)[number];
 type Member = { id: string; role: Role | "owner"; name: string | null; email: string; image: string | null; acceptedAt: string | null; userId: string | null };
 type SharedLink = { id: string; token: string | null; expiresAt: string | null; lastAccessedAt: string | null };
 
@@ -160,7 +158,7 @@ function Links({ calendarId }: { calendarId: string }) {
   const works = ({ expiresAt }: SharedLink) => {
     if (!expiresAt) return t("sharing.works_always");
     const end = new Date(expiresAt);
-    return end < new Date() ? t("sharing.expired", { date: format.day(lastDay(expiresAt)) }) : t("sharing.works_until", { date: format.day(lastDay(expiresAt)) });
+    return end < new Date() ? t("sharing.expired", { date: format.day(lastDayOf(expiresAt)) }) : t("sharing.works_until", { date: format.day(lastDayOf(expiresAt)) });
   };
   return (
     <section className="rounded-xl border bg-card p-5 shadow-xs">
@@ -177,7 +175,7 @@ function Links({ calendarId }: { calendarId: string }) {
             </>}
           >
             {/* Only its creator receives the address of a link. */}
-            {link.token && <Button variant="outline" size="icon" aria-label={t("sharing.copy_link")} onClick={() => copy(`${location.origin}/${lng}/shared-token-calendar/${link.token}`, t("sharing.copied"))}><Copy /></Button>}
+            {link.token && <Button variant="outline" size="icon" aria-label={t("sharing.copy_link")} onClick={() => copy(sharedCalendarUrl(location.origin, lng!, link.token!), t("sharing.copied"))}><Copy /></Button>}
             <Button variant="outline" size="icon" aria-label={t("sharing.delete_link")} onClick={() => setDeleting(link.id)}><Trash2 /></Button>
           </Line>
         ))}
@@ -194,24 +192,18 @@ function Links({ calendarId }: { calendarId: string }) {
   );
 }
 
-/** A link ends at midnight where the person is: the day before is its last one. */
-const lastDay = (expiresAt: string) => today(new Date(new Date(expiresAt).getTime() - 1));
-const endOfDay = (day: string) => new Date(`${addDays(day, 1)}T00:00:00`).toISOString();
-
-type End = "always" | "7" | "30" | "date";
-
 function LinkEnd({ calendarId, link, onClose }: { calendarId: string; link: SharedLink | "new"; onClose: () => void }) {
   const { t } = useTranslation();
   const format = useFormat();
   const now = today();
-  const current = link !== "new" && link.expiresAt ? lastDay(link.expiresAt) : null;
+  const current = link !== "new" && link.expiresAt ? lastDayOf(link.expiresAt) : null;
   const [end, setEnd] = useState<End>(link === "new" ? "30" : current ? "date" : "always");
   const [day, setDay] = useState(current && current >= now ? current : addDays(now, 30));
   const create = useAction(mutations.createLink(calendarId));
   const update = useAction(mutations.updateLink(calendarId));
   const until = end === "always" ? null : end === "date" ? day : addDays(now, Number(end));
   const save = () => {
-    const expiresAt = until && endOfDay(until);
+    const expiresAt = until && expiryOf(until);
     if (link === "new") create.mutate({ kind: "share", expiresAt: expiresAt ?? undefined }, { onSuccess: onClose });
     else update.mutate({ linkId: link.id, expiresAt }, { onSuccess: onClose });
   };

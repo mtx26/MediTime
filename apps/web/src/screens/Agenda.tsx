@@ -1,3 +1,4 @@
+import { agendaUrls } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarPlus, Copy, Unlink } from "lucide-react";
 import { useState } from "react";
@@ -30,13 +31,7 @@ export default function Agenda() {
   if (!calendar.data || !dates.data || !links.data) return <Loading />;
 
   const link = links.data.find((l) => l.kind === "ics" && l.token && l.createdBy === session?.user.id);
-  const feed = link && `${new URL(import.meta.env.VITE_API_URL || "/", location.origin).origin}/api/public/ics/${lng}/${link.token}.ics`;
-  const subscribe = feed?.replace(/^https?:/, "webcal:") ?? "";
-  const agendas = [
-    { name: "Google", href: `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(subscribe)}` },
-    { name: "Apple", href: subscribe },
-    { name: "Outlook", href: `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(feed ?? "")}&name=${encodeURIComponent(calendar.data.name)}` },
-  ];
+  const urls = link && agendaUrls(new URL(import.meta.env.VITE_API_URL || "/", location.origin).origin, lng!, link.token!, calendar.data.name);
   return (
     <>
       <PageHeader title={t("agenda.title")} back={{ to: `/${lng}/calendar/${calendarId}`, label: calendar.data.name }} />
@@ -44,14 +39,14 @@ export default function Agenda() {
         <section className="flex flex-col gap-3 rounded-xl border bg-card p-5 shadow-xs lg:order-1">
           <h2 className="text-lg font-bold">{t("agenda.heading")}</h2>
           <p className="leading-relaxed text-muted-foreground">{t("agenda.text")}</p>
-          {!feed ? <Button size="lg" disabled={create.isPending} onClick={() => create.mutate({ kind: "ics" })}><CalendarPlus />{t("agenda.add")}</Button> : (
+          {!urls ? <Button size="lg" disabled={create.isPending} onClick={() => create.mutate({ kind: "ics" })}><CalendarPlus />{t("agenda.add")}</Button> : (
             <>
               <p className="font-semibold">{t("agenda.which")}</p>
               <div className="grid grid-cols-3 gap-2">
-                {agendas.map(({ name, href }) => <Button key={name} size="lg" className="px-2" asChild><a href={href} {...(href.startsWith("https") && { target: "_blank", rel: "noreferrer" })}>{name}</a></Button>)}
+                {([["Google", urls.google], ["Apple", urls.apple], ["Outlook", urls.outlook]] as const).map(([name, href]) => <Button key={name} size="lg" className="px-2" asChild><a href={href} {...(href.startsWith("https") && { target: "_blank", rel: "noreferrer" })}>{name}</a></Button>)}
               </div>
               <div className="flex flex-wrap justify-center gap-1">
-                <Button variant="ghost" onClick={() => copy(feed, t("sharing.copied"))}><Copy />{t("sharing.copy_link")}</Button>
+                <Button variant="ghost" onClick={() => copy(urls.feed, t("sharing.copied"))}><Copy />{t("sharing.copy_link")}</Button>
                 <Button variant="ghost" className="text-muted-foreground" onClick={() => setStopping(true)}><Unlink />{t("agenda.stop")}</Button>
               </div>
             </>
