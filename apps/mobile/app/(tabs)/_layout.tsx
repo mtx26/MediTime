@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
 import { mutations, queries } from "../../src/client";
+import { usePushDevice } from "../../src/push";
 import { isIos, useTheme } from "../../src/theme";
 import { BrowserTabs } from "../../src/ui/BrowserTabs";
 
@@ -24,6 +25,7 @@ export default function TabsLayout() {
   const { data: notifications = [] } = useQuery(queries.notifications());
   const unread = notifications.filter((n) => !n.readAt).length;
   useTimeZone();
+  usePushDevice();
   const badge = unread > 9 ? "9+" : unread ? String(unread) : undefined;
   if (Platform.OS === "web") return <BrowserTabs badge={badge} />;
   return (

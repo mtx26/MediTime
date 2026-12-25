@@ -1644,7 +1644,8 @@
     "removed": "Non hai più accesso a un calendario",
     "filled": "Portapillole riempito da {{name}}",
     "delete": "Elimina",
-    "delete_title": "Cancellare questa notifica?"
+    "delete_title": "Cancellare questa notifica?",
+    "push_off": "Le notifiche sono disattivate su questo telefono. Consentirle"
   },
   "agenda": {
     "menu": "Acquisti nella mia agenda",

@@ -1644,7 +1644,8 @@
     "removed": "Você não tem mais acesso a um calendário",
     "filled": "Porta-comprimidos enchido por {{name}}",
     "delete": "Apagar",
-    "delete_title": "Apagar esta notificação?"
+    "delete_title": "Apagar esta notificação?",
+    "push_off": "As notificações estão desativadas neste telefone. Permitir"
   },
   "agenda": {
     "menu": "Compras na minha agenda",

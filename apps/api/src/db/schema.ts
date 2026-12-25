@@ -3,7 +3,7 @@ import {
   bigint, boolean, check, date, index, integer, jsonb, numeric, pgEnum, pgTable, text, time,
   timestamp, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
-import { user } from "./auth-schema.js";
+import { session, user } from "./auth-schema.js";
 
 const id = () => uuid().defaultRandom().primaryKey();
 const at = (name: string) => timestamp(name, { withTimezone: true });
@@ -174,6 +174,10 @@ export const notifications = pgTable("notifications", {
 export const pushDevices = pgTable("push_devices", {
   token: text().primaryKey(),
   userId: userRef("user_id").notNull(),
+  // A phone is reached for as long as the sign-in that registered it lasts: signing out, a
+  // password reset or an expired session end it by themselves, whatever the phone manages
+  // to tell. Null for devices carried over from the previous version, until they sign in.
+  sessionId: uuid("session_id").references(() => session.id, { onDelete: "cascade" }),
   provider: pushProvider().notNull(),
   platform: devicePlatform(),
   projectId: text("project_id"),

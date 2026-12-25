@@ -37,7 +37,7 @@ export const meRoutes = new Hono<Env>()
   .get("/devices", async (c) => c.json(await c.get("db")
     .select({ name: pushDevices.deviceName, platform: pushDevices.platform })
     .from(pushDevices).where(eq(pushDevices.userId, c.get("userId"))).orderBy(pushDevices.createdAt)))
-  // A device token belongs to whoever is signed in on that device now.
+  // A device token belongs to whoever is signed in on that device now, for as long as that sign-in lasts.
   .put(
     "/devices",
     zValidator("json", z.object({
@@ -46,7 +46,7 @@ export const meRoutes = new Hono<Env>()
       projectId: z.string().max(200).nullable().default(null), deviceName: z.string().max(200).nullable().default(null),
     })),
     async (c) => {
-      const values = { ...c.req.valid("json"), userId: c.get("userId") };
+      const values = { ...c.req.valid("json"), userId: c.get("userId"), sessionId: c.get("sessionId") };
       await c.get("db").insert(pushDevices).values(values).onConflictDoUpdate({ target: pushDevices.token, set: values });
       return c.body(null, 204);
     },

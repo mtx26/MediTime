@@ -10,7 +10,7 @@ export type Role = (typeof calendarMembers.role.enumValues)[number];
 const rank: Record<Role, number> = { viewer: 0, editor: 1, admin: 2, owner: 3 };
 
 export type Env = {
-  Variables: { db: Db; sendEmail: SendEmail; userId: string; role: Role };
+  Variables: { db: Db; sendEmail: SendEmail; userId: string; sessionId: string; role: Role };
 };
 
 /** Requires a signed-in user and exposes its id to the routes. */
@@ -21,6 +21,7 @@ export const requireUser = (auth: Auth) =>
     // Invitations are matched on the e-mail address: an unconfirmed one proves nothing.
     if (!session.user.emailVerified) throw new HTTPException(403, { message: "email_not_verified" });
     c.set("userId", session.user.id);
+    c.set("sessionId", session.session.id);
     await next();
   });
 
