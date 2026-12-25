@@ -1,5 +1,5 @@
 import { zValidator } from "@hono/zod-validator";
-import { and, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import { type Env, requireRole } from "../access.js";
@@ -49,7 +49,11 @@ export const calendarRoutes = new Hono<Env>()
     requireRole("admin"),
     zValidator("json", z.object({ name, stockDecrement: z.enum(calendars.stockDecrement.enumValues) }).partial().refine((v) => Object.keys(v).length > 0)),
     async (c) => {
-      const [calendar] = await c.get("db").update(calendars).set(c.req.valid("json")).where(eq(calendars.id, c.req.param("calendarId"))).returning();
+      const values = c.req.valid("json");
+      const [calendar] = await c.get("db").update(calendars)
+        // Days are counted from the moment a calendar follows them: none from before the change.
+        .set({ ...values, ...(values.stockDecrement && { stockDecreasedThrough: sql`case when ${calendars.stockDecrement} = ${values.stockDecrement} then ${calendars.stockDecreasedThrough} end` }) })
+        .where(eq(calendars.id, c.req.param("calendarId"))).returning();
       return c.json({ id: calendar.id, name: calendar.name, stockDecrement: calendar.stockDecrement, role: c.get("role"), deletedAt: null });
     },
   )

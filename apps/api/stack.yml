@@ -77,6 +77,31 @@ services:
         condition: any
         delay: 5s
 
+  # Scheduled work, in one container whatever the number of API ones. It starts on the
+  # schema the API migrated: deploy both with the same image.
+  jobs:
+    image: ${API_IMAGE:?API_IMAGE is required}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-meditime}
+      POSTGRES_USER: ${POSTGRES_USER:-meditime}
+      DB_POOL_MAX: 2
+      JOBS_INTERVAL_SECONDS: ${JOBS_INTERVAL_SECONDS:-300}
+      DEFAULT_TIME_ZONE: ${DEFAULT_TIME_ZONE:-UTC}
+      TRASH_RETENTION_DAYS: ${TRASH_RETENTION_DAYS:-30}
+    secrets:
+      - meditime_next_postgres_password
+    command:
+      - sh
+      - -c
+      - |
+        export DATABASE_URL="postgres://$$POSTGRES_USER:$$(cat /run/secrets/meditime_next_postgres_password)@postgres:5432/$$POSTGRES_DB"
+        exec npm run jobs
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+        delay: 5s
+
   backup:
     image: ${POSTGRES_IMAGE:-postgres:17.6-alpine}
     environment:

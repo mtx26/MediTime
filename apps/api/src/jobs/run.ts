@@ -1,0 +1,38 @@
+import { config } from "../config.js";
+import { db, pool } from "../db/client.js";
+import { decreaseDailyStock } from "./stock.js";
+import { purgeTrash } from "./trash.js";
+
+/**
+ * What runs without anyone asking, in its own container (`npm run jobs`). Every job can run
+ * at any time and any number of times: each one works out by itself what is left to do, so
+ * the same pass is simply repeated. Logs hold counts only, never names.
+ */
+const jobs: Record<string, (now: Date) => Promise<unknown>> = {
+  "daily stock": (now) => decreaseDailyStock(db, now, config.jobs.timeZone),
+  trash: (now) => purgeTrash(db, now, config.jobs.trashRetentionDays),
+};
+
+async function pass() {
+  for (const [name, job] of Object.entries(jobs)) {
+    try {
+      console.log(`[jobs] ${name}: ${JSON.stringify(await job(new Date()))}`);
+    } catch (error) {
+      // One failing job must not keep the others from running; the next pass tries again.
+      console.error(`[jobs] ${name} failed:`, error instanceof Error ? error.message : error);
+    }
+  }
+}
+
+let stopping = false;
+const stop = () => { stopping = true; };
+process.on("SIGTERM", stop);
+process.on("SIGINT", stop);
+
+console.log(`MediTime jobs: a pass every ${config.jobs.intervalSeconds} s`);
+while (!stopping) {
+  await pass();
+  // Short sleeps: the container stops at once when asked to.
+  for (let waited = 0; waited < config.jobs.intervalSeconds && !stopping; waited++) await new Promise((resolve) => setTimeout(resolve, 1000));
+}
+await pool.end();

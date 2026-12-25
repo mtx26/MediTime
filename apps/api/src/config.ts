@@ -29,7 +29,8 @@ export const config = {
   port: Number(process.env.PORT ?? 3000),
   databaseUrl: required("DATABASE_URL"),
   dbPoolMax: Number(process.env.DB_POOL_MAX ?? 10),
-  authSecret: required("BETTER_AUTH_SECRET"),
+  // Read when the API starts, not when this file loads: the scheduled jobs run without it.
+  get authSecret() { return required("BETTER_AUTH_SECRET"); },
   // Public URL of this API: OAuth callbacks and e-mail links are built from it.
   authUrl: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
   // Web origins and app schemes allowed to call the API and receive redirects.
@@ -56,6 +57,14 @@ export const config = {
     minimumVersion: process.env.MOBILE_MINIMUM_VERSION || null,
     iosUrl: process.env.MOBILE_IOS_URL || null,
     androidUrl: process.env.MOBILE_ANDROID_URL || null,
+  },
+  jobs: {
+    // Seconds between two passes of the scheduled jobs.
+    intervalSeconds: Number(process.env.JOBS_INTERVAL_SECONDS ?? 300),
+    // Where a day starts and ends for an account that has not told its own time zone yet.
+    timeZone: process.env.DEFAULT_TIME_ZONE || "UTC",
+    // Days a deleted calendar or medicine can still be restored. The clients say 30.
+    trashRetentionDays: Number(process.env.TRASH_RETENTION_DAYS ?? 30),
   },
   resendApiKey: process.env.RESEND_API_KEY,
   // Development only: print e-mails instead of sending them. They carry sign-in links.

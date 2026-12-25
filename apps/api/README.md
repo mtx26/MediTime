@@ -42,15 +42,29 @@ curl http://127.0.0.1:3000/status
 | `<PROVIDER>_CLIENT_ID`, `<PROVIDER>_CLIENT_SECRET` | empty | Enables sign-in with `GOOGLE`, `MICROSOFT` or `FACEBOOK` |
 | `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` | empty | Enables Sign in with Apple: Services ID, team, key and content of its `.p8` file, with `\n` for line breaks. The secret signed from them at start-up lasts 180 days: restart the API before |
 | `APPLE_BUNDLE_ID` | empty | iOS application allowed to sign in with Apple |
+| `JOBS_INTERVAL_SECONDS` | `300` | Delay between two passes of the scheduled jobs |
+| `DEFAULT_TIME_ZONE` | `UTC` | Where a day ends for an account that has not told its time zone yet (`Europe/Brussels`) |
+| `TRASH_RETENTION_DAYS` | `30` | Days a deleted calendar or medicine can be restored; the clients tell people 30 |
 | `BACKUP_INTERVAL_SECONDS` | `86400` | Delay between two dumps |
 | `BACKUP_RETENTION_DAYS` | `14` | Dumps older than this are deleted |
 | `BACKUP_DIR` | named volume | Host directory receiving the dumps |
 
 Restore a dump with `pg_restore --clean --if-exists -d <database> <file>`.
 
+## Scheduled jobs
+
+The `jobs` service runs `npm run jobs`: one container, apart from the API. Every pass does
+all the jobs, and each one works out what is left to do, so a pass that comes late, twice
+or after a restart is harmless.
+
+| Job | What it does |
+|---|---|
+| Daily stock | For calendars whose stock follows the days, takes the tablets of each finished day out of the stock, in the owner's time zone. Days missed while the container was down are caught up |
+| Trash | Erases calendars and medicines deleted more than `TRASH_RETENTION_DAYS` ago |
+
 ## Production (Docker Swarm)
 
-`apps/api/stack.yml` is the Swarm version of the stack: same three services, secrets
+`apps/api/stack.yml` is the Swarm version of the stack: same services, secrets
 read from `/run/secrets`, the API image pinned by `API_IMAGE`. Create the secrets once
 on the server, with values that exist nowhere else:
 

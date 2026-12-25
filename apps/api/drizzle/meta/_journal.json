@@ -57,6 +57,13 @@
       "when": 1798160519701,
       "tag": "0007_device_session",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798162397790,
+      "tag": "0008_stock_decreased_through",
+      "breakpoints": true
     }
   ]
 }

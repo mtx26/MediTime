@@ -45,6 +45,9 @@ export const calendars = pgTable("calendars", {
   id: id(),
   name: text().notNull(),
   stockDecrement: stockDecrement("stock_decrement").default("pillbox").notNull(),
+  // In `daily` mode, the last day whose tablets the scheduled job took out of the stock.
+  // Empty until its first pass, and again whenever the mode changes: the count starts anew.
+  stockDecreasedThrough: date("stock_decreased_through"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
   // Set while the calendar is in the trash; a scheduled job erases it afterwards.
