@@ -773,7 +773,8 @@
     "reminder_button": "Apri MediTime",
     "reminder_why": "Riceve questa e-mail perché i promemoria via e-mail sono attivi nelle impostazioni di MediTime.",
     "invited_title": "Nuovo invito",
-    "invited_text": "{{from}} la invita a seguire un calendario di medicinali."
+    "invited_text": "{{from}} la invita a seguire un calendario di medicinali.",
+    "link_fallback": "Il pulsante non funziona? Copi questo link nel browser:"
   },
   "sharing": {
     "title": "Condivisione",

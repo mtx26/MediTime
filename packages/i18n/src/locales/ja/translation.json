@@ -749,7 +749,8 @@
     "reminder_button": "MediTimeを開く",
     "reminder_why": "MediTimeの設定でメール通知がオンになっているため、このメールをお送りしています。",
     "invited_title": "新しい招待",
-    "invited_text": "{{from}}さんから薬のカレンダーへの招待が届きました。"
+    "invited_text": "{{from}}さんから薬のカレンダーへの招待が届きました。",
+    "link_fallback": "ボタンが機能しない場合は、このリンクをブラウザにコピーしてください："
   },
   "sharing": {
     "title": "共有",

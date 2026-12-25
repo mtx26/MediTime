@@ -49,6 +49,7 @@ test("a low stock is told once, from the reminder time, by push and by e-mail, i
   expect(told.emails[0].html).toContain(`https://site.example/fr/calendar/${calendarId}/stock-alerts`);
   // A name is never read as HTML.
   expect(told.emails[0].html).not.toContain("<b>");
+  expect(told.emails[0].text).toContain("Atorvastatine 20 mg : il en reste 4.");
   // Later that day, the next day, a month later: told once is told.
   for (const day of ["2032-01-05", "2032-01-06", "2032-02-06"]) expect((await pass(at(day, "20:00"))).pushes).toEqual([]);
 });
