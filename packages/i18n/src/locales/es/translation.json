@@ -761,7 +761,17 @@
     "delete_subject": "Eliminar su cuenta de MediTime",
     "delete_text": "Ha pedido eliminar su cuenta de MediTime. Toque este enlace para confirmar: antes no se elimina nada.",
     "delete_button": "Confirmar la eliminación",
-    "delete_not_you": "¿No fue usted? Ignore este correo y cambie su contraseña."
+    "delete_not_you": "¿No fue usted? Ignore este correo y cambie su contraseña.",
+    "low_stock_title": "Para comprar: {{calendar}}",
+    "low_stock_one": "{{medicine}}: quedan {{tablets}}.",
+    "low_stock_none": "{{medicine}}: no queda ninguno.",
+    "low_stock_several": "Medicamentos por comprar: {{count}}.",
+    "pillbox_title": "Pastillero por llenar",
+    "pillbox_text": "{{calendar}}, semana del {{date}}.",
+    "reminder_button": "Abrir MediTime",
+    "reminder_why": "Recibe este correo porque los recordatorios por correo están activados en sus ajustes de MediTime.",
+    "invited_title": "Nueva invitación",
+    "invited_text": "{{from}} le invita a seguir un calendario de medicamentos."
   },
   "sharing": {
     "title": "Compartir",

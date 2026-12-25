@@ -8,11 +8,12 @@ import { config } from "../config.js";
 import { user } from "../db/auth-schema.js";
 import { accountName } from "../db/account-name.js";
 import type { Db } from "../db/client.js";
-import { calendarLinks, calendarMembers, calendars } from "../db/schema.js";
+import { calendarLinks, calendarMembers, calendars, userSettings } from "../db/schema.js";
 import { linkEmail } from "../email.js";
 import { hourlyLimiter } from "../hourly-limiter.js";
 import { notify } from "../notify.js";
-import { languages } from "../texts.js";
+import { pushTo } from "../push.js";
+import { languages, textsIn, toLanguage } from "../texts.js";
 
 const mayInvite = hourlyLimiter(config.invitationsPerHour);
 // Whoever sends them: inviting and cancelling again must not flood an address.
@@ -72,12 +73,24 @@ export const memberRoutes = new Hono<Env>()
       if (account) await notify(tx, { userId: account.id, type: "invitation_received", calendarId, actorId: c.get("userId") });
       return rows;
     });
-    // The invitation stands without its e-mail: it also shows in the account of that address.
-    const emailed = mayWriteTo(email) && await (async () => {
-      const [inviter] = await db.select({ email: user.email }).from(user).where(eq(user.id, c.get("userId")));
+    // The invitation stands without being told: it also shows in the account of that address.
+    // One limit for the e-mail and the phones: neither lets someone be written to over and over.
+    const mayTell = mayWriteTo(email);
+    // Only the inviter's confirmed address: names are free text, which must not be sent to
+    // strangers in our name, and that of a calendar says whose treatment it is.
+    const [inviter] = await db.select({ email: user.email }).from(user).where(eq(user.id, c.get("userId")));
+    if (account && mayTell) {
+      // On the phones of an account that exists, in the language it uses. Never awaited by the
+      // answer, and never a reason to fail.
+      void (async () => {
+        const [invitee] = await db.select({ pushEnabled: userSettings.pushEnabled, language: userSettings.language }).from(userSettings).where(eq(userSettings.userId, account.id));
+        if (invitee && !invitee.pushEnabled) return;
+        const text = textsIn(invitee?.language ? toLanguage(invitee.language) : language);
+        await pushTo(db, c.get("sendPush"), account.id, { title: text("invited_title"), body: text("invited_text", { from: inviter.email }), url: `/accept-invite?invitation=${created.id}` });
+      })().catch((error: unknown) => console.error("Invitation push not sent:", error instanceof Error ? error.message : error));
+    }
+    const emailed = mayTell && await (async () => {
       const url = `${config.webUrl}/${language}/accept-invite?invitation=${created.id}`;
-      // Only the inviter's confirmed address: names are free text, which must not be sent to
-      // strangers in our name, and that of a calendar says whose treatment it is.
       await c.get("sendEmail")(linkEmail(email, "invitation", url, { from: inviter.email }));
       return true;
     })().catch((error: unknown) => { console.error("Invitation e-mail not sent:", error); return false; });

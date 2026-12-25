@@ -2,12 +2,13 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { DarkTheme, DefaultTheme, ThemeProvider } from "@react-navigation/native";
 import { deviceSettings } from "@meditime/client";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
 import { Badge, Icon, Label, NativeTabs, VectorIcon } from "expo-router/unstable-native-tabs";
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
 import { mutations, queries } from "../../src/client";
-import { usePushDevice } from "../../src/push";
+import { useOpenNotification, usePushDevice } from "../../src/push";
 import { isIos, useTheme } from "../../src/theme";
 import { BrowserTabs } from "../../src/ui/BrowserTabs";
 
@@ -28,6 +29,8 @@ export default function TabsLayout() {
   const unread = notifications.filter((n) => !n.readAt).length;
   useDeviceSettings();
   usePushDevice();
+  const router = useRouter();
+  useOpenNotification(useCallback((page: string) => router.push(page), [router]));
   const badge = unread > 9 ? "9+" : unread ? String(unread) : undefined;
   if (Platform.OS === "web") return <BrowserTabs badge={badge} />;
   return (

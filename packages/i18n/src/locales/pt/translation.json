@@ -761,7 +761,17 @@
     "delete_subject": "Excluir sua conta MediTime",
     "delete_text": "Você pediu para excluir sua conta MediTime. Toque neste link para confirmar: nada é excluído antes disso.",
     "delete_button": "Confirmar a exclusão",
-    "delete_not_you": "Não foi você? Ignore este e-mail e mude sua senha."
+    "delete_not_you": "Não foi você? Ignore este e-mail e mude sua senha.",
+    "low_stock_title": "Para comprar: {{calendar}}",
+    "low_stock_one": "{{medicine}}: restam {{tablets}}.",
+    "low_stock_none": "{{medicine}}: não resta nenhum.",
+    "low_stock_several": "Medicamentos para comprar: {{count}}.",
+    "pillbox_title": "Porta-comprimidos a encher",
+    "pillbox_text": "{{calendar}}, semana de {{date}}.",
+    "reminder_button": "Abrir o MediTime",
+    "reminder_why": "Você recebe este e-mail porque os lembretes por e-mail estão ativados nas configurações do MediTime.",
+    "invited_title": "Novo convite",
+    "invited_text": "{{from}} convida você a acompanhar um calendário de medicamentos."
   },
   "sharing": {
     "title": "Compartilhamento",

@@ -761,7 +761,17 @@
     "delete_subject": "Eliminare il suo account MediTime",
     "delete_text": "Ha chiesto di eliminare il suo account MediTime. Tocchi questo link per confermare: prima non viene eliminato nulla.",
     "delete_button": "Confermare l'eliminazione",
-    "delete_not_you": "Non era lei? Ignori questa e-mail, poi cambi la password."
+    "delete_not_you": "Non era lei? Ignori questa e-mail, poi cambi la password.",
+    "low_stock_title": "Da ricomprare: {{calendar}}",
+    "low_stock_one": "{{medicine}}: ne restano {{tablets}}.",
+    "low_stock_none": "{{medicine}}: non ne restano più.",
+    "low_stock_several": "Medicinali da ricomprare: {{count}}.",
+    "pillbox_title": "Portapillole da riempire",
+    "pillbox_text": "{{calendar}}, settimana del {{date}}.",
+    "reminder_button": "Apri MediTime",
+    "reminder_why": "Riceve questa e-mail perché i promemoria via e-mail sono attivi nelle impostazioni di MediTime.",
+    "invited_title": "Nuovo invito",
+    "invited_text": "{{from}} la invita a seguire un calendario di medicinali."
   },
   "sharing": {
     "title": "Condivisione",

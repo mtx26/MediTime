@@ -1,5 +1,5 @@
 import { config } from "./config.js";
-import { languageOf, textsIn } from "./texts.js";
+import { type Language, languageOf, textsIn } from "./texts.js";
 
 export type Email = { to: string; subject: string; html: string };
 export type SendEmail = (email: Email) => Promise<void>;
@@ -23,6 +23,17 @@ export const sendEmail: SendEmail = async (email) => {
 };
 
 const escapeHtml = (text: string) => text.replaceAll("&", "&amp;").replace(/[<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** A reminder: what the notification says, and the page it opens. */
+export function reminderEmail(to: string, language: Language, { title, body }: { title: string; body: string }, url: string): Email {
+  const text = textsIn(language);
+  return {
+    to,
+    subject: title.replace(/\s+/g, " "),
+    // Names of calendars and medicines are written by people: everything is escaped.
+    html: `<p>${escapeHtml(body)}</p><p><a href="${escapeHtml(url)}">${escapeHtml(text("reminder_button"))}</a></p><p>${escapeHtml(text("reminder_why"))}</p>`,
+  };
+}
 
 /** An e-mail with one link, written in the language of the page that link opens. */
 export function linkEmail(to: string, kind: "sign_in" | "reset" | "confirm" | "invitation" | "linked" | "delete", url: string, values: Record<string, string> = {}): Email {

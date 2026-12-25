@@ -737,7 +737,17 @@
     "delete_subject": "删除您的 MediTime 账户",
     "delete_text": "您已申请删除 MediTime 账户。点按此链接确认：在此之前不会删除任何内容。",
     "delete_button": "确认删除",
-    "delete_not_you": "不是您本人操作？请忽略此邮件，然后更改密码。"
+    "delete_not_you": "不是您本人操作？请忽略此邮件，然后更改密码。",
+    "low_stock_title": "需要购买：{{calendar}}",
+    "low_stock_one": "{{medicine}}：剩余{{tablets}}。",
+    "low_stock_none": "{{medicine}}：已用完。",
+    "low_stock_several": "需要购买的药品：{{count}}种。",
+    "pillbox_title": "该装药盒了",
+    "pillbox_text": "{{calendar}}，{{date}}那一周。",
+    "reminder_button": "打开 MediTime",
+    "reminder_why": "您收到此邮件是因为在 MediTime 设置中开启了邮件提醒。",
+    "invited_title": "新邀请",
+    "invited_text": "{{from}} 邀请您关注一个用药日历。"
   },
   "sharing": {
     "title": "共享",
