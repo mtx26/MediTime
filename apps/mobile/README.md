@@ -36,10 +36,14 @@ are replaced or missing there.
 | `EXPO_PUBLIC_APPLE_TEAM_ID` | none | Team of the iPhone application; required for `preview` and `production` builds |
 | `WEB_HOSTS` | `meditime-app.com` | Sites whose links open the application, comma separated; the first one is where the links people share lead. Each must serve `/.well-known/assetlinks.json`: Android before 12 refuses them all if one does not |
 | `EXPO_PUBLIC_CONTACT_EMAIL` | `contact@meditime-app.com` | Where people write for help or to delete their account |
-| `GOOGLE_SERVICES_JSON` | `./google-services.json` | Firebase file of the Android application, for notifications |
-| `GOOGLE_SERVICES_INFO_PLIST` | `./GoogleService-Info.plist` | Same for iPhone |
+| `GOOGLE_SERVICES_JSON` | `./google-services.json` | Firebase file of the Android application: Expo's push service delivers through it. Without the file the application builds, and receives no notification on Android. An iPhone needs none |
 
-They are read when the application is built: set them in the EAS environment too.
+They are read when the application is built. For EAS builds, set them in the EAS environment of
+the profile (`development`, `preview` for the `preview` and `apk` profiles, `production`):
+
+```sh
+eas env:set preview --name EXPO_PUBLIC_API_URL --value https://meditime.example.org --visibility plaintext
+```
 
 ## Links
 
