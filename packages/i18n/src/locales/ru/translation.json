@@ -773,7 +773,17 @@
     "delete_subject": "Удаление вашего аккаунта MediTime",
     "delete_text": "Вы запросили удаление аккаунта MediTime. Нажмите на ссылку для подтверждения: до этого ничего не удаляется.",
     "delete_button": "Подтвердить удаление",
-    "delete_not_you": "Это были не вы? Проигнорируйте это письмо и смените пароль."
+    "delete_not_you": "Это были не вы? Проигнорируйте это письмо и смените пароль.",
+    "low_stock_title": "Пора купить: {{calendar}}",
+    "low_stock_one": "{{medicine}}: осталось {{tablets}}.",
+    "low_stock_none": "{{medicine}}: ничего не осталось.",
+    "low_stock_several": "Лекарств, которые пора купить: {{count}}.",
+    "pillbox_title": "Пора заполнить таблетницу",
+    "pillbox_text": "{{calendar}}, неделя с {{date}}.",
+    "reminder_button": "Открыть MediTime",
+    "reminder_why": "Вы получили это письмо, потому что в настройках MediTime включены напоминания по почте.",
+    "invited_title": "Новое приглашение",
+    "invited_text": "{{from}} приглашает вас следить за календарём лекарств."
   },
   "sharing": {
     "title": "Доступ",

@@ -8,11 +8,12 @@ import { config } from "../config.js";
 import { user } from "../db/auth-schema.js";
 import { accountName } from "../db/account-name.js";
 import type { Db } from "../db/client.js";
-import { calendarLinks, calendarMembers, calendars } from "../db/schema.js";
+import { calendarLinks, calendarMembers, calendars, userSettings } from "../db/schema.js";
 import { linkEmail } from "../email.js";
 import { hourlyLimiter } from "../hourly-limiter.js";
 import { notify } from "../notify.js";
-import { languages } from "../texts.js";
+import { pushTo } from "../push.js";
+import { languages, textsIn, toLanguage } from "../texts.js";
 
 const mayInvite = hourlyLimiter(config.invitationsPerHour);
 // Whoever sends them: inviting and cancelling again must not flood an address.
@@ -72,6 +73,17 @@ export const memberRoutes = new Hono<Env>()
       if (account) await notify(tx, { userId: account.id, type: "invitation_received", calendarId, actorId: c.get("userId") });
       return rows;
     });
+    // On the phones of an account that exists, in the language it uses. Never awaited by the
+    // answer, and never a reason to fail: the invitation is there.
+    if (account) {
+      void (async () => {
+        const [invitee] = await db.select({ pushEnabled: userSettings.pushEnabled, language: userSettings.language }).from(userSettings).where(eq(userSettings.userId, account.id));
+        if (invitee && !invitee.pushEnabled) return;
+        const [inviter] = await db.select({ name: accountName }).from(user).where(eq(user.id, c.get("userId")));
+        const text = textsIn(invitee?.language ? toLanguage(invitee.language) : language);
+        await pushTo(db, c.get("sendPush"), account.id, { title: text("invited_title"), body: text("invited_text", { from: inviter.name ?? "" }), url: `/accept-invite?invitation=${created.id}` });
+      })().catch((error: unknown) => console.error("Invitation push not sent:", error instanceof Error ? error.message : error));
+    }
     // The invitation stands without its e-mail: it also shows in the account of that address.
     const emailed = mayWriteTo(email) && await (async () => {
       const [inviter] = await db.select({ email: user.email }).from(user).where(eq(user.id, c.get("userId")));

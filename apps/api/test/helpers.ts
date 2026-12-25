@@ -2,6 +2,7 @@ import { createApp } from "../src/app.js";
 import { createAuth } from "../src/auth.js";
 import { db } from "../src/db/client.js";
 import type { Email } from "../src/email.js";
+import type { Push, SendPush } from "../src/push.js";
 
 export const sentEmails: Email[] = [];
 /** Set to make the provider fail. */
@@ -10,7 +11,15 @@ const send = async (email: Email) => {
   if (provider.down) throw new Error("down");
   sentEmails.push(email);
 };
-export const app = createApp(db, createAuth(db, send), undefined, send);
+/** What would have gone to phones. Tokens listed in `gonePhones` answer that their application was removed. */
+export const sentPushes: { tokens: string[]; push: Push }[] = [];
+export const gonePhones = new Set<string>();
+export const push: SendPush = async (tokens, message) => {
+  sentPushes.push({ tokens, push: message });
+  return tokens.filter((token) => gonePhones.has(token));
+};
+export const app = createApp(db, createAuth(db, send), undefined, send, push);
+export { send as sendTestEmail };
 
 export const post = (path: string, body: unknown, headers: Record<string, string> = {}) =>
   app.request(path, {

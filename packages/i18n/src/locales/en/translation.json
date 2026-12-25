@@ -747,7 +747,17 @@
     "delete_subject": "Delete your MediTime account",
     "delete_text": "You asked to delete your MediTime account. Tap this link to confirm: nothing is deleted before that.",
     "delete_button": "Confirm the deletion",
-    "delete_not_you": "Wasn't you? Ignore this email, then change your password."
+    "delete_not_you": "Wasn't you? Ignore this email, then change your password.",
+    "low_stock_title": "To buy again: {{calendar}}",
+    "low_stock_one": "{{medicine}}: {{tablets}} left.",
+    "low_stock_none": "{{medicine}}: none left.",
+    "low_stock_several": "Medicines to buy again: {{count}}.",
+    "pillbox_title": "Pillbox to fill",
+    "pillbox_text": "{{calendar}}, week of {{date}}.",
+    "reminder_button": "Open MediTime",
+    "reminder_why": "You receive this email because email reminders are turned on in your MediTime settings.",
+    "invited_title": "New invitation",
+    "invited_text": "{{from}} invites you to follow a medicine calendar."
   },
   "sharing": {
     "title": "Sharing",

@@ -759,7 +759,17 @@
     "delete_subject": "Supprimer votre compte MediTime",
     "delete_text": "Vous avez demandé à supprimer votre compte MediTime. Touchez ce lien pour confirmer : rien n'est supprimé avant.",
     "delete_button": "Confirmer la suppression",
-    "delete_not_you": "Ce n'était pas vous ? Ignorez cet e-mail, puis changez votre mot de passe."
+    "delete_not_you": "Ce n'était pas vous ? Ignorez cet e-mail, puis changez votre mot de passe.",
+    "low_stock_title": "À racheter : {{calendar}}",
+    "low_stock_one": "{{medicine}} : il en reste {{tablets}}.",
+    "low_stock_none": "{{medicine}} : il n'en reste plus.",
+    "low_stock_several": "Médicaments à racheter : {{count}}.",
+    "pillbox_title": "Pilulier à remplir",
+    "pillbox_text": "{{calendar}}, semaine du {{date}}.",
+    "reminder_button": "Ouvrir MediTime",
+    "reminder_why": "Vous recevez cet e-mail parce que les rappels par e-mail sont activés dans vos réglages MediTime.",
+    "invited_title": "Nouvelle invitation",
+    "invited_text": "{{from}} vous invite à suivre un calendrier de médicaments."
   },
   "sharing": {
     "title": "Partage",

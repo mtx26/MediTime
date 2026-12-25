@@ -44,6 +44,8 @@ export const userSettings = pgTable("user_settings", {
   // Day the person prepares the pillbox, 1 (Monday) to 7: a reminder goes that day when it is
   // not filled yet. Empty for no reminder.
   pillboxDay: smallint("pillbox_day").default(1),
+  // Last day, where the person lives, the reminders job looked at what to tell this account.
+  remindedOn: date("reminded_on"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 }, (t) => [check("user_settings_pillbox_day", sql`${t.pillboxDay} between 1 and 7`)]);
@@ -180,6 +182,20 @@ export const notifications = pgTable("notifications", {
   readAt: at("read_at"),
   createdAt: createdAt(),
 }, (t) => [index("notifications_user_idx").on(t.userId, t.createdAt)]);
+
+/**
+ * What the reminders job told someone, so that it is not told again too soon: a medicine to
+ * buy again (`medicineId`), or the pillbox of a week to fill (`week`). The rows of a medicine
+ * go when it is bought again.
+ */
+export const reminders = pgTable("reminders", {
+  id: id(),
+  userId: userRef("user_id").notNull(),
+  calendarId: uuid("calendar_id").notNull().references(() => calendars.id, { onDelete: "cascade" }),
+  medicineId: uuid("medicine_id").references(() => medicines.id, { onDelete: "cascade" }),
+  week: date(),
+  sentAt: at("sent_at").defaultNow().notNull(),
+}, (t) => [index("reminders_user_idx").on(t.userId, t.calendarId)]);
 
 export const pushDevices = pgTable("push_devices", {
   token: text().primaryKey(),

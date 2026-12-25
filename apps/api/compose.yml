@@ -73,7 +73,15 @@ services:
       DB_POOL_MAX: 2
       JOBS_INTERVAL_SECONDS: ${JOBS_INTERVAL_SECONDS:-300}
       DEFAULT_TIME_ZONE: ${DEFAULT_TIME_ZONE:-UTC}
+      DEFAULT_LANGUAGE: ${DEFAULT_LANGUAGE:-en}
       TRASH_RETENTION_DAYS: ${TRASH_RETENTION_DAYS:-30}
+      # Reminders are sent from here: same senders as the API.
+      TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-}
+      WEB_URL: ${WEB_URL:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_LOG: ${EMAIL_LOG:-false}
+      EMAIL_FROM: ${EMAIL_FROM:-MediTime <noreply@localhost>}
+      EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
     depends_on:
       # The API applies the migrations when it starts.
       api:

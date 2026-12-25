@@ -44,6 +44,8 @@ curl http://127.0.0.1:3000/status
 | `APPLE_BUNDLE_ID` | empty | iOS application allowed to sign in with Apple |
 | `JOBS_INTERVAL_SECONDS` | `300` | Delay between two passes of the scheduled jobs |
 | `DEFAULT_TIME_ZONE` | `UTC` | Where a day ends for an account that has not told its time zone yet (`Europe/Brussels`) |
+| `DEFAULT_LANGUAGE` | `en` | Language of the reminders for an account that has not told its own yet |
+| `EXPO_ACCESS_TOKEN` | empty | Only when the Expo project asks for it (enhanced push security) |
 | `TRASH_RETENTION_DAYS` | `30` | Days a deleted calendar or medicine can be restored; the clients tell people 30 |
 | `BACKUP_INTERVAL_SECONDS` | `86400` | Delay between two dumps |
 | `BACKUP_RETENTION_DAYS` | `14` | Dumps older than this are deleted |
@@ -60,6 +62,7 @@ or after a restart is harmless.
 | Job | What it does |
 |---|---|
 | Daily stock | For calendars whose stock follows the days, takes the tablets of each finished day out of the stock, in the owner's time zone. Days missed while the container was down are caught up |
+| Reminders | Once a day for each account, from its reminder time and in its time zone and language: medicines to buy again, as often as the account's setting says (once, every day, every week), and the pillbox to fill on the day the account prepares it. By push (Expo's service) and by e-mail, each obeying its switch. What was told is recorded, so nothing is told twice and a send that failed is tried again at the next pass |
 | Trash | Erases calendars and medicines deleted more than `TRASH_RETENTION_DAYS` ago |
 
 ## Production (Docker Swarm)

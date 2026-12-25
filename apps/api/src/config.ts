@@ -65,7 +65,11 @@ export const config = {
     timeZone: process.env.DEFAULT_TIME_ZONE || "UTC",
     // Days a deleted calendar or medicine can still be restored. The clients say 30.
     trashRetentionDays: Number(process.env.TRASH_RETENTION_DAYS ?? 30),
+    // Language of the reminders for an account that has not used a client of this version yet.
+    language: process.env.DEFAULT_LANGUAGE || "en",
   },
+  // Optional: set when the Expo project asks for it (enhanced push security).
+  expoAccessToken: process.env.EXPO_ACCESS_TOKEN,
   resendApiKey: process.env.RESEND_API_KEY,
   // Development only: print e-mails instead of sending them. They carry sign-in links.
   emailLog: process.env.EMAIL_LOG === "true",

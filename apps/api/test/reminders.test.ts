@@ -1,0 +1,120 @@
+import { beforeAll, beforeEach, expect, test } from "vitest";
+import { db, pool } from "../src/db/client.js";
+import { sendReminders } from "../src/jobs/reminders.js";
+import { app, gonePhones, provider, push, sendTestEmail, sentEmails, sentPushes, signedIn } from "./helpers.js";
+
+type User = Awaited<ReturnType<typeof signedIn>>;
+let owner: User, friend: User;
+const call = (user: User, method: string, path: string, body?: unknown) =>
+  app.request(path, { method, headers: { ...user.headers, "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+const json = async (user: User, method: string, path: string, body?: unknown) => (await call(user, method, path, body)).json();
+const settings = (user: User, body: object) => call(user, "PATCH", "/api/me/settings", body);
+const options = { timeZone: "UTC", language: "en" as const, webUrl: "https://site.example", sendEmail: sendTestEmail, sendPush: push };
+const at = (day: string, time = "09:00") => new Date(`${day}T${time}:00Z`);
+/** Runs the job and gives what it sent to these two accounts only: other test files have accounts too. */
+async function pass(now: Date) {
+  const emails = sentEmails.length, pushes = sentPushes.length;
+  await sendReminders(db, now, options);
+  const mine = ["owner@reminders.test", "friend@reminders.test"];
+  return { emails: sentEmails.slice(emails).filter((e) => mine.includes(e.to)), pushes: sentPushes.slice(pushes).filter((p) => p.tokens.some((token) => token.includes("reminders"))) };
+}
+const phone = (user: User, name: string) => call(user, "PUT", "/api/me/devices", { token: `ExponentPushToken[reminders-${name}]`, provider: "expo", platform: "ios" });
+
+let calendarId: string, lowId: string;
+beforeAll(async () => {
+  [owner, friend] = await Promise.all([signedIn("owner@reminders.test"), signedIn("friend@reminders.test")]);
+  calendarId = (await json(owner, "POST", "/api/calendars", { name: "Papi <b>" })).id;
+  const add = (name: string, stock: number) => json(owner, "POST", `/api/calendars/${calendarId}/medicines`, { name, doseMg: 20, stock, boxCapacity: 30, stockAlertThreshold: 5, schedules: [{ timeOfDay: "morning", tabletCount: 1 }] });
+  lowId = (await add("Atorvastatine", 4)).id;
+  await add("Bisoprolol", 25);
+  await phone(owner, "owner");
+  // No pillbox reminder in these first tests, and French for the owner.
+  await settings(owner, { language: "fr", pillboxDay: null, notificationTime: "08:00", timeZone: "UTC" });
+});
+beforeEach(() => { provider.down = false; gonePhones.clear(); });
+
+test("a low stock is told once, from the reminder time, by push and by e-mail, in the account's language", async () => {
+  // Before the hour the person chose: nothing.
+  expect(await pass(at("2032-01-05", "07:59"))).toEqual({ emails: [], pushes: [] });
+  const told = await pass(at("2032-01-05", "08:01"));
+  expect(told.pushes).toEqual([{ tokens: ["ExponentPushToken[reminders-owner]"], push: { title: "À racheter : Papi <b>", body: "Atorvastatine 20 mg : il en reste 4.", url: `/calendar/${calendarId}/stock-alerts` } }]);
+  expect(told.emails).toHaveLength(1);
+  expect(told.emails[0].subject).toBe("À racheter : Papi <b>");
+  expect(told.emails[0].html).toContain(`https://site.example/fr/calendar/${calendarId}/stock-alerts`);
+  // A name is never read as HTML.
+  expect(told.emails[0].html).not.toContain("<b>");
+  // Later that day, the next day, a month later: told once is told.
+  for (const day of ["2032-01-05", "2032-01-06", "2032-02-06"]) expect((await pass(at(day, "20:00"))).pushes).toEqual([]);
+});
+
+test("each account chooses how often: every day, every week, or again after buying", async () => {
+  await settings(owner, { lowStockRepeat: "daily" });
+  expect((await pass(at("2032-03-01"))).pushes).toHaveLength(1);
+  expect((await pass(at("2032-03-01", "15:00"))).pushes).toHaveLength(0);
+  expect((await pass(at("2032-03-02"))).pushes).toHaveLength(1);
+  await settings(owner, { lowStockRepeat: "weekly" });
+  for (const day of ["2032-03-03", "2032-03-08"]) expect((await pass(at(day))).pushes, day).toHaveLength(0);
+  expect((await pass(at("2032-03-09"))).pushes).toHaveLength(1);
+  // Bought again, then low again: a new alert, even for someone told only once.
+  await settings(owner, { lowStockRepeat: "once" });
+  await call(owner, "POST", `/api/calendars/${calendarId}/medicines/${lowId}/stock`, { reason: "refill", delta: 30 });
+  expect((await pass(at("2032-03-10"))).pushes).toHaveLength(0);
+  await call(owner, "POST", `/api/calendars/${calendarId}/medicines/${lowId}/stock`, { reason: "correction", delta: -31 });
+  expect((await pass(at("2032-03-11"))).pushes.map(({ push: p }) => p.body)).toEqual(["Atorvastatine 20 mg : il en reste 3."]);
+});
+
+test("switches are obeyed, a failed send is tried again, a removed application is forgotten", async () => {
+  // A member in another time zone and language, with e-mail only.
+  const invited = await json(owner, "POST", `/api/calendars/${calendarId}/members`, { email: "friend@reminders.test", role: "editor", language: "en" });
+  await call(friend, "POST", `/api/invitations/${invited.id}/accept`);
+  await phone(friend, "friend");
+  await settings(friend, { language: "de", pushEnabled: false, pillboxDay: null, notificationTime: "08:00", timeZone: "Pacific/Auckland" });
+  // 20:30 UTC is 09:30 the next morning in Auckland; the owner was already told.
+  const first = await pass(at("2032-03-11", "20:30"));
+  expect(first.pushes).toEqual([]);
+  expect(first.emails.map((e) => [e.to, e.subject])).toEqual([["friend@reminders.test", "Nachkaufen: Papi <b>"]]);
+
+  // The owner's stock gets low again while the e-mail provider is down and the phone is gone.
+  await call(owner, "POST", `/api/calendars/${calendarId}/medicines/${lowId}/stock`, { reason: "refill", delta: 30 });
+  await pass(at("2032-03-12"));
+  await call(owner, "POST", `/api/calendars/${calendarId}/medicines/${lowId}/stock`, { reason: "correction", delta: -30 });
+  await settings(owner, { pushEnabled: false });
+  provider.down = true;
+  expect((await pass(at("2032-03-13"))).emails).toEqual([]);
+  provider.down = false;
+  // The next pass of the same day sends what did not get through.
+  expect((await pass(at("2032-03-13", "09:05"))).emails.map((e) => e.to)).toEqual(["owner@reminders.test"]);
+
+  await settings(owner, { pushEnabled: true, lowStockRepeat: "daily" });
+  gonePhones.add("ExponentPushToken[reminders-owner]");
+  await pass(at("2032-03-14"));
+  expect((await pool.query("select count(*)::int as n from push_devices where token = $1", ["ExponentPushToken[reminders-owner]"])).rows[0].n).toBe(0);
+  await settings(owner, { lowStockRepeat: "once" });
+});
+
+test("the pillbox is recalled on the day it is prepared, while it is not filled, to those who can fill it", async () => {
+  await phone(owner, "owner");
+  // 2032-04-05 is a Monday.
+  await settings(owner, { pillboxDay: 1 });
+  await settings(friend, { pillboxDay: 1, pushEnabled: true, timeZone: "UTC" });
+  await call(owner, "PATCH", `/api/calendars/${calendarId}/members/${(await json(owner, "GET", `/api/calendars/${calendarId}/members`)).find((m: { role: string }) => m.role !== "owner").id}`, { role: "viewer" });
+  expect((await pass(at("2032-04-04"))).pushes.filter(({ push: p }) => p.url.includes("pillbox"))).toEqual([]);
+  const monday = (await pass(at("2032-04-05"))).pushes.filter(({ push: p }) => p.url.includes("pillbox"));
+  // Only the owner: a viewer cannot fill a pillbox.
+  expect(monday).toEqual([{ tokens: ["ExponentPushToken[reminders-owner]"], push: { title: "Pilulier à remplir", body: "Papi <b>, semaine du 5 avril.", url: `/calendar/${calendarId}/pillbox?week=2032-04-05` } }]);
+  expect((await pass(at("2032-04-05", "18:00"))).pushes).toEqual([]);
+  // The next Monday, already filled: nothing.
+  expect((await call(owner, "POST", `/api/calendars/${calendarId}/pillbox`, { week: "2032-04-12" })).status).toBeLessThan(300);
+  expect((await pass(at("2032-04-12"))).pushes.filter(({ push: p }) => p.url.includes("pillbox"))).toEqual([]);
+  // Someone who prepares it on Sunday is told of the week that starts the next day.
+  await settings(owner, { pillboxDay: 7 });
+  expect((await pass(at("2032-04-18"))).pushes.filter(({ push: p }) => p.url.includes("pillbox")).map(({ push: p }) => p.url)).toEqual([`/calendar/${calendarId}/pillbox?week=2032-04-19`]);
+});
+
+test("an invitation reaches the phones of the account invited", async () => {
+  const other = (await json(friend, "POST", "/api/calendars", { name: "Autre" })).id;
+  const before = sentPushes.length;
+  const invited = await json(friend, "POST", `/api/calendars/${other}/members`, { email: "owner@reminders.test", role: "viewer", language: "en" });
+  await expect.poll(() => sentPushes.length).toBe(before + 1);
+  expect(sentPushes.at(-1)).toEqual({ tokens: ["ExponentPushToken[reminders-owner]"], push: { title: "Nouvelle invitation", body: "friend vous invite à suivre un calendrier de médicaments.", url: `/accept-invite?invitation=${invited.id}` } });
+});

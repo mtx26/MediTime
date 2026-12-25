@@ -8,6 +8,7 @@ import type { Auth } from "./auth.js";
 import { config } from "./config.js";
 import type { Db } from "./db/client.js";
 import { sendEmail as defaultSendEmail, type SendEmail } from "./email.js";
+import { sendPush as defaultSendPush, type SendPush } from "./push.js";
 import { calendarRoutes } from "./routes/calendars.js";
 import { documentRoutes } from "./routes/documents.js";
 import { publicRoutes } from "./routes/links.js";
@@ -18,12 +19,13 @@ import { avatarRoutes, avatarsIn, photoRoutes } from "./routes/photo.js";
 
 const noAi = { client: null, model: "", perHour: 0 };
 
-export function createApp(db: Db, auth: Auth, ai: Parameters<typeof documentRoutes>[0] = noAi, sendEmail: SendEmail = defaultSendEmail) {
+export function createApp(db: Db, auth: Auth, ai: Parameters<typeof documentRoutes>[0] = noAi, sendEmail: SendEmail = defaultSendEmail, sendPush: SendPush = defaultSendPush) {
   const avatars = avatarsIn(config.uploadDir);
   const api = new Hono<Env>()
     .use(async (c, next) => {
       c.set("db", db);
       c.set("sendEmail", sendEmail);
+      c.set("sendPush", sendPush);
       await next();
     })
     // Checked while the body is read, before anything parses it: large bodies are only

@@ -737,7 +737,17 @@
     "delete_subject": "MediTimeアカウントの削除",
     "delete_text": "MediTimeアカウントの削除が依頼されました。このリンクをタップして確認してください。確認するまで何も削除されません。",
     "delete_button": "削除を確認",
-    "delete_not_you": "心当たりがない場合は、このメールを無視してパスワードを変更してください。"
+    "delete_not_you": "心当たりがない場合は、このメールを無視してパスワードを変更してください。",
+    "low_stock_title": "買い足し：{{calendar}}",
+    "low_stock_one": "{{medicine}}：残り{{tablets}}。",
+    "low_stock_none": "{{medicine}}：残りがありません。",
+    "low_stock_several": "買い足す薬：{{count}}件。",
+    "pillbox_title": "ピルケースの準備",
+    "pillbox_text": "{{calendar}}、{{date}}の週。",
+    "reminder_button": "MediTimeを開く",
+    "reminder_why": "MediTimeの設定でメール通知がオンになっているため、このメールをお送りしています。",
+    "invited_title": "新しい招待",
+    "invited_text": "{{from}}さんから薬のカレンダーへの招待が届きました。"
   },
   "sharing": {
     "title": "共有",

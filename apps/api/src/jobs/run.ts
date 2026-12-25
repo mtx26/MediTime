@@ -1,5 +1,9 @@
 import { config } from "../config.js";
 import { db, pool } from "../db/client.js";
+import { sendEmail } from "../email.js";
+import { sendPush } from "../push.js";
+import { toLanguage } from "../texts.js";
+import { sendReminders } from "./reminders.js";
 import { decreaseDailyStock } from "./stock.js";
 import { purgeTrash } from "./trash.js";
 
@@ -10,6 +14,8 @@ import { purgeTrash } from "./trash.js";
  */
 const jobs: Record<string, (now: Date) => Promise<unknown>> = {
   "daily stock": (now) => decreaseDailyStock(db, now, config.jobs.timeZone),
+  // After the stock of the day before has left: reminders tell the stock as it is.
+  reminders: (now) => sendReminders(db, now, { timeZone: config.jobs.timeZone, language: toLanguage(config.jobs.language), webUrl: config.webUrl, sendEmail, sendPush }),
   trash: (now) => purgeTrash(db, now, config.jobs.trashRetentionDays),
 };
 
