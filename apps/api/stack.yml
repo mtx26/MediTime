@@ -55,6 +55,8 @@ services:
       APPLE_KEY_ID: ${APPLE_KEY_ID:-}
       APPLE_BUNDLE_ID: ${APPLE_BUNDLE_ID:-}
       INVITATIONS_PER_HOUR: ${INVITATIONS_PER_HOUR:-20}
+      # The same as for the jobs: the search orders the countries by it.
+      CATALOG_SOURCES: ${CATALOG_SOURCES-be,fr,ch}
       UPLOAD_DIR: /data/uploads
     secrets:
       - meditime_next_postgres_password

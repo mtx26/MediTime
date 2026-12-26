@@ -33,6 +33,8 @@ services:
       TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-}
       WEB_URL: ${WEB_URL:-}
       INVITATIONS_PER_HOUR: ${INVITATIONS_PER_HOUR:-20}
+      # The same as for the jobs: the search orders the countries by it.
+      CATALOG_SOURCES: ${CATALOG_SOURCES-be,fr,ch}
       UPLOAD_DIR: /data/uploads
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-6}
