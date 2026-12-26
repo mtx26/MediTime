@@ -874,7 +874,8 @@
     "printed": "箱の使用期限の近くに印刷されています。",
     "need_camera": "箱のコードを読み取るにはカメラが必要です。",
     "allow": "カメラを許可",
-    "open_settings": "設定を開く"
+    "open_settings": "設定を開く",
+    "other_camera": "カメラを切り替える"
   },
   "prescription": {
     "import": "処方箋を取り込む",

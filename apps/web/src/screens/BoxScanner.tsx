@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { ImageUp, Search } from "lucide-react";
+import { ImageUp, Search, SwitchCamera } from "lucide-react";
 import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,11 @@ export function BoxScanner({ onFound, onSearch, onByHand }: { onFound: (item: Ca
   const video = useRef<HTMLVideoElement>(null);
   const [state, setState] = useState<State>({ kind: "starting" });
   const [attempt, setAttempt] = useState(0);
+  // A tablet may have several cameras at its back, and the one the browser gives first is not always the good one
+  // (a depth or infrared one films in purple): the person can change, and the choice is kept on the device.
+  const [camera, setCamera] = useState(() => localStorage.getItem("camera") ?? undefined);
+  const [cameras, setCameras] = useState<string[]>([]);
+  const current = useRef<string>(undefined);
 
   const search = async (code: string) => {
     setState({ kind: "searching", code });
@@ -36,8 +41,14 @@ export function BoxScanner({ onFound, onSearch, onByHand }: { onFound: (item: Ca
     const start = async () => {
       // Loaded here only: it weighs more than the rest of this screen.
       const [{ readBoxCode }] = await Promise.all([import("@/lib/box-code"), (async () => {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+        const size = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+        const back = { video: { facingMode: { ideal: "environment" }, ...size }, audio: false };
+        // The chosen camera may be gone (another browser profile, a webcam unplugged): the usual one then.
+        stream = await (camera ? navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: camera }, ...size }, audio: false }).catch(() => navigator.mediaDevices.getUserMedia(back)) : navigator.mediaDevices.getUserMedia(back));
       })()]);
+      current.current = stream!.getVideoTracks()[0]?.getSettings().deviceId;
+      // Their names are only told once one of them is allowed.
+      void navigator.mediaDevices.enumerateDevices().then((all) => { if (!stopped) setCameras(all.filter((device) => device.kind === "videoinput" && device.deviceId).map((device) => device.deviceId)); }, () => undefined);
       const screen = video.current;
       if (stopped || !screen) return stop();
       screen.srcObject = stream!;
@@ -59,7 +70,7 @@ export function BoxScanner({ onFound, onSearch, onByHand }: { onFound: (item: Ca
     };
     start().catch(() => { if (!stopped) { stop(); setState({ kind: "no_camera" }); } });
     return stop;
-  }, [attempt]);
+  }, [attempt, camera]);
 
   const fromPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -70,6 +81,12 @@ export function BoxScanner({ onFound, onSearch, onByHand }: { onFound: (item: Ca
     else setState({ kind: "nothing" });
   };
   const again = () => { setState({ kind: "starting" }); setAttempt(attempt + 1); };
+  const other = () => {
+    const next = cameras[(cameras.indexOf(current.current ?? "") + 1) % cameras.length];
+    localStorage.setItem("camera", next);
+    setState({ kind: "starting" });
+    setCamera(next);
+  };
   const filming = state.kind === "starting" || state.kind === "looking";
   return (
     <div className="flex flex-col gap-4">
@@ -90,6 +107,7 @@ export function BoxScanner({ onFound, onSearch, onByHand }: { onFound: (item: Ca
       )}
       <p className="text-center text-sm text-muted-foreground">{t("scan.where")}</p>
       <div className="flex flex-wrap justify-center gap-2">
+        {filming && cameras.length > 1 && <Button variant="outline" onClick={other}><SwitchCamera />{t("scan.other_camera")}</Button>}
         <Button variant="secondary" onClick={onSearch}><Search />{t("scan.by_name")}</Button>
         <Button variant="outline" asChild>
           <label className="cursor-pointer focus-within:ring-[3px] focus-within:ring-ring/50"><ImageUp />{t("scan.photo")}<input type="file" accept="image/*" className="sr-only" onChange={(event) => void fromPhoto(event)} /></label>

@@ -883,7 +883,8 @@
     "printed": "Es ist auf der Packung aufgedruckt, neben dem Verfallsdatum.",
     "need_camera": "MediTime braucht die Kamera, um den Code auf der Packung zu lesen.",
     "allow": "Kamera erlauben",
-    "open_settings": "Einstellungen öffnen"
+    "open_settings": "Einstellungen öffnen",
+    "other_camera": "Kamera wechseln"
   },
   "prescription": {
     "import": "Rezept importieren",

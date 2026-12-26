@@ -890,7 +890,8 @@
     "printed": "Il est imprimé sur la boîte, près de la date limite.",
     "need_camera": "MediTime a besoin de l'appareil photo pour lire le code de la boîte.",
     "allow": "Autoriser l'appareil photo",
-    "open_settings": "Ouvrir les réglages"
+    "open_settings": "Ouvrir les réglages",
+    "other_camera": "Changer de caméra"
   },
   "prescription": {
     "import": "Importer une ordonnance",

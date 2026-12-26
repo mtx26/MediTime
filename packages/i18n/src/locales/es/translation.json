@@ -892,7 +892,8 @@
     "printed": "Está impreso en la caja, cerca de la fecha de caducidad.",
     "need_camera": "MediTime necesita la cámara para leer el código de la caja.",
     "allow": "Permitir la cámara",
-    "open_settings": "Abrir los ajustes"
+    "open_settings": "Abrir los ajustes",
+    "other_camera": "Cambiar de cámara"
   },
   "prescription": {
     "import": "Importar una receta",

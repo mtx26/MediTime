@@ -874,7 +874,8 @@
     "printed": "印在药盒上，靠近有效期。",
     "need_camera": "MediTime 需要相机来读取药盒上的代码。",
     "allow": "允许使用相机",
-    "open_settings": "打开设置"
+    "open_settings": "打开设置",
+    "other_camera": "切换摄像头"
   },
   "prescription": {
     "import": "导入处方",

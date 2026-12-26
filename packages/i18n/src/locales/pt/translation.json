@@ -892,7 +892,8 @@
     "printed": "Está impresso na caixa, perto da data de validade.",
     "need_camera": "O MediTime precisa da câmera para ler o código da caixa.",
     "allow": "Permitir a câmera",
-    "open_settings": "Abrir os ajustes"
+    "open_settings": "Abrir os ajustes",
+    "other_camera": "Mudar de câmara"
   },
   "prescription": {
     "import": "Importar uma receita",
