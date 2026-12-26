@@ -52,7 +52,7 @@ const widget = (name, displayName, description, supportedFamilies) => ({
 const widgets = [
   widget('Intakes', 'Intakes', 'The next medicines to take.', ['systemSmall', 'systemMedium', 'accessoryRectangular', 'accessoryInline']),
   widget('Stock', 'To buy', 'Medicines running low.', ['systemSmall', 'accessoryCircular']),
-  widget('Pillbox', 'Pillbox', "This week's pillbox: to fill or ready.", ['systemSmall', 'systemMedium', 'accessoryCircular']),
+  widget('Pillbox', 'Pillbox', "This week's pillbox: to fill or ready.", ['systemSmall', 'accessoryCircular']),
 ];
 
 const config = {

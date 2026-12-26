@@ -1,6 +1,6 @@
 import type { IntakesWidget, PillboxWidget, StockWidget, WidgetContent, WidgetLine, WidgetMoment } from "@meditime/client";
-import { AccessoryWidgetBackground, Gauge, HStack, Image, ProgressView, RoundedRectangle, Spacer, Text, VStack, ZStack } from "@expo/ui/swift-ui";
-import { background, containerBackground, font, foregroundStyle, frame, gaugeStyle, layoutPriority, lineLimit, minimumScaleFactor, padding, progressViewStyle, renderingMode, resizable, scaleEffect, shapes, strokeBorder, tint, widgetURL } from "@expo/ui/swift-ui/modifiers";
+import { AccessoryWidgetBackground, Gauge, HStack, Image, ProgressView, Spacer, Text, VStack, ZStack } from "@expo/ui/swift-ui";
+import { background, containerBackground, font, foregroundStyle, frame, gaugeStyle, layoutPriority, lineLimit, minimumScaleFactor, padding, progressViewStyle, renderingMode, resizable, scaleEffect, shapes, tint, widgetURL } from "@expo/ui/swift-ui/modifiers";
 import { createWidget, type WidgetEnvironment } from "expo-widgets";
 
 /*
@@ -69,10 +69,10 @@ function Intakes(content: WidgetContent<IntakesWidget>, env: WidgetEnvironment<C
 
   if (family === "systemSmall") return (
     <VStack alignment="leading" spacing={1} modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "topLeading" }), ...page]}>
-      <HStack spacing={9}>
-        <Image systemName={icons[next.id]} size={17} color={colors[next.id]} modifiers={[frame({ width: 34, height: 34 }), background(`${colors[next.id]}26`, shapes.roundedRectangle({ cornerRadius: 11 }))]} />
+      <HStack spacing={8}>
+        <Image systemName={icons[next.id]} size={17} color={colors[next.id]} modifiers={[frame({ width: 32, height: 32 }), background(`${colors[next.id]}26`, shapes.roundedRectangle({ cornerRadius: 11 }))]} />
         <VStack alignment="leading" spacing={0}>
-          <Text modifiers={[font({ size: 16, weight: "bold" }), foregroundStyle(text), lineLimit(1), minimumScaleFactor(0.7)]}>{next.title}</Text>
+          <Text modifiers={[font({ size: 14, weight: "bold" }), foregroundStyle(text), lineLimit(1), minimumScaleFactor(0.7)]}>{next.title}</Text>
           <Text modifiers={[font({ size: 12.5 }), foregroundStyle(muted), lineLimit(1)]}>{shown.calendar}</Text>
         </VStack>
       </HStack>
@@ -129,10 +129,10 @@ function Stock(content: WidgetContent<StockWidget>, env: WidgetEnvironment<Choic
   return (
     <VStack alignment="leading" spacing={1} modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "topLeading" }), ...page]}>
       {shown && (
-        <HStack spacing={9}>
-          <Image systemName="bag" size={17} color={warm} modifiers={[frame({ width: 34, height: 34 }), background(`${warm}26`, shapes.roundedRectangle({ cornerRadius: 11 }))]} />
+        <HStack spacing={8}>
+          <Image systemName="bag" size={17} color={warm} modifiers={[frame({ width: 32, height: 32 }), background(`${warm}26`, shapes.roundedRectangle({ cornerRadius: 11 }))]} />
           <VStack alignment="leading" spacing={0}>
-            <Text modifiers={[font({ size: 16, weight: "bold" }), foregroundStyle(text), lineLimit(1), minimumScaleFactor(0.7)]}>{shown.title}</Text>
+            <Text modifiers={[font({ size: 14, weight: "bold" }), foregroundStyle(text), lineLimit(1), minimumScaleFactor(0.7)]}>{shown.title}</Text>
             <Text modifiers={[font({ size: 12.5 }), foregroundStyle(muted), lineLimit(1)]}>{shown.calendar}</Text>
           </VStack>
         </HStack>
@@ -162,44 +162,17 @@ function PillboxToFill(content: WidgetContent<PillboxWidget> & { logo?: string }
       <Image uiImage={content.logo} modifiers={[resizable(), renderingMode("template"), frame({ width: 22, height: 22 })]} />
     </ZStack>
   );
-  const small = env.widgetFamily === "systemSmall";
-  const logo = <Image uiImage={content.logo} modifiers={[resizable(), frame({ width: 23, height: 23 }), padding({ all: 8.5 }), background(`${primary}26`, shapes.roundedRectangle({ cornerRadius: 13 }))]} />;
-  const words = (
-    <VStack alignment="leading" spacing={1}>
-      <Text modifiers={[font({ size: small ? 15 : 17, weight: "bold" }), foregroundStyle(text), lineLimit(2), minimumScaleFactor(0.8)]}>{shown?.title ?? content.empty}</Text>
-      {shown && <Text modifiers={[font({ size: 12.5 }), foregroundStyle(muted), lineLimit(small ? 2 : 1), minimumScaleFactor(0.8)]}>{[shown.calendar, shown.week].filter(Boolean).join(", ")}</Text>}
-    </VStack>
-  );
-  if (small) return (
-    <VStack alignment="leading" modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "topLeading" }), ...page]}>
-      {logo}
-      <Spacer minLength={4} />
-      {words}
-    </VStack>
-  );
-  // Dashed while it is to fill; once ready, the days still to come are coloured.
-  const box = (index: number) => shown?.fill
-    ? <RoundedRectangle cornerRadius={10} modifiers={[foregroundStyle("clear"), strokeBorder({ shape: "roundedRectangle", cornerRadius: 10, content: dark ? "#48484A" : "#C7C7CC", style: { lineWidth: 1.5, dash: [4, 3] } })]} />
-    : <RoundedRectangle cornerRadius={10} modifiers={[foregroundStyle(index >= 7 - (shown?.daysLeft ?? 0) ? `${primary}40` : dark ? "#2C2C2E" : "#EDEDF2")]} />;
   return (
-    <VStack alignment="leading" spacing={8} modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "topLeading" }), ...page]}>
-      <HStack spacing={10}>
-        {logo}
-        {words}
-        <Spacer minLength={4} />
-        {shown?.fill && <Text modifiers={[font({ size: 14, weight: "semibold" }), foregroundStyle("#FFFFFF"), lineLimit(1), layoutPriority(1), padding({ horizontal: 16, vertical: 8 }), background(primary, shapes.capsule())]}>{shown.fill.label}</Text>}
+    <VStack alignment="leading" spacing={1} modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: "topLeading" }), ...page]}>
+      <HStack spacing={6}>
+        <Image uiImage={content.logo} modifiers={[resizable(), frame({ width: 22, height: 22 }), padding({ all: 7 }), background(`${primary}26`, shapes.roundedRectangle({ cornerRadius: 12 }))]} />
+        <Spacer minLength={2} />
+        {shown?.fill && <Text modifiers={[font({ size: 13, weight: "semibold" }), foregroundStyle("#FFFFFF"), lineLimit(1), minimumScaleFactor(0.7), padding({ horizontal: 11, vertical: 7 }), background(primary, shapes.capsule())]}>{shown.fill.label}</Text>}
       </HStack>
-      <Spacer minLength={0} />
-      {shown && shown.days.length > 0 && (
-        <HStack spacing={6}>
-          {shown.days.map((day, index) => (
-            <VStack key={index} spacing={3} modifiers={[frame({ maxWidth: Infinity })]}>
-              <Text modifiers={[font({ size: 11, weight: "semibold" }), foregroundStyle(muted)]}>{day}</Text>
-              <ZStack modifiers={[frame({ height: 34 })]}>{box(index)}</ZStack>
-            </VStack>
-          ))}
-        </HStack>
-      )}
+      <Spacer minLength={4} />
+      <Text modifiers={[font({ size: 16, weight: "bold" }), foregroundStyle(text), lineLimit(2), minimumScaleFactor(0.8)]}>{shown?.title ?? content.empty}</Text>
+      {shown && <Text modifiers={[font({ size: 12.5 }), foregroundStyle(muted), lineLimit(1)]}>{shown.calendar}</Text>}
+      {shown?.detail && <Text modifiers={[font({ size: 12.5 }), foregroundStyle(muted), lineLimit(1), minimumScaleFactor(0.8)]}>{shown.detail}</Text>}
     </VStack>
   );
 }

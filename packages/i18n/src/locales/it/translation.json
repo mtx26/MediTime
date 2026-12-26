@@ -1229,6 +1229,9 @@
     "times": "Orari delle assunzioni",
     "times_text": "Quando prende ciò che è previsto per ogni momento.",
     "hide_names": "Nascondi i farmaci",
-    "hide_names_text": "I loro nomi non appaiono né nelle notifiche né nei widget."
+    "hide_names_text": "I loro nomi non appaiono né nelle notifiche né nei widget.",
+    "days_left_one": "Ancora {{count}} giorno",
+    "days_left_many": "Ancora {{count}} giorni",
+    "days_left_other": "Ancora {{count}} giorni"
   }
 }

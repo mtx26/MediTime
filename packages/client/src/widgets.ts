@@ -37,14 +37,12 @@ export type StockWidget = {
 export type PillboxWidget = {
   calendar: string;
   title: string;
-  /** `28 déc. – 3 janv.` */
-  week: string;
+  /** `28 déc. – 3 janv.` to fill, `Encore 2 jours` once it is. */
+  detail: string;
   /** The page that fills it, when there is something to fill. */
   fill?: { page: string; label: string };
   /** Days the filled pillbox still has intakes for, today included: a full week is 7. */
   daysLeft: number;
-  /** Letters of the seven days. */
-  days: string[];
 };
 
 /** What one calendar shows from this date on. */
@@ -144,15 +142,15 @@ export function pillboxTimeline(calendar: { id: string; name: string }, current:
     const day = addDays(start, i), week = weekDays(day);
     const own = week[0] === current.weekStart ? current : next;
     const toFill = waiting(own) ? own : own === current && day === week[6] && waiting(next) ? next : null;
-    const shown = (toFill ?? own).weekStart;
+    const shown = (toFill ?? own).weekStart, daysLeft = own.fill ? 7 - week.indexOf(day) : 0;
     return { date: at(day, "00:00"), props: {
-      calendar: calendar.name, week: `${format.shortDay(shown)} – ${format.shortDay(addDays(shown, 6))}`,
+      calendar: calendar.name, detail: own.fill && !toFill ? t("widgets.days_left", { count: daysLeft }) : `${format.shortDay(shown)} – ${format.shortDay(addDays(shown, 6))}`,
       title: t(toFill ? "widgets.to_fill" : own.medicines.length > 0 ? "widgets.filled" : "pillbox.empty"),
       fill: toFill ? { page: `/calendar/${calendar.id}/pillbox?week=${shown}`, label: t("widgets.fill") } : undefined,
-      daysLeft: own.fill ? 7 - week.indexOf(day) : 0, days: week.map(format.weekdayLetter),
+      daysLeft,
     } };
   });
-  return [...entries, { date: at(addDays(start, daysAhead), "00:00"), props: { calendar: calendar.name, week: "", title: t("widgets.outdated"), daysLeft: 0, days: [] } }];
+  return [...entries, { date: at(addDays(start, daysAhead), "00:00"), props: { calendar: calendar.name, detail: "", title: t("widgets.outdated"), daysLeft: 0 } }];
 }
 
 /** One timeline for the widget from those of its calendars: an entry each time one of them changes. */

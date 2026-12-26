@@ -63,8 +63,6 @@ export function createFormat(t: Translate, language: string) {
     /** Same, for paper: one line for each schedule, with complete dates. */
     intakeLines: (schedules: Schedule[], form: Form = "tablet") => intakeLines(schedules, today(), { ...words(form), day: (d) => first(format({ day: "numeric", month: "short", year: "numeric" }).format(date(d))) }),
     weekday: (d: Day) => format({ weekday: "short" }).format(date(d)),
-    /** `J` */
-    weekdayLetter: (d: Day) => format({ weekday: "narrow" }).format(date(d)),
     /** `24 décembre` */
     day,
     /** `24 décembre 2026` */

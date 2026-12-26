@@ -1204,6 +1204,8 @@
     "times": "Einnahmezeiten",
     "times_text": "Wann Sie einnehmen, was für jeden Moment geplant ist.",
     "hide_names": "Medikamente verbergen",
-    "hide_names_text": "Ihre Namen erscheinen weder in Mitteilungen noch in Widgets."
+    "hide_names_text": "Ihre Namen erscheinen weder in Mitteilungen noch in Widgets.",
+    "days_left_one": "Noch {{count}} Tag",
+    "days_left_other": "Noch {{count}} Tage"
   }
 }

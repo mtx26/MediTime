@@ -1179,6 +1179,7 @@
     "times": "服用時刻",
     "times_text": "それぞれの時間帯に服用する時刻です。",
     "hide_names": "薬を隠す",
-    "hide_names_text": "通知とウィジェットに薬の名前を表示しません。"
+    "hide_names_text": "通知とウィジェットに薬の名前を表示しません。",
+    "days_left_other": "あと{{count}}日"
   }
 }
