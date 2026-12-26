@@ -28,8 +28,8 @@ import Prescription from "@/screens/Prescription";
 import Settings from "@/screens/Settings";
 import Shopping from "@/screens/Shopping";
 import SignIn from "@/screens/SignIn";
-import { NoConnection, NotFound, Loading } from "@/shell/states";
-import { SignedInShell } from "@/shell/Shell";
+import { NoConnection, NotFound, Loading, shapeOf } from "@/shell/states";
+import { Logo, SignedInShell } from "@/shell/Shell";
 
 /** Every address starts with a language: `/fr/calendars`. Others are sent to the person's own. */
 function Language() {
@@ -54,7 +54,16 @@ function Session({ signedIn, shell = signedIn }: { signedIn: boolean; shell?: bo
   const userId = isPending || error ? undefined : (data?.user.id ?? null);
   // During render, not in an effect: screens below must never read the previous account's cache.
   onAccount(userId);
-  if (isPending) return <div className="px-4 py-24 sm:px-8"><Loading /></div>;
+  // While the session is read: already the frame and the shape of the page asked for, so that nothing changes
+  // when the page takes over with its own. A page without the frame (signing in) is a form, quick to come.
+  if (isPending) {
+    return !shell ? null : (
+      <div className="min-h-dvh">
+        <header className="sticky top-0 z-40 border-b bg-card"><div className="mx-auto flex h-16 max-w-7xl items-center px-4 sm:px-8"><Logo /></div></header>
+        <main className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-6 sm:px-8 sm:py-8">{shapeOf(pathname) && <Loading shape={shapeOf(pathname)!} />}</main>
+      </div>
+    );
+  }
   if (error && !data) return <NoConnection onRetry={() => void refetch()} />;
   if (signedIn && !data) return <Navigate to={`/${lng}/login?next=${encodeURIComponent(pathname + search)}`} replace />;
   if (!signedIn && data) return <Navigate to={nextPath(search) ?? `/${lng}/calendars`} replace />;
