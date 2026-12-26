@@ -1,8 +1,10 @@
-import { addDays, firstOf, stepOf, type Form, type IntakeLine, type IntakeSchedule, intervalOf, maxSchedules, parseTablets, readLine, tabletsOn, today, toLine } from "@meditime/client";
+import { firstOf, previewDays, type PreviewWeek, stepOf, type Form, type IntakeLine, type IntakeSchedule, intervalOf, maxSchedules, parseTablets, readLine, tabletsOn, today, toLine } from "@meditime/client";
 import { Plus, Trash2 } from "lucide-react-native";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useFormat } from "../i18n";
+import { storage } from "../storage";
 import { useColors } from "../theme";
 import { Button } from "../ui/Button";
 import { Choice } from "../ui/Choice";
@@ -58,17 +60,24 @@ export function ComingWeek({ schedules, single }: { schedules: IntakeSchedule[];
   const { t } = useTranslation();
   const format = useFormat();
   const colors = useColors();
-  const days = Array.from({ length: 7 }, (_, i) => addDays(today(), i));
+  // A choice of this phone: some think in days to come, others in weeks, as their pillbox is made.
+  const [mode, setMode] = useState<PreviewWeek>("next");
+  useEffect(() => { void storage.get("preview").then((saved) => { if (saved === "week") setMode("week"); }, () => undefined); }, []);
+  const other = mode === "week" ? "next" : "week";
+  const days = previewDays(mode);
   const used = moments.filter(({ id }) => schedules.some((s) => s.timeOfDay === id));
   return (
     <>
-      <Label>{t("intake_editor.next_days")}</Label>
+      <View style={styles.previewHead}>
+        <View style={styles.fill}><Label>{t(mode === "week" ? "intake_editor.this_week" : "intake_editor.next_days")}</Label></View>
+        {<Pressable accessibilityRole="button" hitSlop={10} onPress={() => { void storage.set("preview", other).catch(() => undefined); setMode(other); }}><Text size={14} weight="semibold" color={colors.primary}>{t(mode === "week" ? "intake_editor.show_next" : "intake_editor.show_week")}</Text></Pressable>}
+      </View>
       <Card style={styles.week}>
         <View style={styles.line}>
           {!single && <View style={styles.icon} />}
-          {days.map((d, i) => (
+          {days.map((d) => (
             <View key={d} accessible accessibilityLabel={format.fullDay(d)} style={styles.fill}>
-              <Text size={12} weight={i === 0 && !single ? "strong" : undefined} color={i === 0 && !single ? colors.primary : colors.muted} center maxFontSizeMultiplier={1.3}>{single ? format.weekday(d) : `${format.weekday(d)}\n${Number(d.slice(8))}`}</Text>
+              <Text size={12} weight={d === today() && !single ? "strong" : undefined} color={d === today() && !single ? colors.primary : colors.muted} center maxFontSizeMultiplier={1.3}>{single ? format.weekday(d) : `${format.weekday(d)}\n${Number(d.slice(8))}`}</Text>
             </View>
           ))}
         </View>
@@ -86,6 +95,7 @@ export function ComingWeek({ schedules, single }: { schedules: IntakeSchedule[];
 const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", paddingRight: 6 },
   fill: { flex: 1 },
+  previewHead: { flexDirection: "row", alignItems: "flex-end", gap: 12, paddingRight: 16 },
   remove: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   week: { paddingVertical: 12, paddingHorizontal: 10, gap: 8 },
   line: { flexDirection: "row", alignItems: "center" },

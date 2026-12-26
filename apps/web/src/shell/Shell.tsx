@@ -30,7 +30,7 @@ function Bell() {
   const { data = [] } = useQuery(queries.notifications());
   const unread = data.filter((n) => !n.readAt).length;
   return (
-    <NavLink to={`/${lng}/notifications`} aria-label={unread ? `${t("notice.title")}, ${t("notice.unread", { count: unread })}` : t("notice.title")} className={(state) => cn(tab(state), "max-sm:px-3")}>
+    <NavLink to={`/${lng}/notifications`} data-tour="bell" aria-label={unread ? `${t("notice.title")}, ${t("notice.unread", { count: unread })}` : t("notice.title")} className={(state) => cn(tab(state), "max-sm:px-3")}>
       <span className="relative"><BellIcon className="size-4 max-sm:size-5" aria-hidden />{unread > 0 && <span aria-hidden className="absolute -top-2 -right-2 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[0.625rem] leading-none font-bold text-white">{unread > 9 ? "9+" : unread}</span>}</span>
       <span className="max-sm:hidden">{t("notice.title")}</span>
     </NavLink>
@@ -71,7 +71,7 @@ export function SignedInShell({ user }: { user: User }) {
             <Bell />
           </nav>
           <DropdownMenu>
-            <DropdownMenuTrigger aria-label={t("shell.account_menu")} className="flex h-10 items-center gap-2 rounded-full border bg-card py-1 pr-1 pl-1 hover:bg-accent sm:pl-3.5">
+            <DropdownMenuTrigger data-tour="account" aria-label={t("shell.account_menu")} className="flex h-10 items-center gap-2 rounded-full border bg-card py-1 pr-1 pl-1 hover:bg-accent sm:pl-3.5">
               <span className="hidden max-w-40 truncate text-sm font-semibold sm:block">{name}</span>
               <PersonAvatar person={user} />
             </DropdownMenuTrigger>

@@ -651,7 +651,10 @@
     "every_day_hint": "1: every day",
     "no_end_text": "No end date.",
     "last_day_field": "Last day",
-    "counted_from": "From {{date}}"
+    "counted_from": "From {{date}}",
+    "this_week": "This week, Monday to Sunday",
+    "show_week": "Show Monday to Sunday",
+    "show_next": "Show the next 7 days"
   },
   "intake_add": {
     "title": "{{name}}: add an intake",
@@ -1065,7 +1068,23 @@
     "share": "Follow it together",
     "share_text": "Invite a relative or a nurse. You decide whether they can edit.",
     "more": "The rest is here",
-    "more_text": "Missed intake, PDF export, purchases in your calendar app."
+    "more_text": "Missed intake, PDF export, purchases in your calendar app.",
+    "new": "One calendar per person",
+    "new_text": "Create one for each relative whose treatment you follow.",
+    "bell": "Alerts arrive here",
+    "bell_text": "Stock running low, pillbox to fill, invitation to a calendar.",
+    "account": "Your settings",
+    "account_text": "Reminder time, e-mails, language, appearance and account security.",
+    "week": "The week, slot by slot",
+    "week_text": "Each slot tells what to take at that time. Change week with the arrows.",
+    "add": "Add a medicine by its name",
+    "add_text": "The medicine database fills in the dose, the form and the box size.",
+    "scan": "Or scan the box",
+    "scan_text": "The code on the box is enough to recognise the medicine.",
+    "prescription": "Or import a prescription",
+    "prescription_text": "A photo or a PDF: the medicines and their intakes are read, and you check before saving.",
+    "shared": "Calendars shared with you",
+    "shared_text": "Those of relatives who invited you are found here."
   },
   "landing": {
     "sign_in": "Sign in",

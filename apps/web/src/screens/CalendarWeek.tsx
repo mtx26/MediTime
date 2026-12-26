@@ -56,7 +56,7 @@ export default function CalendarWeek() {
       {empty
         ? <NoMedicines canEdit={calendar.data.role !== "viewer"} boxes="boxes" />
         : <WeekView intakes={schedule.isPlaceholderData ? null : schedule.data.intakes} day={day} onShow={show} />}
-      <Tour page="calendar" />
+      <Tour page="calendar" routes={{ boxes: `/${lng}/calendar/${calendarId}/boxes` }} />
     </>
   );
 }

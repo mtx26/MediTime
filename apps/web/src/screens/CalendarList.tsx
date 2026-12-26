@@ -18,7 +18,7 @@ export default function CalendarList() {
   const { t } = useTranslation();
   const { lng } = useParams();
   const calendars = useQuery(queries.calendars());
-  const add = <Button asChild><Link to={`/${lng}/add-calendar`}><Plus />{t("calendar_list.new")}</Link></Button>;
+  const add = <Button asChild data-tour="new"><Link to={`/${lng}/add-calendar`}><Plus />{t("calendar_list.new")}</Link></Button>;
   if (calendars.isPending) return <Loading />;
   if (!calendars.data) return <Failure error={calendars.error} onRetry={() => void calendars.refetch()} />;
   return (
@@ -29,7 +29,7 @@ export default function CalendarList() {
         ? <Notice icon={CalendarDays} title={t("calendar_list.empty_title")} actions={add}>{t("calendar_list.empty_text")}</Notice>
         : <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{calendars.data.map((calendar) => <li key={calendar.id}><Card calendar={calendar} /></li>)}</ul>}
       <Deleted />
-      {calendars.data.length > 0 && <Tour page="list" next={`/${lng}/calendar/${calendars.data[0].id}`} />}
+      {calendars.data.length > 0 && <Tour page="list" routes={{ calendar: `/${lng}/calendar/${calendars.data[0].id}` }} />}
     </>
   );
 }

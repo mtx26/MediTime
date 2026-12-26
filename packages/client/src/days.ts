@@ -68,3 +68,7 @@ export function coveredUntil(medicine: { stock: number; schedules: Schedule[] },
 
 /** A day given in the address, if it is one. */
 export const dayIn = (text: string | null | undefined): Day | null => (text && /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(Date.parse(text)) ? text : null);
+
+/** The seven days a treatment is previewed on: the coming ones from today, or the week of today from its Monday. */
+export type PreviewWeek = "next" | "week";
+export const previewDays = (mode: PreviewWeek, from: Day = today()): Day[] => (mode === "week" ? weekDays(from) : Array.from({ length: 7 }, (_, i) => addDays(from, i)));

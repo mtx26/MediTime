@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addMonths, coveredUntil, monthWeeks, today, weekDays } from "../src/days";
+import { addMonths, coveredUntil, monthWeeks, previewDays, today, weekDays } from "../src/days";
 
 const daily = (tabletCount: number, rest = {}) => ({ intervalDays: 1, tabletCount, startDate: null, endDate: null, ...rest });
 
@@ -36,4 +36,9 @@ describe("days", () => {
     // Ten times 0.1 is not 1 in floating point.
     expect(coveredUntil({ stock: 1, schedules: [daily(0.1)] }, "2026-12-01")).toBe("2026-12-10");
   });
+});
+
+it("previews the coming days or the week from its Monday", () => {
+  expect(previewDays("next", "2026-12-26")).toEqual(["2026-12-26", "2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01"]);
+  expect(previewDays("week", "2026-12-26")).toEqual(["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27"]);
 });

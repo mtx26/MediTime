@@ -658,7 +658,10 @@
     "every_day_hint": "1: ogni giorno",
     "no_end_text": "Nessuna data di fine.",
     "last_day_field": "Ultimo giorno",
-    "counted_from": "A partire dal {{date}}"
+    "counted_from": "A partire dal {{date}}",
+    "this_week": "Questa settimana, da lunedì a domenica",
+    "show_week": "Mostra da lunedì a domenica",
+    "show_next": "Mostra i prossimi 7 giorni"
   },
   "intake_add": {
     "title": "{{name}}: aggiungi un'assunzione",
@@ -1079,7 +1082,23 @@
     "share": "Lo segua insieme ad altri",
     "share_text": "Inviti un familiare o un infermiere. Decide lei se possono modificare.",
     "more": "Il resto è qui",
-    "more_text": "Assunzione dimenticata, esportazione in PDF, acquisti nella sua agenda."
+    "more_text": "Assunzione dimenticata, esportazione in PDF, acquisti nella sua agenda.",
+    "new": "Un calendario per persona",
+    "new_text": "Creane uno per ogni familiare di cui segui la terapia.",
+    "bell": "Gli avvisi arrivano qui",
+    "bell_text": "Scorta in esaurimento, portapillole da riempire, invito a un calendario.",
+    "account": "Le tue impostazioni",
+    "account_text": "Ora dei promemoria, e-mail, lingua, aspetto e sicurezza dell'account.",
+    "week": "La settimana, casella per casella",
+    "week_text": "Ogni casella dice cosa prendere in quel momento. Cambia settimana con le frecce.",
+    "add": "Aggiungi un farmaco per nome",
+    "add_text": "La banca dati dei farmaci compila dose, forma e dimensione della confezione.",
+    "scan": "Oppure scansiona la confezione",
+    "scan_text": "Il codice sulla confezione basta per riconoscere il farmaco.",
+    "prescription": "Oppure importa una ricetta",
+    "prescription_text": "Una foto o un PDF: farmaci e assunzioni vengono letti, tu controlli prima di salvare.",
+    "shared": "I calendari condivisi con te",
+    "shared_text": "Qui trovi quelli dei familiari che ti hanno invitato."
   },
   "landing": {
     "sign_in": "Accedi",

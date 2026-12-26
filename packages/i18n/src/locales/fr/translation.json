@@ -656,7 +656,10 @@
     "every_day_hint": "1 : tous les jours",
     "no_end_text": "Pas de date de fin.",
     "last_day_field": "Dernier jour",
-    "counted_from": "À partir du {{date}}"
+    "counted_from": "À partir du {{date}}",
+    "this_week": "Cette semaine, du lundi au dimanche",
+    "show_week": "Voir du lundi au dimanche",
+    "show_next": "Voir les 7 prochains jours"
   },
   "intake_add": {
     "title": "{{name}}, ajouter une prise",
@@ -1077,7 +1080,23 @@
     "share": "Suivez-le à plusieurs",
     "share_text": "Invitez un proche ou une infirmière. Vous décidez s'ils peuvent modifier.",
     "more": "Le reste est ici",
-    "more_text": "Prise oubliée, export en PDF, rachats dans votre agenda."
+    "more_text": "Prise oubliée, export en PDF, rachats dans votre agenda.",
+    "new": "Un calendrier par personne",
+    "new_text": "Créez-en un pour chaque proche dont vous suivez le traitement.",
+    "bell": "Les alertes arrivent ici",
+    "bell_text": "Stock bientôt vide, pilulier à remplir, invitation à un calendrier.",
+    "account": "Vos réglages",
+    "account_text": "Heure des rappels, e-mails, langue, apparence et sécurité du compte.",
+    "week": "La semaine, case par case",
+    "week_text": "Chaque case dit quoi prendre à ce moment. Changez de semaine avec les flèches.",
+    "add": "Ajoutez un médicament par son nom",
+    "add_text": "La base des médicaments remplit la dose, la forme et la taille de la boîte.",
+    "scan": "Ou scannez la boîte",
+    "scan_text": "Le code de la boîte suffit à reconnaître le médicament.",
+    "prescription": "Ou importez une ordonnance",
+    "prescription_text": "Une photo ou un PDF : les médicaments et leurs prises sont lus, vous vérifiez avant d'enregistrer.",
+    "shared": "Les calendriers qu'on vous partage",
+    "shared_text": "Ceux des proches qui vous ont invité se retrouvent ici."
   },
   "landing": {
     "sign_in": "Se connecter",

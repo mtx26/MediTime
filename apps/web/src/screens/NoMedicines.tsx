@@ -13,13 +13,13 @@ import { Notice } from "@/shell/states";
 export function NoMedicines({ canEdit, boxes, onAdd }: { canEdit: boolean; boxes: string; onAdd?: (how: "new" | "scan") => void }) {
   const { t } = useTranslation();
   const add = (how: "new" | "scan", content: ReactNode, variant: "outline" | "secondary") => (onAdd
-    ? <Button variant={variant} onClick={() => onAdd(how)}>{content}</Button>
+    ? <Button variant={variant} data-tour={how === "new" ? "add" : how} onClick={() => onAdd(how)}>{content}</Button>
     : <Button variant={variant} asChild><Link to={`${boxes}?add=${how}`}>{content}</Link></Button>);
   return (
     <Notice icon={Pill} title={t("medicine_list.empty_title")} actions={canEdit && <>
       {add("new", <><Pencil />{t("prescription.by_hand")}</>, "outline")}
       {add("scan", <><ScanLine />{t("scan.title")}</>, "secondary")}
-      <Button asChild><Link to={`${boxes}/../prescription`} relative="path"><Camera />{t("prescription.import")}</Link></Button>
+      <Button asChild data-tour={onAdd && "prescription"}><Link to={`${boxes}/../prescription`} relative="path"><Camera />{t("prescription.import")}</Link></Button>
     </>}>
       {canEdit && t("prescription.start")}
     </Notice>
