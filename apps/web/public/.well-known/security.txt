@@ -9,6 +9,6 @@ Canonical: https://meditime-app.com/.well-known/security.txt
 
 # Our security practices:
 # - All data is encrypted in transit (HTTPS/TLS)
-# - User data is stored securely with Supabase
+# - User data is stored on MediTime's own server, in a PostgreSQL database
 # - We follow OWASP security guidelines
 # - Regular security updates and dependency checks

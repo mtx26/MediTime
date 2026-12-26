@@ -302,19 +302,19 @@
   "prepared_by": "Hergestellt von",
   "privacy": {
     "label": "Vertraulichkeit",
-    "last_update": "Zuletzt aktualisiert: 9. Juni 2025",
+    "last_update": "Letzte Aktualisierung: 26. Dezember 2026",
     "section1": {
       "content": "MediTime ist eine Webanwendung, die die Verwaltung von Medikamenteneinnahme erleichtert. Sie ermöglicht es Nutzern, personalisierte Kalender zu erstellen, Erinnerungen zu erhalten und Zeitpläne mit Angehörigen oder medizinischem Fachpersonal zu teilen. Das Projekt wurde von Matis Gillet (alias mtx_26) persönlich entwickelt und verfolgt keinen kommerziellen Zweck.",
       "title": "1. Wer sind wir?"
     },
     "section2": {
       "personal_data": {
-        "email": "E-Mail, Name, Foto: per Authentifizierung (Supabase Auth).",
+        "email": "E-Mail-Adresse, Name und Foto: Ihre eigenen Angaben oder die von Google oder Apple übermittelten, wenn Sie sich darüber anmelden.",
         "title": "personenbezogene Daten",
         "uid": "Eindeutige Kennung: wird automatisch für jeden Benutzer generiert."
       },
       "tech_data": {
-        "device": "Geräte- und Browserinformationen (zur Fehlerbehebung und für anonymisierte Statistiken).",
+        "device": "IP-Adresse und Browser Ihrer Anmeldungen, zum Schutz Ihres Kontos. Es werden keine Nutzungsstatistiken erhoben.",
         "title": "Technische Daten",
         "tokens": "Push-Benachrichtigungstoken (falls aktiviert)."
       },
@@ -323,7 +323,8 @@
         "boxes": "Angaben zu den Kartons (Menge, Bestand, Verpackung).",
         "history": "Kalender bearbeiten und Verlauf teilen.",
         "medicines": "Medikamentennamen, Dosierungen, Häufigkeiten, Einnahmezeiten.",
-        "title": "Daten im Zusammenhang mit der Verarbeitung"
+        "title": "Daten im Zusammenhang mit der Verarbeitung",
+        "prescriptions": "Rezepte, die Sie importieren (Foto oder PDF): Sie werden gelesen, um die Medikamente vorzuschlagen, und danach nicht aufbewahrt."
       }
     },
     "section3": {
@@ -335,10 +336,12 @@
       "title": "3. Wie werden diese Daten verwendet?"
     },
     "section4": {
-      "firebase": "Firebase (nur für Push-Benachrichtigungen und anonyme Statistiken).",
-      "location": "Die Datenbanken befinden sich in der Europäischen Union oder in DSGVO-konformen Gebieten.",
-      "supabase": "Supabase (PostgreSQL und Authentifizierung).",
-      "title": "4. Wo werden die Daten gespeichert?"
+      "location": "Der Server steht in Belgien, in der Europäischen Union. Die oben genannten Dienste können die ihnen übermittelten Daten außerhalb der Europäischen Union verarbeiten.",
+      "title": "4. Wo werden die Daten gespeichert?",
+      "server": "Der eigene Server von MediTime in Belgien: Konten, Kalender, Medikamente und Profilfotos werden dort gespeichert (PostgreSQL-Datenbank).",
+      "email": "Resend, für den Versand von E-Mails (Anmeldung, Einladungen, Erinnerungen): erhält Ihre Adresse und den Inhalt der Nachricht.",
+      "push": "Expo, anschließend Apple oder Google, für Benachrichtigungen auf dem Telefon, wenn Sie diese aktivieren: Sie erhalten die Kennung Ihres Geräts und den Text der Benachrichtigung.",
+      "ai": "Anthropic, nur wenn Sie ein Rezept importieren: Das Bild oder PDF wird dorthin gesendet, um die Medikamente auszulesen."
     },
     "section5": {
       "auth": "Der Zugriff auf die Daten ist durch Authentifizierung geschützt.",
@@ -381,7 +384,7 @@
   "stock_alerts": "Nicht vorrätige Medikamente",
   "terms": {
     "label": "Nutzungsbedingungen",
-    "last_update": "Zuletzt aktualisiert: 9. Juni 2025",
+    "last_update": "Letzte Aktualisierung: 26. Dezember 2026",
     "section1": {
       "p1": "Der Zweck dieser Bedingungen besteht darin, die Nutzungsbedingungen der MediTime-Anwendung festzulegen, die von Matis Gillet (alias mtx_26) persönlich und ohne Gewinnabsicht entwickelt wurde.",
       "p2": "Durch die Nutzung der Anwendung akzeptieren Sie diese Bedingungen vorbehaltlos.",
@@ -401,7 +404,7 @@
       "conclusion": "Jeder Benutzer ist für die Vertraulichkeit seines Kontos und seiner Daten verantwortlich.",
       "intro": "Für den Zugriff auf MediTime sind erforderlich:",
       "list": {
-        "item1": "Registrierung über Supabase Auth;",
+        "item1": "Ein MediTime-Konto, erstellt mit einer E-Mail-Adresse oder mit Google oder Apple;",
         "item2": "Akzeptanz dieser AGB und der Datenschutzerklärung."
       },
       "title": "3. Zugang und Registrierung"
@@ -424,7 +427,7 @@
       "conclusion": "Die Löschung ist endgültig und kann nicht rückgängig gemacht werden.",
       "intro": "Sie können jederzeit:",
       "list": {
-        "item1": "Löschen Sie Ihr Konto und Ihre Daten per E-Mail-Anfrage;",
+        "item1": "Ihr Konto und Ihre Daten in den Einstellungen oder per E-Mail löschen;",
         "item2": "Widerrufen Sie den Zugriff auf freigegebene Kalender."
       },
       "title": "6. Kontolöschung"

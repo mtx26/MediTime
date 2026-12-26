@@ -300,19 +300,19 @@
   "prepared_by": "Prepared by",
   "privacy": {
     "label": "Confidentiality",
-    "last_update": "Last updated: June 9, 2025",
+    "last_update": "Last updated: 26 December 2026",
     "section1": {
       "content": "MediTime is a web application designed to facilitate the management of medication treatments. It allows users to create personalized calendars, receive reminders, and share schedules with loved ones or healthcare professionals. The project is developed personally by Matis Gillet (alias mtx_26), with no commercial purpose.",
       "title": "1. Who are we?"
     },
     "section2": {
       "personal_data": {
-        "email": "Email, name, photo: via authentication (Supabase Auth).",
+        "email": "E-mail address, name and photo: those you give, or those sent by Google or Apple if you sign in with them.",
         "title": "Personal data",
         "uid": "Unique identifier: automatically generated for each user."
       },
       "tech_data": {
-        "device": "Device and browser information (for debugging and anonymized statistics).",
+        "device": "IP address and browser of your sign-ins, to keep your account secure. No usage statistics are collected.",
         "title": "Technical data",
         "tokens": "Push notification tokens (if enabled)."
       },
@@ -321,7 +321,8 @@
         "boxes": "Information on the boxes (quantity, stock, packaging).",
         "history": "Calendar edit and share history.",
         "medicines": "Drug names, dosages, frequencies, times of taking.",
-        "title": "Data related to processing"
+        "title": "Data related to processing",
+        "prescriptions": "Prescriptions you import (photo or PDF): they are read to suggest the medicines, and are not kept afterwards."
       }
     },
     "section3": {
@@ -333,10 +334,12 @@
       "title": "3. How is this data used?"
     },
     "section4": {
-      "firebase": "Firebase (only for push notifications and anonymous statistics).",
-      "location": "The databases are located in the European Union or in GDPR compliant areas.",
-      "supabase": "Supabase (PostgreSQL and authentication).",
-      "title": "4. Where is the data stored?"
+      "location": "The server is in Belgium, in the European Union. The services listed above may process the data sent to them outside the European Union.",
+      "title": "4. Where is the data stored?",
+      "server": "MediTime's own server, in Belgium: accounts, calendars, medicines and profile photos are stored there (PostgreSQL database).",
+      "email": "Resend, to send e-mails (sign-in, invitations, reminders): it receives your address and the content of the message.",
+      "push": "Expo, then Apple or Google, for notifications on a phone, if you turn them on: they receive the identifier of your device and the text of the notification.",
+      "ai": "Anthropic, only when you import a prescription: the picture or PDF is sent to it to read the medicines."
     },
     "section5": {
       "auth": "Access to data is protected by authentication.",
@@ -379,7 +382,7 @@
   "stock_alerts": "Out of stock drugs",
   "terms": {
     "label": "Terms of Use",
-    "last_update": "Last updated: June 9, 2025",
+    "last_update": "Last updated: 26 December 2026",
     "section1": {
       "p1": "The purpose of these conditions is to define the terms of use of the MediTime application, developed personally by Matis Gillet (alias mtx_26), without profit motive.",
       "p2": "By using the application, you unconditionally accept these conditions.",
@@ -399,7 +402,7 @@
       "conclusion": "Each user is responsible for the confidentiality of their account and data.",
       "intro": "Access to MediTime requires:",
       "list": {
-        "item1": "Registration via Supabase Auth;",
+        "item1": "A MediTime account, created with an e-mail address or with Google or Apple;",
         "item2": "Acceptance of these T&Cs and the privacy policy."
       },
       "title": "3. Access and registration"
@@ -422,7 +425,7 @@
       "conclusion": "The deletion is final and cannot be undone.",
       "intro": "You can at any time:",
       "list": {
-        "item1": "Delete your account and data via an email request;",
+        "item1": "Delete your account and your data from the settings, or by e-mail;",
         "item2": "Revoke access to shared calendars."
       },
       "title": "6. Account Deletion"
