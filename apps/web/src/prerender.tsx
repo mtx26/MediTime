@@ -28,6 +28,8 @@ const shell = fs.readFileSync(path.join(dist, "index.html"), "utf8");
 // Which file of the build came from which source: said once, then not served.
 const manifestFile = path.join(dist, ".vite", "manifest.json");
 const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8")) as Record<string, { file: string }>;
+const [, font] = Object.entries(manifest).find(([source]) => source.endsWith("inter-latin-wght-normal.woff2")) ?? [];
+if (!font) throw new Error("the build has no font");
 const textsOf = (lang: string) => {
   const [, texts] = Object.entries(manifest).find(([source]) => source.endsWith(`/locales/${lang}/translation.json`)) ?? [];
   if (!texts) throw new Error(`the build has no texts in ${lang}`);
@@ -58,6 +60,7 @@ for (const lang of enabledLanguageCodes) {
       `<link rel="canonical" href="${canonical}" />`,
       // Asked for with the application, not after it.
       `<link rel="modulepreload" crossorigin href="${textsOf(lang)}" />`,
+      `<link rel="preload" as="font" type="font/woff2" crossorigin href="/${font.file}" />`,
       ...links("link"), "</head>",
     ].join("\n"));
     const markup = renderToStaticMarkup(
