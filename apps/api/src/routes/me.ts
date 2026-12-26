@@ -17,11 +17,13 @@ const settings = z.object({
   language: z.enum(languages),
   lowStockRepeat: z.enum(userSettings.lowStockRepeat.enumValues),
   pillboxDay: z.number().int().min(1).max(7).nullable(),
+  tourDone: z.boolean(),
 });
 const settingsFields = {
   emailEnabled: userSettings.emailEnabled, pushEnabled: userSettings.pushEnabled, smsEnabled: userSettings.smsEnabled,
   phone: userSettings.phone, notificationTime: userSettings.notificationTime, timeZone: userSettings.timeZone,
   language: userSettings.language, lowStockRepeat: userSettings.lowStockRepeat, pillboxDay: userSettings.pillboxDay,
+  tourDone: userSettings.tourDone,
 };
 
 /** What belongs to the signed-in user alone. */

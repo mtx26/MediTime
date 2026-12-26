@@ -46,6 +46,8 @@ export const userSettings = pgTable("user_settings", {
   // Day the person prepares the pillbox, 1 (Monday) to 7: a reminder goes that day when it is
   // not filled yet. Empty for no reminder. Sunday unless chosen: the pillbox of the coming week.
   pillboxDay: smallint("pillbox_day").default(7),
+  // The guided visit was read or skipped: kept with the account, so a new device does not show it again.
+  tourDone: boolean("tour_done").default(false).notNull(),
   // Last day, where the person lives, the reminders job looked at what to tell this account.
   remindedOn: date("reminded_on"),
   createdAt: createdAt(),
