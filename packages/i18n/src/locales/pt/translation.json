@@ -1221,6 +1221,8 @@
     "signed_out": "Abra o MediTime para começar",
     "enough": "Nada a comprar",
     "filled": "Porta-comprimidos pronto",
-    "hidden": "Medicamentos a tomar"
+    "hidden": "Medicamentos a tomar",
+    "to_fill": "Porta-comprimidos por encher",
+    "fill": "Encher"
   }
 }

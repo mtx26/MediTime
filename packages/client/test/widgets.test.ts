@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createFormat, defaultMomentTimes, intakesTimeline, type Medicine, type TimeOfDay } from "../src";
+import { createFormat, defaultMomentTimes, intakesTimeline, type Medicine, pillboxTimeline, stockTimeline, type TimeOfDay, widgetContent } from "../src";
 
 const t = (key: string) => key;
 const format = createFormat(t, "fr");
@@ -47,4 +47,53 @@ it("never goes back in time when two moments are set in another order", () => {
   const dates = entries.map(({ date }) => date.getTime());
   expect(new Set(dates).size).toBe(dates.length);
   expect(dates).toEqual([...dates].sort((a, b) => a - b));
+});
+
+const day = (entries: { date: Date }[], index: number) => [entries[index].date.getDate(), entries[index].date.getHours()];
+
+describe("medicines to buy again", () => {
+  const bisoprolol = { ...medicine("Bisoprolol", ["morning", 1]), stock: 9, boxCapacity: 30, stockAlertThreshold: 7 };
+  const calendar = { id: "c", name: "Mamie" };
+
+  it("goes down each day when the stock follows the days", () => {
+    const entries = stockTimeline({ ...calendar, stockDecrement: "daily" }, [bisoprolol], undefined, t, format, noonOf26);
+    expect(entries.map(({ props }) => props.count)).toEqual([0, 0, 1, 1, 1, 1, 1, 0]);
+    expect(entries[1].props.empty).toBe("widgets.enough");
+    expect(day(entries, 2)).toEqual([28, 0]);
+    expect(entries[2].props.first).toEqual({ name: "Bisoprolol", left: "medicine_list.left", share: 7 / 30 });
+    expect(entries[7].props.empty).toBe("widgets.outdated");
+  });
+
+  it("stays the same until the pillbox is filled", () => {
+    const pillbox = { weekStart: "2026-12-21", fill: {}, medicines: [] };
+    const entries = stockTimeline({ ...calendar, stockDecrement: "pillbox" }, [{ ...bisoprolol, stock: 6 }], pillbox, t, format, noonOf26);
+    expect(entries.slice(0, 7).every(({ props }) => props.first?.share === 0.2)).toBe(true);
+  });
+
+  it("never mentions a medicine whose stock is not tracked", () => {
+    const entries = stockTimeline({ ...calendar, stockDecrement: "daily" }, [{ ...bisoprolol, boxCapacity: 0, stock: 0 }], undefined, t, format, noonOf26);
+    expect(entries.every(({ props }) => props.count === 0)).toBe(true);
+  });
+});
+
+describe("the pillbox to fill", () => {
+  // 26 December 2026 is a Saturday.
+  const week = (weekStart: string, fill: unknown, medicines = [{}]) => ({ weekStart, fill, medicines });
+  const fills = (fill: unknown, next: unknown = null) => pillboxTimeline({ id: "c", name: "Mamie" }, week("2026-12-21", fill), week("2026-12-28", next), t, format, noonOf26).map(({ props }) => props.fill);
+
+  it("offers the next week from Sunday once this one is filled", () => {
+    const next = "/calendar/c/pillbox?week=2026-12-28";
+    expect(fills({})).toEqual([null, next, next, next, next, next, next, null]);
+  });
+  it("offers this week first", () => expect(fills(null).slice(0, 3)).toEqual(["/calendar/c/pillbox?week=2026-12-21", "/calendar/c/pillbox?week=2026-12-21", "/calendar/c/pillbox?week=2026-12-28"]));
+  it("offers nothing when both are filled", () => expect(fills({}, {}).every((fill) => fill === null)).toBe(true));
+});
+
+describe("several calendars in one widget", () => {
+  const entry = (hour: number, name: string) => ({ date: new Date(2026, 11, 26, hour), props: { name } });
+  it("changes when one of them does", () => {
+    const entries = widgetContent([{ id: "a", entries: [entry(0, "a0"), entry(10, "a10")] }, { id: "b", entries: [entry(8, "b8"), entry(12, "b12")] }], t, noonOf26);
+    expect(entries.map(({ props }) => props.calendars.map(({ name }) => name).join())).toEqual(["a0,b8", "a0,b8", "a10,b8", "a10,b12"]);
+  });
+  it("asks to open the application when there is no calendar", () => expect(widgetContent([], t, noonOf26)).toEqual([{ date: noonOf26, props: { calendars: [], empty: "widgets.signed_out" } }]));
 });

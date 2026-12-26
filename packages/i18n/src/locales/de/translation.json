@@ -1196,6 +1196,8 @@
     "signed_out": "Öffnen Sie MediTime, um zu beginnen",
     "enough": "Nichts nachzukaufen",
     "filled": "Pillenbox bereit",
-    "hidden": "Medikamente einnehmen"
+    "hidden": "Medikamente einnehmen",
+    "to_fill": "Pillenbox zu füllen",
+    "fill": "Füllen"
   }
 }

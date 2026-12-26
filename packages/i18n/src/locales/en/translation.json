@@ -1194,6 +1194,8 @@
     "signed_out": "Open MediTime to start",
     "enough": "Nothing to buy",
     "filled": "Pillbox ready",
-    "hidden": "Medicines to take"
+    "hidden": "Medicines to take",
+    "to_fill": "Pillbox to fill",
+    "fill": "Fill"
   }
 }

@@ -1171,6 +1171,8 @@
     "signed_out": "打开 MediTime 开始使用",
     "enough": "无需购买",
     "filled": "药盒已备好",
-    "hidden": "有药需要服用"
+    "hidden": "有药需要服用",
+    "to_fill": "药盒待装",
+    "fill": "装药"
   }
 }

@@ -1221,6 +1221,8 @@
     "signed_out": "Abra MediTime para empezar",
     "enough": "Nada que comprar",
     "filled": "Pastillero listo",
-    "hidden": "Medicamentos por tomar"
+    "hidden": "Medicamentos por tomar",
+    "to_fill": "Pastillero por llenar",
+    "fill": "Llenar"
   }
 }

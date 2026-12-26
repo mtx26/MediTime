@@ -1221,6 +1221,8 @@
     "signed_out": "Apra MediTime per iniziare",
     "enough": "Niente da ricomprare",
     "filled": "Portapillole pronto",
-    "hidden": "Farmaci da prendere"
+    "hidden": "Farmaci da prendere",
+    "to_fill": "Portapillole da riempire",
+    "fill": "Riempi"
   }
 }

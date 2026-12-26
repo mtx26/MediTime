@@ -1219,6 +1219,8 @@
     "signed_out": "Ouvrez MediTime pour commencer",
     "enough": "Rien à racheter",
     "filled": "Pilulier prêt",
-    "hidden": "Médicaments à prendre"
+    "hidden": "Médicaments à prendre",
+    "to_fill": "Pilulier à remplir",
+    "fill": "Remplir"
   }
 }
