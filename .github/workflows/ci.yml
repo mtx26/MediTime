@@ -99,6 +99,13 @@ jobs:
 
       - run: npm run type-check --workspace=apps/mobile
 
+      # The types say nothing of what Metro and Babel need to put the application together.
+      - run: npx expo export --platform ios --output-dir "$RUNNER_TEMP/ios"
+        working-directory: apps/mobile
+        env:
+          EXPO_PUBLIC_API_URL: https://meditime.example
+          EXPO_NO_TELEMETRY: 1
+
   lint:
     runs-on: ubuntu-latest
 
