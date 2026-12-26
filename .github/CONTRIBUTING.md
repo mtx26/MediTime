@@ -1,15 +1,9 @@
-# Contribution Guide – MediTime
+# Contributing
 
-Thank you for contributing to MediTime, a medical calendar management application.
+The layout, the checks to run and the rules on data and translations are in [CLAUDE.md](../CLAUDE.md);
+they apply to everyone.
 
-## Code Conventions
-
-* **Frontend**: `SourceTypeAction` (e.g., `TokenCalendarFetch`)
-* **Backend**: formatted logs `[LEVEL] [SOURCE] [MODULE]` with `success_response` / `error_response`
-* Consistent naming and clear separation between React and Flask modules
-
-## Commit Rules
-
-* ✅ `feat:` new feature
-* 🐛 `fix:` bug fix
-* 🧼 `refactor:` cleanup or improvement
+- One branch per change, from an up-to-date `main`; the pull request names its issue (`Refs #12`).
+- Commit messages follow Conventional Commits (`feat(web): …`, `fix(api): …`) and say why.
+- CI must be green before merging.
+- Comments explain why, not what. Documentation is in English and changes with the code.

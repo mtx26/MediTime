@@ -1,8 +1,6 @@
-# MediTime API (rewrite)
+# MediTime API
 
-TypeScript backend that will replace `apps/backend` and Supabase
-([#271](https://github.com/mtx26/MediTime/issues/271)). The current application does
-not use it yet.
+The server of MediTime: accounts, calendars, reminders and the reference list of medicines.
 
 Hono serves HTTP, Drizzle owns the PostgreSQL schema (`src/db/schema.ts`) and its
 migrations (`drizzle/`).

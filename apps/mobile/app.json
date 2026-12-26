@@ -2,7 +2,6 @@
   "expo": {
     "name": "MediTime",
     "slug": "meditime",
-    "version": "1.0.0",
     "orientation": "default",
     "scheme": "meditime",
     "icon": "./assets/icon.png",

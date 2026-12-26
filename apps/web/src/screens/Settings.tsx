@@ -112,6 +112,7 @@ function Account() {
           <Button variant="ghost" asChild><Link to={`/${lng}/privacy`}>{t("privacy.label")}</Link></Button>
           <Button variant="ghost" asChild><Link to={`/${lng}/terms`}>{t("terms.label")}</Link></Button>
         </div>
+        <p className="text-sm text-muted-foreground">{t("preferences.version", { version: import.meta.env.VITE_APP_VERSION })}</p>
       </Panel>
       <Panel title={t("shell.sign_out")} text={t("preferences.sign_out_text")} side={<Button variant="outline" onClick={() => void signOut()}><LogOut />{t("shell.sign_out")}</Button>} />
       <DeleteAccount email={user.email} />

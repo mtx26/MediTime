@@ -1,7 +1,7 @@
 {
   "name": "meditime-monorepo",
-  "version": "0.1.0",
-  "description": "MediTime - Full-stack medication management application",
+  "version": "2.0.0",
+  "description": "MediTime, the family pillbox: calendars, stock and reminders",
   "private": true,
   "workspaces": [
     "apps/api",

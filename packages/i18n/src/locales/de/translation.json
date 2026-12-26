@@ -1034,7 +1034,8 @@
     "repeat_weekly": "Jede Woche",
     "pillbox_day": "Tag der Pillenbox",
     "pillbox_day_text": "Eine Erinnerung an diesem Tag, wenn die Pillenbox noch nicht gefüllt ist.",
-    "no_reminder": "Keine Erinnerung"
+    "no_reminder": "Keine Erinnerung",
+    "version": "Version {{version}}"
   },
   "calendar_settings_page": {
     "title": "Kalendereinstellungen",

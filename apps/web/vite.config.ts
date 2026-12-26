@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
@@ -7,6 +8,8 @@ import { siteFiles } from "./site-files";
 export default defineConfig(({ mode, isSsrBuild }) => {
   // Also read by index.html, for the previews shown when the site is shared.
   const site = (process.env.VITE_SITE_URL ??= loadEnv(mode, import.meta.dirname).VITE_SITE_URL ?? "https://meditime-app.com");
+  // The version of the repository, shown in the settings.
+  process.env.VITE_APP_VERSION = (JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "../../package.json"), "utf8")) as { version: string }).version;
   return {
     plugins: [react(), tailwindcss(), ...(isSsrBuild ? [] : [siteFiles(site)])],
     resolve: {
