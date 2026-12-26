@@ -68,6 +68,23 @@ export const config = {
     // Language of the reminders for an account that has not used a client of this version yet.
     language: process.env.DEFAULT_LANGUAGE || "en",
   },
+  // The reference list of medicines, read again from public national lists by the scheduled jobs.
+  catalog: {
+    // Lists to read (`be`, `fr`). Set but empty: the catalog is left as it is.
+    sources: process.env.CATALOG_SOURCES === undefined ? ["be", "fr"] : list("CATALOG_SOURCES"),
+    refreshDays: Number(process.env.CATALOG_REFRESH_DAYS ?? 7),
+    // A list that failed is not downloaded again at every pass: the files are large and public.
+    retryHours: Number(process.env.CATALOG_RETRY_HOURS ?? 6),
+    // A download holding less than this share of the rows already there is taken for a broken one.
+    minRatio: Number(process.env.CATALOG_MIN_RATIO ?? 0.5),
+    timeoutSeconds: Number(process.env.CATALOG_TIMEOUT_SECONDS ?? 600),
+    urls: {
+      // The packs of the medicines for human use, as one CSV file.
+      be: process.env.CATALOG_BE_URL || "https://basededonneesdesmedicaments.be/download/human/packs",
+      // The directory holding `CIS_bdpm.txt`, `CIS_CIP_bdpm.txt` and `CIS_COMPO_bdpm.txt`.
+      fr: process.env.CATALOG_FR_URL || "https://base-donnees-publique.medicaments.gouv.fr/download/file",
+    } as Record<string, string>,
+  },
   // Optional: set when the Expo project asks for it (enhanced push security).
   expoAccessToken: process.env.EXPO_ACCESS_TOKEN,
   resendApiKey: process.env.RESEND_API_KEY,

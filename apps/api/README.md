@@ -49,6 +49,12 @@ curl http://127.0.0.1:3000/status
 | `DEFAULT_LANGUAGE` | `en` | Language of the reminders for an account that has not told its own yet |
 | `EXPO_ACCESS_TOKEN` | empty | Only when the Expo project asks for it (enhanced push security) |
 | `TRASH_RETENTION_DAYS` | `30` | Days a deleted calendar or medicine can be restored; the clients tell people 30 |
+| `CATALOG_SOURCES` | `be,fr` | Public lists filling the medicine catalog; set it empty to leave the catalog as it is |
+| `CATALOG_REFRESH_DAYS` | `7` | Age at which a list is downloaded again |
+| `CATALOG_RETRY_HOURS` | `6` | Delay before a list that failed is tried again |
+| `CATALOG_MIN_RATIO` | `0.5` | A download holding less than this share of the rows already held for its list is refused |
+| `CATALOG_TIMEOUT_SECONDS` | `600` | Longest download of one file |
+| `CATALOG_BE_URL`, `CATALOG_FR_URL` | official addresses | Where the Belgian file and the directory of the French files are downloaded from |
 | `BACKUP_INTERVAL_SECONDS` | `86400` | Delay between two dumps |
 | `BACKUP_RETENTION_DAYS` | `14` | Dumps older than this are deleted |
 | `BACKUP_DIR` | named volume | Host directory receiving the dumps |
@@ -67,6 +73,37 @@ or after a restart is harmless.
 | Reminders | Once a day for each account, from its reminder time and in its time zone and language: medicines to buy again, as often as the account's setting says (once, every day, every week), and the pillbox to fill on the day the account prepares it. By push (Expo's service) and by e-mail, each obeying its switch. What was told is recorded, so nothing is told twice and a send that failed is tried again at the next pass |
 | Ended sessions | Erases sign-ins that expired, and with them the phones they had registered for notifications |
 | Trash | Erases calendars and medicines deleted more than `TRASH_RETENTION_DAYS` ago |
+| Catalog | Downloads again each list of `CATALOG_SOURCES` once it is `CATALOG_REFRESH_DAYS` old ([Medicine catalog](#medicine-catalog)) |
+
+## Medicine catalog
+
+`GET /api/catalog` searches the table `medicine_catalog` only: one row per pack, filled from
+public lists by the scheduled jobs. A search by name offers each product (name, dose, form,
+pack size) once, without regard to case; the packs of the country the person lives in
+(the time zone of the account) come first, then the lists in the order of `CATALOG_SOURCES`.
+
+| Source | List | Key of a pack |
+|---|---|---|
+| `be` | Belgium, AFMPS/FAMHP: [packs of the medicines for human use](https://basededonneesdesmedicaments.be), one CSV file | `CTI Extended`; a pack sold under several box codes is one row per code |
+| `fr` | France, [BDPM](https://base-donnees-publique.medicaments.gouv.fr): `CIS_bdpm.txt`, `CIS_CIP_bdpm.txt`, `CIS_COMPO_bdpm.txt` | CIP13 |
+
+`fmd_code` holds what a scan of the box reads, a GTIN of 14 digits: for France, `0` and the
+CIP13. `cnk_code` holds the short national code (CNK, CIP7). `dose` is filled only with one
+plain dose (`500 mg`, `1 g`, `25 µg`); several strengths or a concentration stay in the name.
+
+A refresh reads one list as it downloads and, in one transaction, updates the packs it
+knows by their key, adds the new ones and removes those the list no longer has, along with
+the rows copied from Supabase that the list replaces. A download that fails, has another
+format or holds far fewer packs than before (`CATALOG_MIN_RATIO`) changes nothing: it is
+logged and tried again `CATALOG_RETRY_HOURS` later. The table `catalog_sources` remembers
+when each list was read, so a restart downloads nothing early.
+
+To refresh at once, whatever the age of the lists, with the environment of the `jobs` service:
+
+```sh
+npm run catalog            # every list of CATALOG_SOURCES
+npm run catalog -- be      # only this one
+```
 
 ## Production (Docker Swarm)
 
@@ -168,6 +205,8 @@ Defined in `src/db/schema.ts`; it is not the Supabase schema.
   invitations not accepted yet. **`calendar_links`** gives access without an account
   (share page, ICS feed).
 - **`medicines`** and **`medicine_schedules`** describe what is taken and when.
+- **`medicine_catalog`** is the reference list searched when adding a medicine; a medicine
+  only keeps the box code (`fmd_code`) of the pack it was taken from.
 - **`stock_movements`** records every change of stock; the stock of a medicine is the
   sum of its movements. **`pillbox_fills`** are the weekly pillboxes prepared.
 - Deleting a calendar or a medicine sets `deleted_at` (trash); a scheduled job erases

@@ -12,6 +12,7 @@
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
     "jobs": "tsx src/jobs/run.ts",
+    "catalog": "tsx src/jobs/catalog.ts",
     "migrate": "tsx src/db/migrate.ts",
     "generate": "drizzle-kit generate",
     "type-check": "tsc --noEmit",

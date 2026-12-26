@@ -99,6 +99,13 @@
       "when": 1798286993474,
       "tag": "0013_tour_on_account",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798295000486,
+      "tag": "0014_catalog_sources",
+      "breakpoints": true
     }
   ]
 }

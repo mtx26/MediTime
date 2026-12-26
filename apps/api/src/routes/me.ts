@@ -1,8 +1,10 @@
 import { zValidator } from "@hono/zod-validator";
-import { and, eq, ilike, or } from "drizzle-orm";
+import { and, eq, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Env } from "../access.js";
+import { sourcesFor } from "../catalog/sources.js";
+import { config } from "../config.js";
 import { medicineCatalog, pushDevices, userSettings } from "../db/schema.js";
 import { languages } from "../texts.js";
 
@@ -64,23 +66,41 @@ export const meRoutes = new Hono<Env>()
     return c.body(null, 204);
   });
 
+const catalogFields = {
+  id: medicineCatalog.id, name: medicineCatalog.name, dose: medicineCatalog.dose, pharmaceuticalForm: medicineCatalog.pharmaceuticalForm,
+  packaging: medicineCatalog.packaging, activeSubstance: medicineCatalog.activeSubstance, cnkCode: medicineCatalog.cnkCode,
+  fmdCode: medicineCatalog.fmdCode, leafletUrlFr: medicineCatalog.leafletUrlFr, leafletUrlNl: medicineCatalog.leafletUrlNl, leafletUrlDe: medicineCatalog.leafletUrlDe,
+};
+
 /** Search of the reference list of medicines, by name or by a code read on the box. */
 export const catalogRoutes = new Hono<Env>().get(
   "/",
   zValidator("query", z.object({ q: z.string().trim().min(2).max(100) })),
   async (c) => {
-    const { q } = c.req.valid("query");
+    const { q } = c.req.valid("query"), db = c.get("db");
     // `%` and `_` typed by the user are literal characters, not wildcards.
     const pattern = `${q.replace(/[\\%_]/g, (ch) => `\\${ch}`)}%`;
-    return c.json(await c.get("db")
-      .select({
-        id: medicineCatalog.id, name: medicineCatalog.name, dose: medicineCatalog.dose, pharmaceuticalForm: medicineCatalog.pharmaceuticalForm,
-        packaging: medicineCatalog.packaging, activeSubstance: medicineCatalog.activeSubstance, cnkCode: medicineCatalog.cnkCode,
-        fmdCode: medicineCatalog.fmdCode, leafletUrlFr: medicineCatalog.leafletUrlFr, leafletUrlNl: medicineCatalog.leafletUrlNl, leafletUrlDe: medicineCatalog.leafletUrlDe,
-      })
+    // The packs sold where the person lives come first, then the other lists as configured,
+    // then what no list has replaced yet.
+    const [settings] = await db.select({ timeZone: userSettings.timeZone }).from(userSettings).where(eq(userSettings.userId, c.get("userId")));
+    const order = sourcesFor(settings?.timeZone, config.catalog.sources);
+    const rank = order.length ? sql<number>`case ${medicineCatalog.source} ${sql.join(order.map((name, index) => sql`when ${name} then ${index}::int`), sql` `)} else ${order.length}::int end` : sql<number>`0`;
+    // One product is sold in many packs that read the same (149 Belgian packs are a plain
+    // `Dafalgan`): each is offered once, so that a page shows twenty different choices.
+    const product = [sql`lower(${medicineCatalog.name})`, medicineCatalog.dose, medicineCatalog.pharmaceuticalForm, medicineCatalog.packaging];
+    const found = db.selectDistinctOn(product, { ...catalogFields, rank: rank.as("rank") })
       .from(medicineCatalog)
-      .where(or(ilike(medicineCatalog.name, pattern), eq(medicineCatalog.cnkCode, q), eq(medicineCatalog.fmdCode, q)))
-      .orderBy(medicineCatalog.name)
-      .limit(20));
+      .where(or(sql`lower(${medicineCatalog.name}) like lower(${pattern})`, eq(medicineCatalog.cnkCode, q), eq(medicineCatalog.fmdCode, q)))
+      // Of the packs alike, the one of the person's country, and one whose box can be scanned.
+      .orderBy(...product, rank, sql`${medicineCatalog.fmdCode} is null`, medicineCatalog.id)
+      .as("found");
+    // Without regard to case: the French list writes its names differently from the Belgian one.
+    return c.json(await db
+      .select({
+        id: found.id, name: found.name, dose: found.dose, pharmaceuticalForm: found.pharmaceuticalForm, packaging: found.packaging, activeSubstance: found.activeSubstance,
+        cnkCode: found.cnkCode, fmdCode: found.fmdCode, leafletUrlFr: found.leafletUrlFr, leafletUrlNl: found.leafletUrlNl, leafletUrlDe: found.leafletUrlDe,
+      })
+      .from(found)
+      .orderBy(found.rank, sql`lower(${found.name})`, found.dose, found.pharmaceuticalForm, found.packaging, found.id).limit(20));
   },
 );
