@@ -1221,6 +1221,12 @@
     "filled": "Pilulier prêt",
     "hidden": "Médicaments à prendre",
     "to_fill": "Pilulier à remplir",
-    "fill": "Remplir"
+    "fill": "Remplir",
+    "first": "Premier calendrier",
+    "settings": "Widgets et écran verrouillé",
+    "times": "Heures des prises",
+    "times_text": "Quand vous prenez ce qui est prévu à chaque moment.",
+    "hide_names": "Cacher les médicaments",
+    "hide_names_text": "Leurs noms ne s'affichent pas sur l'écran verrouillé."
   }
 }

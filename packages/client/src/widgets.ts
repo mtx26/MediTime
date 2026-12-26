@@ -6,6 +6,7 @@ import { type Medicine, type TimeOfDay, timesOfDay } from "./medicine";
 /**
  * What the widgets of a phone show. A widget runs apart from the application, without its
  * texts nor its cache: it receives everything ready to be written, for the coming days.
+ * What an iPhone keeps for its widgets cannot hold `null`: what is missing is left out.
  */
 
 /** When each moment of the day is, as `HH:MM`. */
@@ -16,13 +17,13 @@ export type WidgetLine = { name: string; quantity: string };
 export type WidgetMoment = { id: TimeOfDay; title: string; lines: WidgetLine[] };
 export type IntakesWidget = {
   calendar: string;
-  /** What to take next: `Ce soir`, `Demain matin`. Null when nothing is planned within two days. */
-  next: WidgetMoment | null;
+  /** What to take next: `Ce soir`, `Demain matin`. Missing when nothing is planned within two days. */
+  next?: WidgetMoment;
   /** Every moment of the day that has something to take. */
   day: WidgetMoment[];
   title: string;
   /** Written instead of the intakes when there are none, or when the phone has not opened MediTime for too long. */
-  empty: string | null;
+  empty?: string;
 };
 export type StockWidget = {
   calendar: string;
@@ -30,15 +31,26 @@ export type StockWidget = {
   /** Medicines to buy again. */
   count: number;
   /** The one that runs out first. `share`: of a full box, from 0 to 1. */
-  first: { name: string; left: string; share: number } | null;
-  empty: string | null;
+  first?: { name: string; left: string; share: number };
+  empty?: string;
 };
-export type PillboxWidget = { calendar: string; title: string; /** `28 déc. – 3 janv.` */ week: string; /** The page that fills it, null when there is nothing to fill. */ fill: string | null };
+export type PillboxWidget = {
+  calendar: string;
+  title: string;
+  /** `28 déc. – 3 janv.` */
+  week: string;
+  /** The page that fills it, when there is something to fill. */
+  fill?: { page: string; label: string };
+  /** Days the filled pillbox still has intakes for, today included: a full week is 7. */
+  daysLeft: number;
+  /** Letters of the seven days. */
+  days: string[];
+};
 
 /** What one calendar shows from this date on. */
 export type WidgetEntry<T = IntakesWidget> = { date: Date; props: T };
 /** Everything one widget may show: the person chooses the calendar in the widget itself. */
-export type WidgetContent<T> = { calendars: (T & { id: string })[]; empty: string };
+export type WidgetContent<T> = { calendars: (T & { id: string })[]; empty: string; /** Written on a locked phone in place of the medicines, for who does not want them read there. */ hidden?: string };
 
 /** Intakes may be changed by someone else: past this, the widget asks to open the application rather than show old ones. */
 const daysAhead = 7;
@@ -73,11 +85,11 @@ export function intakesTimeline(calendar: { name: string }, medicines: Due[], ti
   for (let i = 0; i < daysAhead; i++) {
     const date = addDays(start, i);
     const day = momentsOf(medicines, date, (id) => t(id), format);
-    const tomorrow = momentsOf(medicines, addDays(date, 1), (id) => t(`widgets.tomorrow_${id}`), format)[0] ?? null;
+    const tomorrow = momentsOf(medicines, addDays(date, 1), (id) => t(`widgets.tomorrow_${id}`), format)[0];
     let from = at(date, "00:00");
     const midnight = at(addDays(date, 1), "00:00");
-    const add = (next: WidgetMoment | null) => entries.push({ date: from, props: {
-      calendar: calendar.name, title: t("widgets.today"), day, next, empty: next ? null : t("widgets.nothing"),
+    const add = (next?: WidgetMoment) => entries.push({ date: from, props: {
+      calendar: calendar.name, title: t("widgets.today"), day, next, empty: next ? undefined : t("widgets.nothing"),
     } });
     for (const moment of day) {
       const over = at(date, times[moment.id]);
@@ -90,10 +102,9 @@ export function intakesTimeline(calendar: { name: string }, medicines: Due[], ti
     }
     if (from < midnight) add(tomorrow);
   }
-  entries.push({ date: at(addDays(start, daysAhead), "00:00"), props: { calendar: calendar.name, title: t("widgets.today"), day: [], next: null, empty: t("widgets.outdated") } });
+  entries.push({ date: at(addDays(start, daysAhead), "00:00"), props: { calendar: calendar.name, title: t("widgets.today"), day: [], empty: t("widgets.outdated") } });
   // The first one shown is the one of now: what came before it is over.
-  const current = entries.findLastIndex((entry) => entry.date <= now);
-  return entries.slice(Math.max(0, current));
+  return entries.slice(Math.max(0, entries.filter((entry) => entry.date <= now).length - 1));
 }
 
 /** Medicines to buy again, day after day: a stock that follows the days goes down without anyone opening the application. */
@@ -112,11 +123,11 @@ export function stockTimeline(calendar: { id: string; name: string; stockDecreme
     const low = runningOut(then, coverage(calendar, pillbox, day) ?? (() => null)).filter((medicine) => medicine.low);
     const [first] = low;
     return { date: at(day, "00:00"), props: {
-      ...common, count: low.length, empty: first ? null : t("widgets.enough"),
-      first: first ? { name: first.name, left: format.shortage(first.stock, first.form), share: Math.min(1, Math.max(0, first.stock / first.boxCapacity)) } : null,
+      ...common, count: low.length, empty: first ? undefined : t("widgets.enough"),
+      first: first && { name: first.name, left: format.shortage(first.stock, first.form), share: Math.min(1, Math.max(0, first.stock / first.boxCapacity)) },
     } };
   });
-  return [...entries, { date: at(addDays(start, daysAhead), "00:00"), props: { ...common, count: 0, first: null, empty: t("widgets.outdated") } }];
+  return [...entries, { date: at(addDays(start, daysAhead), "00:00"), props: { ...common, count: 0, empty: t("widgets.outdated") } }];
 }
 
 /** The pillbox waiting to be prepared, by the rule of the application: this week's, or on Sunday the next one. */
@@ -131,19 +142,21 @@ export function pillboxTimeline(calendar: { id: string; name: string }, current:
     return { date: at(day, "00:00"), props: {
       calendar: calendar.name, week: `${format.shortDay(shown)} – ${format.shortDay(addDays(shown, 6))}`,
       title: t(toFill ? "widgets.to_fill" : own.medicines.length > 0 ? "widgets.filled" : "pillbox.empty"),
-      fill: toFill && `/calendar/${calendar.id}/pillbox?week=${shown}`,
+      fill: toFill ? { page: `/calendar/${calendar.id}/pillbox?week=${shown}`, label: t("widgets.fill") } : undefined,
+      daysLeft: own.fill ? 7 - week.indexOf(day) : 0, days: week.map(format.weekdayLetter),
     } };
   });
-  return [...entries, { date: at(addDays(start, daysAhead), "00:00"), props: { calendar: calendar.name, week: "", title: t("widgets.outdated"), fill: null } }];
+  return [...entries, { date: at(addDays(start, daysAhead), "00:00"), props: { calendar: calendar.name, week: "", title: t("widgets.outdated"), daysLeft: 0, days: [] } }];
 }
 
 /** One timeline for the widget from those of its calendars: an entry each time one of them changes. */
-export function widgetContent<T extends object>(calendars: { id: string; entries: WidgetEntry<T>[] }[], t: Translate, now = new Date()): WidgetEntry<WidgetContent<T>>[] {
-  const empty = t("widgets.signed_out");
+export function widgetContent<T extends object>(calendars: { id: string; entries: WidgetEntry<T>[] }[], t: Translate, hideNames = false, now = new Date()): WidgetEntry<WidgetContent<T>>[] {
+  const empty = t("widgets.signed_out"), hidden = hideNames ? t("widgets.hidden") : undefined;
+  const without = <V extends object>(value: V): V => JSON.parse(JSON.stringify(value)) as V;
   const shown = calendars.filter(({ entries }) => entries.length > 0);
-  if (shown.length === 0) return [{ date: now, props: { calendars: [], empty } }];
+  if (shown.length === 0) return [{ date: now, props: without({ calendars: [], empty, hidden }) }];
   const dates = [...new Set(shown.flatMap(({ entries }) => entries.map(({ date }) => date.getTime())))].sort((a, b) => a - b);
-  return dates.map((time) => ({ date: new Date(time), props: {
-    empty, calendars: shown.map(({ id, entries }) => ({ id, ...(entries.findLast(({ date }) => date.getTime() <= time) ?? entries[0]).props })),
-  } }));
+  return dates.map((time) => ({ date: new Date(time), props: without({
+    empty, hidden, calendars: shown.map(({ id, entries }) => ({ id, ...(entries.filter(({ date }) => date.getTime() <= time).at(-1) ?? entries[0]).props })),
+  }) }));
 }

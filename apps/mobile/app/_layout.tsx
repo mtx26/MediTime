@@ -13,6 +13,7 @@ import { ThemeProvider, useTheme } from "../src/theme";
 import { Screen } from "../src/ui/Screen";
 import { Failure } from "../src/ui/states";
 import { Toasts } from "../src/ui/Toasts";
+import { clearWidgets } from "../src/widgets/refresh";
 
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
@@ -39,6 +40,7 @@ function Application() {
   const userId = data ? data.user.id : isPending || error ? undefined : null;
   // During render, not in an effect: screens below must never read the previous account's cache.
   onAccount(userId);
+  useEffect(() => { if (userId === null) clearWidgets(); }, [userId]);
 
   const status = <StatusBar style={dark ? "light" : "dark"} />;
   if (minimum && isOlder(Constants.expoConfig?.version ?? "0", minimum)) return <>{status}<UpdateNeeded url={{ ios: version.data!.iosUrl, android: version.data!.androidUrl }} /></>;

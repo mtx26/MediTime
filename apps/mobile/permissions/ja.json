@@ -1,6 +1,23 @@
 {
   "ios": {
     "NSCameraUsageDescription": "MediTimeは、箱のコードの読み取りと処方箋の撮影にカメラを使用します。",
-    "NSPhotoLibraryUsageDescription": "MediTimeは、選択した写真（処方箋またはプロフィール写真）を開きます。"
+    "NSPhotoLibraryUsageDescription": "MediTimeは、選択した写真（処方箋またはプロフィール写真）を開きます。",
+    "Localizable.strings": {
+      "Intakes": "服用",
+      "The next medicines to take.": "次に服用する薬。",
+      "To buy": "買い足し",
+      "Medicines running low.": "残りが少ない薬。",
+      "Pillbox": "ピルケース",
+      "This week's pillbox: to fill or ready.": "今週のピルケース：準備前または準備済み。",
+      "Calendar": "カレンダー"
+    }
+  },
+  "android": {
+    "intakes_display_name": "服用",
+    "intakes_description": "次に服用する薬。",
+    "stock_display_name": "買い足し",
+    "stock_description": "残りが少ない薬。",
+    "pillbox_display_name": "ピルケース",
+    "pillbox_description": "今週のピルケース：準備前または準備済み。"
   }
 }

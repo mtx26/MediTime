@@ -1223,6 +1223,12 @@
     "filled": "Portapillole pronto",
     "hidden": "Farmaci da prendere",
     "to_fill": "Portapillole da riempire",
-    "fill": "Riempi"
+    "fill": "Riempi",
+    "first": "Primo calendario",
+    "settings": "Widget e schermata di blocco",
+    "times": "Orari delle assunzioni",
+    "times_text": "Quando prende ciò che è previsto per ogni momento.",
+    "hide_names": "Nascondi i farmaci",
+    "hide_names_text": "I loro nomi non appaiono sulla schermata di blocco."
   }
 }

@@ -1196,6 +1196,12 @@
     "filled": "Pillbox ready",
     "hidden": "Medicines to take",
     "to_fill": "Pillbox to fill",
-    "fill": "Fill"
+    "fill": "Fill",
+    "first": "First calendar",
+    "settings": "Widgets and lock screen",
+    "times": "Intake times",
+    "times_text": "When you take what is planned for each moment.",
+    "hide_names": "Hide medicines",
+    "hide_names_text": "Their names are not shown on the lock screen."
   }
 }

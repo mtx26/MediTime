@@ -1223,6 +1223,12 @@
     "filled": "Pastillero listo",
     "hidden": "Medicamentos por tomar",
     "to_fill": "Pastillero por llenar",
-    "fill": "Llenar"
+    "fill": "Llenar",
+    "first": "Primer calendario",
+    "settings": "Widgets y pantalla bloqueada",
+    "times": "Horas de las tomas",
+    "times_text": "Cuándo toma lo previsto para cada momento.",
+    "hide_names": "Ocultar los medicamentos",
+    "hide_names_text": "Sus nombres no aparecen en la pantalla bloqueada."
   }
 }

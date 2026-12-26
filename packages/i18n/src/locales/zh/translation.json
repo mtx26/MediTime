@@ -1173,6 +1173,12 @@
     "filled": "药盒已备好",
     "hidden": "有药需要服用",
     "to_fill": "药盒待装",
-    "fill": "装药"
+    "fill": "装药",
+    "first": "第一个日历",
+    "settings": "小组件和锁定屏幕",
+    "times": "服药时间",
+    "times_text": "您在每个时段服药的时间。",
+    "hide_names": "隐藏药品",
+    "hide_names_text": "锁定屏幕上不显示药品名称。"
   }
 }

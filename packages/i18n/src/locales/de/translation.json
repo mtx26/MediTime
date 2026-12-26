@@ -1198,6 +1198,12 @@
     "filled": "Pillenbox bereit",
     "hidden": "Medikamente einnehmen",
     "to_fill": "Pillenbox zu füllen",
-    "fill": "Füllen"
+    "fill": "Füllen",
+    "first": "Erster Kalender",
+    "settings": "Widgets und Sperrbildschirm",
+    "times": "Einnahmezeiten",
+    "times_text": "Wann Sie einnehmen, was für jeden Moment geplant ist.",
+    "hide_names": "Medikamente verbergen",
+    "hide_names_text": "Ihre Namen erscheinen nicht auf dem Sperrbildschirm."
   }
 }

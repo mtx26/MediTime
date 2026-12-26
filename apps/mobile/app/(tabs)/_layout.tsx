@@ -10,6 +10,7 @@ import { mutations, queries } from "../../src/client";
 import { useOpenNotification, usePushDevice } from "../../src/push";
 import { isIos, useTheme } from "../../src/theme";
 import { BrowserTabs } from "../../src/ui/BrowserTabs";
+import { useWidgets } from "../../src/widgets/refresh";
 
 /** Reminders are sent at an hour of the person's day, in their language: the server learns both from here. */
 function useDeviceSettings() {
@@ -28,6 +29,7 @@ export default function TabsLayout() {
   const unread = notifications.filter((n) => !n.readAt).length;
   useDeviceSettings();
   usePushDevice();
+  useWidgets();
   const router = useRouter();
   useOpenNotification(useCallback((page: string) => router.push(page), [router]));
   const badge = unread > 9 ? "9+" : unread ? String(unread) : undefined;

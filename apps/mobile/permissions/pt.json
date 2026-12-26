@@ -1,6 +1,23 @@
 {
   "ios": {
     "NSCameraUsageDescription": "O MediTime usa a câmera para ler o código de uma caixa e fotografar uma receita.",
-    "NSPhotoLibraryUsageDescription": "O MediTime abre a foto que você escolher: uma receita ou sua foto de perfil."
+    "NSPhotoLibraryUsageDescription": "O MediTime abre a foto que você escolher: uma receita ou sua foto de perfil.",
+    "Localizable.strings": {
+      "Intakes": "Tomas",
+      "The next medicines to take.": "Os próximos medicamentos a tomar.",
+      "To buy": "Para comprar",
+      "Medicines running low.": "Medicamentos com pouco stock.",
+      "Pillbox": "Porta-comprimidos",
+      "This week's pillbox: to fill or ready.": "O porta-comprimidos da semana: por encher ou pronto.",
+      "Calendar": "Calendário"
+    }
+  },
+  "android": {
+    "intakes_display_name": "Tomas",
+    "intakes_description": "Os próximos medicamentos a tomar.",
+    "stock_display_name": "Para comprar",
+    "stock_description": "Medicamentos com pouco stock.",
+    "pillbox_display_name": "Porta-comprimidos",
+    "pillbox_description": "O porta-comprimidos da semana: por encher ou pronto."
   }
 }

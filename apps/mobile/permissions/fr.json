@@ -1,6 +1,23 @@
 {
   "ios": {
     "NSCameraUsageDescription": "MediTime utilise l'appareil photo pour scanner le code d'une boîte et photographier une ordonnance.",
-    "NSPhotoLibraryUsageDescription": "MediTime ouvre la photo que vous choisissez : une ordonnance ou votre photo de profil."
+    "NSPhotoLibraryUsageDescription": "MediTime ouvre la photo que vous choisissez : une ordonnance ou votre photo de profil.",
+    "Localizable.strings": {
+      "Intakes": "Prises",
+      "The next medicines to take.": "Les prochains médicaments à prendre.",
+      "To buy": "À racheter",
+      "Medicines running low.": "Les médicaments dont le stock est faible.",
+      "Pillbox": "Pilulier",
+      "This week's pillbox: to fill or ready.": "Le pilulier de la semaine : à remplir ou prêt.",
+      "Calendar": "Calendrier"
+    }
+  },
+  "android": {
+    "intakes_display_name": "Prises",
+    "intakes_description": "Les prochains médicaments à prendre.",
+    "stock_display_name": "À racheter",
+    "stock_description": "Les médicaments dont le stock est faible.",
+    "pillbox_display_name": "Pilulier",
+    "pillbox_description": "Le pilulier de la semaine : à remplir ou prêt."
   }
 }

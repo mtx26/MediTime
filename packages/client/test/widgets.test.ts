@@ -27,8 +27,8 @@ describe("what the widget shows next", () => {
 
   it("follows treatments that are not taken every day", () => {
     const [first] = timeline([medicine("C", ["morning", 1, "2026-12-27"])], noonOf26);
-    expect(first.props).toMatchObject({ day: [], next: { id: "morning" }, empty: null });
-    expect(timeline([medicine("C", ["morning", 1, "2026-12-28"])], noonOf26)[0].props).toMatchObject({ next: null, empty: "widgets.nothing" });
+    expect(first.props).toMatchObject({ day: [], next: { id: "morning" }, empty: undefined });
+    expect(timeline([medicine("C", ["morning", 1, "2026-12-28"])], noonOf26)[0].props).toMatchObject({ next: undefined, empty: "widgets.nothing" });
   });
 
   it("adds up the intakes of one medicine at the same moment", () => {
@@ -38,7 +38,7 @@ describe("what the widget shows next", () => {
 
 it("asks to open the application rather than show intakes that may have changed", () => {
   const entries = timeline([medicine("A", ["morning", 1])], noonOf26);
-  expect(entries.at(-1)).toMatchObject({ date: new Date(2027, 0, 2), props: { next: null, day: [], empty: "widgets.outdated" } });
+  expect(entries.at(-1)).toMatchObject({ date: new Date(2027, 0, 2), props: { day: [], empty: "widgets.outdated" } });
   expect(entries.map(({ date }) => date.getTime())).toEqual([...entries.map(({ date }) => date.getTime())].sort((a, b) => a - b));
 });
 
@@ -79,21 +79,22 @@ describe("medicines to buy again", () => {
 describe("the pillbox to fill", () => {
   // 26 December 2026 is a Saturday.
   const week = (weekStart: string, fill: unknown, medicines = [{}]) => ({ weekStart, fill, medicines });
-  const fills = (fill: unknown, next: unknown = null) => pillboxTimeline({ id: "c", name: "Mamie" }, week("2026-12-21", fill), week("2026-12-28", next), t, format, noonOf26).map(({ props }) => props.fill);
+  const fills = (fill: unknown, next: unknown = null) => pillboxTimeline({ id: "c", name: "Mamie" }, week("2026-12-21", fill), week("2026-12-28", next), t, format, noonOf26).map(({ props }) => props.fill?.page ?? null);
 
   it("offers the next week from Sunday once this one is filled", () => {
     const next = "/calendar/c/pillbox?week=2026-12-28";
     expect(fills({})).toEqual([null, next, next, next, next, next, next, null]);
   });
   it("offers this week first", () => expect(fills(null).slice(0, 3)).toEqual(["/calendar/c/pillbox?week=2026-12-21", "/calendar/c/pillbox?week=2026-12-21", "/calendar/c/pillbox?week=2026-12-28"]));
+  it("counts the days left in the one that is filled", () => expect(pillboxTimeline({ id: "c", name: "Mamie" }, week("2026-12-21", {}), week("2026-12-28", {}), t, format, noonOf26).map(({ props }) => props.daysLeft)).toEqual([2, 1, 7, 6, 5, 4, 3, 0]));
   it("offers nothing when both are filled", () => expect(fills({}, {}).every((fill) => fill === null)).toBe(true));
 });
 
 describe("several calendars in one widget", () => {
   const entry = (hour: number, name: string) => ({ date: new Date(2026, 11, 26, hour), props: { name } });
   it("changes when one of them does", () => {
-    const entries = widgetContent([{ id: "a", entries: [entry(0, "a0"), entry(10, "a10")] }, { id: "b", entries: [entry(8, "b8"), entry(12, "b12")] }], t, noonOf26);
+    const entries = widgetContent([{ id: "a", entries: [entry(0, "a0"), entry(10, "a10")] }, { id: "b", entries: [entry(8, "b8"), entry(12, "b12")] }], t, false, noonOf26);
     expect(entries.map(({ props }) => props.calendars.map(({ name }) => name).join())).toEqual(["a0,b8", "a0,b8", "a10,b8", "a10,b12"]);
   });
-  it("asks to open the application when there is no calendar", () => expect(widgetContent([], t, noonOf26)).toEqual([{ date: noonOf26, props: { calendars: [], empty: "widgets.signed_out" } }]));
+  it("asks to open the application when there is no calendar", () => expect(widgetContent([], t, true, noonOf26)).toEqual([{ date: noonOf26, props: { calendars: [], empty: "widgets.signed_out", hidden: "widgets.hidden" } }]));
 });

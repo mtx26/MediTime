@@ -1,6 +1,23 @@
 {
   "ios": {
     "NSCameraUsageDescription": "MediTime verwendet die Kamera, um den Code einer Packung zu scannen und ein Rezept zu fotografieren.",
-    "NSPhotoLibraryUsageDescription": "MediTime öffnet das Bild, das Sie auswählen: ein Rezept oder Ihr Profilfoto."
+    "NSPhotoLibraryUsageDescription": "MediTime öffnet das Bild, das Sie auswählen: ein Rezept oder Ihr Profilfoto.",
+    "Localizable.strings": {
+      "Intakes": "Einnahmen",
+      "The next medicines to take.": "Die nächsten einzunehmenden Medikamente.",
+      "To buy": "Nachkaufen",
+      "Medicines running low.": "Medikamente mit niedrigem Vorrat.",
+      "Pillbox": "Pillenbox",
+      "This week's pillbox: to fill or ready.": "Die Pillenbox der Woche: zu füllen oder bereit.",
+      "Calendar": "Kalender"
+    }
+  },
+  "android": {
+    "intakes_display_name": "Einnahmen",
+    "intakes_description": "Die nächsten einzunehmenden Medikamente.",
+    "stock_display_name": "Nachkaufen",
+    "stock_description": "Medikamente mit niedrigem Vorrat.",
+    "pillbox_display_name": "Pillenbox",
+    "pillbox_description": "Die Pillenbox der Woche: zu füllen oder bereit."
   }
 }

@@ -1223,6 +1223,12 @@
     "filled": "Porta-comprimidos pronto",
     "hidden": "Medicamentos a tomar",
     "to_fill": "Porta-comprimidos por encher",
-    "fill": "Encher"
+    "fill": "Encher",
+    "first": "Primeiro calendário",
+    "settings": "Widgets e ecrã bloqueado",
+    "times": "Horas das tomas",
+    "times_text": "Quando toma o que está previsto para cada momento.",
+    "hide_names": "Ocultar os medicamentos",
+    "hide_names_text": "Os nomes não aparecem no ecrã bloqueado."
   }
 }

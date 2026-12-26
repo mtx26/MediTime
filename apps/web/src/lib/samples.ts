@@ -1,4 +1,4 @@
-import { addDays, type Day, today, weekDays } from "@meditime/client";
+import { addDays, type Day, defaultMomentTimes, today, weekDays } from "@meditime/client";
 import { QueryClient, type QueryKey } from "@tanstack/react-query";
 import type { queries } from "./client";
 
@@ -43,6 +43,7 @@ const notifications: Data<"notifications"> = (["invitation_accepted", "pillbox_f
 
 const settings: Data<"settings"> = {
   emailEnabled: true, pushEnabled: true, smsEnabled: false, phone: null, notificationTime: "08:00:00", timeZone: null, language: null, lowStockRepeat: "once", pillboxDay: null,
+  momentTimes: defaultMomentTimes, hideNames: false,
   // The guided visit never opens on a page that is not there yet.
   tourDone: true,
 };
