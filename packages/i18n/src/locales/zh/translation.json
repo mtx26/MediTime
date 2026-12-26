@@ -258,7 +258,7 @@
     "see_calendars": "查看我的日历"
   },
   "link": "关联",
-  "loading": "加载中...",
+  "loading": "加载中…",
   "login": "登录",
   "low_stock": "库存不足",
   "medicines": {
@@ -452,7 +452,8 @@
   "confirm": "确认",
   "shell": {
     "account_menu": "我的账户",
-    "sign_out": "退出登录"
+    "sign_out": "退出登录",
+    "skip": "跳到主要内容"
   },
   "states": {
     "offline_title": "无法连接",

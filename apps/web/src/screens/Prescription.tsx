@@ -303,9 +303,13 @@ function LineDialog({ line, document, onDone, onClose }: { line: Line; document:
   };
   const back = unchangedLine(line);
   const keep = (event: Event) => event.preventDefault();
+  const [leaving, setLeaving] = useState(false);
+  const changed = name !== line.name || schedules !== line.schedules || dose !== (line.doseMg === null ? "" : typed(line.doseMg, i18n.language));
+  // Escape, the cross and Cancel: one step back first, never what was typed without asking; a line to complete is answered with its buttons.
+  const leave = () => { if (intakes) setIntakes(false); else if (!missing) { if (changed) setLeaving(true); else onClose(); } };
   return (
-    <Dialog open onOpenChange={() => { if (!missing) onClose(); }}>
-      <DialogContent showCloseButton={!missing} onInteractOutside={keep} onEscapeKeyDown={keep} className={intakes ? "sm:max-w-4xl" : "sm:max-w-xl"} {...(missing ? {} : { "aria-describedby": undefined })}>
+    <Dialog open onOpenChange={leave}>
+      <DialogContent showCloseButton={!missing} onInteractOutside={keep} className={intakes ? "sm:max-w-4xl" : "sm:max-w-xl"} {...(missing ? {} : { "aria-describedby": undefined })}>
         {intakes ? <IntakeEditor name={name} form={line.form ?? "tablet"} schedules={schedules} onCancel={() => setIntakes(false)} onDone={(next) => { setSchedules(next); setIntakes(false); }} /> : (
           <form onSubmit={submit} className="flex min-w-0 flex-col gap-4">
             <DialogHeader>
@@ -323,12 +327,13 @@ function LineDialog({ line, document, onDone, onClose }: { line: Line; document:
             </div>
             <DialogFooter>
               <Button type="button" variant="ghost" className="sm:mr-auto" onClick={() => onDone(back)}>{t(back ? "prescription.leave_as_is" : "prescription.do_not_add")}</Button>
-              {!missing && <Button type="button" variant="outline" onClick={onClose}>{t("cancel")}</Button>}
+              {!missing && <Button type="button" variant="outline" onClick={leave}>{t("cancel")}</Button>}
               <Button disabled={!name.trim() || doseMg === undefined}>{t("prescription.continue")}</Button>
             </DialogFooter>
           </form>
         )}
       </DialogContent>
+      {leaving && <Confirm title={t("prescription.leave_title")} action={t("prescription.leave")} keep={t("prescription.stay")} busy={false} onConfirm={onClose} onClose={() => setLeaving(false)}>{t("medicine_form.leave_text", { name: name.trim() || line.name })}</Confirm>}
     </Dialog>
   );
 }

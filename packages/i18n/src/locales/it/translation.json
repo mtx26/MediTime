@@ -258,7 +258,7 @@
     "see_calendars": "Vedi i miei calendari"
   },
   "link": "Collegamento",
-  "loading": "Caricamento...",
+  "loading": "Caricamento…",
   "login": "Login",
   "low_stock": "Scorte basse",
   "medicines": {
@@ -454,7 +454,8 @@
   "confirm": "confermare",
   "shell": {
     "account_menu": "Il mio account",
-    "sign_out": "Esci"
+    "sign_out": "Esci",
+    "skip": "Vai al contenuto"
   },
   "states": {
     "offline_title": "Nessuna connessione",

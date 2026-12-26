@@ -258,7 +258,7 @@
     "see_calendars": "Мои календари"
   },
   "link": "Связь",
-  "loading": "Загрузка...",
+  "loading": "Загрузка…",
   "login": "Авторизоваться",
   "low_stock": "Низкий запас",
   "medicines": {
@@ -455,7 +455,8 @@
   "confirm": "подтверждать",
   "shell": {
     "account_menu": "Мой аккаунт",
-    "sign_out": "Выйти"
+    "sign_out": "Выйти",
+    "skip": "Перейти к содержимому"
   },
   "states": {
     "offline_title": "Нет соединения",

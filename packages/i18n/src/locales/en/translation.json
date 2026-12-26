@@ -256,7 +256,7 @@
     "see_calendars": "See my calendars"
   },
   "link": "Link",
-  "loading": "Loading...",
+  "loading": "Loading…",
   "login": "Login",
   "low_stock": "Low stock",
   "medicines": {
@@ -451,7 +451,8 @@
   "confirm": "confirm",
   "shell": {
     "account_menu": "My account",
-    "sign_out": "Sign out"
+    "sign_out": "Sign out",
+    "skip": "Skip to content"
   },
   "states": {
     "offline_title": "No connection",

@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { mutations, queries, useAction, useErrorText } from "@/lib/client";
 import { useFormat, useUnitSuffix } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Confirm } from "@/shell/Confirm";
 import { Field } from "@/shell/Field";
 import { BoxScanner } from "./BoxScanner";
 import { IntakeEditor } from "./IntakeEditor";
@@ -18,24 +19,29 @@ import { IntakeSummary } from "./IntakeSummary";
 
 /** Adds a medicine (found by name, by its box, or by hand), or changes one. */
 export function MedicineDialog({ calendarId, medicine, scan = false, onClose }: { calendarId: string; medicine: Medicine | null; scan?: boolean; onClose: () => void }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [draft, setDraft] = useState(medicine && draftOf(medicine, i18n.language));
   const [step, setStep] = useState<"form" | "intakes">("form");
   const [scanning, setScanning] = useState(scan);
+  const [leaving, setLeaving] = useState(false);
   const pick = (found: Found) => setDraft(newDraft(found));
   // An accidental click beside the window must not lose what was typed.
   const keep = (event: Event) => { if (draft) event.preventDefault(); };
+  const changed = !!draft && (!medicine || JSON.stringify(draft) !== JSON.stringify(draftOf(medicine, i18n.language)));
+  // Escape, the cross and Cancel leave the same way: one step back first, and never what was typed without asking.
+  const leave = () => (step === "intakes" ? setStep("form") : changed ? setLeaving(true) : onClose());
   return (
-    <Dialog open onOpenChange={onClose}>
-      <DialogContent aria-describedby={undefined} onInteractOutside={keep} onEscapeKeyDown={keep} className={step === "intakes" ? "sm:max-w-4xl" : "sm:max-w-2xl"}>
+    <Dialog open onOpenChange={leave}>
+      <DialogContent aria-describedby={undefined} onInteractOutside={keep} className={step === "intakes" ? "sm:max-w-4xl" : "sm:max-w-2xl"}>
         {!draft
           ? scanning
             ? <BoxScanner onSearch={() => setScanning(false)} onByHand={(fmdCode) => pick({ name: "", dose: "", fmdCode })} onFound={(item) => pick({ name: item.name ?? "", dose: doseIn(item.dose), fmdCode: item.fmdCode, form: formIn(item.pharmaceuticalForm) })} />
             : <Search onPick={pick} onScan={() => setScanning(true)} />
           : step === "intakes"
             ? <IntakeEditor name={draft.name} form={draft.form} schedules={draft.schedules} onCancel={() => setStep("form")} onDone={(schedules) => { setDraft({ ...draft, schedules }); setStep("form"); }} />
-            : <Form calendarId={calendarId} medicine={medicine} draft={draft} onChange={(change) => setDraft({ ...draft, ...change })} onIntakes={() => setStep("intakes")} onClose={onClose} />}
+            : <Form calendarId={calendarId} medicine={medicine} draft={draft} onChange={(change) => setDraft({ ...draft, ...change })} onIntakes={() => setStep("intakes")} onCancel={leave} onClose={onClose} />}
       </DialogContent>
+      {leaving && <Confirm title={t("prescription.leave_title")} action={t("prescription.leave")} keep={t("prescription.stay")} busy={false} onConfirm={onClose} onClose={() => setLeaving(false)}>{t("medicine_form.leave_text", { name: draft?.name || t("medicine_form.new") })}</Confirm>}
     </Dialog>
   );
 }
@@ -43,8 +49,8 @@ export function MedicineDialog({ calendarId, medicine, scan = false, onClose }: 
 /** What the search or the box gives of a medicine; the form is a tablet when nothing tells it. */
 type Found = { name: string; dose: string; fmdCode: string | null; form?: MedicineForm };
 
-function Form({ calendarId, medicine, draft, onChange, onIntakes, onClose }: {
-  calendarId: string; medicine: Medicine | null; draft: MedicineDraft; onChange: (change: Partial<MedicineDraft>) => void; onIntakes: () => void; onClose: () => void;
+function Form({ calendarId, medicine, draft, onChange, onIntakes, onCancel, onClose }: {
+  calendarId: string; medicine: Medicine | null; draft: MedicineDraft; onChange: (change: Partial<MedicineDraft>) => void; onIntakes: () => void; onCancel: () => void; onClose: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const formId = useId();
@@ -115,7 +121,7 @@ function Form({ calendarId, medicine, draft, onChange, onIntakes, onClose }: {
       <p className={cn("-mt-2 text-sm text-muted-foreground", box !== 0 && "hidden")}>{t("medicine_form.untracked_hint")}</p>
       <DialogFooter className="sm:items-center">
         {medicine && <Button type="button" variant="ghost" disabled={busy} onClick={discard} className="text-destructive sm:mr-auto"><Trash2 />{t("calendar_week.delete")}</Button>}
-        <Button type="button" variant="outline" onClick={onClose}>{t("cancel")}</Button>
+        <Button type="button" variant="outline" onClick={onCancel}>{t("cancel")}</Button>
         <Button disabled={busy || !values}>{medicine ? t("calendar_week.save") : t("medicine_form.add")}</Button>
       </DialogFooter>
     </form>

@@ -258,7 +258,7 @@
     "see_calendars": "カレンダーを見る"
   },
   "link": "リンク",
-  "loading": "読み込み中...",
+  "loading": "読み込み中…",
   "login": "ログイン",
   "low_stock": "在庫が少ない",
   "medicines": {
@@ -452,7 +452,8 @@
   "confirm": "確認する",
   "shell": {
     "account_menu": "マイアカウント",
-    "sign_out": "ログアウト"
+    "sign_out": "ログアウト",
+    "skip": "本文へ移動"
   },
   "states": {
     "offline_title": "接続できません",
