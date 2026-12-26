@@ -47,7 +47,7 @@ const calendar = { title: 'Calendar', parameters: { calendar: { title: 'Calendar
 const widget = (name, displayName, description, supportedFamilies) => ({
   name, displayName, description,
   ios: { supportedFamilies, configuration: calendar, initialLayout: './src/widgets/layouts.ios.tsx' },
-  android: null,
+  android: { minWidth: 110, minHeight: 110, targetCellWidth: 2, targetCellHeight: 2, resizeMode: 'both', initialLayout: './src/widgets/layouts.android.tsx' },
 });
 const widgets = [
   widget('Intakes', 'Intakes', 'The next medicines to take.', ['systemSmall', 'systemMedium', 'accessoryRectangular', 'accessoryInline']),
@@ -66,7 +66,8 @@ const config = {
     ...(appJson.expo.plugins ?? []),
     'expo-localization',
     'expo-background-task',
-    ['expo-widgets', { widgets, enablePushNotifications: true, bundleIdentifier: `${appJson.expo.ios.bundleIdentifier}.widgets` }],
+    ['./plugins/widget-refresh', widgets.map(({ name }) => name)],
+    ['expo-widgets', { widgets, enableAndroid: true, enablePushNotifications: true, bundleIdentifier: `${appJson.expo.ios.bundleIdentifier}.widgets` }],
     '@react-native-community/datetimepicker',
     ['expo-notifications', {
       icon: './assets/adaptive-icon-dark.png',
