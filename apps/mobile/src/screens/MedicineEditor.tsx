@@ -1,7 +1,6 @@
 import { doseIn, draftOf, forms, knownOf, type IntakeLine, leafletUrl, maxSchedules, type Medicine, type MedicineDraft, newDraft, readDraft, typed, withForm, withKnown } from "@meditime/client";
-import { usePreventRemove } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
-import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
+import { useLocalSearchParams, useNavigation, usePreventRemove, useRouter } from "expo-router";
 import * as Linking from "expo-linking";
 import { ChevronRight, FileText, Plus, ScanLine, Trash2 } from "lucide-react-native";
 import { useEffect, useState } from "react";

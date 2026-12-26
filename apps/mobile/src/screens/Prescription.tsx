@@ -2,11 +2,10 @@ import {
   changesToSave, comparePrescription, type Form, type IntakeLine, type IntakeSchedule, isUnread, type LineChanges, maxSchedules, type Medicine, momentChanges, type PrescriptionLine,
   readDose, reviewLines, today, typed, unchangedLine,
 } from "@meditime/client";
-import { usePreventRemove } from "@react-navigation/native";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import * as Linking from "expo-linking";
-import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
+import { useLocalSearchParams, useNavigation, usePreventRemove, useRouter } from "expo-router";
 import { Camera, ChevronRight, FileText, FileUp, Images, Minus, Pencil, Plus } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,8 +1,7 @@
 import { addDays, type Form, today } from "@meditime/client";
-import { useIsFocused } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
 import * as Linking from "expo-linking";
-import { useRouter } from "expo-router";
+import { useIsFocused, useRouter } from "expo-router";
 import { Bell, Check, type LucideIcon, LogOut, Pill, TriangleAlert, UserX, Users, X } from "lucide-react-native";
 import { type ReactNode, useEffect } from "react";
 import { useTranslation } from "react-i18next";

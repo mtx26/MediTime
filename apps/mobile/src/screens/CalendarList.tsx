@@ -4,7 +4,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { ChevronRight, Pill, Plus, Trash2, TriangleAlert } from "lucide-react-native";
 import { Trans, useTranslation } from "react-i18next";
-import { useRef, useState } from "react";
+import { type ComponentRef, useRef, useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { hooks, queries, queryClient } from "../client";
@@ -26,7 +26,7 @@ export default function CalendarList() {
   const invitations = useQuery(queries.invitations());
   const deleted = useQuery(queries.calendars({ trash: true }));
   const add = () => router.push("/add-calendar");
-  const first = useRef<View>(null);
+  const first = useRef<ComponentRef<typeof View>>(null);
   const [target, setTarget] = useState<TourTarget | null>(null);
   const { width } = useWindowDimensions();
   const { bottom } = useSafeAreaInsets();

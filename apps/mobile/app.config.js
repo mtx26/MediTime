@@ -126,10 +126,6 @@ const config = {
       'android.permission.RECORD_AUDIO',
       'android.permission.SYSTEM_ALERT_WINDOW',
     ],
-    notification: {
-      color: '#0A84FF',
-      icon: './assets/adaptive-icon-dark.png',
-    },
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
       monochromeImage: './assets/adaptive-icon-dark.png',

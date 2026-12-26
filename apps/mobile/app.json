@@ -6,14 +6,9 @@
     "scheme": "meditime",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "assetBundlePatterns": [
       "**/*"
     ],
-    "androidStatusBar": {
-      "style": "auto",
-      "translucent": true
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.meditime.mobile",
@@ -26,13 +21,16 @@
         "foregroundImage": "./assets/adaptive-icon.png"
       },
       "package": "app.meditime.mobile",
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false
     },
     "plugins": [
       "expo-router",
       ["expo-secure-store", { "faceIDPermission": false }],
       "expo-font",
+      "expo-image",
+      "expo-sharing",
+      "expo-status-bar",
+      "expo-web-browser",
       [
         "expo-splash-screen",
         {

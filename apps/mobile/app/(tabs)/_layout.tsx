@@ -1,9 +1,8 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { DarkTheme, DefaultTheme, ThemeProvider } from "@react-navigation/native";
 import { deviceSettings } from "@meditime/client";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
-import { Badge, Icon, Label, NativeTabs, VectorIcon } from "expo-router/unstable-native-tabs";
+import { DarkTheme, DefaultTheme, ThemeProvider, useRouter } from "expo-router";
+import { NativeTabs } from "expo-router/native-tabs";
 import { useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Platform } from "react-native";
@@ -40,21 +39,21 @@ export default function TabsLayout() {
         {...(!isIos && { backgroundColor: colors.card, indicatorColor: colors.selectedTab, iconColor: { default: colors.muted, selected: colors.soft.text }, labelStyle: { color: colors.muted }, labelVisibilityMode: "labeled" as const })}
       >
         <NativeTabs.Trigger name="(calendars)">
-          <Icon sf="calendar" androidSrc={<VectorIcon family={Ionicons} name="calendar-outline" />} />
-          <Label>{t("calendar_list.title")}</Label>
+          <NativeTabs.Trigger.Icon sf="calendar" src={<NativeTabs.Trigger.VectorIcon family={Ionicons} name="calendar-outline" />} />
+          <NativeTabs.Trigger.Label>{t("calendar_list.title")}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="shared-calendars">
-          <Icon sf={{ default: "person.2", selected: "person.2.fill" }} androidSrc={<VectorIcon family={Ionicons} name="people-outline" />} />
-          <Label>{t("shared_tab.title")}</Label>
+          <NativeTabs.Trigger.Icon sf={{ default: "person.2", selected: "person.2.fill" }} src={<NativeTabs.Trigger.VectorIcon family={Ionicons} name="people-outline" />} />
+          <NativeTabs.Trigger.Label>{t("shared_tab.title")}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="notifications">
-          <Icon sf={{ default: "bell", selected: "bell.fill" }} androidSrc={<VectorIcon family={Ionicons} name="notifications-outline" />} />
-          <Label>{t("notice.title")}</Label>
-          {badge && <Badge>{badge}</Badge>}
+          <NativeTabs.Trigger.Icon sf={{ default: "bell", selected: "bell.fill" }} src={<NativeTabs.Trigger.VectorIcon family={Ionicons} name="notifications-outline" />} />
+          <NativeTabs.Trigger.Label>{t("notice.title")}</NativeTabs.Trigger.Label>
+          {badge && <NativeTabs.Trigger.Badge>{badge}</NativeTabs.Trigger.Badge>}
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="settings">
-          <Icon sf={{ default: "gearshape", selected: "gearshape.fill" }} androidSrc={<VectorIcon family={Ionicons} name="settings-outline" />} />
-          <Label>{t("preferences.title")}</Label>
+          <NativeTabs.Trigger.Icon sf={{ default: "gearshape", selected: "gearshape.fill" }} src={<NativeTabs.Trigger.VectorIcon family={Ionicons} name="settings-outline" />} />
+          <NativeTabs.Trigger.Label>{t("preferences.title")}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
       </NativeTabs>
     </ThemeProvider>

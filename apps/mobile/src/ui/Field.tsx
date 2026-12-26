@@ -1,10 +1,10 @@
-import type { ReactNode, Ref } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { StyleSheet, TextInput, type TextInputProps, View } from "react-native";
 import { isIos, useColors } from "../theme";
 import { Group } from "./Group";
 import { Text } from "./Text";
 
-type Props = Omit<TextInputProps, "style"> & { label: string; suffix?: string; ref?: Ref<TextInput> };
+type Props = Omit<TextInputProps, "style"> & { label: string; suffix?: string; ref?: ComponentProps<typeof TextInput>["ref"] };
 
 /** One line to fill in: a row to put in a `Group` on iPhone, a filled field on Android. */
 export function Field({ label, suffix, ...input }: Props) {
