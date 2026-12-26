@@ -294,7 +294,7 @@ function LineForm({ over, draft, shown, onChange, onIntakes, onLeave, onDone }: 
         <Field label={t("medicine_form.name")} maxLength={200} value={name} onChangeText={(text) => onChange({ name: text })} />
         <Field label={t("medicine_form.dose")} suffix="mg" keyboardType="decimal-pad" maxLength={10} value={dose} onChangeText={(text) => onChange({ dose: text })} />
       </Fields>
-      <NameSuggestions name={name} onPick={(known) => onChange({ name: known.name, ...(known.dose && { dose: known.dose }), ...(known.form && { line: { ...line, form: known.form } }) })} />
+      <NameSuggestions name={name} dose={dose} onPick={(known) => onChange({ name: known.name, ...(known.dose && { dose: known.dose }), line: { ...line, form: known.form } })} />
       {doseMg === undefined && <Text accessibilityRole="alert" size={15} color={colors.danger.text}>{t("medicine_form.invalid_number")}</Text>}
       <Label>{t(line.unread.schedules ? "medicine_form.when" : "prescription.read")}</Label>
       <Pressable accessibilityRole="button" accessibilityHint={t("prescription.edit")} onPress={onIntakes} style={({ pressed }) => pressed && { opacity: 0.6 }}>

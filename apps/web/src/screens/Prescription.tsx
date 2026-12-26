@@ -14,7 +14,6 @@ import { useFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Confirm } from "@/shell/Confirm";
 import { Choice } from "@/shell/controls";
-import { Field } from "@/shell/Field";
 import { MedicineName } from "@/shell/MedicineName";
 import { PageHeader } from "@/shell/Shell";
 import { Failure, Loading, Notice } from "@/shell/states";
@@ -320,8 +319,11 @@ function LineDialog({ line, document, onDone, onClose }: { line: Line; document:
             </DialogHeader>
             {missing && document}
             <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
-              <MedicineName label={t("medicine_form.name")} required maxLength={200} value={name} onChange={setName} onPick={(known) => { setName(known.name); if (known.dose) setDose(typed(Number(known.dose), i18n.language)); if (known.form) setForm(known.form); }} />
-              <Field label={t("medicine_form.dose")} inputMode="decimal" suffix="mg" autoFocus={line.unread.dose} value={dose} error={doseMg === undefined ? t("medicine_form.invalid_number") : null} onChange={(e) => setDose(e.target.value)} />
+              <MedicineName
+                labels={{ name: t("medicine_form.name"), dose: t("medicine_form.dose") }} name={name} dose={dose} onName={setName} onDose={setDose}
+                onPick={(known) => { setName(known.name); if (known.dose) setDose(typed(Number(known.dose), i18n.language)); setForm(known.form); }}
+                nameField={{ required: true, maxLength: 200 }} doseField={{ inputMode: "decimal", suffix: "mg", autoFocus: line.unread.dose, error: doseMg === undefined ? t("medicine_form.invalid_number") : null }}
+              />
             </div>
             <div className="flex items-center gap-3 rounded-lg border bg-card px-4 py-3">
               <div className="min-w-0 flex-1"><p className="text-sm text-muted-foreground">{t(line.unread.schedules ? "medicine_form.when" : "prescription.read")}</p><IntakeSummary schedules={schedules} form={form} className="text-base" /></div>

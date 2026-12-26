@@ -69,10 +69,27 @@ export const draftOf = (medicine: Medicine, language: string): MedicineDraft => 
   fmdCode: medicine.fmdCode,
   schedules: medicine.schedules,
 });
-export const newDraft = ({ form = "tablet", ...found }: { name: string; dose: string; fmdCode: string | null; form?: Form }): MedicineDraft =>
-  ({ box: "", stock: "", threshold: "", schedules: [], form, inPillbox: goesInPillbox(form), ...found });
+export const newDraft = ({ form = "tablet", box = "", ...found }: { name: string; dose: string; fmdCode: string | null; form?: Form; box?: string }): MedicineDraft =>
+  ({ box, stock: "", threshold: "", schedules: [], form, inPillbox: goesInPillbox(form), ...found });
 /** Choosing another form also answers the pillbox question, as it would for a new medicine. */
 export const withForm = <D extends { form: Form; inPillbox: boolean }>(draft: D, form: Form): D => ({ ...draft, form, inPillbox: goesInPillbox(form) });
+
+/** How many a box holds, in the unit of its form: `30`, `84 (3 x 28)`, `150 ml` of a syrup. Empty when the list does not say it plainly. */
+export function boxIn(packaging: string | null | undefined, form: Form) {
+  const match = /^(\d{1,5})(\s*ml)?(\s*\(.*\))?$/i.exec(packaging?.trim() ?? "");
+  if (!match) return "";
+  return (match[2] ? form === "syrup" : goesInPillbox(form)) ? match[1] : "";
+}
+
+/** What the reference list knows of a medicine: every field of the form it can fill. */
+export type Known = { name: string; dose: string; fmdCode: string | null; form: Form; box: string };
+export function knownOf(item: { name: string | null; dose: string | null; fmdCode: string | null; packaging?: string | null; pharmaceuticalForm?: string | null }, typed = ""): Known {
+  const form = formIn(item.pharmaceuticalForm);
+  return { name: item.name ?? typed, dose: doseIn(item.dose), fmdCode: item.fmdCode, form, box: boxIn(item.packaging, form) };
+}
+/** A medicine picked for a draft already begun: what the list knows replaces, what it does not know stays. */
+export const withKnown = (draft: MedicineDraft, known: Known): MedicineDraft =>
+  ({ ...withForm(draft, known.form), name: known.name, fmdCode: known.fmdCode, ...(known.dose && { dose: known.dose }), ...(known.box && { box: known.box }) });
 
 /** Reads what was typed: a field is undefined while it is not valid, and `values` null while any is. */
 export function readDraft(draft: MedicineDraft, medicine: Medicine | null, language: string) {
