@@ -1,6 +1,4 @@
 import { Asset } from "expo-asset";
-import { File } from "expo-file-system";
-import { widgetsDirectory } from "expo-widgets";
 import type { WidgetContent, WidgetEntry } from "@meditime/client";
 import { intakes, pillbox, stock } from "./layouts.android";
 import type { Widgets } from "./widgets";
@@ -14,22 +12,17 @@ const files: Record<string, number> = {
   bedtime: require("../../assets/widget-icons/bedtime.png") as number,
   bag: require("../../assets/widget-icons/bag.png") as number,
 };
-const directory = widgetsDirectory.replace(/\/?$/, "/");
 
-/** Copied where the widgets read them, again at each start: an update may bring others. */
-const pictures = Promise.all(Object.entries(files).map(async ([name, file]) => {
-  const { localUri } = await Asset.fromModule(file).downloadAsync();
-  if (!localUri) throw new Error(`No picture ${name}`);
-  const copy = new File(`${directory}${name}.png`);
-  if (copy.exists) copy.delete();
-  await new File(localUri).copy(copy);
-})).then(() => directory, () => undefined);
+/** A widget reads the pictures built into the application by their name, which is what `localUri` holds here. */
+const pictures = Promise.all(Object.entries(files).map(async ([name, file]) =>
+  [name, (await Asset.fromModule(file).downloadAsync()).localUri ?? ""] as const,
+)).then(Object.fromEntries<string>, () => undefined);
 
 /** Android draws the first calendar: its widgets have no settings of their own. */
 export async function showWidgets(widgets: Widgets) {
-  const where = await pictures;
+  const built = await pictures;
   const all = <T,>(entries: WidgetEntry<WidgetContent<T>>[]) => ({
-    entries: entries.map(({ date, props }) => ({ time: date.getTime(), props })), ...(where && { pictures: where }),
+    entries: entries.map(({ date, props }) => ({ time: date.getTime(), props })), ...(built && { pictures: built }),
   });
   intakes.updateSnapshot(all(widgets.intakes));
   stock.updateSnapshot(all(widgets.stock));

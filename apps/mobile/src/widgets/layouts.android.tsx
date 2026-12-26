@@ -10,7 +10,7 @@ import { createCustomNotification, createWidget, type CustomNotificationEnvironm
  * Nothing shares the room left between neighbours either: what stands at the end of a line is
  * laid over it.
  */
-type Shown<T> = { entries?: { time: number; props: WidgetContent<T> }[]; /** Where the pictures are. */ pictures?: string };
+type Shown<T> = { entries?: { time: number; props: WidgetContent<T> }[]; /** Where each picture is. */ pictures?: Record<string, string> };
 
 function Intakes({ entries = [], pictures }: Shown<IntakesWidget>, env: WidgetEnvironment) {
   "widget";
@@ -36,7 +36,7 @@ function Intakes({ entries = [], pictures }: Shown<IntakesWidget>, env: WidgetEn
   return (
     <Column modifiers={card}>
       <Row verticalAlignment="center" modifiers={[fillMaxWidth()]}>
-        {pictures && <Image source={{ uri: `${pictures}${next.id}.png` }} tint={color} modifiers={[size(22, 22)]} />}
+        {pictures?.[next.id] && <Image source={{ uri: pictures[next.id] }} tint={color} modifiers={[size(22, 22)]} />}
         <Spacer modifiers={[width(8)]} />
         <Column>
           <Text color={text} style={{ fontSize: 15, fontWeight: "bold" }} maxLines={1}>{next.title}</Text>
@@ -68,7 +68,7 @@ function Stock({ entries = [], pictures }: Shown<StockWidget>, env: WidgetEnviro
     <Box modifiers={[fillMaxSize(), background(dark ? "#1D2024" : "#F0F3F8"), cornerRadius(24), page, paddingAll(14)]}>
       {shown && (
         <Row verticalAlignment="center" modifiers={[fillMaxWidth()]}>
-          {pictures && <Image source={{ uri: `${pictures}bag.png` }} tint={orange} modifiers={[size(22, 22)]} />}
+          {pictures?.bag && <Image source={{ uri: pictures.bag }} tint={orange} modifiers={[size(22, 22)]} />}
           <Spacer modifiers={[width(8)]} />
           <Column>
             <Text color={text} style={{ fontSize: 15, fontWeight: "bold" }} maxLines={1}>{shown.title}</Text>
@@ -96,7 +96,7 @@ function Pillbox({ entries = [], pictures }: Shown<PillboxWidget>, env: WidgetEn
   const page = openURL(fill ? `meditime:/${fill.page}` : shown ? `meditime://calendar/${shown.id}` : "meditime://calendars");
   return (
     <Box modifiers={[fillMaxSize(), background(dark ? "#1D2024" : "#F0F3F8"), cornerRadius(24), page, paddingAll(14)]}>
-      {pictures && <Image source={{ uri: `${pictures}logo.png` }} modifiers={[size(28, 28)]} />}
+      {pictures?.logo && <Image source={{ uri: pictures.logo }} modifiers={[size(28, 28)]} />}
       {fill && (
         <Box contentAlignment="topEnd" modifiers={[fillMaxWidth()]}>
           <Text color="#FFFFFF" style={{ fontSize: 13, fontWeight: "bold" }} maxLines={1} modifiers={[background("#0B57D0"), cornerRadius(16), padding(12, 6, 12, 6)]}>{fill.label}</Text>

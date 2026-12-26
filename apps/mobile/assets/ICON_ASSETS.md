@@ -9,9 +9,9 @@ Scope: `apps/mobile` only. The web copies in `apps/web/public/icons` are still u
 | `assets/icon.png` | Expo app icon from `app.json` and iOS default/light icon from `app.config.js` | 1024 x 1024 | Opaque PNG export with a light background. Do not pre-round corners; Apple masks the square icon. |
 | `assets/icon-dark.png` | iOS dark icon from `app.config.js` | 1024 x 1024 | Opaque PNG export with a dark background. Do not pre-round corners. |
 | `assets/icon-tinted.png` | iOS tinted icon from `app.config.js` | 1024 x 1024 | Dedicated opaque/tint-friendly variant. Keep the mark simple and high contrast. |
-| `assets/adaptive-icon.png` | Android adaptive foreground from `app.config.js` / `app.json` | 1024 x 1024 | Transparent background allowed. Keep the visible mark inside the adaptive safe area. |
+| `assets/adaptive-icon.png` | Android adaptive foreground from `app.config.js` / `app.json` | 1024 x 1024 | Transparent background allowed. Keep the visible mark inside the adaptive safe area: a centred circle of 313 px radius, or round icons cut it. |
 | `assets/adaptive-icon-dark.png` | Android monochrome adaptive icon from `app.config.js` | 1024 x 1024 | Transparent background allowed. Artwork should work as a single-color mask. |
-| `assets/splash-icon.png` | Launch image (`expo-splash-screen` in `app.json`), the same artwork as `adaptive-icon.png` | 1024 x 1024 | Transparent background allowed. Icon-only, no rectangular logo. |
+| `assets/splash-icon.png` | Launch image (`expo-splash-screen` in `app.json`), the mark of `adaptive-icon.png`, larger | 1024 x 1024 | Transparent background allowed. Icon-only, no rectangular logo. |
 | `assets/icons/pills/*.png` | Pillbox fill-state icons in `src/screens/calendar/PillboxScreen.tsx` | 320 x 320 | Transparent background allowed. Generated from the matching SVG files. |
 | `assets/icons/pills/*.svg` | Source files for `scripts/convert-pill-svgs.mjs` | vector | Transparent background source. |
 
