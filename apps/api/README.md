@@ -35,6 +35,7 @@ curl http://127.0.0.1:3000/status
 | `ANTHROPIC_API_KEY` | empty | Enables prescription analysis (`POST /api/documents/analyze`) |
 | `ANTHROPIC_MODEL` | `claude-opus-5-6` | Model reading the prescriptions |
 | `AI_ANALYSES_PER_HOUR` | `20` | Analyses one account may run per hour |
+| `AI_ANALYSES_PER_ACCOUNT_PER_DAY` | `20` | Analyses one account may run in 24 hours; keep it well under the next one |
 | `AI_ANALYSES_PER_DAY` | `100` | Analyses all the accounts together may run in 24 hours: the ceiling of the bill. Counted in memory, from the start of the API |
 | `REQUESTS_PER_MINUTE` | `300` | Requests one account may send per minute |
 | `MOBILE_MINIMUM_VERSION` | none | Oldest mobile application allowed (`1.4.0`); older ones only show how to update |

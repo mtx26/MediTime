@@ -48,6 +48,8 @@ export const config = {
   anthropicModel: process.env.ANTHROPIC_MODEL ?? "claude-opus-5-6",
   // Analyses one account may run per hour: each one is billed.
   aiAnalysesPerHour: Number(process.env.AI_ANALYSES_PER_HOUR ?? 20),
+  // And in 24 hours: well under the ceiling of all the accounts, which one alone must not reach.
+  aiAnalysesPerAccountPerDay: Number(process.env.AI_ANALYSES_PER_ACCOUNT_PER_DAY ?? 20),
   // Analyses all the accounts together may run in 24 hours: the ceiling of the bill.
   aiAnalysesPerDay: Number(process.env.AI_ANALYSES_PER_DAY ?? 100),
   // Requests one account may send per minute, far above what the clients do.

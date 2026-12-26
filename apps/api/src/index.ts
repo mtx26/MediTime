@@ -9,6 +9,7 @@ const ai = {
   client: config.anthropicApiKey ? new Anthropic({ apiKey: config.anthropicApiKey }).beta.messages : null,
   model: config.anthropicModel,
   perHour: config.aiAnalysesPerHour,
+  perAccountPerDay: config.aiAnalysesPerAccountPerDay,
   perDay: config.aiAnalysesPerDay,
 };
 

@@ -18,7 +18,7 @@ import { invitationRoutes } from "./routes/members.js";
 import { notificationRoutes } from "./routes/notifications.js";
 import { avatarRoutes, avatarsIn, photoRoutes } from "./routes/photo.js";
 
-const noAi = { client: null, model: "", perHour: 0, perDay: 0 };
+const noAi = { client: null, model: "", perHour: 0, perAccountPerDay: 0, perDay: 0 };
 
 export function createApp(db: Db, auth: Auth, ai: Parameters<typeof documentRoutes>[0] = noAi, sendEmail: SendEmail = defaultSendEmail, sendPush: SendPush = defaultSendPush) {
   const avatars = avatarsIn(config.uploadDir);
