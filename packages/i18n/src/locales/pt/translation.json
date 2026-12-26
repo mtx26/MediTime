@@ -1208,5 +1208,27 @@
     "other_one": "{{amount}} dose",
     "other_many": "{{amount}} doses",
     "other_other": "{{amount}} doses"
+  },
+  "widgets": {
+    "today": "Hoje",
+    "tomorrow_morning": "Amanhã de manhã",
+    "tomorrow_noon": "Amanhã ao meio-dia",
+    "tomorrow_afternoon": "Amanhã à tarde",
+    "tomorrow_evening": "Amanhã à noite",
+    "tomorrow_bedtime": "Amanhã ao deitar",
+    "nothing": "Nada a tomar",
+    "outdated": "Abra o MediTime para atualizar",
+    "signed_out": "Abra o MediTime para começar",
+    "enough": "Nada a comprar",
+    "filled": "Porta-comprimidos pronto",
+    "hidden": "Medicamentos",
+    "to_fill": "Porta-comprimidos por encher",
+    "fill": "Encher",
+    "first": "Primeiro calendário",
+    "settings": "Widgets e ecrã bloqueado",
+    "times": "Horas das tomas",
+    "times_text": "Quando toma o que está previsto para cada momento.",
+    "hide_names": "Ocultar os medicamentos",
+    "hide_names_text": "Os nomes não aparecem nas notificações nem nos widgets."
   }
 }

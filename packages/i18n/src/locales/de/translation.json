@@ -1183,5 +1183,27 @@
     "suppository_other": "{{amount}} Zäpfchen",
     "other_one": "{{amount}} Dosis",
     "other_other": "{{amount}} Dosen"
+  },
+  "widgets": {
+    "today": "Heute",
+    "tomorrow_morning": "Morgen früh",
+    "tomorrow_noon": "Morgen Mittag",
+    "tomorrow_afternoon": "Morgen Nachmittag",
+    "tomorrow_evening": "Morgen Abend",
+    "tomorrow_bedtime": "Morgen zur Schlafenszeit",
+    "nothing": "Nichts einzunehmen",
+    "outdated": "Öffnen Sie MediTime zum Aktualisieren",
+    "signed_out": "Öffnen Sie MediTime, um zu beginnen",
+    "enough": "Nichts nachzukaufen",
+    "filled": "Pillenbox bereit",
+    "hidden": "Medikamente",
+    "to_fill": "Pillenbox zu füllen",
+    "fill": "Füllen",
+    "first": "Erster Kalender",
+    "settings": "Widgets und Sperrbildschirm",
+    "times": "Einnahmezeiten",
+    "times_text": "Wann Sie einnehmen, was für jeden Moment geplant ist.",
+    "hide_names": "Medikamente verbergen",
+    "hide_names_text": "Ihre Namen erscheinen weder in Mitteilungen noch in Widgets."
   }
 }

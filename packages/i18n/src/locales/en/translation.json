@@ -1181,5 +1181,27 @@
     "suppository_other": "{{amount}} suppositories",
     "other_one": "{{amount}} dose",
     "other_other": "{{amount}} doses"
+  },
+  "widgets": {
+    "today": "Today",
+    "tomorrow_morning": "Tomorrow morning",
+    "tomorrow_noon": "Tomorrow noon",
+    "tomorrow_afternoon": "Tomorrow afternoon",
+    "tomorrow_evening": "Tomorrow evening",
+    "tomorrow_bedtime": "Tomorrow at bedtime",
+    "nothing": "Nothing to take",
+    "outdated": "Open MediTime to update",
+    "signed_out": "Open MediTime to start",
+    "enough": "Nothing to buy",
+    "filled": "Pillbox ready",
+    "hidden": "Medicines",
+    "to_fill": "Pillbox to fill",
+    "fill": "Fill",
+    "first": "First calendar",
+    "settings": "Widgets and lock screen",
+    "times": "Intake times",
+    "times_text": "When you take what is planned for each moment.",
+    "hide_names": "Hide medicines",
+    "hide_names_text": "Their names are not shown in notifications or widgets."
   }
 }

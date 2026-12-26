@@ -84,7 +84,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }, () => undefined);
   }, []);
   // The keyboard, the alerts and the tab bar belong to the system: they follow too.
-  useEffect(() => { if (Platform.OS !== "web") Appearance.setColorScheme(appearance === "system" ? null : appearance); }, [appearance]);
+  useEffect(() => { if (Platform.OS !== "web") Appearance.setColorScheme(appearance === "system" ? "auto" : appearance); }, [appearance]);
   const dark = (appearance === "system" ? system : appearance) === "dark";
   const value = useMemo(() => ({
     colors: (isIos ? ios : android)[dark ? "dark" : "light"],

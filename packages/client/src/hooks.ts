@@ -6,16 +6,16 @@ type Calendar = { id: string; stockDecrement: "daily" | "pillbox" };
 type Stocked = { stock: number; boxCapacity: number; stockAlertThreshold: number; schedules: Schedule[] };
 
 /** Null while the pillbox, which decides from when the stock is used, is not known. */
-function coverage(calendar: Calendar, pillbox: { fill: unknown; weekStart: Day } | undefined) {
+export function coverage(calendar: Calendar, pillbox: { fill: unknown; weekStart: Day } | undefined, day = today()) {
   const byPillbox = calendar.stockDecrement === "pillbox";
   if (byPillbox && !pillbox) return null;
   // A prepared pillbox already took its whole week out of the stock; one still to prepare will.
-  const from = !byPillbox ? today() : pillbox!.fill ? addDays(pillbox!.weekStart, 7) : pillbox!.weekStart;
+  const from = !byPillbox ? day : pillbox!.fill ? addDays(pillbox!.weekStart, 7) : pillbox!.weekStart;
   /** Null when the stock is not tracked, or outlasts the treatment. */
   return (medicine: Stocked) => (medicine.boxCapacity > 0 ? coveredUntil(medicine, from) : null);
 }
 
-const runningOut = <M extends Stocked>(medicines: M[], coveredTo: (medicine: Stocked) => Day | null) => medicines
+export const runningOut = <M extends Stocked>(medicines: M[], coveredTo: (medicine: Stocked) => Day | null) => medicines
   // Nothing left to take: no reason to buy it again.
   .flatMap((medicine) => { const until = coveredTo(medicine); return until ? [{ ...medicine, until, low: medicine.stock <= medicine.stockAlertThreshold }] : []; })
   .sort((a, b) => a.until.localeCompare(b.until));

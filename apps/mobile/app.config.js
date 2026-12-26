@@ -40,7 +40,20 @@ const apsEnvironment = easBuildProfile === 'development' ? 'development' : 'prod
 
 // What the system shows when it asks for the camera or for the pictures, in the language of the phone.
 const languages = ['de', 'en', 'es', 'fr', 'it', 'ja', 'pt', 'ru', 'zh'];
-const asks = require('./permissions/en.json').ios;
+const { 'Localizable.strings': _titles, ...asks } = require('./permissions/en.json').ios;
+
+// The titles below are also the keys of their translations, in the files of `permissions`.
+const calendar = { title: 'Calendar', parameters: { calendar: { title: 'Calendar', type: 'enum', dynamic: true, values: [{ name: 'MediTime', value: 'first' }], default: 'first' } } };
+const widget = (name, displayName, description, supportedFamilies) => ({
+  name, displayName, description,
+  ios: { supportedFamilies, configuration: calendar, initialLayout: './src/widgets/layouts.ios.tsx' },
+  android: null,
+});
+const widgets = [
+  widget('Intakes', 'Intakes', 'The next medicines to take.', ['systemSmall', 'systemMedium', 'accessoryRectangular', 'accessoryInline']),
+  widget('Stock', 'To buy', 'Medicines running low.', ['systemSmall', 'accessoryCircular']),
+  widget('Pillbox', 'Pillbox', "This week's pillbox: to fill or ready.", ['systemSmall', 'systemMedium', 'accessoryCircular']),
+];
 
 const config = {
   ...appJson.expo,
@@ -52,6 +65,8 @@ const config = {
   plugins: [
     ...(appJson.expo.plugins ?? []),
     'expo-localization',
+    'expo-background-task',
+    ['expo-widgets', { widgets }],
     '@react-native-community/datetimepicker',
     ['expo-notifications', {
       icon: './assets/adaptive-icon-dark.png',
@@ -126,10 +141,6 @@ const config = {
       'android.permission.RECORD_AUDIO',
       'android.permission.SYSTEM_ALERT_WINDOW',
     ],
-    notification: {
-      color: '#0A84FF',
-      icon: './assets/adaptive-icon-dark.png',
-    },
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
       monochromeImage: './assets/adaptive-icon-dark.png',

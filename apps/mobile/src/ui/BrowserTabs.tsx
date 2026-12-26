@@ -23,14 +23,14 @@ export function BrowserTabs({ badge }: { badge?: string }) {
   return (
     <Tabs
       screenOptions={{ headerShown: false }}
-      tabBar={({ state, navigation }) => (
+      tabBar={({ state, navigateToTab }) => (
         <View accessibilityRole="tablist" style={[styles.bar, tabsAbove ? [styles.above, { top: top + 6 }] : isIos ? styles.ios : styles.android, { backgroundColor: isIos ? colors.glass : colors.card }]}>
           {tabs.map(({ name, icon: Icon, text }) => {
             const selected = state.routes[state.index].name === name;
             const color = selected ? (isIos ? colors.primary : colors.soft.text) : colors.tab;
             const mark = { backgroundColor: selected ? colors.selectedTab : "transparent" };
             return (
-              <Pressable key={name} accessibilityRole="tab" accessibilityState={{ selected }} onPress={() => navigation.navigate(name)} style={[styles.tab, isIos && [styles.pill, mark], tabsAbove && styles.word]}>
+              <Pressable key={name} accessibilityRole="tab" accessibilityState={{ selected }} onPress={() => { const route = state.routes.find((r) => r.name === name); if (route) navigateToTab(route.key); }} style={[styles.tab, isIos && [styles.pill, mark], tabsAbove && styles.word]}>
                 <View style={[!isIos && [styles.indicator, mark], tabsAbove && styles.hidden]}>
                   <Icon size={isIos ? 24 : 22} color={color} strokeWidth={1.9} />
                   {name === "notifications" && badge && <View style={styles.badge}><Text size={10} weight="strong" color="#FFFFFF">{badge}</Text></View>}
@@ -41,7 +41,9 @@ export function BrowserTabs({ badge }: { badge?: string }) {
           })}
         </View>
       )}
-    />
+    >
+      {tabs.map(({ name }) => <Tabs.Screen key={name} name={name} />)}
+    </Tabs>
   );
 }
 

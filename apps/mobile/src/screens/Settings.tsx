@@ -1,4 +1,4 @@
-import { aMonday, addDays, lowStockRepeats, weekDayNumbers } from "@meditime/client";
+import { aMonday, addDays, defaultMomentTimes, lowStockRepeats, type TimeOfDay, weekDayNumbers } from "@meditime/client";
 import { enabledLanguageCodes, getLabel } from "@meditime/config";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
@@ -13,6 +13,7 @@ import { Avatar, Group, Label, nameOf, Note, Row, Value } from "../ui/Group";
 import { Screen } from "../ui/Screen";
 import { Sheet } from "../ui/Sheet";
 import { Failure, Loading } from "../ui/states";
+import { moments } from "../ui/moments";
 import { TimePicker } from "../ui/TimePicker";
 import { toast } from "../ui/Toasts";
 import { Columns } from "../ui/wide";
@@ -35,6 +36,7 @@ export default function Settings() {
       <Reminders />
       </>
       <>
+      <OnPhone />
       <Label>{t("preferences.application")}</Label>
       <Group>
         <Row title={t("preferences.look")} right={<Value>{t(looks[appearance])}</Value>} height={52} onPress={() => setOpen("look")} />
@@ -54,6 +56,37 @@ export default function Settings() {
   );
 }
 
+/** `08:00` as it is written where the person lives. */
+const clock = (time: string, language: string) => {
+  const [hours, minutes] = time.split(":").map(Number);
+  return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString(language, { hour: "numeric", minute: "2-digit" });
+};
+
+/** What the widgets and a locked phone show. */
+function OnPhone() {
+  const { t, i18n } = useTranslation();
+  const { data } = useQuery(queries.settings());
+  const update = useAction(mutations.updateSettings());
+  const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState<TimeOfDay | null>(null);
+  // Its failure is told by the reminders above, which read the same settings.
+  if (!data) return null;
+  const { momentTimes = defaultMomentTimes, hideNames } = { ...data, ...(update.isPending ? update.variables : null) };
+  return (
+    <>
+      <Label>{t("widgets.settings")}</Label>
+      <Group>
+        <Row title={t("widgets.times")} right={<Value>{`${clock(momentTimes.morning, i18n.language)} – ${clock(momentTimes.bedtime, i18n.language)}`}</Value>} height={52} onPress={() => setOpen(true)} />
+        <Row title={t("widgets.hide_names")} text={t("widgets.hide_names_text")} height={52} right={<Toggle label={t("widgets.hide_names")} on={hideNames} disabled={update.isPending} onChange={(on) => update.mutate({ hideNames: on })} />} />
+      </Group>
+      <Sheet title={t("widgets.times")} text={t("widgets.times_text")} visible={open} onClose={() => setOpen(false)}>
+        <Group>{moments.map(({ id }) => <Row key={id} title={t(id)} right={<Value>{clock(momentTimes[id], i18n.language)}</Value>} height={52} onPress={() => setPicked(id)} />)}</Group>
+        <TimePicker title={picked ? t(picked) : ""} value={picked ? momentTimes[picked] : "08:00"} visible={picked !== null} onClose={() => setPicked(null)} onPick={(time) => { if (picked && time !== momentTimes[picked]) update.mutate({ momentTimes: { ...momentTimes, [picked]: time } }); }} />
+      </Sheet>
+    </>
+  );
+}
+
 function Reminders() {
   const { t, i18n } = useTranslation();
   const settings = useQuery(queries.settings());
@@ -68,7 +101,6 @@ function Reminders() {
   const toggle = (key: "pushEnabled" | "emailEnabled", label: string) => <Toggle label={label} on={current[key]} disabled={update.isPending} onChange={(on) => update.mutate({ [key]: on })} />;
   const names = devices.map((device) => device.name ?? t(device.platform === "ios" ? "preferences.iphone" : "preferences.android"));
   const time = current.notificationTime.slice(0, 5);
-  const [hours, minutes] = time.split(":").map(Number);
   const close = () => setOpen(null);
   const day = (number: number | null) => (number ? format.longWeekday(addDays(aMonday, number - 1)) : t("preferences.no_reminder"));
   const saveTime = (next: string) => {
@@ -84,7 +116,7 @@ function Reminders() {
       <Note>{t("preferences.how_text")}</Note>
       <Label>{t("preferences.when")}</Label>
       <Group>
-        <Row title={t("preferences.time")} right={<Value>{new Date(2000, 0, 1, hours, minutes).toLocaleTimeString(i18n.language, { hour: "numeric", minute: "2-digit" })}</Value>} height={52} onPress={() => setOpen("time")} />
+        <Row title={t("preferences.time")} right={<Value>{clock(time, i18n.language)}</Value>} height={52} onPress={() => setOpen("time")} />
         <Row title={t("preferences.low_stock")} right={<Value>{t(`preferences.repeat_${current.lowStockRepeat}`)}</Value>} height={52} onPress={() => setOpen("repeat")} />
         <Row title={t("preferences.pillbox_day")} right={<Value>{day(current.pillboxDay)}</Value>} height={52} onPress={() => setOpen("day")} />
       </Group>

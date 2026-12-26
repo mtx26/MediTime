@@ -1,6 +1,23 @@
 {
   "ios": {
     "NSCameraUsageDescription": "MediTime 使用相机扫描药盒上的条码并拍摄处方。",
-    "NSPhotoLibraryUsageDescription": "MediTime 会打开您选择的图片：处方或您的头像。"
+    "NSPhotoLibraryUsageDescription": "MediTime 会打开您选择的图片：处方或您的头像。",
+    "Localizable.strings": {
+      "Intakes": "服药",
+      "The next medicines to take.": "接下来要服用的药。",
+      "To buy": "需购买",
+      "Medicines running low.": "库存不足的药品。",
+      "Pillbox": "药盒",
+      "This week's pillbox: to fill or ready.": "本周药盒：待装或已备好。",
+      "Calendar": "日历"
+    }
+  },
+  "android": {
+    "intakes_display_name": "服药",
+    "intakes_description": "接下来要服用的药。",
+    "stock_display_name": "需购买",
+    "stock_description": "库存不足的药品。",
+    "pillbox_display_name": "药盒",
+    "pillbox_description": "本周药盒：待装或已备好。"
   }
 }

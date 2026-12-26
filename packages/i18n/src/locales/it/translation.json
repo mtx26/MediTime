@@ -1208,5 +1208,27 @@
     "other_one": "{{amount}} dose",
     "other_many": "{{amount}} dosi",
     "other_other": "{{amount}} dosi"
+  },
+  "widgets": {
+    "today": "Oggi",
+    "tomorrow_morning": "Domani mattina",
+    "tomorrow_noon": "Domani a mezzogiorno",
+    "tomorrow_afternoon": "Domani pomeriggio",
+    "tomorrow_evening": "Domani sera",
+    "tomorrow_bedtime": "Domani prima di dormire",
+    "nothing": "Niente da prendere",
+    "outdated": "Apra MediTime per aggiornare",
+    "signed_out": "Apra MediTime per iniziare",
+    "enough": "Niente da ricomprare",
+    "filled": "Portapillole pronto",
+    "hidden": "Farmaci",
+    "to_fill": "Portapillole da riempire",
+    "fill": "Riempi",
+    "first": "Primo calendario",
+    "settings": "Widget e schermata di blocco",
+    "times": "Orari delle assunzioni",
+    "times_text": "Quando prende ciò che è previsto per ogni momento.",
+    "hide_names": "Nascondi i farmaci",
+    "hide_names_text": "I loro nomi non appaiono né nelle notifiche né nei widget."
   }
 }

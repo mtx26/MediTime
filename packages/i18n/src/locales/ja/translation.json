@@ -1158,5 +1158,27 @@
     "other_label": "回分",
     "suppository_other": "坐薬{{amount}}個",
     "other_other": "{{amount}}回分"
+  },
+  "widgets": {
+    "today": "今日",
+    "tomorrow_morning": "明日の朝",
+    "tomorrow_noon": "明日の昼",
+    "tomorrow_afternoon": "明日の午後",
+    "tomorrow_evening": "明日の夕方",
+    "tomorrow_bedtime": "明日の就寝前",
+    "nothing": "服用なし",
+    "outdated": "MediTimeを開いて更新してください",
+    "signed_out": "MediTimeを開いて始めましょう",
+    "enough": "買い足すものはありません",
+    "filled": "ピルケース準備完了",
+    "hidden": "薬",
+    "to_fill": "ピルケースの準備",
+    "fill": "準備する",
+    "first": "最初のカレンダー",
+    "settings": "ウィジェットとロック画面",
+    "times": "服用時刻",
+    "times_text": "それぞれの時間帯に服用する時刻です。",
+    "hide_names": "薬を隠す",
+    "hide_names_text": "通知とウィジェットに薬の名前を表示しません。"
   }
 }

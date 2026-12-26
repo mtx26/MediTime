@@ -1,6 +1,23 @@
 {
   "ios": {
     "NSCameraUsageDescription": "MediTime uses the camera to scan the code of a box and to photograph a prescription.",
-    "NSPhotoLibraryUsageDescription": "MediTime opens the picture you choose: a prescription or your profile photo."
+    "NSPhotoLibraryUsageDescription": "MediTime opens the picture you choose: a prescription or your profile photo.",
+    "Localizable.strings": {
+      "Intakes": "Intakes",
+      "The next medicines to take.": "The next medicines to take.",
+      "To buy": "To buy",
+      "Medicines running low.": "Medicines running low.",
+      "Pillbox": "Pillbox",
+      "This week's pillbox: to fill or ready.": "This week's pillbox: to fill or ready.",
+      "Calendar": "Calendar"
+    }
+  },
+  "android": {
+    "intakes_display_name": "Intakes",
+    "intakes_description": "The next medicines to take.",
+    "stock_display_name": "To buy",
+    "stock_description": "Medicines running low.",
+    "pillbox_display_name": "Pillbox",
+    "pillbox_description": "This week's pillbox: to fill or ready."
   }
 }

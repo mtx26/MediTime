@@ -113,6 +113,15 @@ test("a reminder that cannot be written down does not leave, or it would at ever
   await settings(owner, { lowStockRepeat: "once" });
 });
 
+test("a phone is not sent the names of medicines someone hides; the e-mail still has them", async () => {
+  await phone(owner, "owner");
+  await settings(owner, { lowStockRepeat: "daily", hideNames: true });
+  const told = await pass(at("2032-03-17"));
+  await settings(owner, { lowStockRepeat: "once", hideNames: false });
+  expect(told.pushes.map(({ push: p }) => p.body)).toEqual(["Médicaments à racheter : 1."]);
+  expect(told.emails[0].text).toContain("Atorvastatine 20 mg");
+});
+
 test("the pillbox is recalled on the day it is prepared, while it is not filled, to those who can fill it", async () => {
   await phone(owner, "owner");
   // 2032-04-05 is a Monday.

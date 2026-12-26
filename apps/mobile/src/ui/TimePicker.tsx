@@ -8,7 +8,7 @@ import { Button } from "./Button";
 import { Card } from "./Group";
 import { Sheet } from "./Sheet";
 
-type Props = { title: string; text: string; /** `08:30` */ value: string; visible: boolean; onClose: () => void; onPick: (value: string) => void };
+type Props = { title: string; text?: string; /** `08:30` */ value: string; visible: boolean; onClose: () => void; onPick: (value: string) => void };
 
 const dateOf = (value: string) => { const [hours, minutes] = value.split(":").map(Number); return new Date(2000, 0, 1, hours, minutes); };
 const textOf = (date: Date) => `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;

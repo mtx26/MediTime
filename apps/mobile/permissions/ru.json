@@ -1,6 +1,23 @@
 {
   "ios": {
     "NSCameraUsageDescription": "MediTime использует камеру, чтобы отсканировать код упаковки и сфотографировать рецепт.",
-    "NSPhotoLibraryUsageDescription": "MediTime открывает выбранное вами изображение: рецепт или фото профиля."
+    "NSPhotoLibraryUsageDescription": "MediTime открывает выбранное вами изображение: рецепт или фото профиля.",
+    "Localizable.strings": {
+      "Intakes": "Приёмы",
+      "The next medicines to take.": "Ближайшие лекарства к приёму.",
+      "To buy": "Купить",
+      "Medicines running low.": "Лекарства, которые заканчиваются.",
+      "Pillbox": "Таблетница",
+      "This week's pillbox: to fill or ready.": "Таблетница на неделю: заполнить или готова.",
+      "Calendar": "Календарь"
+    }
+  },
+  "android": {
+    "intakes_display_name": "Приёмы",
+    "intakes_description": "Ближайшие лекарства к приёму.",
+    "stock_display_name": "Купить",
+    "stock_description": "Лекарства, которые заканчиваются.",
+    "pillbox_display_name": "Таблетница",
+    "pillbox_description": "Таблетница на неделю: заполнить или готова."
   }
 }

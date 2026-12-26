@@ -1,7 +1,6 @@
 import { doseIn, draftOf, forms, knownOf, type IntakeLine, leafletUrl, maxSchedules, type Medicine, type MedicineDraft, newDraft, readDraft, typed, withForm, withKnown } from "@meditime/client";
-import { usePreventRemove } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
-import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
+import { useLocalSearchParams, usePreventRemove, useRouter } from "expo-router";
 import * as Linking from "expo-linking";
 import { ChevronRight, FileText, Plus, ScanLine, Trash2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
@@ -44,7 +43,6 @@ function Steps({ calendar, found, scan }: { calendar: { id: string; name: string
   const { t, i18n } = useTranslation();
   const format = useFormat();
   const router = useRouter();
-  const navigation = useNavigation();
   // As it was when opened: what others change meanwhile must not move what is being typed.
   const [medicine] = useState(found);
   const [draft, setDraft] = useState(medicine && draftOf(medicine, i18n.language));
@@ -55,12 +53,12 @@ function Steps({ calendar, found, scan }: { calendar: { id: string; name: string
   const back: Step | null = step === "add" ? (lines.length > 0 ? "intakes" : "form") : step === "intakes" ? "form" : step === "scan" && (draft || !scan) ? (draft ? "form" : "search") : null;
   const changed = !!draft && (!medicine || JSON.stringify(draft) !== JSON.stringify(draftOf(medicine, i18n.language)));
   // Whatever leaves the page (button, gesture, back key of Android) goes through here.
-  usePreventRemove(!done && (back !== null || changed), ({ data }) => {
+  usePreventRemove(!done && (back !== null || changed), ({ repeat }) => {
     if (back) return setStep(back);
     confirm({
       title: t("prescription.leave_title"), text: t("medicine_form.leave_text", { name: draft?.name || t("medicine_form.new") }),
       yes: t("prescription.leave"), no: t("prescription.stay"),
-      onYes: () => navigation.dispatch(data.action),
+      onYes: repeat,
     });
   });
   const leave = () => (router.canGoBack() ? router.back() : router.replace(`/calendar/${calendar.id}/boxes`));

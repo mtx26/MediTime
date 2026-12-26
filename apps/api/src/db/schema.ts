@@ -46,6 +46,12 @@ export const userSettings = pgTable("user_settings", {
   // Day the person prepares the pillbox, 1 (Monday) to 7: a reminder goes that day when it is
   // not filled yet. Empty for no reminder. Sunday unless chosen: the pillbox of the coming week.
   pillboxDay: smallint("pillbox_day").default(7),
+  // When this person takes what is planned for each moment of the day, as `HH:MM`: a calendar
+  // only says "morning". Shown by the widgets of a phone.
+  momentTimes: jsonb("moment_times").$type<Record<(typeof timeOfDay.enumValues)[number], string>>()
+    .default({ morning: "08:00", noon: "12:00", afternoon: "16:00", evening: "19:00", bedtime: "22:00" }).notNull(),
+  // Medicines are not named where a locked phone shows them.
+  hideNames: boolean("hide_names").default(false).notNull(),
   // The guided visit was read or skipped: kept with the account, so a new device does not show it again.
   tourDone: boolean("tour_done").default(false).notNull(),
   // Last day, where the person lives, the reminders job looked at what to tell this account.
