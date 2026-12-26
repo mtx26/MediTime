@@ -472,14 +472,15 @@
     "invalid_request": "Vérifiez ce que vous avez écrit.",
     "forbidden": "Vous n'avez pas le droit de faire ça.",
     "not_found": "Introuvable : quelqu'un l'a peut-être supprimé.",
-    "too_many_requests": "Trop d'essais. Attendez une minute.",
+    "too_many_requests": "Beaucoup de demandes d'un coup. Attendez une minute, puis réessayez.",
     "already_member": "Cette personne est déjà dans la liste.",
     "too_many_invitations": "Beaucoup d'invitations d'un coup. Attendez une heure.",
     "ai_not_configured": "La lecture des ordonnances n'est pas disponible ici.",
     "ai_busy": "Le service de lecture est occupé. Réessayez dans une minute.",
     "too_many_analyses": "Beaucoup d'ordonnances d'un coup. Attendez une heure.",
     "analysis_failed": "Ce document n'a pas pu être lu. Essayez avec une photo plus nette.",
-    "document_unreadable": "Ce document n'a pas pu être lu. Essayez avec une photo plus nette."
+    "document_unreadable": "Ce document n'a pas pu être lu. Essayez avec une photo plus nette.",
+    "analyses_paused": "La lecture des ordonnances est en pause aujourd'hui. Ajoutez vos médicaments à la main, ou réessayez demain."
   },
   "sign_in": {
     "pitch": "Les traitements de vos proches, au clair.",

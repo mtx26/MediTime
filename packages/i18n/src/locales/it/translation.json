@@ -474,14 +474,15 @@
     "invalid_request": "Controlla ciò che hai scritto.",
     "forbidden": "Non hai il permesso di farlo.",
     "not_found": "Non trovato: forse qualcuno l'ha eliminato.",
-    "too_many_requests": "Troppi tentativi. Aspetta un minuto.",
+    "too_many_requests": "Molte richieste in una volta. Attenda un minuto e riprovi.",
     "already_member": "Questa persona è già nell'elenco.",
     "too_many_invitations": "Molti inviti in una volta. Aspetta un'ora.",
     "ai_not_configured": "La lettura delle ricette non è disponibile qui.",
     "ai_busy": "Il servizio di lettura è occupato. Riprovi tra un minuto.",
     "too_many_analyses": "Molte ricette in una volta. Attenda un'ora.",
     "analysis_failed": "Questo documento non è leggibile. Provi con una foto più nitida.",
-    "document_unreadable": "Questo documento non è leggibile. Provi con una foto più nitida."
+    "document_unreadable": "Questo documento non è leggibile. Provi con una foto più nitida.",
+    "analyses_paused": "La lettura delle ricette è in pausa per oggi. Aggiunga i farmaci a mano o riprovi domani."
   },
   "sign_in": {
     "pitch": "Le terapie dei tuoi cari, in chiaro.",

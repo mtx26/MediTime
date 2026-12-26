@@ -471,14 +471,15 @@
     "invalid_request": "Check what you entered.",
     "forbidden": "You are not allowed to do that.",
     "not_found": "Not found: someone may have deleted it.",
-    "too_many_requests": "Too many attempts. Wait a minute.",
+    "too_many_requests": "Many requests at once. Wait a minute, then try again.",
     "already_member": "This person is already in the list.",
     "too_many_invitations": "Many invitations at once. Wait an hour.",
     "ai_not_configured": "Reading prescriptions is not available here.",
     "ai_busy": "The reading service is busy. Try again in a minute.",
     "too_many_analyses": "Many prescriptions at once. Wait an hour.",
     "analysis_failed": "This document could not be read. Try a sharper photo.",
-    "document_unreadable": "This document could not be read. Try a sharper photo."
+    "document_unreadable": "This document could not be read. Try a sharper photo.",
+    "analyses_paused": "Reading prescriptions is paused for today. Add your medicines by hand, or try again tomorrow."
   },
   "sign_in": {
     "pitch": "Your family's medication, made clear.",

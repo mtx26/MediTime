@@ -99,6 +99,20 @@ test("switches are obeyed, a failed send is tried again, a removed application i
   await settings(owner, { lowStockRepeat: "once" });
 });
 
+test("a reminder that cannot be written down does not leave, or it would at every pass", async () => {
+  await pool.query("create function refuse() returns trigger language plpgsql as $$ begin raise exception 'full'; end $$");
+  // This calendar only: other test files send reminders in the same database.
+  await pool.query(`create trigger refuse before insert on reminders for each row when (new.calendar_id = '${calendarId}') execute function refuse()`);
+  await settings(owner, { lowStockRepeat: "daily", emailEnabled: true });
+  const mine = () => sentEmails.filter((e) => e.to === "owner@reminders.test").length, before = mine();
+  try { for (const time of ["09:00", "09:05"]) await expect(pass(at("2032-03-16", time))).rejects.toThrow(); }
+  finally { await pool.query("drop function refuse cascade"); }
+  expect(mine()).toBe(before);
+  // Written down again, it leaves.
+  expect((await pass(at("2032-03-16", "09:10"))).emails).toHaveLength(1);
+  await settings(owner, { lowStockRepeat: "once" });
+});
+
 test("the pillbox is recalled on the day it is prepared, while it is not filled, to those who can fill it", async () => {
   await phone(owner, "owner");
   // 2032-04-05 is a Monday.

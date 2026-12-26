@@ -472,14 +472,15 @@
     "invalid_request": "请检查您输入的内容。",
     "forbidden": "您没有权限执行此操作。",
     "not_found": "未找到：可能已被他人删除。",
-    "too_many_requests": "尝试次数过多，请等待一分钟。",
+    "too_many_requests": "一次请求过多。请等待一分钟后重试。",
     "already_member": "此人已在列表中。",
     "too_many_invitations": "邀请过多，请一小时后再试。",
     "ai_not_configured": "此处无法读取处方。",
     "ai_busy": "读取服务繁忙。请一分钟后重试。",
     "too_many_analyses": "一次处方过多。请等待一小时。",
     "analysis_failed": "无法读取此文件。请尝试更清晰的照片。",
-    "document_unreadable": "无法读取此文件。请尝试更清晰的照片。"
+    "document_unreadable": "无法读取此文件。请尝试更清晰的照片。",
+    "analyses_paused": "今天的处方读取已暂停。请手动添加药品，或明天再试。"
   },
   "sign_in": {
     "pitch": "家人的用药，一目了然。",

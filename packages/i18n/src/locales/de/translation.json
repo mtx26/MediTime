@@ -473,14 +473,15 @@
     "invalid_request": "Prüfen Sie Ihre Eingabe.",
     "forbidden": "Dazu haben Sie keine Berechtigung.",
     "not_found": "Nicht gefunden: Vielleicht wurde es gelöscht.",
-    "too_many_requests": "Zu viele Versuche. Warten Sie eine Minute.",
+    "too_many_requests": "Viele Anfragen auf einmal. Warten Sie eine Minute und versuchen Sie es erneut.",
     "already_member": "Diese Person steht schon in der Liste.",
     "too_many_invitations": "Viele Einladungen auf einmal. Warten Sie eine Stunde.",
     "ai_not_configured": "Das Lesen von Rezepten ist hier nicht verfügbar.",
     "ai_busy": "Der Lesedienst ist ausgelastet. Versuchen Sie es in einer Minute erneut.",
     "too_many_analyses": "Viele Rezepte auf einmal. Warten Sie eine Stunde.",
     "analysis_failed": "Dieses Dokument konnte nicht gelesen werden. Versuchen Sie ein schärferes Foto.",
-    "document_unreadable": "Dieses Dokument konnte nicht gelesen werden. Versuchen Sie ein schärferes Foto."
+    "document_unreadable": "Dieses Dokument konnte nicht gelesen werden. Versuchen Sie ein schärferes Foto.",
+    "analyses_paused": "Das Einlesen von Rezepten ist heute pausiert. Fügen Sie Ihre Medikamente von Hand hinzu oder versuchen Sie es morgen erneut."
   },
   "sign_in": {
     "pitch": "Die Medikamente Ihrer Familie, klar im Blick.",

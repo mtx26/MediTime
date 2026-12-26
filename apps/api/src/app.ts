@@ -12,15 +12,17 @@ import { sendPush as defaultSendPush, type SendPush } from "./push.js";
 import { calendarRoutes } from "./routes/calendars.js";
 import { documentRoutes } from "./routes/documents.js";
 import { publicRoutes } from "./routes/links.js";
+import { limiter } from "./limiter.js";
 import { catalogRoutes, meRoutes } from "./routes/me.js";
 import { invitationRoutes } from "./routes/members.js";
 import { notificationRoutes } from "./routes/notifications.js";
 import { avatarRoutes, avatarsIn, photoRoutes } from "./routes/photo.js";
 
-const noAi = { client: null, model: "", perHour: 0 };
+const noAi = { client: null, model: "", perHour: 0, perDay: 0 };
 
 export function createApp(db: Db, auth: Auth, ai: Parameters<typeof documentRoutes>[0] = noAi, sendEmail: SendEmail = defaultSendEmail, sendPush: SendPush = defaultSendPush) {
   const avatars = avatarsIn(config.uploadDir);
+  const mayAsk = limiter(config.requestsPerMinute, 60_000);
   const api = new Hono<Env>()
     .use(async (c, next) => {
       c.set("db", db);
@@ -35,6 +37,10 @@ export function createApp(db: Db, auth: Auth, ai: Parameters<typeof documentRout
       return bodyLimit({ maxSize, onError: () => { throw new HTTPException(413, { message: "body_too_large" }); } })(c, next);
     })
     .use(requireUser(auth))
+    .use(async (c, next) => {
+      if (!mayAsk(c.get("userId"))) throw new HTTPException(429, { message: "too_many_requests" });
+      await next();
+    })
     .route("/calendars", calendarRoutes)
     .route("/invitations", invitationRoutes)
     .route("/notifications", notificationRoutes)
