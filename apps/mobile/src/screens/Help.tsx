@@ -3,11 +3,12 @@ import { useTranslation } from "react-i18next";
 import { contactAddress, writeToUs } from "../contact";
 import { Group, Label, Note, Row, Value } from "../ui/Group";
 import { Screen } from "../ui/Screen";
-import { restartTour } from "../ui/Tour";
+import { useRestartTour } from "../ui/Tour";
 
 export default function Help() {
   const { t } = useTranslation();
   const router = useRouter();
+  const restartTour = useRestartTour();
   return (
     <Screen title={t("preferences.help")} over={t("preferences.title")} leave="back" tabs>
       <Group>

@@ -1,0 +1,1 @@
+ALTER TABLE "user_settings" ADD COLUMN "tour_done" boolean DEFAULT false NOT NULL;

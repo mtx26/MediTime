@@ -5,7 +5,8 @@ import { useRouter } from "expo-router";
 import { ChevronRight, Pill, Plus, Trash2, TriangleAlert } from "lucide-react-native";
 import { Trans, useTranslation } from "react-i18next";
 import { useRef, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { hooks, queries, queryClient } from "../client";
 import { useFormat } from "../i18n";
 import { isIos, useColors } from "../theme";
@@ -26,6 +27,10 @@ export default function CalendarList() {
   const add = () => router.push("/add-calendar");
   const first = useRef<View>(null);
   const [target, setTarget] = useState<TourTarget | null>(null);
+  const { width } = useWindowDimensions();
+  const { bottom } = useSafeAreaInsets();
+  // The four tabs share the bottom of a phone; a wider screen puts them elsewhere, and the visit leaves them out.
+  const tab = (index: number): TourTarget | null => (width < 700 ? { x: (width * (index + 0.5)) / 4, y: bottom + 92, above: true } : null);
   const trash = !!deleted.data?.length && (
     <Group><Row title={t("calendar_list.deleted")} left={<Tile icon={Trash2} tone="neutral" />} right={<Value>{deleted.data.length}</Value>} onPress={() => router.push("/deleted-calendars")} /></Group>
   );
@@ -65,7 +70,7 @@ export default function CalendarList() {
         </View>
       ))}
       {trash}
-      {calendars.data.length > 0 && <Tour page="list" target={target} onNext={() => router.push(`/calendar/${calendars.data[0].id}`)} />}
+      {calendars.data.length > 0 && <Tour page="list" targets={{ card: target ?? undefined, shared: tab(1), bell: tab(2), account: tab(3) }} onCalendar={() => router.push(`/calendar/${calendars.data[0].id}`)} />}
     </Screen>
   );
 }

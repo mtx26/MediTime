@@ -648,7 +648,10 @@
     "every_day_hint": "1：每天",
     "no_end_text": "没有结束日期。",
     "last_day_field": "最后一天",
-    "counted_from": "从{{date}}起"
+    "counted_from": "从{{date}}起",
+    "this_week": "本周（周一至周日）",
+    "show_week": "显示周一至周日",
+    "show_next": "显示未来 7 天"
   },
   "intake_add": {
     "title": "{{name}}：添加服药",
@@ -1055,7 +1058,23 @@
     "share": "与他人一起照看",
     "share_text": "邀请亲友或护士。由您决定对方能否修改。",
     "more": "其他功能在这里",
-    "more_text": "漏服、导出 PDF、将购药日期加入日程。"
+    "more_text": "漏服、导出 PDF、将购药日期加入日程。",
+    "new": "每人一个日历",
+    "new_text": "为您照看用药的每位亲人各建一个。",
+    "bell": "提醒会出现在这里",
+    "bell_text": "库存将尽、需要装药盒、日历邀请。",
+    "account": "您的设置",
+    "account_text": "提醒时间、电子邮件、语言、外观和账户安全。",
+    "week": "一周，逐格查看",
+    "week_text": "每一格显示该时段要服用的药。用箭头切换星期。",
+    "add": "按名称添加药品",
+    "add_text": "药品库会填好剂量、剂型和每盒数量。",
+    "scan": "或扫描药盒",
+    "scan_text": "药盒上的条码足以识别药品。",
+    "prescription": "或导入处方",
+    "prescription_text": "照片或 PDF：自动读取药品和服用安排，保存前由您核对。",
+    "shared": "别人分享给您的日历",
+    "shared_text": "邀请您的亲人的日历都在这里。"
   },
   "landing": {
     "sign_in": "登录",

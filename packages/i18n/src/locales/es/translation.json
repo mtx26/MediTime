@@ -658,7 +658,10 @@
     "every_day_hint": "1: todos los días",
     "no_end_text": "Sin fecha de fin.",
     "last_day_field": "Último día",
-    "counted_from": "A partir del {{date}}"
+    "counted_from": "A partir del {{date}}",
+    "this_week": "Esta semana, de lunes a domingo",
+    "show_week": "Ver de lunes a domingo",
+    "show_next": "Ver los próximos 7 días"
   },
   "intake_add": {
     "title": "{{name}}: añadir una toma",
@@ -1079,7 +1082,23 @@
     "share": "Sígalo entre varios",
     "share_text": "Invite a un familiar o a una enfermera. Usted decide si pueden modificar.",
     "more": "Lo demás está aquí",
-    "more_text": "Toma olvidada, exportación en PDF, compras en su agenda."
+    "more_text": "Toma olvidada, exportación en PDF, compras en su agenda.",
+    "new": "Un calendario por persona",
+    "new_text": "Cree uno para cada familiar cuyo tratamiento sigue.",
+    "bell": "Los avisos llegan aquí",
+    "bell_text": "Existencias casi agotadas, pastillero por llenar, invitación a un calendario.",
+    "account": "Sus ajustes",
+    "account_text": "Hora de los recordatorios, correos, idioma, apariencia y seguridad de la cuenta.",
+    "week": "La semana, casilla por casilla",
+    "week_text": "Cada casilla dice qué tomar en ese momento. Cambie de semana con las flechas.",
+    "add": "Añada un medicamento por su nombre",
+    "add_text": "La base de medicamentos rellena la dosis, la forma y el tamaño de la caja.",
+    "scan": "O escanee la caja",
+    "scan_text": "El código de la caja basta para reconocer el medicamento.",
+    "prescription": "O importe una receta",
+    "prescription_text": "Una foto o un PDF: se leen los medicamentos y sus tomas, y usted comprueba antes de guardar.",
+    "shared": "Los calendarios que comparten con usted",
+    "shared_text": "Aquí están los de los familiares que le han invitado."
   },
   "landing": {
     "sign_in": "Iniciar sesión",

@@ -653,7 +653,10 @@
     "every_day_hint": "1: jeden Tag",
     "no_end_text": "Kein Enddatum.",
     "last_day_field": "Letzter Tag",
-    "counted_from": "Ab {{date}}"
+    "counted_from": "Ab {{date}}",
+    "this_week": "Diese Woche, Montag bis Sonntag",
+    "show_week": "Montag bis Sonntag anzeigen",
+    "show_next": "Die nächsten 7 Tage anzeigen"
   },
   "intake_add": {
     "title": "{{name}}: Einnahme hinzufügen",
@@ -1067,7 +1070,23 @@
     "share": "Gemeinsam im Blick behalten",
     "share_text": "Laden Sie Angehörige oder Pflegekräfte ein. Sie entscheiden, wer ändern darf.",
     "more": "Alles Weitere ist hier",
-    "more_text": "Vergessene Einnahme, PDF-Export, Nachkäufe in Ihrem Terminkalender."
+    "more_text": "Vergessene Einnahme, PDF-Export, Nachkäufe in Ihrem Terminkalender.",
+    "new": "Ein Kalender pro Person",
+    "new_text": "Legen Sie einen für jede Person an, deren Behandlung Sie begleiten.",
+    "bell": "Hinweise erscheinen hier",
+    "bell_text": "Vorrat geht zur Neige, Pillendose zu füllen, Einladung zu einem Kalender.",
+    "account": "Ihre Einstellungen",
+    "account_text": "Erinnerungszeit, E-Mails, Sprache, Darstellung und Kontosicherheit.",
+    "week": "Die Woche, Fach für Fach",
+    "week_text": "Jedes Fach zeigt, was zu diesem Zeitpunkt einzunehmen ist. Mit den Pfeilen wechseln Sie die Woche.",
+    "add": "Ein Medikament nach Namen hinzufügen",
+    "add_text": "Die Arzneimitteldatenbank ergänzt Dosis, Form und Packungsgröße.",
+    "scan": "Oder die Packung scannen",
+    "scan_text": "Der Code auf der Packung genügt, um das Medikament zu erkennen.",
+    "prescription": "Oder ein Rezept importieren",
+    "prescription_text": "Ein Foto oder PDF: Medikamente und Einnahmen werden gelesen, Sie prüfen vor dem Speichern.",
+    "shared": "Mit Ihnen geteilte Kalender",
+    "shared_text": "Hier finden Sie die Kalender der Angehörigen, die Sie eingeladen haben."
   },
   "landing": {
     "sign_in": "Anmelden",

@@ -31,7 +31,7 @@ export function WeekView({ intakes, day, onShow }: { intakes: Intake[] | null; d
   const dayIsEmpty = intakes && !intakes.some((i) => i.date === day);
   return (
     <section className="rounded-xl border bg-card p-3 shadow-xs sm:p-5" aria-busy={!intakes}>
-      <div className="mb-4 flex flex-wrap items-center gap-2">
+      <div data-tour="week" className="mb-4 flex flex-wrap items-center gap-2">
         <WeekPicker day={day} onPick={onShow} />
         <div className="ml-auto flex gap-2">
           <Button variant="outline" size="icon" aria-label={t("calendar_week.previous")} onClick={() => onShow(addDays(day, -7))}><ChevronLeft /></Button>

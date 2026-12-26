@@ -9,6 +9,7 @@ import { mutations, queries, useAction } from "@/lib/client";
 import { useFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/shell/Shell";
+import { Tour } from "@/shell/Tour";
 import { Failure, Loading } from "@/shell/states";
 import { NoMedicines } from "./NoMedicines";
 import { Trash } from "@/shell/Trash";
@@ -35,10 +36,11 @@ export default function Medicines() {
   if (!calendar.data || !medicines.data) return <Loading />;
 
   const canEdit = calendar.data.role !== "viewer";
-  const imports = <Button variant="outline" asChild><Link to="../prescription" relative="path"><Camera />{t("prescription.import")}</Link></Button>;
+  const imports = <Button variant="outline" asChild data-tour="prescription"><Link to="../prescription" relative="path"><Camera />{t("prescription.import")}</Link></Button>;
   return (
     <>
-      <PageHeader title={t("medicine_list.title")} back={{ to: `/${lng}/calendar/${calendarId}`, label: calendar.data.name }}>{medicines.data.length > 0 && canEdit && <><Button variant="outline" onClick={() => setOpen("scan")}><ScanLine />{t("scan.title")}</Button>{imports}<Button onClick={() => setOpen("new")}><Plus />{t("medicine_list.add")}</Button></>}</PageHeader>
+      <PageHeader title={t("medicine_list.title")} back={{ to: `/${lng}/calendar/${calendarId}`, label: calendar.data.name }}>{medicines.data.length > 0 && canEdit && <><Button variant="outline" data-tour="scan" onClick={() => setOpen("scan")}><ScanLine />{t("scan.title")}</Button>{imports}<Button data-tour="add" onClick={() => setOpen("new")}><Plus />{t("medicine_list.add")}</Button></>}</PageHeader>
+      <Tour page="boxes" />
       {medicines.data.length === 0
         ? <NoMedicines canEdit={canEdit} boxes="." onAdd={setOpen} />
         : (

@@ -46,7 +46,7 @@ export default function CalendarDay() {
   return (
     <Screen title={format.fullDay(day)} over={calendar.data?.name ?? " "} leave="back" tabs onRefresh={retry} action={calendar.data && { icon: isIos ? Ellipsis : EllipsisVertical, label: t("calendar_week.more"), onPress: () => setMenu(true) }}>
       {/* Everything the visit tells about is in the menu of the round button, at the top right. */}
-      {calendar.data && !menu && <Tour page="calendar" target={{ x: Math.min(width, 640 + (width - 640) / 2) - 38, y: top + 66 }} />}
+      {calendar.data && !menu && <Tour page="calendar" targets={Object.fromEntries((["boxes", "pillbox", "share", "more"] as const).map((id) => [id, { x: Math.min(width, 640 + (width - 640) / 2) - 38, y: top + 66 }]))} />}
       {calendar.data && <CalendarActions calendar={calendar.data} visible={menu} onClose={() => setMenu(false)} />}
       {empty && calendar.data && <View style={styles.empty}><NoMedicines calendarId={calendarId} canEdit={calendar.data.role !== "viewer"} /></View>}
       {!empty && <>

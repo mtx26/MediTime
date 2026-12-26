@@ -1,4 +1,4 @@
-import { addDays, firstOf, type Form, type IntakeLine, type IntakeSchedule, intervalOf, maxSchedules, parseTablets, readLine, tabletsOn, today, toLine } from "@meditime/client";
+import { firstOf, type Form, type IntakeLine, type IntakeSchedule, intervalOf, maxSchedules, parseTablets, previewDays, type PreviewWeek, readLine, tabletsOn, today, toLine } from "@meditime/client";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -91,17 +91,23 @@ function Cell({ label, first, className, children }: { label: string; first: boo
 export function ComingWeek({ schedules, form }: { schedules: IntakeSchedule[]; form: Form }) {
   const { t } = useTranslation();
   const format = useFormat();
-  const days = Array.from({ length: 7 }, (_, i) => addDays(today(), i));
+  // A choice of this device: some think in days to come, others in weeks, as their pillbox is made.
+  const [mode, setMode] = useState<PreviewWeek>(() => (localStorage.getItem("preview") === "week" ? "week" : "next"));
+  const other = mode === "week" ? "next" : "week";
+  const days = previewDays(mode);
   const used = moments.filter(({ id }) => schedules.some((s) => s.timeOfDay === id));
   return (
     <div className="flex flex-col gap-1.5">
       {/* Seven columns leave no room for a unit in each box: it is said once. */}
-      <h3 className="text-sm font-semibold">{t("intake_editor.next_days")}{form !== "tablet" && <span className="font-normal text-muted-foreground"> · {format.unit(form)}</span>}</h3>
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <h3 className="text-sm font-semibold">{t(mode === "week" ? "intake_editor.this_week" : "intake_editor.next_days")}{form !== "tablet" && <span className="font-normal text-muted-foreground"> · {format.unit(form)}</span>}</h3>
+        <button type="button" className="rounded-md text-sm font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:text-secondary-foreground" onClick={() => { localStorage.setItem("preview", other); setMode(other); }}>{t(mode === "week" ? "intake_editor.show_next" : "intake_editor.show_week")}</button>
+      </div>
       <table className="w-full table-fixed rounded-xl border border-separate border-spacing-0 px-2 text-center">
         <thead>
           <tr className="text-xs text-muted-foreground">
             <td className="w-7" />
-            {days.map((d, i) => <th key={d} scope="col" className={cn("py-1.5 font-normal", i === 0 && "font-bold text-secondary-foreground")}><span className="block">{format.weekday(d)}</span>{Number(d.slice(8))}</th>)}
+            {days.map((d) => <th key={d} scope="col" className={cn("py-1.5 font-normal", d === today() && "font-bold text-secondary-foreground")}><span className="block">{format.weekday(d)}</span>{Number(d.slice(8))}</th>)}
           </tr>
         </thead>
         <tbody>

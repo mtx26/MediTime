@@ -25,7 +25,7 @@ import { PersonAvatar } from "@/shell/PersonAvatar";
 import { providers } from "@/shell/provider-logos";
 import { PageHeader, useSignOut } from "@/shell/Shell";
 import { Failure, Loading } from "@/shell/states";
-import { restartTour } from "@/shell/Tour";
+import { useRestartTour } from "@/shell/Tour";
 import { PhotoDialog } from "./PhotoDialog";
 
 const sections = [
@@ -58,6 +58,7 @@ export default function Settings() {
 }
 
 function Account() {
+  const restartTour = useRestartTour();
   const { t } = useTranslation();
   const { lng } = useParams();
   const { data, refetch } = auth.useSession();
@@ -103,7 +104,7 @@ function Account() {
       </Panel>
       <Panel title={t("preferences.help")} text={t("preferences.delete_account")}>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => { restartTour(); void navigate(`/${lng}/calendars`); }}><Lightbulb />{t("visit.again")}</Button>
+          <Button variant="outline" onClick={() => void restartTour().then(() => navigate(`/${lng}/calendars`))}><Lightbulb />{t("visit.again")}</Button>
           <Button variant="outline" asChild><a href={`mailto:${contactAddress}`}><Mail />{t("preferences.write_us")}</a></Button>
           <Button variant="ghost" asChild><Link to={`/${lng}/privacy`}>{t("privacy.label")}</Link></Button>
           <Button variant="ghost" asChild><Link to={`/${lng}/terms`}>{t("terms.label")}</Link></Button>
