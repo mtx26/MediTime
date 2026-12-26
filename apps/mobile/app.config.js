@@ -38,8 +38,13 @@ if (isReleaseBuild && !appleTeamId) {
 // forcer 'production' invalide les jetons de push sur les builds dev.
 const apsEnvironment = easBuildProfile === 'development' ? 'development' : 'production';
 
+// What the system shows when it asks for the camera or for the pictures, in the language of the phone.
+const languages = ['de', 'en', 'es', 'fr', 'it', 'ja', 'pt', 'ru', 'zh'];
+const asks = require('./permissions/en.json').ios;
+
 const config = {
   ...appJson.expo,
+  locales: Object.fromEntries(languages.map((language) => [language === 'zh' ? 'zh-Hans' : language, `./permissions/${language}.json`])),
   // One number for the site, the server and the application.
   version: require('../../package.json').version,
   // Where the links people copy lead.
@@ -54,13 +59,13 @@ const config = {
       defaultChannel: 'default',
     }],
     ['expo-camera', {
-      cameraPermission: 'MediTime uses the camera to scan medicine boxes and photograph prescriptions.',
+      cameraPermission: asks.NSCameraUsageDescription,
       microphonePermission: false,
       recordAudioAndroid: false,
     }],
     ['expo-image-picker', {
-      photosPermission: 'MediTime accesses your photo library to let you choose images for your calendars.',
-      cameraPermission: 'MediTime uses the camera to photograph prescriptions.',
+      photosPermission: asks.NSPhotoLibraryUsageDescription,
+      cameraPermission: asks.NSCameraUsageDescription,
       microphonePermission: false,
     }],
   ],
@@ -73,12 +78,9 @@ const config = {
     infoPlist: {
       ...appJson.expo.ios.infoPlist,
       UIBackgroundModes: ['remote-notification'],
-      CFBundleLocalizations: ['de', 'en', 'es', 'fr', 'it', 'ja', 'pt', 'ru', 'zh'],
+      CFBundleLocalizations: languages,
       CFBundleDevelopmentRegion: 'en',
-      NSCameraUsageDescription: 'MediTime uses the camera to scan medicine boxes and photograph prescriptions.',
-      NSPhotoLibraryUsageDescription: 'MediTime accesses your photo library to let you choose images for your calendars.',
-      NSPhotoLibraryAddUsageDescription: 'MediTime may save images to your photo library.',
-      NSMicrophoneUsageDescription: 'MediTime requires microphone access as part of camera usage.',
+      ...asks,
     },
     privacyManifests: {
       NSPrivacyAccessedAPITypes: [
@@ -111,11 +113,18 @@ const config = {
     ...(hasGoogleServices && { googleServicesFile: googleServicesJsonPath }),
     permissions: [
       'android.permission.CAMERA',
-      'android.permission.READ_MEDIA_IMAGES',
-      'android.permission.READ_EXTERNAL_STORAGE',
-      'android.permission.WRITE_EXTERNAL_STORAGE',
       'android.permission.RECEIVE_BOOT_COMPLETED',
       'android.permission.VIBRATE',
+    ],
+    // Added by libraries. A picture is chosen in the system's own picker, which needs none of them,
+    // and Google Play asks to justify the first one.
+    blockedPermissions: [
+      'android.permission.READ_MEDIA_IMAGES',
+      'android.permission.READ_MEDIA_VIDEO',
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+      'android.permission.RECORD_AUDIO',
+      'android.permission.SYSTEM_ALERT_WINDOW',
     ],
     notification: {
       color: '#0A84FF',

@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MediTime usa la cámara para escanear el código de una caja y fotografiar una receta.",
+    "NSPhotoLibraryUsageDescription": "MediTime abre la foto que usted elige: una receta o su foto de perfil."
+  }
+}

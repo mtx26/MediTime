@@ -56,6 +56,26 @@ eas env:set preview --name EXPO_PUBLIC_API_URL --value https://meditime.example.
   `scripts/generate-apple-app-site-association.cjs` for iPhone: keep both lists the same, and
   add only pages that exist here. Links to consult without an account stay in the browser.
 
+## Publishing
+
+The version is the one of the root `package.json`; EAS counts the builds.
+
+| What | Where |
+| --- | --- |
+| App Store texts, categories and age rating, in nine languages | `store.config.json`, sent with `eas metadata:push` |
+| Google Play texts | `fastlane/metadata/android/` |
+| What the system says when it asks for the camera or the pictures | `permissions/` |
+
+```sh
+eas build --platform ios --profile production      # then: eas submit --platform ios
+eas build --platform android --profile production  # then: eas submit --platform android
+eas build --platform android --profile apk         # a file to install by hand, for a trial
+```
+
+`eas submit` needs the application to exist in App Store Connect and in the Play Console. Google Play
+signs the application again with its own key: add its fingerprint to
+`apps/web/public/.well-known/assetlinks.json`, or links stop opening the application.
+
 ## Retiring old versions
 
 Set `MOBILE_MINIMUM_VERSION` on the [API](../api/README.md): older applications then only

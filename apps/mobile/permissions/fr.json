@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MediTime utilise l'appareil photo pour scanner le code d'une boîte et photographier une ordonnance.",
+    "NSPhotoLibraryUsageDescription": "MediTime ouvre la photo que vous choisissez : une ordonnance ou votre photo de profil."
+  }
+}
