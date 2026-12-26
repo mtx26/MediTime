@@ -271,7 +271,7 @@
   "owner": "Proprietário",
   "pillbox": {
     "fill": "Encher o porta-comprimidos",
-    "title": "Caixa de comprimidos",
+    "title": "Porta-comprimidos",
     "see": "Ver o porta-comprimidos",
     "empty": "Nada para colocar no porta-comprimidos",
     "back": "Voltar ao calendário",
@@ -1089,7 +1089,7 @@
     "new": "Um calendário por pessoa",
     "new_text": "Crie um para cada familiar cujo tratamento acompanha.",
     "bell": "Os alertas chegam aqui",
-    "bell_text": "Stock quase no fim, caixa de comprimidos por encher, convite para um calendário.",
+    "bell_text": "Stock quase no fim, porta-comprimidos por encher, convite para um calendário.",
     "account": "As suas definições",
     "account_text": "Hora dos lembretes, e-mails, idioma, aparência e segurança da conta.",
     "week": "A semana, compartimento a compartimento",

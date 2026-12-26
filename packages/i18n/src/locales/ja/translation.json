@@ -30,7 +30,7 @@
       "medications_used": "使用される薬剤",
       "missing_fields": "必須フィールドがありません",
       "no_medication": "使用する薬がない",
-      "pillbox_already_used": "この期間、トーチカはすでに使用されていました。",
+      "pillbox_already_used": "この期間、ピルケースはすでに使用されていました。",
       "refill_error": "薬箱の補充中にエラーが発生しました",
       "refilled": "薬箱の補充",
       "retrieved": "回収された薬箱",
@@ -135,7 +135,7 @@
       "deleted": "薬箱を取り外しました",
       "fetch_error": "薬剤回収中のエラー",
       "missing_fields": "必須フィールドがありません",
-      "pillbox_already_used_week": "今週すでにトーチカが使われた",
+      "pillbox_already_used_week": "今週すでにピルケースが使われた",
       "pillbox_used": "ピルオーガナイザーをうまく活用",
       "refill_error": "薬箱の補充中にエラーが発生しました",
       "refilled": "薬箱の補充",
@@ -148,7 +148,7 @@
       "usage_cancelled": "ピルボックスの使用は中止されました",
       "usage_not_found": "ピルボックスの使用法が見つかりません",
       "usages_fetch_error": "ピルボックスの使用状況を取得中にエラーが発生しました",
-      "usages_retrieved": "回収されたトーチカの用途",
+      "usages_retrieved": "ピルケースの使用履歴を取得しました",
       "use_error": "ピルオーガナイザー使用時のエラー"
     },
     "shared_calendar": {
@@ -271,7 +271,7 @@
   "owner": "所有者",
   "pillbox": {
     "fill": "ピルケースに入れる",
-    "title": "トーチカ",
+    "title": "ピルケース",
     "see": "ピルケースを見る",
     "empty": "ピルケースに入れるものはありません",
     "back": "カレンダーに戻る",
@@ -294,7 +294,7 @@
     "completed": "ピルケースの補充完了",
     "completed_text": "開けたばかりの箱を在庫に追加してください。"
   },
-  "pillbox_uses": "トーチカの歴史",
+  "pillbox_uses": "ピルケースの履歴",
   "prepared_by": "によって準備された",
   "privacy": {
     "label": "機密保持",

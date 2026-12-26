@@ -294,7 +294,7 @@
     "completed": "药盒已补齐",
     "completed_text": "请将刚打开的药盒计入库存。"
   },
-  "pillbox_uses": "碉堡的历史",
+  "pillbox_uses": "药盒使用记录",
   "prepared_by": "编制",
   "privacy": {
     "label": "保密性",
