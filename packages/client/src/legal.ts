@@ -8,11 +8,11 @@ const privacy: LegalBlock[][] = [
   [{ text: "content" }],
   [
     { title: "personal_data.title" }, { list: ["personal_data.email", "personal_data.uid"] },
-    { title: "treatment_data.title" }, { list: ["treatment_data.medicines", "treatment_data.boxes", "treatment_data.history"] },
+    { title: "treatment_data.title" }, { list: ["treatment_data.medicines", "treatment_data.boxes", "treatment_data.prescriptions", "treatment_data.history"] },
     { title: "tech_data.title" }, { list: ["tech_data.tokens", "tech_data.device"] },
   ],
   [{ list: ["sync", "reminders", "sharing", "stability"] }, { text: "no_ads" }],
-  [{ list: ["supabase", "firebase"] }, { text: "location" }],
+  [{ list: ["server", "email", "push", "ai"] }, { text: "location" }],
   [{ list: ["encryption", "auth", "passwords"] }],
   [{ text: "intro" }, { list: ["access", "delete", "revoke", "disable"] }, { text: "contact" }, "contact"],
   [{ text: "developer" }, "contact"],

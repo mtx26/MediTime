@@ -303,19 +303,19 @@
   "prepared_by": "Preparato da",
   "privacy": {
     "label": "Riservatezza",
-    "last_update": "Ultimo aggiornamento: 9 giugno 2025",
+    "last_update": "Ultimo aggiornamento: 26 dicembre 2026",
     "section1": {
       "content": "MediTime è un'applicazione web progettata per facilitare la gestione dei trattamenti farmacologici. Permette agli utenti di creare calendari personalizzati, ricevere promemoria e condividere i programmi con i propri cari o con gli operatori sanitari. Il progetto è sviluppato personalmente da Matis Gillet (alias mtx_26), senza scopi commerciali.",
       "title": "1. Chi siamo?"
     },
     "section2": {
       "personal_data": {
-        "email": "Email, nome, foto: tramite autenticazione (Supabase Auth).",
+        "email": "Indirizzo e-mail, nome e foto: quelli che indichi, o quelli trasmessi da Google o Apple se accedi con loro.",
         "title": "Dati personali",
         "uid": "Identificatore univoco: generato automaticamente per ciascun utente."
       },
       "tech_data": {
-        "device": "Informazioni sul dispositivo e sul browser (per il debug e per statistiche anonime).",
+        "device": "Indirizzo IP e browser dei tuoi accessi, per proteggere il tuo account. Non viene raccolta alcuna statistica d'uso.",
         "title": "Dati tecnici",
         "tokens": "Token di notifica push (se abilitati)."
       },
@@ -324,7 +324,8 @@
         "boxes": "Informazioni sulle scatole (quantità, stock, imballaggio).",
         "history": "Cronologia delle modifiche e delle condivisioni del calendario.",
         "medicines": "Nomi dei farmaci, dosaggi, frequenze, orari di assunzione.",
-        "title": "Dati relativi al trattamento"
+        "title": "Dati relativi al trattamento",
+        "prescriptions": "Ricette che importi (foto o PDF): vengono lette per proporre i farmaci e poi non vengono conservate."
       }
     },
     "section3": {
@@ -336,10 +337,12 @@
       "title": "3. Come vengono utilizzati questi dati?"
     },
     "section4": {
-      "firebase": "Firebase (solo per notifiche push e statistiche anonime).",
-      "location": "I database sono ubicati nell'Unione Europea o in aree conformi al GDPR.",
-      "supabase": "Supabase (PostgreSQL e autenticazione).",
-      "title": "4. Dove vengono archiviati i dati?"
+      "location": "Il server si trova in Belgio, nell'Unione europea. I servizi sopra elencati possono trattare i dati loro inviati al di fuori dell'Unione europea.",
+      "title": "4. Dove vengono archiviati i dati?",
+      "server": "Il server di MediTime, in Belgio: account, calendari, farmaci e foto del profilo sono salvati lì (database PostgreSQL).",
+      "email": "Resend, per inviare le e-mail (accesso, inviti, promemoria): riceve il tuo indirizzo e il contenuto del messaggio.",
+      "push": "Expo, poi Apple o Google, per le notifiche sul telefono, se le attivi: ricevono l'identificativo del tuo dispositivo e il testo della notifica.",
+      "ai": "Anthropic, solo quando importi una ricetta: l'immagine o il PDF gli viene inviato per leggerne i farmaci."
     },
     "section5": {
       "auth": "L'accesso ai dati è protetto tramite autenticazione.",
@@ -382,7 +385,7 @@
   "stock_alerts": "Farmaci esauriti",
   "terms": {
     "label": "Termini di utilizzo",
-    "last_update": "Ultimo aggiornamento: 9 giugno 2025",
+    "last_update": "Ultimo aggiornamento: 26 dicembre 2026",
     "section1": {
       "p1": "Le presenti condizioni hanno lo scopo di definire le modalità di utilizzo dell'applicazione MediTime, sviluppata personalmente da Matis Gillet (alias mtx_26), senza fini di lucro.",
       "p2": "Utilizzando l'applicazione, accetti incondizionatamente le presenti condizioni.",
@@ -402,7 +405,7 @@
       "conclusion": "Ogni utente è responsabile della riservatezza del proprio account e dei propri dati.",
       "intro": "Per accedere a MediTime è necessario:",
       "list": {
-        "item1": "Registrazione tramite Supabase Auth;",
+        "item1": "Un account MediTime, creato con un indirizzo e-mail o con Google o Apple;",
         "item2": "Accettazione dei presenti T&C e dell'informativa sulla privacy."
       },
       "title": "3. Accesso e registrazione"
@@ -425,7 +428,7 @@
       "conclusion": "L'eliminazione è definitiva e non può essere annullata.",
       "intro": "In qualsiasi momento puoi:",
       "list": {
-        "item1": "Elimina il tuo account e i tuoi dati tramite una richiesta via email;",
+        "item1": "Eliminare il tuo account e i tuoi dati dalle impostazioni, o via e-mail;",
         "item2": "Revoca l'accesso ai calendari condivisi."
       },
       "title": "6. Eliminazione dell'account"
