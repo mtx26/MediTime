@@ -1181,5 +1181,19 @@
     "suppository_other": "{{amount}} suppositories",
     "other_one": "{{amount}} dose",
     "other_other": "{{amount}} doses"
+  },
+  "widgets": {
+    "today": "Today",
+    "tomorrow_morning": "Tomorrow morning",
+    "tomorrow_noon": "Tomorrow noon",
+    "tomorrow_afternoon": "Tomorrow afternoon",
+    "tomorrow_evening": "Tomorrow evening",
+    "tomorrow_bedtime": "Tomorrow at bedtime",
+    "nothing": "Nothing to take",
+    "outdated": "Open MediTime to update",
+    "signed_out": "Open MediTime to start",
+    "enough": "Nothing to buy",
+    "filled": "Pillbox ready",
+    "hidden": "Medicines to take"
   }
 }

@@ -19,6 +19,7 @@ export * from "./print";
 export * from "./sharing";
 export { keys } from "./queries";
 export * from "./version";
+export * from "./widgets";
 
 /** Everything an application needs to talk to MediTime, created once at start-up. */
 export function createClient(options: ApiOptions) {

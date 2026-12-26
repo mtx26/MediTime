@@ -271,7 +271,7 @@
   "owner": "Dueño",
   "pillbox": {
     "fill": "Llenar el pastillero",
-    "title": "Fortín",
+    "title": "Pastillero",
     "see": "Ver el pastillero",
     "empty": "Nada que poner en el pastillero",
     "back": "Volver al calendario",
@@ -1208,5 +1208,19 @@
     "other_one": "{{amount}} dosis",
     "other_many": "{{amount}} dosis",
     "other_other": "{{amount}} dosis"
+  },
+  "widgets": {
+    "today": "Hoy",
+    "tomorrow_morning": "Mañana por la mañana",
+    "tomorrow_noon": "Mañana al mediodía",
+    "tomorrow_afternoon": "Mañana por la tarde",
+    "tomorrow_evening": "Mañana por la noche",
+    "tomorrow_bedtime": "Mañana al acostarse",
+    "nothing": "Nada que tomar",
+    "outdated": "Abra MediTime para actualizar",
+    "signed_out": "Abra MediTime para empezar",
+    "enough": "Nada que comprar",
+    "filled": "Pastillero listo",
+    "hidden": "Medicamentos por tomar"
   }
 }

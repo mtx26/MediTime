@@ -1206,5 +1206,19 @@
     "other_one": "{{amount}} dose",
     "other_many": "{{amount}} doses",
     "other_other": "{{amount}} doses"
+  },
+  "widgets": {
+    "today": "Aujourd'hui",
+    "tomorrow_morning": "Demain matin",
+    "tomorrow_noon": "Demain midi",
+    "tomorrow_afternoon": "Demain après-midi",
+    "tomorrow_evening": "Demain soir",
+    "tomorrow_bedtime": "Demain au coucher",
+    "nothing": "Rien à prendre",
+    "outdated": "Ouvrez MediTime pour mettre à jour",
+    "signed_out": "Ouvrez MediTime pour commencer",
+    "enough": "Rien à racheter",
+    "filled": "Pilulier prêt",
+    "hidden": "Médicaments à prendre"
   }
 }

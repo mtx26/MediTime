@@ -294,7 +294,7 @@
     "completed": "药盒已补齐",
     "completed_text": "请将刚打开的药盒计入库存。"
   },
-  "pillbox_uses": "碉堡的历史",
+  "pillbox_uses": "药盒使用记录",
   "prepared_by": "编制",
   "privacy": {
     "label": "保密性",
@@ -1158,5 +1158,19 @@
     "other_label": "剂",
     "suppository_other": "{{amount}} 粒栓剂",
     "other_other": "{{amount}} 剂"
+  },
+  "widgets": {
+    "today": "今天",
+    "tomorrow_morning": "明天早上",
+    "tomorrow_noon": "明天中午",
+    "tomorrow_afternoon": "明天下午",
+    "tomorrow_evening": "明天晚上",
+    "tomorrow_bedtime": "明天睡前",
+    "nothing": "无需服药",
+    "outdated": "打开 MediTime 以更新",
+    "signed_out": "打开 MediTime 开始使用",
+    "enough": "无需购买",
+    "filled": "药盒已备好",
+    "hidden": "有药需要服用"
   }
 }
