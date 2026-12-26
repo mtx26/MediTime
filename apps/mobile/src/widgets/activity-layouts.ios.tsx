@@ -1,17 +1,18 @@
 import type { IntakesActivity, PillboxActivity } from "@meditime/client";
 import { HStack, Image, RoundedRectangle, Spacer, Text, VStack, ZStack } from "@expo/ui/swift-ui";
-import { activityBackgroundTint, background, font, foregroundStyle, frame, layoutPriority, lineLimit, minimumScaleFactor, padding, resizable, shapes, strokeBorder } from "@expo/ui/swift-ui/modifiers";
-import { createLiveActivity, type LiveActivityEnvironment } from "expo-widgets";
+import { background, font, foregroundStyle, frame, layoutPriority, lineLimit, minimumScaleFactor, padding, resizable, shapes, strokeBorder } from "@expo/ui/swift-ui/modifiers";
+import { createLiveActivity } from "expo-widgets";
 
 /*
  * As in `layouts.ios.tsx`, each function is sent as text and runs outside the application: it may
- * only use what it receives. The Dynamic Island is always black, the banner follows the phone.
+ * only use what it receives. The Dynamic Island is always black. The banner follows the phone by
+ * itself, with the background and the text colours of the system: `env.colorScheme` is read outside
+ * the view by `expo-widgets`, where it always says `light`.
  */
 
-function PillboxFilling(props: PillboxActivity & { logo?: string }, env: LiveActivityEnvironment) {
+function PillboxFilling(props: PillboxActivity & { logo?: string }) {
   "widget";
-  const dark = env.colorScheme === "dark";
-  const text = dark ? "#F5F5F7" : "#111111", muted = dark ? "#A1A1A6" : "#6E6E73", primary = "#0A84FF";
+  const blue = "#0A84FF";
   const logo = (size: number) => <Image uiImage={props.logo} modifiers={[resizable(), frame({ width: size, height: size })]} />;
   const week = (count: string, letter: string, line: string) => (
     <HStack spacing={6}>
@@ -36,18 +37,18 @@ function PillboxFilling(props: PillboxActivity & { logo?: string }, env: LiveAct
   );
   return {
     banner: (
-      <VStack spacing={10} modifiers={[padding({ all: 16 }), activityBackgroundTint(dark ? "#1C1C1E" : "#FFFFFF")]}>
+      <VStack spacing={10} modifiers={[padding({ all: 16 })]}>
         <HStack spacing={11}>
-          <Image uiImage={props.logo} modifiers={[resizable(), frame({ width: 23, height: 23 }), padding({ all: 8.5 }), background(`${primary}26`, shapes.roundedRectangle({ cornerRadius: 13 }))]} />
-          {words(text, muted)}
+          <Image uiImage={props.logo} modifiers={[resizable(), frame({ width: 23, height: 23 }), padding({ all: 8.5 }), background(`${blue}26`, shapes.roundedRectangle({ cornerRadius: 13 }))]} />
+          {words("primary", "secondary")}
           <Spacer minLength={4} />
-          <Text modifiers={[font({ size: 15, weight: "bold" }), foregroundStyle(muted), lineLimit(1), layoutPriority(1)]}>{props.progress}</Text>
+          <Text modifiers={[font({ size: 15, weight: "bold" }), foregroundStyle("secondary"), lineLimit(1), layoutPriority(1)]}>{props.progress}</Text>
         </HStack>
-        {week(text, muted, dark ? "#48484A" : "#C7C7CC")}
+        {week("primary", "secondary", "gray")}
       </VStack>
     ),
     compactLeading: logo(19),
-    compactTrailing: <Text modifiers={[font({ size: 14, weight: "bold" }), foregroundStyle(primary)]}>{props.short}</Text>,
+    compactTrailing: <Text modifiers={[font({ size: 14, weight: "bold" }), foregroundStyle(blue)]}>{props.short}</Text>,
     minimal: logo(17),
     expandedLeading: words("#FFFFFF", "#A1A1A6"),
     expandedTrailing: <Text modifiers={[font({ size: 15, weight: "bold" }), foregroundStyle("#A1A1A6"), lineLimit(1)]}>{props.progress}</Text>,
@@ -55,10 +56,8 @@ function PillboxFilling(props: PillboxActivity & { logo?: string }, env: LiveAct
   };
 }
 
-function IntakesNow(props: IntakesActivity, env: LiveActivityEnvironment) {
+function IntakesNow(props: IntakesActivity) {
   "widget";
-  const dark = env.colorScheme === "dark";
-  const text = dark ? "#F5F5F7" : "#111111", muted = dark ? "#A1A1A6" : "#6E6E73";
   const color = { morning: "#FF453A", noon: "#30D158", afternoon: "#FF9F0A", evening: "#5E9BFF", bedtime: "#BF5AF2" }[props.id];
   const icon = ({ morning: "sunrise", noon: "sun.max", afternoon: "cloud.sun", evening: "moon", bedtime: "bed.double" } as const)[props.id];
   // The system cuts a banner at 160 points: three lines fit.
@@ -83,14 +82,14 @@ function IntakesNow(props: IntakesActivity, env: LiveActivityEnvironment) {
   );
   return {
     banner: (
-      <VStack alignment="leading" spacing={9} modifiers={[padding({ horizontal: 16, vertical: 12 }), activityBackgroundTint(dark ? "#1C1C1E" : "#FFFFFF")]}>
+      <VStack alignment="leading" spacing={9} modifiers={[padding({ horizontal: 16, vertical: 12 })]}>
         <HStack spacing={11}>
           <Image systemName={icon} size={19} color={color} modifiers={[frame({ width: 38, height: 38 }), background(`${color}26`, shapes.roundedRectangle({ cornerRadius: 12 }))]} />
-          {words(text, muted)}
+          {words("primary", "secondary")}
           <Spacer minLength={4} />
-          <Text modifiers={[font({ size: 17, weight: "bold" }), foregroundStyle(text), layoutPriority(1)]}>{props.time}</Text>
+          <Text modifiers={[font({ size: 17, weight: "bold" }), foregroundStyle("primary"), layoutPriority(1)]}>{props.time}</Text>
         </HStack>
-        {list(text, muted)}
+        {list("primary", "secondary")}
       </VStack>
     ),
     compactLeading: <Image systemName={icon} size={15} color={color} />,
