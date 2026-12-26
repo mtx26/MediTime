@@ -22,20 +22,58 @@ export function Notice({ icon: Icon, tone = "info", title, children, actions }: 
   );
 }
 
-/** Shapes of the page to come, where its title and its cards will be: nothing jumps when they arrive. */
-export function Loading({ cards = 3 }: { cards?: number }) {
+/** What a page looks like once loaded: cards side by side, the grid of a week, a table of rows, or panels of settings. */
+type Shape = "cards" | "week" | "rows" | "panels";
+
+/**
+ * Shapes of the page to come, where its title and its content will be: nothing jumps when they arrive.
+ * `bare` leaves the title out, for a part of a page whose title is already there.
+ */
+export function Loading({ shape = "cards", bare }: { shape?: Shape; bare?: boolean }) {
   const { t } = useTranslation();
   const line = "rounded-md bg-muted-foreground/15";
+  const several = (count: number, item: (index: number) => ReactNode) => Array.from({ length: count }, (_, index) => item(index));
   return (
-    <div role="status" aria-label={t("loading")} className="mx-auto flex w-full max-w-7xl animate-pulse flex-col gap-6">
-      <div className="flex flex-col gap-2.5"><div className={cn(line, "h-4 w-24")} /><div className={cn(line, "h-8 w-60 max-w-full")} /></div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: cards }, (_, index) => (
-          <div key={index} className="flex flex-col gap-3.5 rounded-2xl border bg-card p-5">
-            <div className={cn(line, "h-5 w-1/2")} /><div className={cn(line, "h-4 w-5/6")} /><div className={cn(line, "h-4 w-1/3")} />
-          </div>
-        ))}
-      </div>
+    <div role="status" aria-label={t("loading")} className="mx-auto flex w-full max-w-7xl animate-pulse flex-col gap-5">
+      {!bare && (
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="flex flex-1 flex-col gap-2.5"><div className={cn(line, "h-4 w-24")} /><div className={cn(line, "h-8 w-60 max-w-full")} /></div>
+          {shape !== "panels" && <div className="flex gap-2">{several(shape === "cards" ? 1 : 3, (index) => <div key={index} className={cn(line, "h-10 w-32 rounded-lg max-sm:w-10")} />)}</div>}
+        </div>
+      )}
+      {shape === "cards" && (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {several(3, (index) => (
+            <div key={index} className="flex min-h-36 flex-col gap-3.5 rounded-xl border bg-card p-5">
+              <div className={cn(line, "h-5 w-1/2")} /><div className={cn(line, "h-4 w-5/6")} /><div className={cn(line, "mt-auto h-10 w-full rounded-lg")} />
+            </div>
+          ))}
+        </div>
+      )}
+      {shape === "week" && (
+        <div className="flex flex-col gap-4 rounded-xl border bg-card p-5">
+          <div className="flex items-center gap-2"><div className={cn(line, "h-10 w-64 max-w-[60%] rounded-lg")} /><div className={cn(line, "ml-auto h-10 w-40 max-w-[30%] rounded-lg")} /></div>
+          <div className="grid grid-cols-7 gap-2">{several(7, (index) => <div key={index} className={cn(line, "mx-auto h-10 w-10 rounded-lg")} />)}</div>
+          {several(3, (row) => <div key={row} className="grid grid-cols-7 gap-2 max-lg:hidden">{several(7, (index) => <div key={index} className={cn(line, "h-16 rounded-xl")} />)}</div>)}
+          <div className="flex flex-col gap-3 lg:hidden">{several(3, (index) => <div key={index} className={cn(line, "h-16 rounded-xl")} />)}</div>
+        </div>
+      )}
+      {shape === "rows" && (
+        <div className="divide-y overflow-hidden rounded-xl border bg-card">
+          {several(5, (index) => (
+            <div key={index} className="flex items-center gap-4 px-5 py-4">
+              <div className="flex flex-1 flex-col gap-2"><div className={cn(line, "h-5 w-40 max-w-[70%]")} /><div className={cn(line, "h-4 w-24")} /></div>
+              <div className={cn(line, "h-4 w-1/4 max-sm:hidden")} /><div className={cn(line, "h-4 w-1/6 max-sm:hidden")} />
+            </div>
+          ))}
+        </div>
+      )}
+      {shape === "panels" && several(3, (index) => (
+        <div key={index} className="grid gap-5 rounded-xl border bg-card p-5 lg:grid-cols-[1fr_2fr]">
+          <div className="flex flex-col gap-2.5"><div className={cn(line, "h-5 w-40")} /><div className={cn(line, "h-4 w-56 max-w-full")} /></div>
+          <div className="flex flex-col gap-3"><div className={cn(line, "h-11 w-full rounded-lg")} /><div className={cn(line, "h-11 w-2/3 rounded-lg")} /></div>
+        </div>
+      ))}
     </div>
   );
 }

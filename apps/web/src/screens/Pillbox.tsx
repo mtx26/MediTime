@@ -27,7 +27,7 @@ function Week() {
   const schedule = useQuery(queries.schedule(calendarId, days[0]));
   const failed = [calendar, schedule].find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => { void calendar.refetch(); void schedule.refetch(); }} />;
-  if (!calendar.data || !schedule.data) return <Loading />;
+  if (!calendar.data || !schedule.data) return <Loading shape="week" />;
   const back = `/${lng}/calendar/${calendarId}?day=${days.includes(today()) ? today() : days[0]}`;
   return <PillboxSteps intakes={schedule.data.intakes} days={days} name={calendar.data.name} back={back} summary={(again) => <Finish calendar={calendar.data} days={days} back={back} again={again} />} />;
 }
@@ -47,7 +47,7 @@ function Completion({ medicineId }: { medicineId: string }) {
   const all = [calendar, medicines, history, schedule];
   const failed = all.find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => all.forEach((query) => void query.refetch())} />;
-  if (!calendar.data || !medicines.data || !history.data || !schedule.data) return <Loading />;
+  if (!calendar.data || !medicines.data || !history.data || !schedule.data) return <Loading shape="week" />;
 
   const back = `/${lng}/calendar/${calendarId}/boxes`;
   const medicine = medicines.data.find((m) => m.id === medicineId);
@@ -85,7 +85,7 @@ function Finish({ calendar, days, back, again }: { calendar: Calendar; days: Day
   const restore = useAction(mutations.restorePillbox(calendar.id));
   const failed = [pillbox, medicines].find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => { void pillbox.refetch(); void medicines.refetch(); }} />;
-  if (counted && (!pillbox.data || !medicines.data)) return <Loading />;
+  if (counted && (!pillbox.data || !medicines.data)) return <Loading shape="week" />;
 
   const done = pillbox.data?.fill;
   const mayFill = counted && !done && calendar.role !== "viewer";

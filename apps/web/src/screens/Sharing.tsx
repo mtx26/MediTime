@@ -31,7 +31,7 @@ export default function Sharing() {
   const members = useQuery(queries.members(calendarId));
   const failed = [calendar, members].find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => { void calendar.refetch(); void members.refetch(); }} />;
-  if (!calendar.data || !members.data) return <Loading />;
+  if (!calendar.data || !members.data) return <Loading shape="rows" />;
 
   const { role } = calendar.data;
   const manages = role === "owner" || role === "admin";

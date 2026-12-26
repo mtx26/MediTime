@@ -20,7 +20,7 @@ export default function CalendarSettings() {
   const update = useAction(mutations.updateCalendar(calendarId));
   const [deleting, setDeleting] = useState(false);
   if (calendar.isError && !calendar.data) return <Failure error={calendar.error} onRetry={() => void calendar.refetch()} />;
-  if (!calendar.data) return <Loading />;
+  if (!calendar.data) return <Loading shape="panels" />;
   const { name, role, stockDecrement } = calendar.data;
   if (role !== "owner" && role !== "admin") return <Navigate to={`/${lng}/calendar/${calendarId}`} replace />;
   const saved = { onSuccess: () => toast.success(t("preferences.saved")) };

@@ -28,7 +28,7 @@ export default function Agenda() {
   const all = [calendar, dates, links];
   const failed = all.find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => all.forEach((query) => void query.refetch())} />;
-  if (!calendar.data || !dates.data || !links.data) return <Loading />;
+  if (!calendar.data || !dates.data || !links.data) return <Loading shape="rows" />;
 
   const link = links.data.find((l) => l.kind === "ics" && l.token && l.createdBy === session?.user.id);
   const urls = link && agendaUrls(new URL(import.meta.env.VITE_API_URL || "/", location.origin).origin, lng!, link.token!, calendar.data.name);

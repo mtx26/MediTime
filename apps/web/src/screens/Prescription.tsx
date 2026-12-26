@@ -50,7 +50,7 @@ export default function Prescription() {
 
   const failed = [calendar, medicines].find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => { void calendar.refetch(); void medicines.refetch(); }} />;
-  if (!calendar.data || !medicines.data) return <Loading />;
+  if (!calendar.data || !medicines.data) return <Loading shape="rows" />;
   if (calendar.data.role === "viewer") return <Navigate to={list} replace />;
 
   const read = async (event: ChangeEvent<HTMLInputElement>) => {
