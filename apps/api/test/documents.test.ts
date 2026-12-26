@@ -1,3 +1,4 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import type { PrescriptionClient } from "../src/ai/prescription.js";
 import { createApp } from "../src/app.js";
@@ -12,7 +13,7 @@ let user: User, other: User;
 let reply: { stop_reason: string; parsed_output: unknown };
 const requests: any[] = [];
 const client = { parse: async (request: unknown) => (requests.push(request), reply) } as unknown as PrescriptionClient;
-const withAi = createApp(db, createAuth(db), { client, model: "test-model", perHour: 3, perDay: 100 });
+const withAi = createApp(db, createAuth(db), { client, model: "test-model", perHour: 3, perAccountPerDay: 100, perDay: 100 });
 const withoutAi = createApp(db, createAuth(db));
 
 const analyze = (app: typeof withAi, who: User | null, body: unknown) =>
@@ -72,7 +73,7 @@ test("a reply that cannot be trusted is an error, never a partial proposal", asy
 
 test("an unreadable reply never carries the document's text into an error", async () => {
   const leaking = { parse: async () => { throw new Error("Unexpected token in: Patient Jean Exemple, Paracetamol"); } } as unknown as PrescriptionClient;
-  const app = createApp(db, createAuth(db), { client: leaking, model: "test-model", perHour: 3, perDay: 100 });
+  const app = createApp(db, createAuth(db), { client: leaking, model: "test-model", perHour: 3, perAccountPerDay: 100, perDay: 100 });
   const res = await analyze(app, user, png);
   expect(res.status).toBe(422);
   expect(await res.text()).not.toContain("Jean Exemple");
@@ -106,9 +107,21 @@ test("analyses are limited per account, for signed-in users, on valid documents"
 
 test("all the accounts together have a ceiling, whatever each may still run", async () => {
   reply = { stop_reason: "end_turn", parsed_output: { medicines: [] } };
-  const app = createApp(db, createAuth(db), { client, model: "test-model", perHour: 10, perDay: 2 });
+  const app = createApp(db, createAuth(db), { client, model: "test-model", perHour: 10, perAccountPerDay: 10, perDay: 2 });
   expect([(await analyze(app, user, png)).status, (await analyze(app, other, png)).status]).toEqual([200, 200]);
   const refused = await analyze(app, other, png);
   expect(refused.status).toBe(429);
   expect(await refused.json()).toEqual({ error: "analyses_paused" });
+});
+
+test("one account cannot use up the ceiling of all, and what is not billed does not count", async () => {
+  reply = { stop_reason: "end_turn", parsed_output: { medicines: [] } };
+  const app = createApp(db, createAuth(db), { client, model: "test-model", perHour: 10, perAccountPerDay: 1, perDay: 2 });
+  expect((await analyze(app, user, png)).status).toBe(200);
+  expect((await analyze(app, user, png)).status).toBe(429);
+  expect((await analyze(app, other, png)).status).toBe(200);
+
+  const refusing = { parse: () => Promise.reject(new Anthropic.BadRequestError(400, undefined, "unreadable", new Headers())) } as unknown as typeof client;
+  const unread = createApp(db, createAuth(db), { client: refusing, model: "test-model", perHour: 10, perAccountPerDay: 10, perDay: 1 });
+  expect([(await analyze(unread, user, png)).status, (await analyze(unread, other, png)).status]).toEqual([422, 422]);
 });

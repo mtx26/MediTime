@@ -20,12 +20,15 @@ const dayOrNull = (text: string | null) => (text && z.iso.date().safeParse(text)
  * Reads a prescription and proposes medicines. Nothing is saved: the person reviews the
  * proposal, then creates the medicines through the usual routes.
  */
-export const documentRoutes = (ai: { client: PrescriptionClient | null; model: string; perHour: number; perDay: number }) => {
-  const allow = limiter(ai.perHour), allowAll = limiter(ai.perDay, 24 * 3_600_000);
+export const documentRoutes = (ai: { client: PrescriptionClient | null; model: string; perHour: number; perAccountPerDay: number; perDay: number }) => {
+  const day = 24 * 3_600_000;
+  const allow = limiter(ai.perHour), allowToday = limiter(ai.perAccountPerDay, day), allowAll = limiter(ai.perDay, day);
   return new Hono<Env>().post("/analyze", zValidator("json", body), async (c) => {
     if (!ai.client) throw new HTTPException(503, { message: "ai_not_configured" });
     // Each analysis is billed: one account cannot run them without bound.
     if (!allow(c.get("userId"))) throw new HTTPException(429, { message: "too_many_analyses" });
+    // Far under the common ceiling below: one account must not use it up for everyone.
+    if (!allowToday(c.get("userId"))) throw new HTTPException(429, { message: "analyses_paused" });
     // Accounts are free to create: only a bound on all of them together bounds the bill.
     if (!allowAll("all")) {
       console.error(`Prescription analyses stopped: ${ai.perDay} in 24 hours (AI_ANALYSES_PER_DAY)`);
@@ -54,6 +57,8 @@ export const documentRoutes = (ai: { client: PrescriptionClient | null; model: s
         })).filter((m) => m.name.length > 0),
       });
     } catch (error) {
+      // Refused before anything was read, so not billed: the common ceiling only counts what is.
+      if (error instanceof Anthropic.RateLimitError || error instanceof Anthropic.BadRequestError) allowAll.release("all");
       if (error instanceof AnalysisFailed) throw new HTTPException(422, { message: "analysis_failed" });
       if (error instanceof Anthropic.RateLimitError) throw new HTTPException(503, { message: "ai_busy" });
       if (error instanceof Anthropic.BadRequestError) throw new HTTPException(422, { message: "document_unreadable" });
