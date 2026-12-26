@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AppState, Platform } from "react-native";
 import { mutations, queryClient } from "./client";
+import { storage } from "./storage";
 import { onActivityToken } from "./widgets/activities";
 
 const native = Platform.OS !== "web";
@@ -11,10 +12,19 @@ const native = Platform.OS !== "web";
 // Shown even while the application is open: a reminder is not only for a phone left aside.
 if (native) Notifications.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }) });
 
+/** Kept once the question was put to whoever holds this phone. */
+const asked = "push-asked";
+
 export type PushStatus = "granted" | "denied" | "undetermined";
 
 // In a browser (development only) there is nothing to ask: `localStorage.push = "denied"` shows that case.
-const read = async (): Promise<PushStatus | null> => (native ? (await Notifications.getPermissionsAsync()).status : (globalThis.localStorage?.getItem("push") as PushStatus | null));
+async function read(): Promise<PushStatus | null> {
+  if (!native) return globalThis.localStorage?.getItem("push") as PushStatus | null;
+  const { status, canAskAgain }: { status: PushStatus; canAskAgain: boolean } = await Notifications.getPermissionsAsync();
+  // Android says "denied" from the start, before anyone was asked.
+  if (Platform.OS === "android" && status === "denied" && canAskAgain && !(await storage.get(asked))) return "undetermined";
+  return status;
+}
 
 /** The page a notification names, when it names one of the application. */
 const pageOf = (response: Notifications.NotificationResponse | null) => {
@@ -55,7 +65,10 @@ export function usePushDevice() {
   const channel = t("notice.title");
   useEffect(() => {
     if (!native || !status) return;
-    if (status === "undetermined") return void Notifications.requestPermissionsAsync().then((asked) => setStatus(asked.status), () => undefined);
+    if (status === "undetermined") {
+      // Kept before the answer: coming back from the question reads the status again.
+      return void storage.set(asked, "true").then(() => Notifications.requestPermissionsAsync()).then((answer) => setStatus(answer.status), () => undefined);
+    }
     if (status !== "granted") return;
     const register = async (activityToken?: string) => {
       if (Platform.OS === "android") await Notifications.setNotificationChannelAsync("default", { name: channel, importance: Notifications.AndroidImportance.HIGH });
