@@ -25,6 +25,15 @@ export function Notice({ icon: Icon, tone = "info", title, children, actions }: 
 /** What a page looks like once loaded: cards side by side, the grid of a week, a table of rows, or panels of settings. */
 type Shape = "cards" | "week" | "rows" | "panels";
 
+/** The shape of the page at an address, for whoever must draw it before the page itself is there; null for a page that waits for nothing. */
+export function shapeOf(pathname: string): Shape | null {
+  const [, , first, , second] = pathname.split("/");
+  if (first === "calendars") return "cards";
+  if (first === "settings" || (first === "calendar" && second === "settings")) return "panels";
+  if (first === "calendar") return !second || second === "pillbox" ? "week" : "rows";
+  return first === "notifications" ? "rows" : null;
+}
+
 /**
  * Shapes of the page to come, where its title and its content will be: nothing jumps when they arrive.
  * `bare` leaves the title out, for a part of a page whose title is already there.
