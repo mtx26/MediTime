@@ -10,6 +10,21 @@ import { queries, useErrorText } from "@/lib/client";
 export type CatalogItem = { id: number; name: string | null; dose: string | null; pharmaceuticalForm: string | null; fmdCode: string | null };
 type State = { kind: "starting" | "looking" | "no_camera" | "nothing" } | { kind: "searching" | "unknown"; code: string } | { kind: "failed"; code: string; text: string };
 
+/** The sizes asked of a camera, from the sharpest: the last one leaves the choice to the browser. */
+const sizes = [{ width: { ideal: 1920 }, height: { ideal: 1080 } }, { width: { ideal: 1280 }, height: { ideal: 720 } }, {}];
+
+/** Whether the whole picture is pink or purple: red and blue without their green, everywhere. */
+function pinkAllOver(screen: HTMLVideoElement) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 24;
+  const context = canvas.getContext("2d", { willReadFrequently: true })!;
+  context.drawImage(screen, 0, 0, 24, 24);
+  const { data } = context.getImageData(0, 0, 24, 24);
+  let pink = 0;
+  for (let i = 0; i < data.length; i += 4) if (data[i] + data[i + 2] > 60 && data[i + 1] < 0.8 * Math.min(data[i], data[i + 2])) pink++;
+  return pink > 0.9 * (data.length / 4);
+}
+
 /** Finds a medicine by the square code of its box, through the camera or on a photo. */
 export function BoxScanner({ onFound, onSearch, onByHand }: { onFound: (item: CatalogItem) => void; onSearch: () => void; onByHand: (code: string) => void }) {
   const { t } = useTranslation();
@@ -23,6 +38,9 @@ export function BoxScanner({ onFound, onSearch, onByHand }: { onFound: (item: Ca
   const [camera, setCamera] = useState(() => localStorage.getItem("camera") ?? undefined);
   const [cameras, setCameras] = useState<string[]>([]);
   const current = useRef<string>(undefined);
+  // Some browsers turn the colours of a camera wrong at one size and right at another: the picture comes out pink
+  // all over. The scanner then asks for the next size by itself, and keeps for this device the one that worked.
+  const [size, setSize] = useState(() => Math.min(sizes.length - 1, Number(localStorage.getItem("cameraSize")) || 0));
 
   const search = async (code: string) => {
     setState({ kind: "searching", code });
@@ -41,10 +59,9 @@ export function BoxScanner({ onFound, onSearch, onByHand }: { onFound: (item: Ca
     const start = async () => {
       // Loaded here only: it weighs more than the rest of this screen.
       const [{ readBoxCode }] = await Promise.all([import("@/lib/box-code"), (async () => {
-        const size = { width: { ideal: 1920 }, height: { ideal: 1080 } };
-        const back = { video: { facingMode: { ideal: "environment" }, ...size }, audio: false };
+        const back = { video: { facingMode: { ideal: "environment" }, ...sizes[size] }, audio: false };
         // The chosen camera may be gone (another browser profile, a webcam unplugged): the usual one then.
-        stream = await (camera ? navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: camera }, ...size }, audio: false }).catch(() => navigator.mediaDevices.getUserMedia(back)) : navigator.mediaDevices.getUserMedia(back));
+        stream = await (camera ? navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: camera }, ...sizes[size] }, audio: false }).catch(() => navigator.mediaDevices.getUserMedia(back)) : navigator.mediaDevices.getUserMedia(back));
       })()]);
       current.current = stream!.getVideoTracks()[0]?.getSettings().deviceId;
       // Their names are only told once one of them is allowed.
@@ -56,7 +73,13 @@ export function BoxScanner({ onFound, onSearch, onByHand }: { onFound: (item: Ca
       setState({ kind: "looking" });
       const canvas = document.createElement("canvas");
       const context = canvas.getContext("2d", { willReadFrequently: true })!;
+      let pink = 0;
       while (!stopped) {
+        // Half a second of a picture pink all over is not a pink room.
+        if (size < sizes.length - 1 && pink >= 0 && screen.videoWidth > 0) {
+          pink = pinkAllOver(screen) ? pink + 1 : -1;
+          if (pink >= 4) { stop(); localStorage.setItem("cameraSize", String(size + 1)); setState({ kind: "starting" }); return setSize(size + 1); }
+        }
         // Only what the frame shows, so that a neighbouring box is not read instead.
         const side = Math.round(Math.min(screen.videoWidth, screen.videoHeight) * 0.75);
         if (side > 0) {
@@ -70,7 +93,7 @@ export function BoxScanner({ onFound, onSearch, onByHand }: { onFound: (item: Ca
     };
     start().catch(() => { if (!stopped) { stop(); setState({ kind: "no_camera" }); } });
     return stop;
-  }, [attempt, camera]);
+  }, [attempt, camera, size]);
 
   const fromPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
