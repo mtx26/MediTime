@@ -62,6 +62,11 @@ it("counts each form in its own unit, tablets without naming them", () => {
 it("reads the form the reference list writes in full, and what it means for the pillbox", () => {
   expect(["comprimé pelliculé", "gélule", "solution buvable en gouttes", "sirop", "poudre pour solution buvable en sachet", "suspension pour inhalation", "solution injectable", "dispositif transdermique", "crème", null].map(formIn))
     .toEqual(["tablet", "capsule", "drops", "syrup", "syrup", "inhaler", "injection", "patch", "cream", "tablet"]);
+  expect(["Collyre en solution", "Solution pour perfusion", "Comprimé pour suspension buvable", "Poudre pour inhalation en gélule", "Gaz médicinal comprimé", "Nasenspray, Suspension", "Nasentropfen, Lösung"].map(formIn)).toEqual(["drops", "injection", "tablet", "inhaler", "tablet", "inhaler", "drops"]);
+  expect(["Filmtablette", "Injektionslösung in einer Fertigspritze", "Hartkapsel", "Tropfen zum Einnehmen, Lösung", "Lösung zum Einnehmen", "Augensalbe", "transdermales Pflaster", "Pulver zum Einnehmen", "Tablette zur Herstellung einer Suspension zum Einnehmen"].map(formIn))
+    .toEqual(["tablet", "injection", "capsule", "drops", "syrup", "cream", "patch", "sachet", "tablet"]);
+  expect(["Compressa rivestita con film", "Soluzione iniettabile", "Capsula rigida", "Gocce orali, soluzione", "Sciroppo", "Crema", "Cerotto transdermico", "Granulato", "Granuli in capsule rigide"].map(formIn))
+    .toEqual(["tablet", "injection", "capsule", "drops", "syrup", "cream", "patch", "sachet", "capsule"]);
   expect(withForm({ form: "tablet", inPillbox: true }, "syrup")).toEqual({ form: "syrup", inPillbox: false });
   expect(withForm({ form: "syrup", inPillbox: false }, "capsule").inPillbox).toBe(true);
   expect([boxIn("30", "tablet"), boxIn("84 (3 x 28)", "tablet"), boxIn("150 ml", "syrup"), boxIn("10 ml", "injection"), boxIn("30", "cream"), boxIn("4 g", "sachet"), boxIn(null, "tablet")]).toEqual(["30", "84", "150", "", "", "", ""]);

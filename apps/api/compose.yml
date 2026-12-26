@@ -90,13 +90,15 @@ services:
       DEFAULT_LANGUAGE: ${DEFAULT_LANGUAGE:-en}
       TRASH_RETENTION_DAYS: ${TRASH_RETENTION_DAYS:-30}
       # The reference list of medicines. No colon: an empty CATALOG_SOURCES stays empty and turns the refresh off.
-      CATALOG_SOURCES: ${CATALOG_SOURCES-be,fr}
+      CATALOG_SOURCES: ${CATALOG_SOURCES-be,fr,ch}
       CATALOG_REFRESH_DAYS: ${CATALOG_REFRESH_DAYS:-7}
       CATALOG_RETRY_HOURS: ${CATALOG_RETRY_HOURS:-6}
       CATALOG_MIN_RATIO: ${CATALOG_MIN_RATIO:-0.5}
       CATALOG_TIMEOUT_SECONDS: ${CATALOG_TIMEOUT_SECONDS:-600}
       CATALOG_BE_URL: ${CATALOG_BE_URL:-https://basededonneesdesmedicaments.be/download/human/packs}
       CATALOG_FR_URL: ${CATALOG_FR_URL:-https://base-donnees-publique.medicaments.gouv.fr/download/file}
+      CATALOG_CH_URL: ${CATALOG_CH_URL:-https://ogd.swissmedic.cloud/ogd-arzneimittel/Daten/OGD.zip}
+      CATALOG_IT_URL: ${CATALOG_IT_URL:-https://drive.aifa.gov.it/farmaci/confezioni.csv}
       # Reminders are sent from here: same senders as the API.
       TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-}
       WEB_URL: ${WEB_URL:-}

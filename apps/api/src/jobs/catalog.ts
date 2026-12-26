@@ -1,7 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { and, eq, getTableColumns, lt, or, sql } from "drizzle-orm";
 import { sources, type CatalogRow } from "../catalog/sources.js";
-import { lines } from "../catalog/text.js";
 import type { Db } from "../db/client.js";
 import { catalogSources, medicineCatalog } from "../db/schema.js";
 
@@ -28,11 +27,11 @@ const kept = new Set(["id", "createdAt", "source", "sourceKey"]);
 const replaced = Object.fromEntries(Object.entries(getTableColumns(medicineCatalog)).filter(([key]) => !kept.has(key))
   .map(([key, column]) => [key, key === "updatedAt" ? sql`now()` : sql.raw(`excluded."${column.name}"`)]));
 
-/** Opens a file of a list as lines, failing when the server refuses or takes too long. */
+/** Opens a file of a list, failing when the server refuses or takes too long. */
 const download = (get: typeof fetch, timeoutSeconds: number) => async function* (url: string) {
   const response = await get(url, { signal: AbortSignal.timeout(timeoutSeconds * 1000) });
   if (!response.ok || !response.body) throw new Error(`${url} answered ${response.status}`);
-  yield* lines(response.body);
+  yield* response.body;
 };
 
 /**

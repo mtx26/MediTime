@@ -7,14 +7,14 @@ import { refreshCatalog, type CatalogOptions } from "../src/jobs/catalog.js";
 import { app, signedIn } from "./helpers.js";
 
 // The real formats, cut down. Belgium: one UTF-8 CSV with a byte order mark and a header.
-const beHeader = "\uFEFFNom;Forme pharmaceutique;Voie d’administration;Conditionnement;CTI Extended;Code CNK;Code FMD;Substance active;Code ATC;URL Notice NL;URL Notice FR;URL RCP;Date de dernière publication RCP/notice;Date de dernière approbation RCP/notice";
+const beHeader = "\uFEFFNom;Forme pharmaceutique;Voie d’administration;Conditionnement;CTI Extended;Code CNK;Code FMD;Substance active;Code ATC;URL Notice NL;URL Notice FR;URL RCP;Date de dernière publication RCP/notice;Date de dernière approbation RCP/notice;Commercialisé";
 const beRows = [
-  'Dafalgan 500 mg compr.;Comprimé;Voie orale;30;100001-01;1234567;"""05400000000017""";Paracétamol 500 mg;N02BE01 Paracetamol;https://be.test/nl;https://be.test/fr;https://be.test/rcp;2026-12-15;10/12/2026',
+  'Dafalgan 500 mg compr.;Comprimé;Voie orale;30;100001-01;1234567;"""05400000000017""";Paracétamol 500 mg;N02BE01 Paracetamol;https://be.test/nl;https://be.test/fr;https://be.test/rcp;2026-12-15;10/12/2026;Oui',
   // A separator and a line break inside quotes, no code at all.
   '"Sirop; framboise\n2,5 mg/ml sol.";Sirop;Voie orale;"1 x 100 ml; flacon";100002-01;;;Codéine 2,5 mg/ml;;;;;;',
   // The same pack twice: the last one read is kept.
   "Dupli 10 mg gél.;Gélule;Voie orale;28;100003-01;1111111;;Old;;;;;;",
-  'Dupli 10 mg gél.;Gélule;Voie orale;56;100003-01;1111111;"""00000000000000""";New;;;;;;',
+  'Dupli 10 mg gél.;Gélule;Voie orale;56;100003-01;1111111;"""00000000000000""";New;;;;;;;Non',
   // No key: nothing could refresh it.
   "Orphelin 5 mg compr.;Comprimé;Voie orale;10;;2222222;;X;;;;;;",
   'Deux codes 1 g pdr.;Poudre;Voie orale;2;100004-01;;"""05400886030736; 05400886030446""";Y;;;;;;',
@@ -37,10 +37,10 @@ const frPackLines = [
   "60002283\t4949729\tplaquette(s) PVC PVDC aluminium de 30 comprimé(s)\tPrésentation active\tDéclaration de commercialisation\t16/03/2011\t3400949497294\toui\t100%\t24,34\t25,36\t1,02\t",
   // The same code twice, then no code, then a medicine the first file does not know.
   "60002283\t4949770\tplaquette(s) de 60 comprimé(s)\tPrésentation active\tDéclaration de commercialisation\t19/09/2011\t3400949497706\toui\t100%\t68,68\t71,44\t2,76\t",
-  "60002283\t4949770\tplaquette(s) de 90 comprimé(s)\tPrésentation active\tDéclaration de commercialisation\t19/09/2011\t3400949497706\toui\t100%\t68,68\t71,44\t2,76\t",
+  "60002283\t4949770\tplaquette(s) de 90 comprimé(s) ( abroge\u0301e le 01/10/2024) ( abrogée le 01/10/2024)\tPrésentation active\tDéclaration de commercialisation\t19/09/2011\t3400949497706\toui\t100%\t68,68\t71,44\t2,76\t",
   "60002283\t4949771\tflacon de 10\tPrésentation active\tDéclaration de commercialisation\t19/09/2011\t\toui\t100%\t\t\t\t",
   "99999999\t1234567\tboîte de 1\tPrésentation active\tDéclaration de commercialisation\t01/01/2020\t3400912345678\tnon\t\t\t\t\t",
-  "69443489\t3696350\t1 ampoule(s) en verre de 1,5 ml\tPrésentation active\tDéclaration de commercialisation\t30/11/2006\t3400936963504\toui\t65%\t12,81\t13,83\t1,02\tAsthme de l’enfant ; JOURNAL OFFICIEL",
+  "69443489\t3696350\t1 ampoule(s) en verre de 1,5 ml\tPrésentation active\tDéclaration d'arrêt de commercialisation\t30/11/2006\t3400936963504\toui\t65%\t12,81\t13,83\t1,02\tAsthme de l’enfant ; JOURNAL OFFICIEL",
 ];
 const frPacks = (rows = frPackLines) => rows.join("\n") + "\n";
 
@@ -124,15 +124,18 @@ test("the Belgian list is read with its quotes, accents and missing codes", asyn
     leafletPublishedOn: "2026-12-15", leafletApprovedOn: "2026-12-10",
   });
   expect(rows[2].activeSubstance).toBe("New");
+  // Sold, no longer sold, and not told.
+  expect(rows.map((row) => row.marketed)).toEqual([true, null, false, null, null]);
 });
 
 test("the French files are joined, whatever their encoding", async () => {
   expect(await refreshCatalog(db, day(1), options(frFiles(), { sources: ["fr"] }))).toEqual({ fr: { rows: 3, removed: 0 } });
-  expect((await packs("fr")).map((row) => [row.sourceKey, row.name, row.dose, row.pharmaceuticalForm, row.administrationRoute, row.packaging, row.activeSubstance, row.cnkCode, row.fmdCode])).toEqual([
+  expect((await packs("fr")).map((row) => [row.sourceKey, row.name, row.dose, row.pharmaceuticalForm, row.administrationRoute, row.packaging, row.activeSubstance, row.cnkCode, row.fmdCode, row.marketed])).toEqual([
     // The box code is what a scan reads: the CIP13 as a GTIN of 14 digits.
-    ["3400936963504", 'Sterogyl 15 "A" 600 000 UI/1,5 ml', null, "solution buvable", "orale;sublinguale", "1 ampoule(s) en verre de 1,5 ml", "ERGOCALCIFÉROL / ALCOOL", "3696350", "03400936963504"],
-    ["3400949497294", "Anastrozole Accord", "1 mg", "comprimé pelliculé", "orale", "30", "ANASTROZOLE", "4949729", "03400949497294"],
-    ["3400949497706", "Anastrozole Accord", "1 mg", "comprimé pelliculé", "orale", "90", "ANASTROZOLE", "4949770", "03400949497706"],
+    ["3400936963504", 'Sterogyl 15 "A" 600 000 UI/1,5 ml', null, "solution buvable", "orale;sublinguale", "1 ampoule(s) en verre de 1,5 ml", "ERGOCALCIFÉROL / ALCOOL", "3696350", "03400936963504", false],
+    ["3400949497294", "Anastrozole Accord", "1 mg", "comprimé pelliculé", "orale", "30", "ANASTROZOLE", "4949729", "03400949497294", true],
+    // A pack withdrawn says so after its label: the note is not part of the pack size.
+    ["3400949497706", "Anastrozole Accord", "1 mg", "comprimé pelliculé", "orale", "90", "ANASTROZOLE", "4949770", "03400949497706", false],
   ]);
 });
 
@@ -231,6 +234,24 @@ test("a search offers each product once, the person's country first, whatever th
   expect(await shown()).toEqual([...belgian, ...french, "DAFALGAN ANCIEN  "]);
   // Of two packs that read the same, the one whose box can be scanned.
   expect((await search("dafal"))[1].fmdCode).toBe("05400000000017");
+});
+
+test("inside a country, the packs sold today come before the others", async () => {
+  const pack = { source: "be", pharmaceuticalForm: "Comprimé", packaging: "30" };
+  await db.insert(medicineCatalog).values([
+    { ...pack, sourceKey: "1", name: "Abc Old", marketed: false },
+    { ...pack, sourceKey: "2", name: "Abc Unknown" },
+    { ...pack, sourceKey: "3", name: "Abc Sold", marketed: true },
+    // The same pack under three authorisations: the one sold is offered, even without a code.
+    { ...pack, sourceKey: "4", name: "Abc Twin", marketed: false, fmdCode: "05400000000024" },
+    { ...pack, sourceKey: "5", name: "Abc Twin", marketed: true },
+    { ...pack, sourceKey: "6", name: "Abc Twin", fmdCode: "05400000000031" },
+    { ...pack, source: "fr", sourceKey: "7", name: "Abc France", marketed: true },
+  ]);
+  const user = await signedIn("sold@catalog.test");
+  const found = (await (await app.request("/api/catalog?q=abc", { headers: user.headers })).json()) as { name: string; fmdCode: string | null }[];
+  expect(found.map((item) => item.name)).toEqual(["Abc Sold", "Abc Twin", "Abc Unknown", "Abc Old", "Abc France"]);
+  expect(found[1].fmdCode).toBeNull();
 });
 
 test("a box is found by the code a scan reads on it", async () => {

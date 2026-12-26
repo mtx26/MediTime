@@ -49,12 +49,12 @@ curl http://127.0.0.1:3000/status
 | `DEFAULT_LANGUAGE` | `en` | Language of the reminders for an account that has not told its own yet |
 | `EXPO_ACCESS_TOKEN` | empty | Only when the Expo project asks for it (enhanced push security) |
 | `TRASH_RETENTION_DAYS` | `30` | Days a deleted calendar or medicine can be restored; the clients tell people 30 |
-| `CATALOG_SOURCES` | `be,fr` | Public lists filling the medicine catalog; set it empty to leave the catalog as it is |
+| `CATALOG_SOURCES` | `be,fr,ch` | Public lists filling the medicine catalog (`be`, `fr`, `ch`, `it`); set it empty to leave the catalog as it is |
 | `CATALOG_REFRESH_DAYS` | `7` | Age at which a list is downloaded again |
 | `CATALOG_RETRY_HOURS` | `6` | Delay before a list that failed is tried again |
 | `CATALOG_MIN_RATIO` | `0.5` | A download holding less than this share of the rows already held for its list is refused |
 | `CATALOG_TIMEOUT_SECONDS` | `600` | Longest download of one file |
-| `CATALOG_BE_URL`, `CATALOG_FR_URL` | official addresses | Where the Belgian file and the directory of the French files are downloaded from |
+| `CATALOG_BE_URL`, `CATALOG_FR_URL`, `CATALOG_CH_URL`, `CATALOG_IT_URL` | official addresses | Where each list is downloaded from (for France, the directory of its files) |
 | `BACKUP_INTERVAL_SECONDS` | `86400` | Delay between two dumps |
 | `BACKUP_RETENTION_DAYS` | `14` | Dumps older than this are deleted |
 | `BACKUP_DIR` | named volume | Host directory receiving the dumps |
@@ -81,14 +81,23 @@ or after a restart is harmless.
 public lists by the scheduled jobs. A search by name offers each product (name, dose, form,
 pack size) once, without regard to case; the packs of the country the person lives in
 (the time zone of the account) come first, then the lists in the order of `CATALOG_SOURCES`.
+Inside a country, the packs sold today come before those that no longer are (`marketed`,
+null when the list does not tell); none is removed, since someone may still hold such a box.
 
 | Source | List | Key of a pack |
 |---|---|---|
 | `be` | Belgium, AFMPS/FAMHP: [packs of the medicines for human use](https://basededonneesdesmedicaments.be), one CSV file | `CTI Extended`; a pack sold under several box codes is one row per code |
 | `fr` | France, [BDPM](https://base-donnees-publique.medicaments.gouv.fr): `CIS_bdpm.txt`, `CIS_CIP_bdpm.txt`, `CIS_COMPO_bdpm.txt` | CIP13 |
+| `ch` | Switzerland, [Swissmedic open data](https://opendata.swiss/en/dataset/daten-von-human-und-tierarzneimitteln): one zip of XML files, medicines for people only | Authorisation number and pack code |
+| `it` | Italy, [AIFA](https://www.aifa.gov.it/liste-dei-farmaci): `confezioni.csv` | AIC |
 
 `fmd_code` holds what a scan of the box reads, a GTIN of 14 digits: for France, `0` and the
-CIP13. `cnk_code` holds the short national code (CNK, CIP7). `dose` is filled only with one
+CIP13; for Switzerland, `0`, `7680`, the authorisation number, the pack code and a check
+digit, which is what nearly every Swiss box carries (a few use a code of their maker and
+are not found by a scan). Italian boxes carry a code chosen by their maker that the list
+does not give: `fmd_code` stays empty, a pack is found by its name or its AIC, and `it`
+is not among the default sources. `cnk_code` holds the national code (CNK, CIP7,
+Swissmedic number, AIC). `dose` is filled only with one
 plain dose (`500 mg`, `1 g`, `25 µg`); several strengths or a concentration stay in the name.
 
 A refresh reads one list as it downloads and, in one transaction, updates the packs it

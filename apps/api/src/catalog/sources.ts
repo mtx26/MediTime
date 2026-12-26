@@ -1,19 +1,22 @@
 import { sql, type SQL } from "drizzle-orm";
 import { medicineCatalog } from "../db/schema.js";
+import { ch } from "./ch.js";
+import { it } from "./it.js";
 import { boxCount, nameAndDose, titleCase } from "./label.js";
-import { fields, records } from "./text.js";
+import { fields, lines, records } from "./text.js";
 
 /** A pack as a list gives it; `sourceKey` names it in that list from one download to the next. */
 export type CatalogRow = Omit<typeof medicineCatalog.$inferInsert, "source" | "sourceKey"> & { sourceKey: string };
-/** Opens a file of a list, line by line. */
-export type Open = (url: string) => AsyncIterable<string>;
+/** Opens a file of a list, as it downloads. */
+export type Open = (url: string) => AsyncIterable<Uint8Array>;
 
 export type Source = {
   /**
    * The rows copied from Supabase that this list replaces. They carry no source: the old
    * imports wrote both countries in one table, told apart only by the shape of the box code.
+   * Absent for the lists the old application never had.
    */
-  legacy: SQL;
+  legacy?: SQL;
   /** Time zones of the country: its packs come first for the people who live there. */
   timeZones: string[];
   /** Packs without a name or without a key are left out: nothing could find or refresh them. */
@@ -37,6 +40,8 @@ function isoDate(value: string | undefined) {
   return y ? `${y}-${m}-${d}` : null;
 }
 
+const yes = (value: string | null) => (value === "Oui" ? true : value === "Non" ? false : null);
+
 // `Voie d’administration` and `Voie d'administration` are the same column: headers are compared without accents or punctuation.
 const headerKey = (header: string) => header.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 
@@ -49,7 +54,7 @@ const be: Source = {
   timeZones: ["Europe/Brussels"],
   async *rows(open, url) {
     let columns: Record<string, number> | undefined, separator = ";";
-    for await (const record of records(open(url))) {
+    for await (const record of records(lines(open(url)))) {
       if (!columns) {
         separator = record.split(";").length >= record.split(",").length ? ";" : ",";
         columns = Object.fromEntries(fields(record, separator).map((header, index) => [headerKey(header), index]));
@@ -64,7 +69,7 @@ const be: Source = {
       const row = {
         ...nameAndDose(label),
         pharmaceuticalForm: get("forme_pharmaceutique"), administrationRoute: get("voie_d_administration"), packaging: get("conditionnement"),
-        activeSubstance: get("substance_active"), atcCode: get("code_atc"), cnkCode: get("code_cnk"),
+        activeSubstance: get("substance_active"), atcCode: get("code_atc"), cnkCode: get("code_cnk"), marketed: yes(get("commercialise")),
         leafletUrlFr: get("url_notice_fr"), leafletUrlNl: get("url_notice_nl"), leafletUrlDe: get("url_notice_de"), spcUrl: get("url_rcp"),
         rmpSummaryUrlFr: get("url_summary_rmp_fr"), rmpSummaryUrlNl: get("url_summary_rmp_nl"), rmpSummaryUrlDe: get("url_summary_rmp_de"),
         leafletPublishedOn: isoDate(values[at.date_de_derniere_publication_rcp_notice]), leafletApprovedOn: isoDate(values[at.date_de_derniere_approbation_rcp_notice]),
@@ -89,6 +94,9 @@ function frenchName(denomination: string) {
   return { name: name && titleCase(name.trim().replace(/POUR CENT/g, "%")), dose };
 }
 
+// The note is sometimes written twice, and its accent not always as one character.
+const withdrawn = /(?:\s*\(\s*abrog[^)]*\))+/i;
+
 /**
  * France: the public database of medicines (BDPM), tab-separated files without header,
  * joined on the CIS number of the medicine. One row per pack (CIP13).
@@ -100,7 +108,7 @@ const fr: Source = {
     "Indian/Reunion", "Indian/Mayotte", "Pacific/Noumea", "Pacific/Tahiti", "Pacific/Marquesas", "Pacific/Gambier", "Pacific/Wallis",
   ],
   async *rows(open, url) {
-    const file = async function* (name: string) { for await (const line of open(`${url}/${name}`)) if (line) yield line.split("\t"); };
+    const file = async function* (name: string) { for await (const line of lines(open(`${url}/${name}`))) if (line) yield line.split("\t"); };
     // Only the active substances count (`SA`): the others are the fractions they are measured in.
     const substances = new Map<string, Set<string>>();
     for await (const [cis, , , substance, , , nature] of file("CIS_COMPO_bdpm.txt")) {
@@ -111,14 +119,17 @@ const fr: Source = {
     for await (const [cis, name, form, routes] of file("CIS_bdpm.txt")) medicines.set(cis, { ...frenchName(name ?? ""), pharmaceuticalForm: text(form?.replace(/\s+/g, " ")), administrationRoute: text(routes) });
     if (!medicines.size) throw new Error("CIS_bdpm.txt is empty");
 
-    for await (const [cis, cip7, packaging, , , , code] of file("CIS_CIP_bdpm.txt")) {
+    for await (const [cis, cip7, label, state, selling, , code] of file("CIS_CIP_bdpm.txt")) {
       const medicine = medicines.get(cis), sourceKey = text(code);
       // A code of another shape means the columns moved: such rows are left out, and the refresh
       // is refused as too small rather than filled with keys that name nothing.
       if (!sourceKey || !/^\d{13}$/.test(sourceKey) || !medicine?.name) continue;
       const made = substances.get(cis);
+      // A pack withdrawn says so in its state, in what its maker declared, or in a note after its label.
+      const packaging = label?.replace(withdrawn, "").trim(), sold = `${state} ${selling}`.toLowerCase();
       yield {
-        sourceKey, ...medicine, packaging: packaging?.trim() ? boxCount(packaging) : null, activeSubstance: made ? [...made].join(" / ") : null,
+        sourceKey, ...medicine, packaging: packaging ? boxCount(packaging) : null, activeSubstance: made ? [...made].join(" / ") : null,
+        marketed: /abrogée|arrêt|suspension/.test(sold) || withdrawn.test(label ?? "") ? false : sold === "présentation active déclaration de commercialisation" ? true : null,
         // The columns keep their Belgian names: the short national code (CIP7), and the code a
         // scan of the box gives, which is the CIP13 written as a GTIN of 14 digits.
         cnkCode: text(cip7), fmdCode: `0${sourceKey}`,
@@ -127,7 +138,7 @@ const fr: Source = {
   },
 };
 
-export const sources: Record<string, Source> = { be, fr };
+export const sources: Record<string, Source> = { be, fr, it, ch };
 
 /** The lists in the order their packs are offered: the one of the country the person lives in, then as configured. */
 export function sourcesFor(timeZone: string | null | undefined, configured: string[]) {

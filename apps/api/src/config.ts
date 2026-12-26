@@ -70,8 +70,9 @@ export const config = {
   },
   // The reference list of medicines, read again from public national lists by the scheduled jobs.
   catalog: {
-    // Lists to read (`be`, `fr`). Set but empty: the catalog is left as it is.
-    sources: process.env.CATALOG_SOURCES === undefined ? ["be", "fr"] : list("CATALOG_SOURCES"),
+    // Lists to read (`be`, `fr`, `ch`, `it`), the first ones first in a search. Set but empty: the catalog is left as it is.
+    // Italy is left to those who want it: its boxes cannot be found by a scan.
+    sources: process.env.CATALOG_SOURCES === undefined ? ["be", "fr", "ch"] : list("CATALOG_SOURCES"),
     refreshDays: Number(process.env.CATALOG_REFRESH_DAYS ?? 7),
     // A list that failed is not downloaded again at every pass: the files are large and public.
     retryHours: Number(process.env.CATALOG_RETRY_HOURS ?? 6),
@@ -83,6 +84,10 @@ export const config = {
       be: process.env.CATALOG_BE_URL || "https://basededonneesdesmedicaments.be/download/human/packs",
       // The directory holding `CIS_bdpm.txt`, `CIS_CIP_bdpm.txt` and `CIS_COMPO_bdpm.txt`.
       fr: process.env.CATALOG_FR_URL || "https://base-donnees-publique.medicaments.gouv.fr/download/file",
+      // The zip of the medicines authorised by Swissmedic.
+      ch: process.env.CATALOG_CH_URL || "https://ogd.swissmedic.cloud/ogd-arzneimittel/Daten/OGD.zip",
+      // The packs authorised by the AIFA, as one CSV file.
+      it: process.env.CATALOG_IT_URL || "https://drive.aifa.gov.it/farmaci/confezioni.csv",
     } as Record<string, string>,
   },
   // Optional: set when the Expo project asks for it (enhanced push security).

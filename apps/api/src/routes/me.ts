@@ -85,14 +85,16 @@ export const catalogRoutes = new Hono<Env>().get(
     const [settings] = await db.select({ timeZone: userSettings.timeZone }).from(userSettings).where(eq(userSettings.userId, c.get("userId")));
     const order = sourcesFor(settings?.timeZone, config.catalog.sources);
     const rank = order.length ? sql<number>`case ${medicineCatalog.source} ${sql.join(order.map((name, index) => sql`when ${name} then ${index}::int`), sql` `)} else ${order.length}::int end` : sql<number>`0`;
+    // Inside a country, what is sold today comes before what no longer is; a list that does not tell stands between.
+    const sold = sql<number>`case when ${medicineCatalog.marketed} then 0 when ${medicineCatalog.marketed} is null then 1 else 2 end`;
     // One product is sold in many packs that read the same (149 Belgian packs are a plain
     // `Dafalgan`): each is offered once, so that a page shows twenty different choices.
     const product = [sql`lower(${medicineCatalog.name})`, medicineCatalog.dose, medicineCatalog.pharmaceuticalForm, medicineCatalog.packaging];
-    const found = db.selectDistinctOn(product, { ...catalogFields, rank: rank.as("rank") })
+    const found = db.selectDistinctOn(product, { ...catalogFields, rank: rank.as("rank"), sold: sold.as("sold") })
       .from(medicineCatalog)
       .where(or(sql`lower(${medicineCatalog.name}) like lower(${pattern})`, eq(medicineCatalog.cnkCode, q), eq(medicineCatalog.fmdCode, q)))
-      // Of the packs alike, the one of the person's country, and one whose box can be scanned.
-      .orderBy(...product, rank, sql`${medicineCatalog.fmdCode} is null`, medicineCatalog.id)
+      // Of the packs alike, the one of the person's country, one still sold, and one whose box can be scanned.
+      .orderBy(...product, rank, sold, sql`${medicineCatalog.fmdCode} is null`, medicineCatalog.id)
       .as("found");
     // Without regard to case: the French list writes its names differently from the Belgian one.
     return c.json(await db
@@ -101,6 +103,6 @@ export const catalogRoutes = new Hono<Env>().get(
         cnkCode: found.cnkCode, fmdCode: found.fmdCode, leafletUrlFr: found.leafletUrlFr, leafletUrlNl: found.leafletUrlNl, leafletUrlDe: found.leafletUrlDe,
       })
       .from(found)
-      .orderBy(found.rank, sql`lower(${found.name})`, found.dose, found.pharmaceuticalForm, found.packaging, found.id).limit(20));
+      .orderBy(found.rank, found.sold, sql`lower(${found.name})`, found.dose, found.pharmaceuticalForm, found.packaging, found.id).limit(20));
   },
 );
