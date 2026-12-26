@@ -12,7 +12,7 @@ import { useFormat } from "@/lib/format";
 import { Field } from "@/shell/Field";
 import { PageHeader } from "@/shell/Shell";
 import { Tour } from "@/shell/Tour";
-import { Failure, Loading } from "@/shell/states";
+import { Failure, Skeleton } from "@/shell/states";
 import { DeleteCalendar } from "./CalendarSettings";
 import { NoMedicines } from "./NoMedicines";
 import { PrintMedicines } from "./PrintMedicines";
@@ -27,7 +27,7 @@ export default function CalendarWeek() {
   const days = weekDays(day);
 
   const calendar = useQuery(queries.calendar(calendarId));
-  // One entry per week in the cache; the previous week stays on screen while the next loads.
+  // One entry per week in the cache; the previous week gives its shape to the skeleton of the next.
   const schedule = useQuery({ ...queries.schedule(calendarId, days[0]), placeholderData: keepPreviousData });
   const byPillbox = calendar.data?.stockDecrement === "pillbox";
   const pillbox = useQuery({ ...queries.pillbox(calendarId, days[0]), enabled: byPillbox });
@@ -39,7 +39,7 @@ export default function CalendarWeek() {
 
   const failed = [calendar, schedule].find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => { void calendar.refetch(); void schedule.refetch(); }} />;
-  if (!calendar.data || !schedule.data) return <Loading shape="week" />;
+  if (!calendar.data || !schedule.data) return <Skeleton><CalendarWeek /></Skeleton>;
 
   return (
     <>
@@ -55,7 +55,7 @@ export default function CalendarWeek() {
       )}
       {empty
         ? <NoMedicines canEdit={calendar.data.role !== "viewer"} boxes="boxes" />
-        : <WeekView intakes={schedule.isPlaceholderData ? null : schedule.data.intakes} day={day} onShow={show} />}
+        : <WeekView intakes={schedule.data.intakes} loading={schedule.isPlaceholderData} day={day} onShow={show} />}
       <Tour page="calendar" routes={{ boxes: `/${lng}/calendar/${calendarId}/boxes` }} />
     </>
   );

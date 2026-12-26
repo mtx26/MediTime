@@ -28,7 +28,7 @@ import Prescription from "@/screens/Prescription";
 import Settings from "@/screens/Settings";
 import Shopping from "@/screens/Shopping";
 import SignIn from "@/screens/SignIn";
-import { NoConnection, NotFound, Loading, shapeOf } from "@/shell/states";
+import { NoConnection, NotFound, Skeleton } from "@/shell/states";
 import { Logo, SignedInShell } from "@/shell/Shell";
 
 /** Every address starts with a language: `/fr/calendars`. Others are sent to the person's own. */
@@ -54,13 +54,15 @@ function Session({ signedIn, shell = signedIn }: { signedIn: boolean; shell?: bo
   const userId = isPending || error ? undefined : (data?.user.id ?? null);
   // During render, not in an effect: screens below must never read the previous account's cache.
   onAccount(userId);
-  // While the session is read: already the frame and the shape of the page asked for, so that nothing changes
-  // when the page takes over with its own. A page without the frame (signing in) is a form, quick to come.
+  // While the session is read: already the frame and the skeleton of the page asked for, the very one the page
+  // draws while its data comes, so that nothing changes when it takes over. Signing in is a form, quick to come.
   if (isPending) {
-    return !shell ? null : (
+    if (!signedIn) return null;
+    const page = <Skeleton><Outlet /></Skeleton>;
+    return !shell ? page : (
       <div className="min-h-dvh">
         <header className="sticky top-0 z-40 border-b bg-card"><div className="mx-auto flex h-16 max-w-7xl items-center px-4 sm:px-8"><Logo /></div></header>
-        <main className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-6 sm:px-8 sm:py-8">{shapeOf(pathname) && <Loading shape={shapeOf(pathname)!} />}</main>
+        <main className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-6 sm:px-8 sm:py-8">{page}</main>
       </div>
     );
   }

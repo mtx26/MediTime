@@ -8,7 +8,7 @@ import { useFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Moment } from "@/shell/moments";
 import { PillIcons } from "@/shell/PillIcons";
-import { Notice } from "@/shell/states";
+import { Notice, useSkeleton } from "@/shell/states";
 import type { Intake } from "./WeekView";
 
 const banner: Record<Moment, string> = { morning: "bg-red-600", noon: "bg-green-700", afternoon: "bg-amber-700", evening: "bg-blue-600", bedtime: "bg-violet-600" };
@@ -24,7 +24,9 @@ export function PillboxSteps({ intakes, days, name: calendarName, note, back, su
   const steps = pillboxSteps(intakes);
   const last = steps.length;
   const move = useCallback((by: number) => setStep((now) => Math.min(last, Math.max(0, now + by))), [last]);
+  const skeleton = useSkeleton();
   useEffect(() => {
+    if (skeleton) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "ArrowRight") move(1);
       else if (event.key === "ArrowLeft") move(-1);
@@ -32,7 +34,7 @@ export function PillboxSteps({ intakes, days, name: calendarName, note, back, su
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [move, navigate, back]);
+  }, [skeleton, move, navigate, back]);
 
   if (steps.length === 0) return <Notice icon={Pill} title={t("pillbox.empty")} actions={<Button asChild><Link to={back}>{t("pillbox.back")}</Link></Button>}>{format.week(days[0], days[6])}</Notice>;
   if (step === last) {

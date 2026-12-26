@@ -18,7 +18,7 @@ import { Field } from "@/shell/Field";
 import { Line } from "@/shell/Line";
 import { nameOf, PersonAvatar } from "@/shell/PersonAvatar";
 import { PageHeader } from "@/shell/Shell";
-import { Failure, Loading } from "@/shell/states";
+import { Failure, Skeleton } from "@/shell/states";
 
 type Member = { id: string; role: Role | "owner"; name: string | null; email: string; image: string | null; acceptedAt: string | null; userId: string | null };
 type SharedLink = { id: string; token: string | null; expiresAt: string | null; lastAccessedAt: string | null };
@@ -31,7 +31,7 @@ export default function Sharing() {
   const members = useQuery(queries.members(calendarId));
   const failed = [calendar, members].find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => { void calendar.refetch(); void members.refetch(); }} />;
-  if (!calendar.data || !members.data) return <Loading shape="rows" />;
+  if (!calendar.data || !members.data) return <Skeleton><Sharing /></Skeleton>;
 
   const { role } = calendar.data;
   const manages = role === "owner" || role === "admin";

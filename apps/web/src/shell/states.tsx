@@ -1,9 +1,11 @@
 import { CircleAlert, Globe, RotateCcw, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { createContext, type ReactNode, useContext, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { errorStatus } from "@meditime/client";
 import { Button } from "@/components/ui/button";
+import { sampleClient } from "@/lib/samples";
 import { cn } from "@/lib/utils";
 
 type NoticeProps = { icon: LucideIcon; tone?: "info" | "warning"; title: string; children?: ReactNode; actions?: ReactNode };
@@ -22,67 +24,74 @@ export function Notice({ icon: Icon, tone = "info", title, children, actions }: 
   );
 }
 
-/** What a page looks like once loaded: cards side by side, the grid of a week, a table of rows, or panels of settings. */
-type Shape = "cards" | "week" | "rows" | "panels";
+type Bar = { left: number; top: number; width: number; height: number };
 
-/** The shape of the page at an address, for whoever must draw it before the page itself is there; null for a page that waits for nothing. */
-export function shapeOf(pathname: string): Shape | null {
-  const [, , first, , second] = pathname.split("/");
-  if (first === "calendars") return "cards";
-  if (first === "settings" || (first === "calendar" && second === "settings")) return "panels";
-  if (first === "calendar") return !second || second === "pillbox" ? "week" : "rows";
-  return first === "notifications" ? "rows" : null;
+/** Where the text of a masked page is, a bar for each run of words on a line. `origin` is the corner the bars are placed from. */
+function textBars(page: HTMLElement, origin: DOMRect): Bar[] {
+  const bars: Bar[] = [];
+  const texts = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  while (texts.nextNode()) {
+    const parent = texts.currentNode.parentElement;
+    // Text for screen readers has no place on screen, and a control is already one block.
+    if (!parent || !texts.currentNode.nodeValue?.trim() || parent.closest(".sr-only, svg") || getComputedStyle(parent).getPropertyValue("--skeleton-filled")) continue;
+    const frame = parent.closest(".truncate, .overflow-hidden")?.getBoundingClientRect();
+    range.selectNodeContents(texts.currentNode);
+    for (const { left, right, top, height } of range.getClientRects()) {
+      const [from, to] = [Math.max(left, frame?.left ?? left), Math.min(right, frame?.right ?? right)];
+      if (to - from < 2 || height < 2) continue;
+      // The box of a line of text is taller than its letters.
+      const bar = { left: Math.round(from - origin.left), top: Math.round(top - origin.top + height * 0.2), width: Math.round(to - from), height: Math.round(height * 0.6) };
+      const last = bars.at(-1);
+      // Words in bold, a number after its label: one run of text, one bar.
+      if (last && Math.abs(last.top + last.height / 2 - bar.top - bar.height / 2) < bar.height / 2 && bar.left - last.left - last.width < 10 && bar.left >= last.left) {
+        const [top, bottom] = [Math.min(last.top, bar.top), Math.max(last.top + last.height, bar.top + bar.height)];
+        Object.assign(last, { top, height: bottom - top, width: Math.max(last.width, bar.left + bar.width - last.left) });
+      } else bars.push(bar);
+    }
+  }
+  return bars;
 }
 
+const Masked = createContext(false);
+/** Whether this is drawn as a skeleton, with sample data: nothing may then open, move or leave by itself. */
+export const useSkeleton = () => useContext(Masked);
+
 /**
- * Shapes of the page to come, where its title and its content will be: nothing jumps when they arrive.
- * `bare` leaves the title out, for a part of a page whose title is already there.
+ * What is on the way from the server, drawn at once: the page itself, filled with samples and masked.
+ * Text becomes grey bars and controls grey blocks, where the real ones will be, so that nothing jumps when they arrive.
+ * A page puts itself in it while it waits; with `when`, only a part of it does and the rest stays usable.
  */
-export function Loading({ shape = "cards", bare }: { shape?: Shape; bare?: boolean }) {
+export function Skeleton({ when = true, children }: { when?: boolean; children: ReactNode }) {
   const { t } = useTranslation();
-  const line = "rounded-md bg-muted-foreground/15";
-  const several = (count: number, item: (index: number) => ReactNode) => Array.from({ length: count }, (_, index) => item(index));
+  // A sample is missing: the page inside waits again. Nothing rather than a skeleton in a skeleton, without end.
+  const nested = useSkeleton();
+  const shown = when && !nested;
+  const page = useRef<HTMLDivElement>(null);
+  const layer = useRef<HTMLDivElement>(null);
+  const [bars, setBars] = useState<Bar[]>([]);
+  // Before the first paint: the bars are there with the page.
+  useLayoutEffect(() => {
+    if (!shown) return;
+    const measure = () => {
+      const next = textBars(page.current!, layer.current!.getBoundingClientRect());
+      setBars((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
+    };
+    measure();
+    // Lines break elsewhere in a window of another width, or once the font is there.
+    const resized = new ResizeObserver(measure);
+    for (const block of page.current!.children) resized.observe(block);
+    document.fonts.addEventListener("loadingdone", measure);
+    return () => { resized.disconnect(); document.fonts.removeEventListener("loadingdone", measure); };
+  }, [shown]);
+  if (!when) return children;
+  if (!shown) return null;
   return (
-    <div role="status" aria-label={t("loading")} className="mx-auto flex w-full max-w-7xl animate-pulse flex-col gap-5">
-      {!bare && (
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="flex flex-1 flex-col gap-2.5"><div className={cn(line, "h-4 w-24")} /><div className={cn(line, "h-8 w-60 max-w-full")} /></div>
-          {shape !== "panels" && <div className="flex gap-2">{several(shape === "cards" ? 1 : 3, (index) => <div key={index} className={cn(line, "h-10 w-32 rounded-lg max-sm:w-10")} />)}</div>}
-        </div>
-      )}
-      {shape === "cards" && (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {several(3, (index) => (
-            <div key={index} className="flex min-h-36 flex-col gap-3.5 rounded-xl border bg-card p-5">
-              <div className={cn(line, "h-5 w-1/2")} /><div className={cn(line, "h-4 w-5/6")} /><div className={cn(line, "mt-auto h-10 w-full rounded-lg")} />
-            </div>
-          ))}
-        </div>
-      )}
-      {shape === "week" && (
-        <div className="flex flex-col gap-4 rounded-xl border bg-card p-5">
-          <div className="flex items-center gap-2"><div className={cn(line, "h-10 w-64 max-w-[60%] rounded-lg")} /><div className={cn(line, "ml-auto h-10 w-40 max-w-[30%] rounded-lg")} /></div>
-          <div className="grid grid-cols-7 gap-2">{several(7, (index) => <div key={index} className={cn(line, "mx-auto h-10 w-10 rounded-lg")} />)}</div>
-          {several(3, (row) => <div key={row} className="grid grid-cols-7 gap-2 max-lg:hidden">{several(7, (index) => <div key={index} className={cn(line, "h-16 rounded-xl")} />)}</div>)}
-          <div className="flex flex-col gap-3 lg:hidden">{several(3, (index) => <div key={index} className={cn(line, "h-16 rounded-xl")} />)}</div>
-        </div>
-      )}
-      {shape === "rows" && (
-        <div className="divide-y overflow-hidden rounded-xl border bg-card">
-          {several(5, (index) => (
-            <div key={index} className="flex items-center gap-4 px-5 py-4">
-              <div className="flex flex-1 flex-col gap-2"><div className={cn(line, "h-5 w-40 max-w-[70%]")} /><div className={cn(line, "h-4 w-24")} /></div>
-              <div className={cn(line, "h-4 w-1/4 max-sm:hidden")} /><div className={cn(line, "h-4 w-1/6 max-sm:hidden")} />
-            </div>
-          ))}
-        </div>
-      )}
-      {shape === "panels" && several(3, (index) => (
-        <div key={index} className="grid gap-5 rounded-xl border bg-card p-5 lg:grid-cols-[1fr_2fr]">
-          <div className="flex flex-col gap-2.5"><div className={cn(line, "h-5 w-40")} /><div className={cn(line, "h-4 w-56 max-w-full")} /></div>
-          <div className="flex flex-col gap-3"><div className={cn(line, "h-11 w-full rounded-lg")} /><div className={cn(line, "h-11 w-2/3 rounded-lg")} /></div>
-        </div>
-      ))}
+    <div role="status" aria-label={t("loading")} className="contents">
+      <div ref={page} className="skeleton" aria-hidden inert>
+        <Masked value><QueryClientProvider client={sampleClient}>{children}</QueryClientProvider></Masked>
+      </div>
+      <div ref={layer} className="skeleton-bars" aria-hidden>{bars.map((bar, index) => <span key={index} style={bar} />)}</div>
     </div>
   );
 }

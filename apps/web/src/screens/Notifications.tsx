@@ -9,7 +9,7 @@ import { mutations, queries, useAction } from "@/lib/client";
 import { useFormat } from "@/lib/format";
 import { Line } from "@/shell/Line";
 import { PageHeader } from "@/shell/Shell";
-import { Failure, Loading, Notice } from "@/shell/states";
+import { Failure, Skeleton, Notice } from "@/shell/states";
 import { useAnswer } from "./invitations";
 import { useLowStock, useRefill } from "./stock";
 
@@ -37,7 +37,7 @@ export default function Notifications() {
   const all = [calendars, notifications, invitations];
   const failed = all.find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => all.forEach((query) => void query.refetch())} />;
-  if (!calendars.data || !notifications.data || !invitations.data) return <Loading shape="rows" />;
+  if (!calendars.data || !notifications.data || !invitations.data) return <Skeleton><Notifications /></Skeleton>;
 
   // Low stocks and invitations are shown above from their present state, not from when they were told.
   const info = notifications.data.flatMap((n) => (n.type in kinds ? [{ ...n, ...kinds[n.type as keyof typeof kinds], data: n.data as { calendarName?: string | null; actorName?: string | null } }] : []));

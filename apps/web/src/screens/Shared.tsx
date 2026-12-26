@@ -7,7 +7,7 @@ import { Link, Outlet, useParams, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { auth, queries } from "@/lib/client";
 import { Logo, PageHeader } from "@/shell/Shell";
-import { Failure, Loading, Notice } from "@/shell/states";
+import { Failure, Notice, Skeleton } from "@/shell/states";
 import { PillboxSteps } from "./PillboxSteps";
 import { useShownDay, WeekView } from "./WeekView";
 
@@ -47,11 +47,11 @@ export function SharedWeek() {
   const shared = useShared(day);
   // An access can end while the page is open: what is in the cache must not stay on screen.
   if (shared.isError && (!shared.data || errorStatus(shared.error) === 404)) return <Broken error={shared.error} onRetry={() => void shared.refetch()} />;
-  if (!shared.data) return <Loading shape="week" />;
+  if (!shared.data) return <Skeleton><SharedWeek /></Skeleton>;
   return (
     <>
       <PageHeader title={shared.data.name}><Button asChild><Link to={`pillbox?week=${weekDays(day)[0]}`}><Pill />{t("pillbox.see")}</Link></Button></PageHeader>
-      <WeekView intakes={shared.isPlaceholderData ? null : shared.data.intakes} day={day} onShow={show} />
+      <WeekView intakes={shared.data.intakes} loading={shared.isPlaceholderData} day={day} onShow={show} />
     </>
   );
 }
@@ -62,6 +62,6 @@ export function SharedPillbox() {
   const days = weekDays(dayIn(params.get("week")) ?? today());
   const shared = useShared(days[0]);
   if (shared.isError && (!shared.data || errorStatus(shared.error) === 404)) return <Broken error={shared.error} onRetry={() => void shared.refetch()} />;
-  if (!shared.data || shared.isPlaceholderData) return <Loading shape="week" />;
+  if (!shared.data || shared.isPlaceholderData) return <Skeleton><SharedPillbox /></Skeleton>;
   return <PillboxSteps intakes={shared.data.intakes} days={days} name={shared.data.name} back={`/${lng}/shared-token-calendar/${sharedToken}?day=${days.includes(today()) ? today() : days[0]}`} />;
 }

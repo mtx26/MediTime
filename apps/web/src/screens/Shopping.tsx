@@ -10,7 +10,7 @@ import { queries } from "@/lib/client";
 import { useCopy } from "@/lib/copy";
 import { useFormat } from "@/lib/format";
 import { PageHeader } from "@/shell/Shell";
-import { Failure, Loading, Notice } from "@/shell/states";
+import { Failure, Skeleton, Notice } from "@/shell/states";
 import { useStock } from "./stock";
 
 /** What to buy again, as a message to send to whoever goes to the pharmacy. */
@@ -27,7 +27,7 @@ export default function Shopping() {
 
   const failed = [calendar, medicines].find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => { void calendar.refetch(); void medicines.refetch(); }} />;
-  if (!calendar.data || !stock) return <Loading shape="rows" />;
+  if (!calendar.data || !stock) return <Skeleton><Shopping /></Skeleton>;
 
   const chosen = stock.filter((medicine) => ticked[medicine.id] ?? medicine.low);
   const message = format.shoppingMessage(calendar.data.name, chosen);

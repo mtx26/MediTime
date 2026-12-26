@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { auth, queries } from "@/lib/client";
-import { Failure, Loading, Notice } from "@/shell/states";
+import { invitation as sample } from "@/lib/samples";
+import { Failure, Notice, Skeleton, useSkeleton } from "@/shell/states";
 import { useAnswer } from "./invitations";
 
 /** Opened from the e-mail of an invitation. */
@@ -17,10 +18,12 @@ export default function Invitation() {
   const { data: session } = auth.useSession();
   const invitations = useQuery(queries.invitations());
   const { accept, decline, busy } = useAnswer(id);
+  const skeleton = useSkeleton();
   if (invitations.isError && !invitations.data) return <Failure error={invitations.error} onRetry={() => void invitations.refetch()} />;
-  if (!invitations.data) return <Loading shape="rows" />;
+  if (!invitations.data) return <Skeleton><Invitation /></Skeleton>;
 
-  const invitation = invitations.data.find((i) => i.id === id);
+  // The skeleton is the one of the usual case: an invitation still waiting.
+  const invitation = skeleton ? sample : invitations.data.find((i) => i.id === id);
   const calendars = `/${lng}/calendars`;
   if (!invitation) return (
     <Notice icon={TriangleAlert} tone="warning" title={t("invitation.gone_title")} actions={<Button asChild><Link to={calendars}>{t("invitation.see_calendars")}</Link></Button>}>

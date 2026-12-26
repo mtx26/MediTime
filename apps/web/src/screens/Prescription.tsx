@@ -16,7 +16,7 @@ import { Confirm } from "@/shell/Confirm";
 import { Choice } from "@/shell/controls";
 import { MedicineName } from "@/shell/MedicineName";
 import { PageHeader } from "@/shell/Shell";
-import { Failure, Loading, Notice } from "@/shell/states";
+import { Failure, Skeleton, Notice } from "@/shell/states";
 import { IntakeEditor } from "./IntakeEditor";
 import { IntakeSummary } from "./IntakeSummary";
 import { MedicineDialog } from "./MedicineDialog";
@@ -50,7 +50,7 @@ export default function Prescription() {
 
   const failed = [calendar, medicines].find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => { void calendar.refetch(); void medicines.refetch(); }} />;
-  if (!calendar.data || !medicines.data) return <Loading shape="rows" />;
+  if (!calendar.data || !medicines.data) return <Skeleton><Prescription /></Skeleton>;
   if (calendar.data.role === "viewer") return <Navigate to={list} replace />;
 
   const read = async (event: ChangeEvent<HTMLInputElement>) => {
