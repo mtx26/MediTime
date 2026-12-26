@@ -1046,7 +1046,8 @@
     "repeat_weekly": "Ogni settimana",
     "pillbox_day": "Giorno del portapillole",
     "pillbox_day_text": "Un promemoria quel giorno, se il portapillole non è ancora riempito.",
-    "no_reminder": "Nessun promemoria"
+    "no_reminder": "Nessun promemoria",
+    "version": "Versione {{version}}"
   },
   "calendar_settings_page": {
     "title": "Impostazioni del calendario",

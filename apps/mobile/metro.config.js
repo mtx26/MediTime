@@ -3,7 +3,7 @@ const { getDefaultConfig } = require('expo/metro-config');
 
 // getDefaultConfig ne configure pas le monorepo tout seul : par défaut Metro ne
 // surveille que projectRoot. Sans watchFolders, les modifications dans
-// packages/* (@meditime/types, utils, constants, config, i18n) ne déclenchent
+// packages/* (@meditime/client, constants, config, i18n) ne déclenchent
 // pas de rechargement, et Metro peut échouer à résoudre des fichiers situés
 // hors du dossier de l'app.
 const projectRoot = __dirname;

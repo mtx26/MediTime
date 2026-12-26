@@ -1,12 +1,5 @@
-# Security Policy – MediTime
+# Security policy
 
-Even though this project is private, its security is essential.
-
-## Reporting a Vulnerability
-
-Please send an email to **[mtx\_26@outlook.be](mailto:contact@meditime-app.com)** including:
-
-* A detailed description
-* Reproduction steps (if possible)
-
-Response time: 48 hours.
+MediTime holds health data. Please report a vulnerability by e-mail to
+**[contact@meditime-app.com](mailto:contact@meditime-app.com)**, not in a public issue, with what it
+allows and how to reproduce it.

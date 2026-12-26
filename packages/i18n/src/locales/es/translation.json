@@ -1046,7 +1046,8 @@
     "repeat_weekly": "Cada semana",
     "pillbox_day": "Día del pastillero",
     "pillbox_day_text": "Un recordatorio ese día, si el pastillero aún no está lleno.",
-    "no_reminder": "Sin recordatorio"
+    "no_reminder": "Sin recordatorio",
+    "version": "Versión {{version}}"
   },
   "calendar_settings_page": {
     "title": "Ajustes del calendario",

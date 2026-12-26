@@ -1046,7 +1046,8 @@
     "repeat_weekly": "Toda semana",
     "pillbox_day": "Dia do porta-comprimidos",
     "pillbox_day_text": "Um lembrete nesse dia, se o porta-comprimidos ainda não estiver cheio.",
-    "no_reminder": "Sem lembrete"
+    "no_reminder": "Sem lembrete",
+    "version": "Versão {{version}}"
   },
   "calendar_settings_page": {
     "title": "Configurações do calendário",

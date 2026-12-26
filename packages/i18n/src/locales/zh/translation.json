@@ -1022,7 +1022,8 @@
     "repeat_weekly": "每周",
     "pillbox_day": "药盒日",
     "pillbox_day_text": "当天药盒尚未装好时提醒。",
-    "no_reminder": "不提醒"
+    "no_reminder": "不提醒",
+    "version": "版本 {{version}}"
   },
   "calendar_settings_page": {
     "title": "日历设置",

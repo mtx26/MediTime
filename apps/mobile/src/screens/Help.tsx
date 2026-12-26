@@ -1,3 +1,4 @@
+import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { contactAddress, writeToUs } from "../contact";
@@ -21,6 +22,7 @@ export default function Help() {
         <Row title={t("privacy.label")} right={<Value />} height={54} onPress={() => router.push("/settings/privacy")} />
         <Row title={t("terms.label")} right={<Value />} height={54} onPress={() => router.push("/settings/terms")} />
       </Group>
+      <Note>{t("preferences.version", { version: Constants.expoConfig?.version })}</Note>
     </Screen>
   );
 }

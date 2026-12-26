@@ -1,203 +1,62 @@
-
 <p align="center">
-  <img src="frontend/public/icons/logo.png" alt="MediTime logo" width="300" />
+  <a href="https://meditime-app.com"><img src="apps/web/public/icons/og-image.png" alt="MediTime" width="420" /></a>
 </p>
 
-<p align="center">A modern web application for managing medication schedules.</p>
+<p align="center">The pillbox of your family, slot by slot: what to put in each one, a warning before a box runs out, and several people to keep an eye on it.</p>
 
 <p align="center">
+  <a href="https://github.com/mtx26/MediTime/releases/latest"><img src="https://img.shields.io/github/v/release/mtx26/MediTime?label=version&color=0a6cff" alt="Version" /></a>
   <a href="https://github.com/mtx26/MediTime/actions/workflows/ci.yml"><img src="https://github.com/mtx26/MediTime/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" /></a>
-  <a href="https://stats.uptimerobot.com/grkagF4D8K"><img src="https://img.shields.io/uptimerobot/status/m800604412-b3dfcffa4d1ddbcda5043748?label=Backend%20Uptime" alt="Backend Uptime" /></a>
-  <a href="https://stats.uptimerobot.com/grkagF4D8K"><img src="https://img.shields.io/uptimerobot/status/m800604510-1a3da771d8926ec5f29f31c3?label=Frontend%20Uptime" alt="Frontend Uptime" /></a>
-  <img src="https://img.shields.io/github/last-commit/mtx26/medic" alt="Last Commit" />
-  <img src="https://img.shields.io/badge/license-private-red" alt="License: Private" />
+  <a href="https://meditime-app.com"><img src="https://img.shields.io/website?url=https%3A%2F%2Fmeditime-app.com%2Fapi%2Fpublic%2Fsign-in-providers&label=meditime-app.com" alt="Site" /></a>
+  <img src="https://img.shields.io/badge/languages-9-0a6cff" alt="9 languages" />
+  <img src="https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey" alt="All rights reserved" />
 </p>
 
-**MediTime** is a modern web application for managing medication schedules, built with **React&nbsp;19** and **Flask**. Data is stored in **Supabase** and authentication relies on Supabase JWT tokens.
+## What it does
 
----
+- **Calendars** of what to take, for five moments of the day, in the unit of each form: tablets, millilitres, puffs…
+- **Guided pillbox**: one medicine at a time, the seven days of the week in front of you.
+- **Stock** that goes down by itself, with a reminder by notification or e-mail before the last box.
+- **Several people** on one calendar, each to view or to edit, and a link to view for those without an account.
+- **Less typing**: scan the code of a box, or a photo of a prescription. The medicines come from the public lists of Belgium, France, Switzerland and Italy.
+- Nine languages, on the web and in an application for iPhone and Android.
 
-## Server Health (Netdata)
+## How it is made
 
-![CPU](http://161.97.64.142:19999/api/v1/badge.svg?chart=system.cpu&after=-300&dimensions=system&label=CPU%20system&units=%25)
-![RAM](http://161.97.64.142:19999/api/v1/badge.svg?chart=system.ram&after=-300&dimensions=used&label=RAM%20used&units=MiB)
-![Load](http://161.97.64.142:19999/api/v1/badge.svg?chart=system.load&after=-300&dimensions=load1&label=Load%201m)
-![Uptime](http://161.97.64.142:19999/api/v1/badge.svg?chart=system.uptime&after=-300&dimensions=uptime&label=Uptime&units=s)
-
-![Disk writes](http://161.97.64.142:19999/api/v1/badge.svg?chart=disk.sda&after=-300&dimensions=writes&label=Disk%20writes&units=ops%2Fs)
-![Disk reads](http://161.97.64.142:19999/api/v1/badge.svg?chart=disk.sda&after=-300&dimensions=reads&label=Disk%20reads&units=ops%2Fs)
-
-![Net RX](http://161.97.64.142:19999/api/v1/badge.svg?chart=net.eth0&after=-300&dimensions=received&label=Net%20RX&units=Kb%2Fs)
-![Net TX](http://161.97.64.142:19999/api/v1/badge.svg?chart=net.eth0&after=-300&dimensions=sent&label=Net%20TX&units=Kb%2Fs)
-
-
-## 🚀 Key Features
-
-* 🔐 Supabase Authentication (Google, GitHub, Twitter, Facebook, Discord, Microsoft, Email)
-* 📅 Create and manage personal or shared calendars
-* 💊 Medication tracking: time, dose, frequency, alternation
-* 🔗 Share calendars via public links or with other authenticated users
-* 🔔 Notifications, invitations, access management
-* 🧾 Detailed logging (frontend and backend)
-* 🔄 Real-time data updates via Supabase Realtime
-* 🌍 Multilingual interface powered by i18next
-* ⏰ Automatic stock checks via daily cron tasks
-* ☁️ Cloudinary uploads and email notifications (Resend)
-* 📱 Responsive interface, mobile-optimized
-
----
-
-## 📁 Project Structure
-
-```
-MediTime/
-├── apps/
-│   ├── web/          # React 19 app (Vite frontend)
-│   └── backend/      # Flask API + scheduler
-├── packages/         # Shared monorepo packages
-├── scripts/          # Shared build and i18n scripts
-├── dumps/            # Database dumps
-├── .github/          # GitHub Actions workflows (CI/CD)
-├── launch.bat        # Local launch script (Windows)
-└── README.md         # This file
+```mermaid
+flowchart LR
+  web["Site<br/>apps/web"] --> client["packages/client"]
+  mobile["iPhone and Android<br/>apps/mobile"] --> client
+  client --> api["API<br/>apps/api"]
+  api --> db[(PostgreSQL)]
+  jobs["Scheduled jobs<br/>apps/api"] --> db
 ```
 
----
+| Path | What | More |
+| --- | --- | --- |
+| `apps/api` | Server and scheduled jobs: Hono, Drizzle, Better Auth | [README](apps/api/README.md) |
+| `apps/web` | Site: React, Vite, Tailwind | `apps/web/.env.example` |
+| `apps/mobile` | Application: Expo | [README](apps/mobile/README.md) |
+| `packages/client` | What the site and the application share | [README](packages/client/README.md) |
+| `packages/i18n`, `config`, `constants` | Texts and languages | |
+| `apps/backend` | Previous server, kept until the end of the [cutover](https://github.com/mtx26/MediTime/issues/270) | |
 
-## 📦 Prerequisites
+## Run it
 
-- [Node.js](https://nodejs.org/) 18+
-- [Python](https://www.python.org/) 3.11+
+The whole of it, with Docker:
 
----
-
-## ⚙️ Quick Setup
-
-### 🚀 Automatic Launch (Recommended)
-```bash
-# Windows - launches backend API, scheduler, and frontend
-.\launch.bat
+```sh
+POSTGRES_PASSWORD=change-me BETTER_AUTH_SECRET=$(openssl rand -base64 32) \
+  docker compose -f apps/api/compose.yml up -d
 ```
 
-### 🛠️ Manual Setup
+The site is on <http://localhost:8080>. Every setting is in [apps/api/README.md](apps/api/README.md).
 
-#### Backend API
-```bash
-cd apps/backend
-python -m venv .venv
-.venv\Scripts\activate         # or source .venv/bin/activate on macOS/Linux
-pip install -r requirements.txt
+To work on it: Node 22.12 or later, `npm install`, then the README of the part you change, and
+[CONTRIBUTING.md](.github/CONTRIBUTING.md).
 
-# Windows development
-python -m app.main
+## Versions
 
-# macOS/Linux or production
-gunicorn -w 9 --threads 2 -b 0.0.0.0:5000 --timeout 120 --reload app.main:app
-```
-
-#### Scheduler (separate process)
-```bash
-cd apps/backend
-.venv\Scripts\activate
-python scheduler.py
-```
-
-#### Frontend
-```bash
-npm install
-npm run dev --workspace=apps/web
-```
-
----
-
-## 🏗️ Architecture
-
-MediTime uses a **dual-process architecture** for better scalability and separation of concerns:
-
-1. **API Flask** (`app/main.py`) - HTTP requests via Gunicorn
-   - 9 workers `(2 × CPU + 1)` for I/O-bound workloads
-   - 2 threads per worker = 18 concurrent requests
-   - Optimized for VPS: 4 CPU cores / 8 GB RAM
-
-2. **Scheduler** (`scheduler.py`) - Independent cron process
-   - Standalone Python script (no Flask dependency)
-   - APScheduler with BlockingScheduler
-   - Daily tasks: stock decrease at midnight
-
-**Shared modules** (`app/core/`): DB connection, Firebase Admin, Vertex AI
-
-**Production deployment**: Docker stack, see [PORTAINER.md](./PORTAINER.md).
-
----
-
-## 🛠️ Tech Stack
-
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
-![Cloudinary](https://img.shields.io/badge/Cloudinary-3448C5?style=for-the-badge&logo=cloudinary&logoColor=white)
-![Google Cloud](https://img.shields.io/badge/Google%20Cloud-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=github-actions&logoColor=white)
-![UptimeRobot](https://img.shields.io/badge/UptimeRobot-45C4B0?style=for-the-badge&logo=uptimekuma&logoColor=white)
-![Resend](https://img.shields.io/badge/Resend-000000?style=for-the-badge&logo=resend&logoColor=white)
-![GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-000000?style=for-the-badge&logo=github-copilot&logoColor=white)
-
----
-
-## 🔑 OAuth Providers
-
-![Google](https://img.shields.io/badge/Google-4285F4?style=for-the-badge&logo=google&logoColor=white)
-![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
-![X](https://img.shields.io/badge/X-%23000000?style=for-the-badge&logo=x&logoColor=white)
-![Facebook](https://img.shields.io/badge/Facebook-1877F2?style=for-the-badge&logo=facebook&logoColor=white)
-![Discord](https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)
-![Microsoft](https://img.shields.io/badge/microsoft%20azure-0089D6?style=for-the-badge&logo=microsoft-azure&logoColor=white)
-
----
-
-## 🌐 External Services & Integrations
-
-* **Supabase** – primary database and authentication provider.
-* **Google Cloud Translate** – automatic generation of translation files.
-* **Google Cloud Console** – service configuration and management.
-* **Cloudinary** – storage of uploaded images.
-* **Resend** – email delivery provider for outgoing notifications.
-* **UptimeRobot** – monitoring backend and frontend availability.
-* **schedule** – cron-style background tasks for stock management.
-* **Base de données des médicaments** – official Belgian medicines database for human use.
-
-The frontend currently supports the following languages: English, French, Spanish, German, Italian, Japanese, Chinese, Portuguese and Russian.
-
----
-
-## ☁️ Deployment
-
-### Frontend
-
-`apps/web` builds to static files (`npm run build --workspace=apps/web`, output in
-`apps/web/dist`). `apps/web/Dockerfile` makes the image that serves them with nginx
-(`apps/web/nginx.conf`) and passes `/api` to the API, so that one address is both the site
-and its API; the CI workflow publishes it as `ghcr.io/mtx26/meditime-web`. `VITE_*`
-variables are read at build time (see `apps/web/.env.example`), as build arguments of the
-image.
-
-> The repository uses **npm workspaces**: there is a single `package-lock.json`, at the
-> root. It is generated on Linux so that it carries the Linux native binaries
-> (e.g. `@rollup/rollup-linux-x64-gnu`); do not regenerate it on Windows or macOS.
-> Node **22** is pinned in `.nvmrc`.
-
-### Backend – Portainer
-
-See [PORTAINER.md](./PORTAINER.md) for backend deployment instructions.
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Please read the [CODE_OF_CONDUCT](./CODE_OF_CONDUCT.md) before submitting issues or pull requests.
-
----
-
-## 📄 License
-
-This project is **private**. See the [LICENSE](./LICENSE) file for more information.
+One number for the server, the site and the application: the `version` of `package.json`. A tag
+`vX.Y.Z` on `main` publishes the images `ghcr.io/mtx26/meditime-api` and `-web` under that number and
+as `latest`; `main` publishes `edge` and `sha-…`.

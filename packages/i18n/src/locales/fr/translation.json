@@ -1044,7 +1044,8 @@
     "repeat_weekly": "Chaque semaine",
     "pillbox_day": "Jour du pilulier",
     "pillbox_day_text": "Un rappel ce jour-là, si le pilulier n'est pas encore rempli.",
-    "no_reminder": "Pas de rappel"
+    "no_reminder": "Pas de rappel",
+    "version": "Version {{version}}"
   },
   "calendar_settings_page": {
     "title": "Réglages du calendrier",

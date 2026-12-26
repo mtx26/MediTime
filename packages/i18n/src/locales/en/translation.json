@@ -1032,7 +1032,8 @@
     "repeat_weekly": "Every week",
     "pillbox_day": "Pillbox day",
     "pillbox_day_text": "A reminder that day, if the pillbox is not filled yet.",
-    "no_reminder": "No reminder"
+    "no_reminder": "No reminder",
+    "version": "Version {{version}}"
   },
   "calendar_settings_page": {
     "title": "Calendar settings",

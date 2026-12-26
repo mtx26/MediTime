@@ -40,6 +40,8 @@ const apsEnvironment = easBuildProfile === 'development' ? 'development' : 'prod
 
 const config = {
   ...appJson.expo,
+  // One number for the site, the server and the application.
+  version: require('../../package.json').version,
   // Where the links people copy lead.
   extra: { ...appJson.expo.extra, webUrl: `https://${webHosts[0]}` },
   plugins: [

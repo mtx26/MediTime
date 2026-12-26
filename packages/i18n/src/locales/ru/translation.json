@@ -1058,7 +1058,8 @@
     "repeat_weekly": "Каждую неделю",
     "pillbox_day": "День таблетницы",
     "pillbox_day_text": "Напоминание в этот день, если таблетница ещё не заполнена.",
-    "no_reminder": "Без напоминания"
+    "no_reminder": "Без напоминания",
+    "version": "Версия {{version}}"
   },
   "calendar_settings_page": {
     "title": "Настройки календаря",
