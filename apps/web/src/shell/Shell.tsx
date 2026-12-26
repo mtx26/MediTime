@@ -62,6 +62,7 @@ export function SignedInShell({ user }: { user: User }) {
   useDeviceSettings();
   return (
     <div className="min-h-dvh">
+      <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:font-semibold focus:text-primary-foreground">{t("shell.skip")}</a>
       <header className="sticky top-0 z-40 border-b bg-card">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-8">
           <Link to={`/${lng}/calendars`} className="mr-4 rounded-md"><Logo /></Link>
@@ -83,7 +84,7 @@ export function SignedInShell({ user }: { user: User }) {
           </DropdownMenu>
         </div>
       </header>
-      <main className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-6 sm:px-8 sm:py-8"><Outlet /></main>
+      <main id="content" tabIndex={-1} className="mx-auto flex max-w-7xl scroll-mt-20 flex-col gap-5 px-4 py-6 outline-none sm:px-8 sm:py-8"><Outlet /></main>
     </div>
   );
 }

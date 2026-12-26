@@ -97,6 +97,32 @@
   [role="menuitem"] {
     cursor: pointer;
   }
+  /* No wait for a second tap on a telephone. */
+  a,
+  button,
+  [role="button"],
+  input,
+  select,
+  label {
+    touch-action: manipulation;
+  }
+}
+
+/* People who asked their system for less movement get none here. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* The wheel of a wait is the only sign that something is happening. */
+  .animate-spin {
+    animation-duration: 1s !important;
+    animation-iteration-count: infinite !important;
+  }
 }
 
 /* A sheet made for paper replaces the page, in black on white whatever the theme. */
