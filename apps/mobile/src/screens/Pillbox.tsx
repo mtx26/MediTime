@@ -17,6 +17,7 @@ import { Screen } from "../ui/Screen";
 import { Failure, Loading, Message } from "../ui/states";
 import { Text } from "../ui/Text";
 import { toast } from "../ui/Toasts";
+import { useFillingActivity } from "../widgets/activities";
 import { useRefill } from "./stock";
 
 type Calendar = { id: string; name: string; role: string; stockDecrement: "daily" | "pillbox" };
@@ -44,7 +45,7 @@ function Week({ calendarId, week, onLeave: leave }: { calendarId: string; week?:
   if (steps.length === 0) return <Screen center leave="close" onLeave={leave}><Message icon={Pill} title={t("pillbox.empty")} actions={<Button onPress={leave}>{t("pillbox.back")}</Button>}>{format.week(days[0], days[6])}</Message></Screen>;
   // Someone may remove a medicine while the pillbox is being filled.
   if (step >= steps.length) return <Finish calendar={calendar.data} days={days} onLeave={leave} onAgain={() => setStep(0)} />;
-  return <Step {...steps[step]} days={days} step={step} count={steps.length} tablets={steps[step].count} onMove={(by) => setStep(step + by)} onLeave={leave} />;
+  return <Step {...steps[step]} days={days} step={step} count={steps.length} tablets={steps[step].count} onMove={(by) => setStep(step + by)} onLeave={leave} calendar={calendar.data} />;
 }
 
 /** The last pillbox was filled without enough of a medicine, bought since: only the boxes left empty. */
@@ -67,7 +68,7 @@ function Completion({ calendarId, medicineId, onLeave }: { calendarId: string; m
   const missing = medicine && history.data.length > 0 ? Math.max(0, -medicine.stock) : 0;
   const steps = pillboxSteps(leftEmpty(schedule.data.intakes.filter((i) => i.medicineId === medicineId), missing));
   if (!medicine || steps.length === 0) return <Screen center leave="close" onLeave={onLeave}><Message icon={Pill} title={t("pillbox.empty")} actions={<Button onPress={onLeave}>{t("back")}</Button>}>{format.week(days[0], days[6])}</Message></Screen>;
-  if (step < steps.length) return <Step {...steps[step]} note={t("pillbox.missing_ones", { tablets: format.amount(missing, medicine.form) })} days={days} step={step} count={steps.length} tablets={steps[step].count} onMove={(by) => setStep(step + by)} onLeave={onLeave} />;
+  if (step < steps.length) return <Step {...steps[step]} note={t("pillbox.missing_ones", { tablets: format.amount(missing, medicine.form) })} days={days} step={step} count={steps.length} tablets={steps[step].count} onMove={(by) => setStep(step + by)} onLeave={onLeave} calendar={calendar.data} />;
   return (
     <Screen center>
       <Text accessibilityRole="header" size={28} weight="bold" center>{t("pillbox.completed")}</Text>
@@ -82,12 +83,19 @@ function Completion({ calendarId, medicineId, onLeave }: { calendarId: string; m
 /** White is written on them in both themes. */
 const banners = { morning: "#DC2626", noon: "#15803D", afternoon: "#C2410C", evening: "#2563EB", bedtime: "#7C3AED" };
 
-function Step({ moment, name, form, doseMg, note, days, tablets, step, count, onMove, onLeave }: {
-  moment: keyof typeof banners; name: string; form: Form; doseMg: number | null; /** After the name. */ note?: string; days: Day[]; tablets: (day: Day) => number; step: number; count: number; onMove: (by: number) => void; onLeave: () => void;
+function Step({ moment, name, form, doseMg, note, days, tablets, step, count, onMove, onLeave, calendar }: {
+  moment: keyof typeof banners; name: string; form: Form; doseMg: number | null; /** After the name. */ note?: string; days: Day[]; tablets: (day: Day) => number; step: number; count: number; onMove: (by: number) => void; onLeave: () => void; calendar: Calendar;
 }) {
   const { t } = useTranslation();
   const format = useFormat();
   const colors = useColors();
+  const settings = useQuery(queries.settings());
+  // Its name waits for the setting that may hide it.
+  useFillingActivity({
+    title: settings.data?.hideNames === false ? name : t("pillbox.title"), text: `${t(moment)}, ${calendar.name}`,
+    progress: t("pillbox.step", { step: step + 1, count }), short: `${step + 1}/${count}`,
+    days: days.map((day) => ({ letter: format.weekdayLetter(day), count: tablets(day) > 0 ? format.amount(tablets(day)) : undefined })),
+  }, `/calendar/${calendar.id}`);
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   // Upright (a tablet, or a phone that refuses to turn), seven boxes in a row would be tiny.

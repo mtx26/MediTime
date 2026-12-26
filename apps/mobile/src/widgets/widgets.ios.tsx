@@ -5,7 +5,7 @@ import { intakes, pillbox, stock } from "./layouts.ios";
 import type { Choices, Widgets } from "./widgets";
 
 /** A widget only reads files of the folder it shares with the application. */
-const logo = (async () => {
+export const logo = (async () => {
   const shared = new File(widgetsDirectory, "logo.png");
   const { localUri } = await Asset.fromModule(require("../../assets/widget-logo.png") as number).downloadAsync();
   if (!localUri) return undefined;

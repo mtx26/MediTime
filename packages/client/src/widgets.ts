@@ -45,6 +45,18 @@ export type PillboxWidget = {
   daysLeft: number;
 };
 
+/** Shown on a locked phone while its pillbox is filled, one medicine after the other. */
+export type PillboxActivity = {
+  title: string;
+  text: string;
+  /** `3 sur 8`, and `3/8` where there is no room. */
+  progress: string;
+  short: string;
+  days: { letter: string; count?: string }[];
+};
+/** Shown on a locked phone when it is time to take something. */
+export type IntakesActivity = WidgetMoment & { calendar: string; /** `19:00` */ time: string; /** Medicines to take. */ count: string };
+
 /** What one calendar shows from this date on. */
 export type WidgetEntry<T = IntakesWidget> = { date: Date; props: T };
 /** Everything one widget may show: the person chooses the calendar in the widget itself. */
