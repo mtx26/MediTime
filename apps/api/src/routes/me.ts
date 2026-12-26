@@ -1,5 +1,5 @@
 import { zValidator } from "@hono/zod-validator";
-import { and, eq, or, sql } from "drizzle-orm";
+import { and, eq, ne, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Env } from "../access.js";
@@ -57,10 +57,14 @@ export const meRoutes = new Hono<Env>()
       token: z.string().min(10).max(4096), provider: z.enum(pushDevices.provider.enumValues),
       platform: z.enum(pushDevices.platform.enumValues).nullable().default(null),
       projectId: z.string().max(200).nullable().default(null), deviceName: z.string().max(200).nullable().default(null),
+      // Left as it was when a phone does not send it.
+      activityToken: z.string().regex(/^[0-9a-f]{32,400}$/i).optional(),
     })),
     async (c) => {
-      const values = { ...c.req.valid("json"), userId: c.get("userId"), sessionId: c.get("sessionId") };
-      await c.get("db").insert(pushDevices).values(values).onConflictDoUpdate({ target: pushDevices.token, set: values });
+      const values = { ...c.req.valid("json"), userId: c.get("userId"), sessionId: c.get("sessionId") }, db = c.get("db");
+      // The same iPhone under a former token would be told twice.
+      if (values.activityToken) await db.update(pushDevices).set({ activityToken: null }).where(and(eq(pushDevices.activityToken, values.activityToken), ne(pushDevices.token, values.token)));
+      await db.insert(pushDevices).values(values).onConflictDoUpdate({ target: pushDevices.token, set: values });
       return c.body(null, 204);
     },
   )

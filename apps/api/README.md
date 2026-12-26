@@ -45,6 +45,9 @@ curl http://127.0.0.1:3000/status
 | `<PROVIDER>_CLIENT_ID`, `<PROVIDER>_CLIENT_SECRET` | empty | Enables sign-in with `GOOGLE`, `MICROSOFT` or `FACEBOOK` |
 | `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` | empty | Enables Sign in with Apple: Services ID, team, key and content of its `.p8` file, with `\n` for line breaks. The secret signed from them at start-up lasts 180 days: restart the API before |
 | `APPLE_BUNDLE_ID` | empty | iOS application allowed to sign in with Apple |
+| `APNS_KEY_ID`, `APNS_PRIVATE_KEY` | empty | Shows on iPhones what to take, at its hour: a key of Apple's push service, with `APPLE_TEAM_ID` and `APPLE_BUNDLE_ID`. Off without it |
+| `APNS_HOST` | `https://api.push.apple.com` | `https://api.sandbox.push.apple.com` for a development build |
+| `INTAKES_INTERVAL_SECONDS` | `60` | Delay between two looks at what is to be taken |
 | `JOBS_INTERVAL_SECONDS` | `300` | Delay between two passes of the scheduled jobs |
 | `DEFAULT_TIME_ZONE` | `UTC` | Where a day ends for an account that has not told its time zone yet (`Europe/Brussels`) |
 | `DEFAULT_LANGUAGE` | `en` | Language of the reminders for an account that has not told its own yet |

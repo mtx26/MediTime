@@ -1,6 +1,7 @@
 import type { PillboxActivity } from "@meditime/client";
-import type { LiveActivity } from "expo-widgets";
+import { addPushToStartTokenListener, type LiveActivity } from "expo-widgets";
 import { useEffect, useRef } from "react";
+import { AppState } from "react-native";
 import { intakesNow, pillboxFilling } from "./activity-layouts.ios";
 import { logo } from "./widgets.ios";
 
@@ -12,8 +13,18 @@ const end = (activities: Pick<LiveActivity, "end">[]) => { for (const activity o
 // The application was closed in the middle of a pillbox: that one is not being filled any more.
 try { end(pillboxFilling.getInstances()); } catch { /* Live Activities do not exist before iOS 16.2. */ }
 
+/** What was to be taken is seen once the application is in front. The system also wakes it behind, when the server shows something: that must stay. */
+const seen = (state: typeof AppState.currentState) => { if (state === "active") try { end(intakesNow.getInstances()); } catch { /* As above. */ } };
+seen(AppState.currentState);
+AppState.addEventListener("change", seen);
+
 export function endActivities() {
   try { end(pillboxFilling.getInstances()); end(intakesNow.getInstances()); } catch { /* As above. */ }
+}
+
+export function onActivityToken(listener: (token: string) => void) {
+  const subscription = addPushToStartTokenListener(({ activityPushToStartToken }) => listener(activityPushToStartToken));
+  return () => subscription.remove();
 }
 
 export function useFillingActivity(content: PillboxActivity, page: string) {

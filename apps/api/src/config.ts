@@ -19,7 +19,7 @@ const socialProviders = Object.fromEntries(
 );
 
 // Apple has no fixed secret: one is signed from a private key (the content of the .p8 file).
-const { APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY, APPLE_BUNDLE_ID } = process.env;
+const { APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY, APPLE_BUNDLE_ID, APNS_KEY_ID, APNS_PRIVATE_KEY } = process.env;
 const apple = APPLE_CLIENT_ID && APPLE_TEAM_ID && APPLE_KEY_ID && APPLE_PRIVATE_KEY
   // Environment files hold one line per variable: line breaks may be written `\n`.
   ? { clientId: APPLE_CLIENT_ID, teamId: APPLE_TEAM_ID, keyId: APPLE_KEY_ID, privateKey: APPLE_PRIVATE_KEY.replaceAll("\\n", "\n"), bundleId: APPLE_BUNDLE_ID }
@@ -67,6 +67,8 @@ export const config = {
   jobs: {
     // Seconds between two passes of the scheduled jobs.
     intervalSeconds: Number(process.env.JOBS_INTERVAL_SECONDS ?? 300),
+    // The same for what is to be taken now, which waits for no one.
+    intakesIntervalSeconds: Number(process.env.INTAKES_INTERVAL_SECONDS ?? 60),
     // Where a day starts and ends for an account that has not told its own time zone yet.
     timeZone: process.env.DEFAULT_TIME_ZONE || "UTC",
     // Days a deleted calendar or medicine can still be restored. The clients say 30.
@@ -96,6 +98,10 @@ export const config = {
       it: process.env.CATALOG_IT_URL || "https://drive.aifa.gov.it/farmaci/confezioni.csv",
     } as Record<string, string>,
   },
+  // Optional: shows on iPhones what to take, at its hour. Expo cannot: this key speaks to Apple itself.
+  apns: APNS_KEY_ID && APNS_PRIVATE_KEY && APPLE_TEAM_ID && APPLE_BUNDLE_ID
+    ? { host: process.env.APNS_HOST || "https://api.push.apple.com", keyId: APNS_KEY_ID, teamId: APPLE_TEAM_ID, bundleId: APPLE_BUNDLE_ID, privateKey: APNS_PRIVATE_KEY.replaceAll("\\n", "\n") }
+    : null,
   // Optional: set when the Expo project asks for it (enhanced push security).
   expoAccessToken: process.env.EXPO_ACCESS_TOKEN,
   resendApiKey: process.env.RESEND_API_KEY,

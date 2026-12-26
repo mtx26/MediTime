@@ -8,7 +8,7 @@ export type Language = (typeof languages)[number];
 const locales = Object.fromEntries(languages.map((language) => [
   language,
   JSON.parse(readFileSync(fileURLToPath(new URL(`../../../packages/i18n/src/locales/${language}/translation.json`, import.meta.url).href), "utf8")),
-])) as Record<Language, { server: Record<string, string>; units: Record<string, string> }>;
+])) as Record<Language, Record<"server" | "units" | "calendar_list" | "widgets", Record<string, string>>>;
 
 export const toLanguage = (text: string | undefined): Language => languages.find((language) => language === text) ?? "en";
 
@@ -27,6 +27,18 @@ export function languageOf(url: string): Language {
   const { searchParams, href } = new URL(url);
   const page = new URL(searchParams.get("callbackURL") ?? href, href);
   return toLanguage(page.searchParams.get("lang") ?? page.pathname.split("/")[1]);
+}
+
+/** `Ce soir`, and what stands for the medicines when their names are hidden. */
+export function momentIn(language: Language, moment: string) {
+  const title = locales[language].calendar_list[`when_${moment}`];
+  return { title: title.charAt(0).toLocaleUpperCase(language) + title.slice(1), medicines: locales[language].widgets.hidden };
+}
+
+/** What to take at once: the same, with the fractions people cut tablets into (`1½`). */
+export function doseIn(language: Language, count: number, form: string): string {
+  const whole = Math.floor(count), fraction = { 25: "¼", 33: "⅓", 50: "½", 67: "⅔", 75: "¾" }[Math.round((count - whole) * 100)];
+  return form === "tablet" && fraction ? `${whole || ""}${fraction}` : amountIn(language, count, form);
 }
 
 /**

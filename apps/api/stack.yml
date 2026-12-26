@@ -5,7 +5,8 @@
 # Secrets are created on the server, outside the repository:
 #   meditime_next_postgres_password, meditime_next_better_auth_secret,
 #   meditime_next_anthropic_api_key, meditime_next_resend_api_key,
-#   meditime_next_google_client_secret, meditime_next_apple_private_key
+#   meditime_next_google_client_secret, meditime_next_apple_private_key,
+#   meditime_next_apns_private_key
 # The API reads them from /run/secrets when it starts: they never appear in the
 # service environment (docker inspect, Portainer).
 
@@ -121,14 +122,21 @@ services:
       TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-}
       WEB_URL: ${WEB_URL:-}
       EMAIL_FROM: ${EMAIL_FROM:-MediTime <noreply@localhost>}
+      # What to take now, on iPhones. Off without a key.
+      INTAKES_INTERVAL_SECONDS: ${INTAKES_INTERVAL_SECONDS:-60}
+      APNS_KEY_ID: ${APNS_KEY_ID:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+      APPLE_BUNDLE_ID: ${APPLE_BUNDLE_ID:-}
     secrets:
       - meditime_next_postgres_password
       - meditime_next_resend_api_key
+      - meditime_next_apns_private_key
     command:
       - sh
       - -c
       - |
         export RESEND_API_KEY="$$(cat /run/secrets/meditime_next_resend_api_key)"
+        export APNS_PRIVATE_KEY="$$(cat /run/secrets/meditime_next_apns_private_key)"
         export DATABASE_URL="postgres://$$POSTGRES_USER:$$(cat /run/secrets/meditime_next_postgres_password)@postgres:5432/$$POSTGRES_DB"
         exec npm run jobs
     deploy:
