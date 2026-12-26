@@ -881,7 +881,8 @@
     "printed": "It is printed on the box, near the expiry date.",
     "need_camera": "MediTime needs the camera to read the code on the box.",
     "allow": "Allow the camera",
-    "open_settings": "Open settings"
+    "open_settings": "Open settings",
+    "other_camera": "Switch camera"
   },
   "prescription": {
     "import": "Import a prescription",

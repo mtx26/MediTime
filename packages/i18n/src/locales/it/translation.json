@@ -892,7 +892,8 @@
     "printed": "È stampato sulla scatola, vicino alla data di scadenza.",
     "need_camera": "MediTime ha bisogno della fotocamera per leggere il codice della scatola.",
     "allow": "Consenti la fotocamera",
-    "open_settings": "Apri le impostazioni"
+    "open_settings": "Apri le impostazioni",
+    "other_camera": "Cambia fotocamera"
   },
   "prescription": {
     "import": "Importa una ricetta",
