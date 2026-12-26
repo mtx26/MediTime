@@ -253,9 +253,10 @@
     "title": "{{name}} приглашает вас",
     "view": "Вы сможете видеть календарь «{{calendar}}»: приёмы, запас и таблетницу.",
     "edit": "Вы сможете видеть и изменять календарь «{{calendar}}»: приёмы, запас и таблетницу.",
-    "gone_title": "Приглашение больше не действует",
-    "gone_text": "Оно уже использовано, отменено или предназначено для другого адреса, не {{email}}.",
-    "see_calendars": "Мои календари"
+    "gone_title": "Для этого аккаунта нет приглашения",
+    "gone_text": "Вы вошли как {{email}}. Если приглашение отправлено на другой адрес, смените аккаунт. Иначе оно уже использовано или отменено.",
+    "see_calendars": "Мои календари",
+    "switch": "Сменить аккаунт"
   },
   "link": "Связь",
   "loading": "Загрузка…",
@@ -1174,7 +1175,9 @@
     "inhaler": "Ингалятор",
     "injection": "Инъекция",
     "patch": "Пластырь",
-    "cream": "Крем"
+    "cream": "Крем",
+    "suppository": "Свеча",
+    "other": "Другое"
   },
   "units": {
     "tablet_label": "Таблетки",
@@ -1221,6 +1224,16 @@
     "cream_one": "{{amount}} нанесение",
     "cream_many": "{{amount}} нанесений",
     "cream_other": "{{amount}} нанесения",
-    "cream_few": "{{amount}} нанесения"
+    "cream_few": "{{amount}} нанесения",
+    "suppository_label": "Свечи",
+    "other_label": "Дозы",
+    "suppository_one": "{{amount}} свеча",
+    "suppository_many": "{{amount}} свечей",
+    "suppository_other": "{{amount}} свечи",
+    "suppository_few": "{{amount}} свечи",
+    "other_one": "{{amount}} доза",
+    "other_many": "{{amount}} доз",
+    "other_other": "{{amount}} дозы",
+    "other_few": "{{amount}} дозы"
   }
 }

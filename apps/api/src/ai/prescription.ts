@@ -6,7 +6,7 @@ import { z } from "zod";
 export const prescription = z.object({
   medicines: z.array(z.object({
     name: z.string(),
-    form: z.enum(["tablet", "capsule", "sachet", "syrup", "drops", "inhaler", "injection", "patch", "cream"]),
+    form: z.enum(["tablet", "capsule", "sachet", "syrup", "drops", "inhaler", "injection", "patch", "cream", "suppository", "other"]),
     doseMg: z.number().nullable(),
     schedules: z.array(z.object({
       timeOfDay: z.enum(["morning", "noon", "afternoon", "evening", "bedtime"]),
@@ -27,9 +27,9 @@ const instructions = `You read a medical prescription (a scan, a photo or a PDF)
 
 For each medicine:
 - "name": the name of the medicine only, without its strength.
-- "form": what is taken: "tablet", "capsule", "sachet", "syrup" (any liquid measured in millilitres), "drops", "inhaler", "injection", "patch" or "cream" (anything applied on the skin). When the document does not tell, "tablet".
+- "form": what is taken: "tablet", "capsule", "sachet", "syrup" (any liquid measured in millilitres), "drops", "inhaler", "injection", "patch", "cream" (anything applied on the skin), "suppository" or "other" (a form the document gives that is none of these: a lozenge, a mouthwash, a gas). When the document does not tell, "tablet".
 - "doseMg": the strength of one tablet in milligrams as a number (for "Paracetamol 500 mg" it is 500), or null when the document does not state it or states it in another unit.
-- "schedules": one entry per time of day at which the medicine is taken. "timeOfDay" is "morning", "noon", "afternoon", "evening" or "bedtime"; map night to "bedtime". "intervalDays" is the number of days between two intakes (1 for every day, 2 for every other day, 7 for once a week). "tabletCount" is the quantity taken at that time, in the unit of the form: tablets, capsules, sachets, millilitres for a syrup (a 5 ml spoon is 5), drops, puffs for an inhaler, injections, patches, applications for a cream; half a tablet is 0.5. "startDate" is the first day of the treatment as YYYY-MM-DD when the document gives it, otherwise null. "endDate" is the last day of the treatment as YYYY-MM-DD: the date the document gives, or the last day of the duration it gives ("for 7 days", "for 3 months") counted from "startDate", or from today when there is none; null when the treatment has no end.
+- "schedules": one entry per time of day at which the medicine is taken. "timeOfDay" is "morning", "noon", "afternoon", "evening" or "bedtime"; map night to "bedtime". "intervalDays" is the number of days between two intakes (1 for every day, 2 for every other day, 7 for once a week). "tabletCount" is the quantity taken at that time, in the unit of the form: tablets, capsules, sachets, millilitres for a syrup (a 5 ml spoon is 5), drops, puffs for an inhaler, injections, patches, applications for a cream, suppositories, doses for anything else; half a tablet is 0.5. "startDate" is the first day of the treatment as YYYY-MM-DD when the document gives it, otherwise null. "endDate" is the last day of the treatment as YYYY-MM-DD: the date the document gives, or the last day of the duration it gives ("for 7 days", "for 3 months") counted from "startDate", or from today when there is none; null when the treatment has no end.
 
 Report only what the document says. When an instruction cannot be read with confidence, leave that schedule out rather than guessing: the person reviews and completes the list before anything is saved. If the document is not a prescription or lists no medicine, return an empty list.
 

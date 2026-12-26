@@ -253,9 +253,10 @@
     "title": "{{name}}さんからの招待",
     "view": "カレンダー「{{calendar}}」の服用、在庫、ピルケースを見られます。",
     "edit": "カレンダー「{{calendar}}」の服用、在庫、ピルケースを見て変更できます。",
-    "gone_title": "この招待は使えません",
-    "gone_text": "すでに使われたか、取り消されたか、{{email}}以外の宛先です。",
-    "see_calendars": "カレンダーを見る"
+    "gone_title": "このアカウントへの招待はありません",
+    "gone_text": "{{email}}でログイン中です。招待が別のアドレス宛ての場合は、アカウントを切り替えてください。そうでなければ、すでに使用済みか取り消されています。",
+    "see_calendars": "カレンダーを見る",
+    "switch": "アカウントを切り替える"
   },
   "link": "リンク",
   "loading": "読み込み中…",
@@ -1132,7 +1133,9 @@
     "inhaler": "吸入器",
     "injection": "注射",
     "patch": "貼付剤",
-    "cream": "クリーム"
+    "cream": "クリーム",
+    "suppository": "坐薬",
+    "other": "その他"
   },
   "units": {
     "tablet_label": "錠数",
@@ -1152,6 +1155,10 @@
     "patch_label": "枚数",
     "patch_other": "{{amount}}枚",
     "cream_label": "塗布回数",
-    "cream_other": "{{amount}}回塗布"
+    "cream_other": "{{amount}}回塗布",
+    "suppository_label": "坐薬",
+    "other_label": "回分",
+    "suppository_other": "坐薬{{amount}}個",
+    "other_other": "{{amount}}回分"
   }
 }

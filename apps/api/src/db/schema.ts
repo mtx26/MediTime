@@ -16,7 +16,7 @@ export const memberRole = pgEnum("member_role", ["owner", "admin", "editor", "vi
 export const stockDecrement = pgEnum("stock_decrement", ["pillbox", "daily"]);
 export const timeOfDay = pgEnum("time_of_day", ["morning", "noon", "afternoon", "evening", "bedtime"]);
 // The form gives the unit intakes and stock are counted in: tablets, millilitres, puffs…
-export const medicineForm = pgEnum("medicine_form", ["tablet", "capsule", "sachet", "syrup", "drops", "inhaler", "injection", "patch", "cream"]);
+export const medicineForm = pgEnum("medicine_form", ["tablet", "capsule", "sachet", "syrup", "drops", "inhaler", "injection", "patch", "cream", "suppository", "other"]);
 export const linkKind = pgEnum("link_kind", ["share", "ics"]);
 export const movementReason = pgEnum("movement_reason", [
   "initial", "refill", "correction", "daily_intake", "pillbox_fill", "pillbox_restore", "missed_intake",

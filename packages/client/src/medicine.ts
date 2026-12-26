@@ -8,19 +8,21 @@ import { parseTablets } from "./intakes";
 export const timesOfDay = ["morning", "noon", "afternoon", "evening", "bedtime"] as const;
 export type TimeOfDay = (typeof timesOfDay)[number];
 /** What a medicine is taken as. It gives the unit of its intakes and of its stock: tablets, millilitres, puffs… */
-export const forms = ["tablet", "capsule", "sachet", "syrup", "drops", "inhaler", "injection", "patch", "cream"] as const;
+export const forms = ["tablet", "capsule", "sachet", "syrup", "drops", "inhaler", "injection", "patch", "cream", "suppository", "other"] as const;
 export type Form = (typeof forms)[number];
 /** Whether a medicine of this form goes in the weekly pillbox, until the person says otherwise. */
 export const goesInPillbox = (form: Form) => form === "tablet" || form === "capsule" || form === "sachet";
 
 /**
  * The form the reference lists write in full, in French, German or Italian (`comprimé pelliculé`,
- * `Injektionslösung`, `capsula rigida`), tablets when it tells nothing. The first match wins:
+ * `Injektionslösung`, `capsula rigida`): a tablet when it tells nothing, `other` when it tells
+ * something that is none of the forms. The first match wins:
  * a tablet to dissolve is still a tablet, a powder in a capsule to inhale is inhaled.
  */
 export function formIn(text: string | null | undefined): Form {
   const found: [RegExp, Form][] = [
     [/^(?!ga[sz]).*(comprimé|tablet|compressa)/, "tablet"],
+    [/suppos|zäpfchen/, "suppository"],
     [/inhal|inalaz|aérosol|aerosol|nébulis|nebuli|vernebl/, "inhaler"],
     [/injec|injek|iniett|seringue|siringa|spritze|stylo|perfusion|infusion|parentéral|parenteral/, "injection"],
     [/patch|transderm|pflaster|emplâtre|cerotto/, "patch"],
@@ -30,10 +32,15 @@ export function formIn(text: string | null | undefined): Form {
     [/nasal|nasen/, "inhaler"],
     [/sirop|syrup|sirup|siroop|sciroppo|buvable|oral solution|soluzione orale|suspension|sospensione|(lösung|flüssigkeit) zum einnehmen/, "syrup"],
     [/gélule|gelule|capsul|kapsel/, "capsule"],
+    // Swallowed whole or left to melt, one at a time, and named without the word tablet.
+    [/dragée|lyophilisat|liofilizzato|film orod/, "tablet"],
+    // Homeopathic pellets, counted by the pellet and sold by weight; `granulés` are a sachet to dissolve.
+    [/granules\b|granuli\b|globuli|streuk/, "other"],
     [/sachet|poudre|granul|beutel|pulver|polvere|bustin/, "sachet"],
   ];
-  const lower = text?.toLowerCase() ?? "";
-  return found.find(([pattern]) => pattern.test(lower))?.[1] ?? "tablet";
+  const lower = text?.trim().toLowerCase();
+  if (!lower) return "tablet";
+  return found.find(([pattern]) => pattern.test(lower))?.[1] ?? "other";
 }
 export type IntakeSchedule = Schedule & { timeOfDay: TimeOfDay };
 export type Medicine = {
@@ -89,7 +96,7 @@ export const withForm = <D extends { form: Form; inPillbox: boolean }>(draft: D,
 export function boxIn(packaging: string | null | undefined, form: Form) {
   const match = /^(\d{1,5})(\s*ml)?(\s*\(.*\))?$/i.exec(packaging?.trim() ?? "");
   if (!match) return "";
-  return (match[2] ? form === "syrup" : goesInPillbox(form)) ? match[1] : "";
+  return (match[2] ? form === "syrup" : goesInPillbox(form) || form === "suppository") ? match[1] : "";
 }
 
 /** What the reference list knows of a medicine: every field of the form it can fill. */

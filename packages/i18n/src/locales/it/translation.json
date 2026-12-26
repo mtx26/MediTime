@@ -253,9 +253,10 @@
     "title": "{{name}} ti invita",
     "view": "Potrai vedere il calendario «{{calendar}}»: assunzioni, scorte e portapillole.",
     "edit": "Potrai vedere e modificare il calendario «{{calendar}}»: assunzioni, scorte e portapillole.",
-    "gone_title": "Questo invito non funziona più",
-    "gone_text": "È già stato usato, annullato, oppure è per un indirizzo diverso da {{email}}.",
-    "see_calendars": "Vedi i miei calendari"
+    "gone_title": "Nessun invito per questo account",
+    "gone_text": "Hai effettuato l'accesso con {{email}}. Se l'invito è stato inviato a un altro indirizzo, cambia account. Altrimenti è già stato usato o annullato.",
+    "see_calendars": "Vedi i miei calendari",
+    "switch": "Cambia account"
   },
   "link": "Collegamento",
   "loading": "Caricamento…",
@@ -1160,7 +1161,9 @@
     "inhaler": "Inalatore",
     "injection": "Iniezione",
     "patch": "Cerotto",
-    "cream": "Crema"
+    "cream": "Crema",
+    "suppository": "Supposta",
+    "other": "Altra"
   },
   "units": {
     "tablet_label": "Compresse",
@@ -1198,6 +1201,14 @@
     "cream_label": "Applicazioni",
     "cream_one": "{{amount}} applicazione",
     "cream_many": "{{amount}} applicazioni",
-    "cream_other": "{{amount}} applicazioni"
+    "cream_other": "{{amount}} applicazioni",
+    "suppository_label": "Supposte",
+    "other_label": "Dosi",
+    "suppository_one": "{{amount}} supposta",
+    "suppository_many": "{{amount}} supposte",
+    "suppository_other": "{{amount}} supposte",
+    "other_one": "{{amount}} dose",
+    "other_many": "{{amount}} dosi",
+    "other_other": "{{amount}} dosi"
   }
 }

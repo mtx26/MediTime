@@ -253,9 +253,10 @@
     "title": "{{name}} convida você",
     "view": "Você poderá ver o calendário “{{calendar}}”: tomas, estoque e porta-comprimidos.",
     "edit": "Você poderá ver e modificar o calendário “{{calendar}}”: tomas, estoque e porta-comprimidos.",
-    "gone_title": "Este convite não funciona mais",
-    "gone_text": "Já foi usado, foi anulado ou é para outro endereço que não {{email}}.",
-    "see_calendars": "Ver meus calendários"
+    "gone_title": "Nenhum convite para esta conta",
+    "gone_text": "Tem sessão iniciada com {{email}}. Se o convite foi enviado para outro endereço, mude de conta. Caso contrário, já foi usado ou cancelado.",
+    "see_calendars": "Ver meus calendários",
+    "switch": "Mudar de conta"
   },
   "link": "Link",
   "loading": "Carregando…",
@@ -1160,7 +1161,9 @@
     "inhaler": "Inalador",
     "injection": "Injeção",
     "patch": "Adesivo",
-    "cream": "Creme"
+    "cream": "Creme",
+    "suppository": "Supositório",
+    "other": "Outra"
   },
   "units": {
     "tablet_label": "Comprimidos",
@@ -1198,6 +1201,14 @@
     "cream_label": "Aplicações",
     "cream_one": "{{amount}} aplicação",
     "cream_many": "{{amount}} aplicações",
-    "cream_other": "{{amount}} aplicações"
+    "cream_other": "{{amount}} aplicações",
+    "suppository_label": "Supositórios",
+    "other_label": "Doses",
+    "suppository_one": "{{amount}} supositório",
+    "suppository_many": "{{amount}} supositórios",
+    "suppository_other": "{{amount}} supositórios",
+    "other_one": "{{amount}} dose",
+    "other_many": "{{amount}} doses",
+    "other_other": "{{amount}} doses"
   }
 }

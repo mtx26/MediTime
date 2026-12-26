@@ -251,9 +251,10 @@
     "title": "{{name}} invites you",
     "view": "You will be able to see the calendar “{{calendar}}”: its intakes, stock and pillbox.",
     "edit": "You will be able to see and edit the calendar “{{calendar}}”: its intakes, stock and pillbox.",
-    "gone_title": "This invitation no longer works",
-    "gone_text": "It was already used, was cancelled, or is for another address than {{email}}.",
-    "see_calendars": "See my calendars"
+    "gone_title": "No invitation for this account",
+    "gone_text": "You are signed in with {{email}}. If the invitation was sent to another address, switch account. Otherwise it has already been used or was cancelled.",
+    "see_calendars": "See my calendars",
+    "switch": "Switch account"
   },
   "link": "Link",
   "loading": "Loading…",
@@ -1144,7 +1145,9 @@
     "inhaler": "Inhaler",
     "injection": "Injection",
     "patch": "Patch",
-    "cream": "Cream"
+    "cream": "Cream",
+    "suppository": "Suppository",
+    "other": "Other"
   },
   "units": {
     "tablet_label": "Tablets",
@@ -1173,6 +1176,12 @@
     "patch_other": "{{amount}} patches",
     "cream_label": "Applications",
     "cream_one": "{{amount}} application",
-    "cream_other": "{{amount}} applications"
+    "cream_other": "{{amount}} applications",
+    "suppository_label": "Suppositories",
+    "other_label": "Doses",
+    "suppository_one": "{{amount}} suppository",
+    "suppository_other": "{{amount}} suppositories",
+    "other_one": "{{amount}} dose",
+    "other_other": "{{amount}} doses"
   }
 }

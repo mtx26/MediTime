@@ -253,9 +253,10 @@
     "title": "{{name}} lädt Sie ein",
     "view": "Sie können den Kalender „{{calendar}}“ sehen: Einnahmen, Vorrat und Pillenbox.",
     "edit": "Sie können den Kalender „{{calendar}}“ sehen und bearbeiten: Einnahmen, Vorrat und Pillenbox.",
-    "gone_title": "Diese Einladung gilt nicht mehr",
-    "gone_text": "Sie wurde schon benutzt, zurückgezogen oder gilt für eine andere Adresse als {{email}}.",
-    "see_calendars": "Meine Kalender ansehen"
+    "gone_title": "Keine Einladung für dieses Konto",
+    "gone_text": "Sie sind mit {{email}} angemeldet. Wurde die Einladung an eine andere Adresse gesendet, wechseln Sie das Konto. Andernfalls wurde sie bereits verwendet oder zurückgezogen.",
+    "see_calendars": "Meine Kalender ansehen",
+    "switch": "Konto wechseln"
   },
   "link": "Link",
   "loading": "Laden…",
@@ -1146,7 +1147,9 @@
     "inhaler": "Inhalator",
     "injection": "Injektion",
     "patch": "Pflaster",
-    "cream": "Creme"
+    "cream": "Creme",
+    "suppository": "Zäpfchen",
+    "other": "Andere"
   },
   "units": {
     "tablet_label": "Tabletten",
@@ -1175,6 +1178,12 @@
     "patch_other": "{{amount}} Pflaster",
     "cream_label": "Anwendungen",
     "cream_one": "{{amount}} Anwendung",
-    "cream_other": "{{amount}} Anwendungen"
+    "cream_other": "{{amount}} Anwendungen",
+    "suppository_label": "Zäpfchen",
+    "other_label": "Dosen",
+    "suppository_one": "{{amount}} Zäpfchen",
+    "suppository_other": "{{amount}} Zäpfchen",
+    "other_one": "{{amount}} Dosis",
+    "other_other": "{{amount}} Dosen"
   }
 }
