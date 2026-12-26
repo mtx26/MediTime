@@ -10,7 +10,7 @@ import { mutations, queries, useAction } from "@/lib/client";
 import { Confirm } from "@/shell/Confirm";
 import { Radios } from "@/shell/controls";
 import { Panel } from "@/shell/Panel";
-import { PageHeader } from "@/shell/Shell";
+import { PageHeader } from "@/shell/PageHeader";
 import { Failure, Skeleton } from "@/shell/states";
 
 export default function CalendarSettings() {

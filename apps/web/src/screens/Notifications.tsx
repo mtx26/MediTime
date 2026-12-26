@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { mutations, queries, useAction } from "@/lib/client";
 import { useFormat } from "@/lib/format";
 import { Line } from "@/shell/Line";
-import { PageHeader } from "@/shell/Shell";
+import { PageHeader } from "@/shell/PageHeader";
 import { Failure, Skeleton, Notice } from "@/shell/states";
 import { useAnswer } from "./invitations";
 import { useLowStock, useRefill } from "./stock";

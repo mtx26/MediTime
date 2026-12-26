@@ -16,7 +16,7 @@ export default defineConfig(({ mode, isSsrBuild }) => {
       alias: { "@": path.resolve(import.meta.dirname, "src") },
     },
     // The second build only makes the script that writes the public pages ahead (`src/prerender.tsx`).
-    build: isSsrBuild ? { copyPublicDir: false } : { rollupOptions: { output: { manualChunks: { vendor: ["react", "react-dom", "react-router-dom"] } } } },
+    build: isSsrBuild ? { copyPublicDir: false } : { manifest: true, rollupOptions: { output: { manualChunks: { vendor: ["react", "react-dom", "react-router-dom"] } } } },
     // All in the script: Node would find the other React of the workspace (see `dedupe`).
     ssr: { noExternal: true },
     // 3000 is the API; this is the origin its .env.example trusts.

@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Outlet, useParams, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { auth, queries } from "@/lib/client";
-import { Logo, PageHeader } from "@/shell/Shell";
+import { Logo, PageHeader } from "@/shell/PageHeader";
 import { Failure, Notice, Skeleton } from "@/shell/states";
 import { PillboxSteps } from "./PillboxSteps";
 import { useShownDay, WeekView } from "./WeekView";

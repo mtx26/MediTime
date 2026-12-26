@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { contactAddress } from "@/lib/contact";
 import { useTakeOver } from "@/lib/page-meta";
-import { PageHeader, Logo } from "@/shell/Shell";
+import { PageHeader, Logo } from "@/shell/PageHeader";
 
 export const Privacy = () => <Text name="privacy" sections={legalTexts.privacy} />;
 export const Terms = () => <Text name="terms" sections={legalTexts.terms} />;

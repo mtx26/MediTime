@@ -5,7 +5,7 @@ import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useFormat } from "@/lib/format";
 import { PillIcons } from "@/shell/PillIcons";
-import { Logo } from "@/shell/Shell";
+import { Logo } from "@/shell/PageHeader";
 
 const strengths = [
   { id: "guided", icon: Pill },

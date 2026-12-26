@@ -17,7 +17,7 @@ import { DayGrid } from "@/shell/DayPicker";
 import { Field } from "@/shell/Field";
 import { Line } from "@/shell/Line";
 import { nameOf, PersonAvatar } from "@/shell/PersonAvatar";
-import { PageHeader } from "@/shell/Shell";
+import { PageHeader } from "@/shell/PageHeader";
 import { Failure, Skeleton } from "@/shell/states";
 
 type Member = { id: string; role: Role | "owner"; name: string | null; email: string; image: string | null; acceptedAt: string | null; userId: string | null };

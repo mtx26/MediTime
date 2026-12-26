@@ -1,0 +1,20 @@
+/** The pages of an account and of a shared calendar: one file, apart from what someone who only comes to sign in needs. */
+export { default as Agenda } from "./screens/Agenda";
+export { default as CalendarList } from "./screens/CalendarList";
+export { default as CalendarSettings } from "./screens/CalendarSettings";
+export { default as CalendarWeek } from "./screens/CalendarWeek";
+export { default as DeleteAccount } from "./screens/DeleteAccount";
+export { default as Invitation } from "./screens/Invitation";
+export { default as Medicines } from "./screens/Medicines";
+export { default as MissedDays } from "./screens/MissedDays";
+export { default as MissedIntake } from "./screens/MissedIntake";
+export { default as NewCalendar } from "./screens/NewCalendar";
+export { default as Notifications } from "./screens/Notifications";
+export { default as Pillbox } from "./screens/Pillbox";
+export { default as PillboxHistory } from "./screens/PillboxHistory";
+export { default as Prescription } from "./screens/Prescription";
+export { default as Settings } from "./screens/Settings";
+export { default as Sharing } from "./screens/Sharing";
+export { default as Shopping } from "./screens/Shopping";
+export { SharedPillbox, SharedShell, SharedWeek } from "./screens/Shared";
+export { SignedInShell } from "./shell/Shell";

@@ -4,32 +4,15 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useParams 
 import { enabledLanguageCodes } from "@meditime/config";
 import { DEFAULT_LANG } from "@meditime/constants";
 import { auth, onAccount } from "@/lib/client";
+import { Page } from "@/lib/pages";
 import { nextPath } from "@/lib/next-path";
 import { usePageMeta, useTakeOver } from "@/lib/page-meta";
-import Agenda from "@/screens/Agenda";
-import CalendarList from "@/screens/CalendarList";
-import CalendarSettings from "@/screens/CalendarSettings";
-import CalendarWeek from "@/screens/CalendarWeek";
 import Home from "@/screens/Home";
-import Invitation from "@/screens/Invitation";
 import { Privacy, Terms } from "@/screens/Legal";
-import Medicines from "@/screens/Medicines";
-import MissedDays from "@/screens/MissedDays";
-import MissedIntake from "@/screens/MissedIntake";
-import NewCalendar from "@/screens/NewCalendar";
-import DeleteAccount from "@/screens/DeleteAccount";
 import NewPassword from "@/screens/NewPassword";
-import Notifications from "@/screens/Notifications";
-import Pillbox from "@/screens/Pillbox";
-import PillboxHistory from "@/screens/PillboxHistory";
-import { SharedPillbox, SharedShell, SharedWeek } from "@/screens/Shared";
-import Sharing from "@/screens/Sharing";
-import Prescription from "@/screens/Prescription";
-import Settings from "@/screens/Settings";
-import Shopping from "@/screens/Shopping";
 import SignIn from "@/screens/SignIn";
 import { NoConnection, NotFound, Skeleton } from "@/shell/states";
-import { Logo, SignedInShell } from "@/shell/Shell";
+import { Logo } from "@/shell/PageHeader";
 
 /** Every address starts with a language: `/fr/calendars`. Others are sent to the person's own. */
 function Language() {
@@ -70,7 +53,7 @@ function Session({ signedIn, shell = signedIn }: { signedIn: boolean; shell?: bo
   if (error && !data) return <NoConnection onRetry={() => void refetch()} />;
   if (signedIn && !data) return <Navigate to={`/${lng}/login?next=${encodeURIComponent(pathname + search)}`} replace />;
   if (!signedIn && data) return <Navigate to={nextPath(search) ?? `/${lng}/calendars`} replace />;
-  return shell ? <SignedInShell user={data!.user} /> : <Outlet />;
+  return shell ? <Page name="SignedInShell" user={data!.user} /> : <Outlet />;
 }
 
 export default function Root() {
@@ -88,30 +71,30 @@ export default function Root() {
           <Route path="terms" element={<Terms />} />
           <Route path="reset-password-confirm" element={<NewPassword />} />
           <Route element={<Session signedIn />}>
-            <Route path="calendars" element={<CalendarList />} />
-            <Route path="add-calendar" element={<NewCalendar />} />
-            <Route path="calendar/:calendarId" element={<CalendarWeek />} />
-            <Route path="calendar/:calendarId/boxes" element={<Medicines />} />
-            <Route path="calendar/:calendarId/prescription" element={<Prescription />} />
-            <Route path="calendar/:calendarId/stock-alerts" element={<Shopping />} />
-            <Route path="notifications" element={<Notifications />} />
-            <Route path="accept-invite" element={<Invitation />} />
-            <Route path="settings/:section?" element={<Settings />} />
-            <Route path="delete-account" element={<DeleteAccount />} />
-            <Route path="calendar/:calendarId/settings" element={<CalendarSettings />} />
-            <Route path="calendar/:calendarId/share" element={<Sharing />} />
-            <Route path="calendar/:calendarId/agenda" element={<Agenda />} />
-            <Route path="calendar/:calendarId/pillbox-uses" element={<PillboxHistory />} />
-            <Route path="calendar/:calendarId/missed-intakes" element={<MissedIntake />} />
-            <Route path="calendar/:calendarId/missed-intakes/days" element={<MissedDays />} />
+            <Route path="calendars" element={<Page name="CalendarList" />} />
+            <Route path="add-calendar" element={<Page name="NewCalendar" />} />
+            <Route path="calendar/:calendarId" element={<Page name="CalendarWeek" />} />
+            <Route path="calendar/:calendarId/boxes" element={<Page name="Medicines" />} />
+            <Route path="calendar/:calendarId/prescription" element={<Page name="Prescription" />} />
+            <Route path="calendar/:calendarId/stock-alerts" element={<Page name="Shopping" />} />
+            <Route path="notifications" element={<Page name="Notifications" />} />
+            <Route path="accept-invite" element={<Page name="Invitation" />} />
+            <Route path="settings/:section?" element={<Page name="Settings" />} />
+            <Route path="delete-account" element={<Page name="DeleteAccount" />} />
+            <Route path="calendar/:calendarId/settings" element={<Page name="CalendarSettings" />} />
+            <Route path="calendar/:calendarId/share" element={<Page name="Sharing" />} />
+            <Route path="calendar/:calendarId/agenda" element={<Page name="Agenda" />} />
+            <Route path="calendar/:calendarId/pillbox-uses" element={<Page name="PillboxHistory" />} />
+            <Route path="calendar/:calendarId/missed-intakes" element={<Page name="MissedIntake" />} />
+            <Route path="calendar/:calendarId/missed-intakes/days" element={<Page name="MissedDays" />} />
           </Route>
           <Route element={<Session signedIn shell={false} />}>
-            <Route path="calendar/:calendarId/pillbox" element={<Pillbox />} />
+            <Route path="calendar/:calendarId/pillbox" element={<Page name="Pillbox" />} />
           </Route>
-          <Route path="shared-token-calendar/:sharedToken" element={<SharedShell />}>
-            <Route index element={<SharedWeek />} />
+          <Route path="shared-token-calendar/:sharedToken" element={<Page name="SharedShell" />}>
+            <Route index element={<Page name="SharedWeek" />} />
           </Route>
-          <Route path="shared-token-calendar/:sharedToken/pillbox" element={<SharedPillbox />} />
+          <Route path="shared-token-calendar/:sharedToken/pillbox" element={<Page name="SharedPillbox" />} />
           {/* Addresses of the previous site, still present in e-mails and bookmarks. */}
           {["auth/callback", "shared-calendars", "add-calendar/review"].map((path) => <Route key={path} path={path} element={<To path="calendars" />} />)}
           {["register", "reset-password", "verify-email"].map((path) => <Route key={path} path={path} element={<To path="login" />} />)}

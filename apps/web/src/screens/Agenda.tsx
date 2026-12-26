@@ -9,7 +9,7 @@ import { auth, mutations, queries, useAction } from "@/lib/client";
 import { useCopy } from "@/lib/copy";
 import { useFormat } from "@/lib/format";
 import { Confirm } from "@/shell/Confirm";
-import { PageHeader } from "@/shell/Shell";
+import { PageHeader } from "@/shell/PageHeader";
 import { Failure, Skeleton } from "@/shell/states";
 
 /** The days to buy medicines again, in the person's own agenda. */

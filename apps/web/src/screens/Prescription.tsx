@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { Confirm } from "@/shell/Confirm";
 import { Choice } from "@/shell/controls";
 import { MedicineName } from "@/shell/MedicineName";
-import { PageHeader } from "@/shell/Shell";
+import { PageHeader } from "@/shell/PageHeader";
 import { Failure, Skeleton, Notice } from "@/shell/states";
 import { IntakeEditor } from "./IntakeEditor";
 import { IntakeSummary } from "./IntakeSummary";

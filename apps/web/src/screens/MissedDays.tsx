@@ -10,7 +10,7 @@ import { useFormat } from "@/lib/format";
 import { preview as sample } from "@/lib/samples";
 import { Radios } from "@/shell/controls";
 import { DayField } from "@/shell/DayPicker";
-import { PageHeader } from "@/shell/Shell";
+import { PageHeader } from "@/shell/PageHeader";
 import { Failure, Skeleton } from "@/shell/states";
 
 /** The API looks at three months at most. */

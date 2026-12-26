@@ -8,7 +8,7 @@ import { auth, queries } from "@/lib/client";
 import { nextPath } from "@/lib/next-path";
 import { Field } from "@/shell/Field";
 import { providers } from "@/shell/provider-logos";
-import { Logo } from "@/shell/Shell";
+import { Logo } from "@/shell/PageHeader";
 import { Notice } from "@/shell/states";
 
 /**
