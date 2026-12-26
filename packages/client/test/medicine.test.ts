@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { addDays, createFormat, stepOf, doseIn, formIn, withForm, draftOf, durationAs, endOf, firstAnswers, leafletUrl, type Medicine, newDraft, readDraft, readLine, schedulesFrom, tabletsOn, today, toLine } from "../src/index";
+import { addDays, createFormat, stepOf, doseIn, formIn, boxIn, knownOf, withKnown, withForm, draftOf, durationAs, endOf, firstAnswers, leafletUrl, type Medicine, newDraft, readDraft, readLine, schedulesFrom, tabletsOn, today, toLine } from "../src/index";
 
 const medicine: Medicine = { id: "m", name: "Paracétamol", form: "tablet", inPillbox: true, doseMg: 2.5, boxCapacity: 30, stockAlertThreshold: 5, fmdCode: null, stock: -1.5, schedules: [] };
 
@@ -64,6 +64,10 @@ it("reads the form the reference list writes in full, and what it means for the 
     .toEqual(["tablet", "capsule", "drops", "syrup", "syrup", "inhaler", "injection", "patch", "cream", "tablet"]);
   expect(withForm({ form: "tablet", inPillbox: true }, "syrup")).toEqual({ form: "syrup", inPillbox: false });
   expect(withForm({ form: "syrup", inPillbox: false }, "capsule").inPillbox).toBe(true);
+  expect([boxIn("30", "tablet"), boxIn("84 (3 x 28)", "tablet"), boxIn("150 ml", "syrup"), boxIn("10 ml", "injection"), boxIn("30", "cream"), boxIn("4 g", "sachet"), boxIn(null, "tablet")]).toEqual(["30", "84", "150", "", "", "", ""]);
+  const known = knownOf({ name: "Paracétamol", dose: "1 g", fmdCode: "054", packaging: "10", pharmaceuticalForm: "Gélule" });
+  expect(known).toEqual({ name: "Paracétamol", dose: "1000", fmdCode: "054", form: "capsule", box: "10" });
+  expect(withKnown({ ...newDraft({ name: "Para", dose: "500", fmdCode: null }), box: "16", threshold: "4" }, { ...known, dose: "", box: "" })).toMatchObject({ name: "Paracétamol", dose: "500", box: "16", threshold: "4", form: "capsule", fmdCode: "054" });
 });
 
 it("starts and steps a quantity as its form is measured", () => {

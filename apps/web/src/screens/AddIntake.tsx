@@ -1,4 +1,4 @@
-import { addDays, firstAnswers, stepOf, usualCount, type Form, type IntakeAnswers, intakeModes, type IntakeSchedule, maxCycle, schedulesFrom, today, weekDays } from "@meditime/client";
+import { addDays, firstAnswers, stepOf, usualCount, type Form, type IntakeAnswers, intakeModes, type IntakeSchedule, maxCycle, parseTablets, schedulesFrom, today, weekDays } from "@meditime/client";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -26,7 +26,7 @@ export function AddIntake({ name, form, room, onCancel, onAdd }: { name: string;
   const valid = schedules.length > 0 && schedules.length <= room && ended;
   const unit = format.unit(form);
   const tablets = (value: number, label: string, onChange: (value: number) => void, min = stepOf(form)) =>
-    <Stepper label={label} value={value} text={value ? format.amount(value, form) : "–"} step={stepOf(form)} min={min} max={99} onChange={onChange} />;
+    <Stepper label={label} value={value} text={value ? format.amount(value, form) : "–"} step={stepOf(form)} min={min} max={99} parse={parseTablets} onChange={onChange} />;
 
   return (
     <>

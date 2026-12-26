@@ -1,4 +1,4 @@
-import { doseIn, draftOf, formIn, forms, type IntakeLine, leafletUrl, maxSchedules, type Medicine, type MedicineDraft, newDraft, readDraft, typed, withForm } from "@meditime/client";
+import { doseIn, draftOf, forms, knownOf, type IntakeLine, leafletUrl, maxSchedules, type Medicine, type MedicineDraft, newDraft, readDraft, typed, withForm, withKnown } from "@meditime/client";
 import { usePreventRemove } from "@react-navigation/native";
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
@@ -15,6 +15,7 @@ import { Choice } from "../ui/Choice";
 import { confirm } from "../ui/confirm";
 import { Toggle } from "../ui/controls";
 import { Field, Fields } from "../ui/Field";
+import { NameSuggestions } from "./NameSuggestions";
 import { Card, Group, Label, Note, Row } from "../ui/Group";
 import { Screen } from "../ui/Screen";
 import { Failure, Loading } from "../ui/states";
@@ -72,10 +73,11 @@ function Steps({ calendar, found, scan }: { calendar: { id: string; name: string
       <BoxScanner
         onLeave={leave}
         onSearch={draft ? undefined : () => setStep("search")}
-        onFound={({ name, dose, pharmaceuticalForm, fmdCode }) => {
-          if (!draft) return pick({ name: name ?? "", dose: doseIn(dose), fmdCode, form: formIn(pharmaceuticalForm) });
+        onFound={(item) => {
+          const { name, dose, fmdCode } = item;
+          if (!draft) return pick(knownOf(item));
           // The box only fills in what is still empty: the name, like the form, may have been chosen on purpose.
-          setDraft({ ...draft, name: draft.name || name || "", dose: draft.dose || doseIn(dose), fmdCode });
+          setDraft({ ...draft, name: draft.name || name || "", dose: draft.dose || doseIn(dose), box: draft.box || knownOf(item).box, fmdCode });
           setStep("form");
         }}
         onByHand={(fmdCode) => { if (draft) { setDraft({ ...draft, fmdCode }); setStep("form"); } else pick({ name: "", dose: "", fmdCode }); }}
@@ -149,6 +151,7 @@ function Form({ calendar, medicine, draft, onChange, onScan, onIntakes, onLeave,
         <Field label={t("medicine_form.name")} maxLength={200} value={draft.name} onChangeText={(name) => onChange({ name })} />
         <Field label={t("medicine_form.dose")} suffix="mg" keyboardType="decimal-pad" maxLength={10} value={draft.dose} onChangeText={(text) => onChange({ dose: text })} />
       </Fields>
+      <NameSuggestions name={draft.name} dose={draft.dose} onPick={(known) => onChange(withKnown(draft, known))} />
       <View style={styles.pair}>
         <Button kind="glass" small icon={ScanLine} style={styles.half} onPress={onScan}>{t("scan.this")}</Button>
         {leaflet && <Button kind="glass" small icon={FileText} style={styles.half} onPress={() => void Linking.openURL(leaflet).catch(() => undefined)}>{t("medicine_form.leaflet")}</Button>}

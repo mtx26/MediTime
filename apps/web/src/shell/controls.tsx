@@ -1,5 +1,6 @@
 import { Minus, Plus } from "lucide-react";
-import type { ReactNode } from "react";
+import { stepFrom } from "@meditime/client";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -25,16 +26,33 @@ export function Choice<T extends string>({ label, options, value, onChange, clas
   );
 }
 
-/** A number changed by touch, without a keyboard. `label` names it for screen readers. */
-export function Stepper({ label, value, text, step = 1, min, max, onChange }: {
-  label: string; value: number; text: string; step?: number; min: number; max: number; onChange: (value: number) => void;
+/**
+ * A number changed by touch, without a keyboard. `label` names it for screen readers.
+ * With `parse`, the number can also be typed, for what the buttons do not reach: a third of a tablet.
+ */
+export function Stepper({ label, value, text, step = 1, min, max, parse, onChange }: {
+  label: string; value: number; text: string; step?: number; min: number; max: number; parse?: (text: string) => number | null; onChange: (value: number) => void;
 }) {
   const { t } = useTranslation();
+  // Null while the number is only shown; what is typed is read when the field is left.
+  const [typing, setTyping] = useState<string | null>(null);
+  const commit = () => {
+    const read = typing ? parse!(typing) : null;
+    if (read !== null && read <= max) onChange(read);
+    setTyping(null);
+  };
   return (
     <div role="group" aria-label={label} className="flex items-center">
-      <Button type="button" variant="outline" size="icon" aria-label={t("intake_add.less")} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}><Minus /></Button>
-      <strong className="min-w-12 text-center text-lg" aria-live="polite">{text}</strong>
-      <Button type="button" variant="outline" size="icon" aria-label={t("intake_add.more")} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))}><Plus /></Button>
+      <Button type="button" variant="outline" size="icon" aria-label={t("intake_add.less")} disabled={value <= min} onClick={() => onChange(stepFrom(value, step, false, min, max))}><Minus /></Button>
+      {parse
+        ? <input
+            aria-label={label} inputMode="text" autoComplete="off" value={typing ?? ""} placeholder={text}
+            onFocus={() => setTyping("")} onChange={(e) => setTyping(e.target.value)} onBlur={commit}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }}
+            className="mx-1 h-10 w-16 min-w-0 rounded-lg border border-transparent bg-transparent text-center text-lg font-bold outline-none placeholder:text-foreground placeholder:opacity-100 hover:border-input focus:placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          />
+        : <strong className="min-w-12 text-center text-lg" aria-live="polite">{text}</strong>}
+      <Button type="button" variant="outline" size="icon" aria-label={t("intake_add.more")} disabled={value >= max} onClick={() => onChange(stepFrom(value, step, true, min, max))}><Plus /></Button>
     </div>
   );
 }

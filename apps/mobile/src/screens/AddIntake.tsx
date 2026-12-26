@@ -1,4 +1,4 @@
-import { addDays, firstAnswers, stepOf, usualCount, type Form, type IntakeAnswers, intakeModes, type IntakeSchedule, maxCycle, schedulesFrom, today, weekDays } from "@meditime/client";
+import { addDays, firstAnswers, stepOf, usualCount, type Form, type IntakeAnswers, intakeModes, type IntakeSchedule, maxCycle, parseTablets, schedulesFrom, today, weekDays } from "@meditime/client";
 import { Plus } from "lucide-react-native";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -28,7 +28,7 @@ export function AddIntake({ over, form, room, onLeave, onAdd }: { over: string; 
   const week = weekDays(today());
 
   const tablets = (value: number, label: string, onChange: (value: number) => void, min = stepOf(form)) =>
-    <Stepper label={label} value={value} text={value ? format.tablets(value) : "–"} step={stepOf(form)} min={min} max={99} onChange={onChange} />;
+    <Stepper label={label} value={value} text={value ? format.tablets(value) : "–"} step={stepOf(form)} min={min} max={99} parse={parseTablets} onChange={onChange} />;
   const same = <Row title={format.unit(form)} right={tablets(count, format.unit(form), (next) => answer({ count: next }))} />;
   const setDay = (index: number, value: number) => answer({ byDay: byDay.map((x, i) => (i === index ? value : x)) });
 

@@ -1,7 +1,8 @@
 import { Check, type LucideIcon, Minus, Plus } from "lucide-react-native";
-import { useEffect, useRef } from "react";
+import { stepFrom } from "@meditime/client";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, Pressable, StyleSheet, Switch, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Switch, TextInput, View } from "react-native";
 import { isIos, shape, useColors } from "../theme";
 import { Text } from "./Text";
 
@@ -54,18 +55,25 @@ export function Chips<T extends string>({ label, options, value, onChange, colum
 }
 
 /** A number changed without a keyboard; keeping a finger on a sign goes on. */
-export function Stepper({ label, value, text, step = 1, min, max, onChange }: {
-  label: string; value: number; text: string; step?: number; min: number; max: number; onChange: (value: number) => void;
+export function Stepper({ label, value, text, step = 1, min, max, parse, onChange }: {
+  label: string; value: number; text: string; step?: number; min: number; max: number; parse?: (text: string) => number | null; onChange: (value: number) => void;
 }) {
   const { t } = useTranslation();
   const colors = useColors();
+  // Null while the number is only shown; what is typed is read when the field is left.
+  const [typing, setTyping] = useState<string | null>(null);
+  const commit = () => {
+    const read = typing ? parse!(typing) : null;
+    if (read !== null && read <= max) onChange(read);
+    setTyping(null);
+  };
   const latest = useRef({ value, onChange });
   useEffect(() => { latest.current = { value, onChange }; });
   const timer = useRef<ReturnType<typeof setInterval>>(undefined);
   const stop = () => clearInterval(timer.current);
   useEffect(() => stop, []);
   const move = (by: number) => {
-    const next = Math.min(max, Math.max(min, latest.current.value + by));
+    const next = stepFrom(latest.current.value, step, by > 0, min, max);
     if (next === latest.current.value) stop();
     else latest.current.onChange(next);
   };
@@ -86,7 +94,13 @@ export function Stepper({ label, value, text, step = 1, min, max, onChange }: {
   return (
     <View style={[styles.stepper, { backgroundColor: isIos ? colors.neutral.background : colors.field }]}>
       {sign(Minus, t("intake_add.less"), -step, value <= min)}
-      <Text accessibilityLiveRegion="polite" size={17} weight="strong" center style={styles.number}>{text}</Text>
+      {parse
+        ? <TextInput
+            accessibilityLabel={label} value={typing ?? ""} placeholder={text} placeholderTextColor={typing === null ? colors.text : colors.muted}
+            onFocus={() => setTyping("")} onChangeText={setTyping} onBlur={commit} returnKeyType="done" selectTextOnFocus autoCorrect={false}
+            style={[styles.typed, { color: colors.text }]}
+          />
+        : <Text accessibilityLiveRegion="polite" size={17} weight="strong" center style={styles.number}>{text}</Text>}
       {sign(Plus, t("intake_add.more"), step, value >= max)}
     </View>
   );
@@ -141,6 +155,7 @@ const styles = StyleSheet.create({
   stepper: { flexDirection: "row", alignItems: "center", borderRadius: 22 },
   sign: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   number: { minWidth: 26 },
+  typed: { width: 56, flexGrow: 0, flexShrink: 0, height: 44, paddingHorizontal: 4, paddingVertical: 0, fontSize: 17, fontWeight: "700", textAlign: "center" },
   mark: { width: 26 },
   tick: { width: 26, height: 26, borderWidth: 2, alignItems: "center", justifyContent: "center" },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, alignItems: "center", justifyContent: "center" },

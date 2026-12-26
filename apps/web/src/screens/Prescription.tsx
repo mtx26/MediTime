@@ -14,7 +14,7 @@ import { useFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Confirm } from "@/shell/Confirm";
 import { Choice } from "@/shell/controls";
-import { Field } from "@/shell/Field";
+import { MedicineName } from "@/shell/MedicineName";
 import { PageHeader } from "@/shell/Shell";
 import { Failure, Loading, Notice } from "@/shell/states";
 import { IntakeEditor } from "./IntakeEditor";
@@ -294,23 +294,24 @@ function LineDialog({ line, document, onDone, onClose }: { line: Line; document:
   const [name, setName] = useState(line.name);
   const [dose, setDose] = useState(line.doseMg === null ? "" : typed(line.doseMg, i18n.language));
   const [schedules, setSchedules] = useState(line.schedules);
+  const [form, setForm] = useState(line.form);
   const [intakes, setIntakes] = useState(false);
   const missing = isUnread(line);
   const doseMg = readDose(dose);
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (name.trim() && doseMg !== undefined) onDone({ ...line, name: name.trim(), doseMg, schedules, unread: { dose: false, schedules: false } });
+    if (name.trim() && doseMg !== undefined) onDone({ ...line, name: name.trim(), form, doseMg, schedules, unread: { dose: false, schedules: false } });
   };
   const back = unchangedLine(line);
   const keep = (event: Event) => event.preventDefault();
   const [leaving, setLeaving] = useState(false);
-  const changed = name !== line.name || schedules !== line.schedules || dose !== (line.doseMg === null ? "" : typed(line.doseMg, i18n.language));
+  const changed = name !== line.name || form !== line.form || schedules !== line.schedules || dose !== (line.doseMg === null ? "" : typed(line.doseMg, i18n.language));
   // Escape, the cross and Cancel: one step back first, never what was typed without asking; a line to complete is answered with its buttons.
   const leave = () => { if (intakes) setIntakes(false); else if (!missing) { if (changed) setLeaving(true); else onClose(); } };
   return (
     <Dialog open onOpenChange={leave}>
       <DialogContent showCloseButton={!missing} onInteractOutside={keep} className={intakes ? "sm:max-w-4xl" : "sm:max-w-xl"} {...(missing ? {} : { "aria-describedby": undefined })}>
-        {intakes ? <IntakeEditor name={name} form={line.form ?? "tablet"} schedules={schedules} onCancel={() => setIntakes(false)} onDone={(next) => { setSchedules(next); setIntakes(false); }} /> : (
+        {intakes ? <IntakeEditor name={name} form={form ?? "tablet"} schedules={schedules} onCancel={() => setIntakes(false)} onDone={(next) => { setSchedules(next); setIntakes(false); }} /> : (
           <form onSubmit={submit} className="flex min-w-0 flex-col gap-4">
             <DialogHeader>
               <DialogTitle className="break-words">{t(missing ? "prescription.complete" : "medicine_form.edit", { name: line.name })}</DialogTitle>
@@ -318,11 +319,14 @@ function LineDialog({ line, document, onDone, onClose }: { line: Line; document:
             </DialogHeader>
             {missing && document}
             <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
-              <Field label={t("medicine_form.name")} required maxLength={200} value={name} onChange={(e) => setName(e.target.value)} />
-              <Field label={t("medicine_form.dose")} inputMode="decimal" suffix="mg" autoFocus={line.unread.dose} value={dose} error={doseMg === undefined ? t("medicine_form.invalid_number") : null} onChange={(e) => setDose(e.target.value)} />
+              <MedicineName
+                labels={{ name: t("medicine_form.name"), dose: t("medicine_form.dose") }} name={name} dose={dose} onName={setName} onDose={setDose}
+                onPick={(known) => { setName(known.name); if (known.dose) setDose(typed(Number(known.dose), i18n.language)); setForm(known.form); }}
+                nameField={{ required: true, maxLength: 200 }} doseField={{ inputMode: "decimal", suffix: "mg", autoFocus: line.unread.dose, error: doseMg === undefined ? t("medicine_form.invalid_number") : null }}
+              />
             </div>
             <div className="flex items-center gap-3 rounded-lg border bg-card px-4 py-3">
-              <div className="min-w-0 flex-1"><p className="text-sm text-muted-foreground">{t(line.unread.schedules ? "medicine_form.when" : "prescription.read")}</p><IntakeSummary schedules={schedules} form={line.form} className="text-base" /></div>
+              <div className="min-w-0 flex-1"><p className="text-sm text-muted-foreground">{t(line.unread.schedules ? "medicine_form.when" : "prescription.read")}</p><IntakeSummary schedules={schedules} form={form} className="text-base" /></div>
               <Button type="button" variant="outline" onClick={() => setIntakes(true)}>{t("prescription.edit")}</Button>
             </div>
             <DialogFooter>

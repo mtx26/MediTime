@@ -1,4 +1,4 @@
-import { doseIn, draftOf, formIn, forms, leafletUrl, type Medicine, type MedicineDraft, type Form as MedicineForm, newDraft, readDraft, withForm } from "@meditime/client";
+import { doseIn, draftOf, forms, knownOf, leafletUrl, type Medicine, type MedicineDraft, type Form as MedicineForm, newDraft, readDraft, withForm, withKnown } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, FileText, Plus, ScanLine, Trash2 } from "lucide-react";
 import { type FormEvent, useEffect, useId, useState } from "react";
@@ -13,6 +13,7 @@ import { useFormat, useUnitSuffix } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Confirm } from "@/shell/Confirm";
 import { Field } from "@/shell/Field";
+import { MedicineName } from "@/shell/MedicineName";
 import { BoxScanner } from "./BoxScanner";
 import { IntakeEditor } from "./IntakeEditor";
 import { IntakeSummary } from "./IntakeSummary";
@@ -35,7 +36,7 @@ export function MedicineDialog({ calendarId, medicine, scan = false, onClose }: 
       <DialogContent aria-describedby={undefined} onInteractOutside={keep} className={step === "intakes" ? "sm:max-w-4xl" : "sm:max-w-2xl"}>
         {!draft
           ? scanning
-            ? <BoxScanner onSearch={() => setScanning(false)} onByHand={(fmdCode) => pick({ name: "", dose: "", fmdCode })} onFound={(item) => pick({ name: item.name ?? "", dose: doseIn(item.dose), fmdCode: item.fmdCode, form: formIn(item.pharmaceuticalForm) })} />
+            ? <BoxScanner onSearch={() => setScanning(false)} onByHand={(fmdCode) => pick({ name: "", dose: "", fmdCode })} onFound={(item) => pick(knownOf(item))} />
             : <Search onPick={pick} onScan={() => setScanning(true)} />
           : step === "intakes"
             ? <IntakeEditor name={draft.name} form={draft.form} schedules={draft.schedules} onCancel={() => setStep("form")} onDone={(schedules) => { setDraft({ ...draft, schedules }); setStep("form"); }} />
@@ -47,7 +48,7 @@ export function MedicineDialog({ calendarId, medicine, scan = false, onClose }: 
 }
 
 /** What the search or the box gives of a medicine; the form is a tablet when nothing tells it. */
-type Found = { name: string; dose: string; fmdCode: string | null; form?: MedicineForm };
+type Found = { name: string; dose: string; fmdCode: string | null; form?: MedicineForm; box?: string };
 
 function Form({ calendarId, medicine, draft, onChange, onIntakes, onCancel, onClose }: {
   calendarId: string; medicine: Medicine | null; draft: MedicineDraft; onChange: (change: Partial<MedicineDraft>) => void; onIntakes: () => void; onCancel: () => void; onClose: () => void;
@@ -92,15 +93,20 @@ function Form({ calendarId, medicine, draft, onChange, onIntakes, onCancel, onCl
         <Leaflet code={draft.fmdCode} />
       </DialogHeader>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-[2fr_1fr_1fr]">
-        <Field label={t("medicine_form.name")} required maxLength={200} value={draft.name} onChange={(e) => onChange({ name: e.target.value })} className="col-span-2 sm:col-span-1" />
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <label htmlFor={formId} className="text-sm font-semibold">{t("medicine_form.form")}</label>
-          <Select value={draft.form} onValueChange={(form: MedicineForm) => onChange(withForm(draft, form))}>
-            <SelectTrigger id={formId} className="w-full rounded-lg bg-card text-base data-[size=default]:h-11"><SelectValue /></SelectTrigger>
-            <SelectContent>{forms.map((form) => <SelectItem key={form} value={form}>{t(`forms.${form}`)}</SelectItem>)}</SelectContent>
-          </Select>
-        </div>
-        <Field label={t("medicine_form.dose")} inputMode="decimal" suffix="mg" value={draft.dose} error={invalid(dose)} onChange={(e) => onChange({ dose: e.target.value })} />
+        <MedicineName
+          labels={{ name: t("medicine_form.name"), dose: t("medicine_form.dose") }} name={draft.name} dose={draft.dose}
+          onName={(name) => onChange({ name })} onDose={(dose) => onChange({ dose })}
+          onPick={(known) => onChange(withKnown(draft, known))}
+          nameField={{ required: true, maxLength: 200, className: "col-span-2 sm:col-span-1" }} doseField={{ inputMode: "decimal", suffix: "mg", error: invalid(dose) }}
+        >
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <label htmlFor={formId} className="text-sm font-semibold">{t("medicine_form.form")}</label>
+            <Select value={draft.form} onValueChange={(form: MedicineForm) => onChange(withForm(draft, form))}>
+              <SelectTrigger id={formId} className="w-full rounded-lg bg-card text-base data-[size=default]:h-11"><SelectValue /></SelectTrigger>
+              <SelectContent>{forms.map((form) => <SelectItem key={form} value={form}>{t(`forms.${form}`)}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+        </MedicineName>
       </div>
       <div className="flex flex-col gap-1.5">
         <span className="text-sm font-semibold">{t("medicine_form.when")}</span>
@@ -163,7 +169,7 @@ function Search({ onPick, onScan }: { onPick: (found: Found) => void; onScan: ()
               const dose = doseIn(item.dose);
               return (
                 <li key={item.id}>
-                  <button type="button" onClick={() => onPick({ name: item.name ?? name, dose, fmdCode: item.fmdCode, form: formIn(item.pharmaceuticalForm) })} className="flex w-full items-center gap-3 rounded-md px-1 py-2.5 text-left outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset">
+                  <button type="button" onClick={() => onPick(knownOf(item, name))} className="flex w-full items-center gap-3 rounded-md px-1 py-2.5 text-left outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:ring-inset">
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold break-words">{item.name}</span>
                       <span className="block text-sm text-muted-foreground">{[dose ? format.dose(Number(dose)) : item.dose, item.packaging].filter(Boolean).join(" · ")}</span>

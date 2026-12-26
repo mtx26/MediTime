@@ -54,7 +54,7 @@ function Session({ signedIn, shell = signedIn }: { signedIn: boolean; shell?: bo
   const userId = isPending || error ? undefined : (data?.user.id ?? null);
   // During render, not in an effect: screens below must never read the previous account's cache.
   onAccount(userId);
-  if (isPending) return <Loading />;
+  if (isPending) return <div className="px-4 py-24 sm:px-8"><Loading /></div>;
   if (error && !data) return <NoConnection onRetry={() => void refetch()} />;
   if (signedIn && !data) return <Navigate to={`/${lng}/login?next=${encodeURIComponent(pathname + search)}`} replace />;
   if (!signedIn && data) return <Navigate to={nextPath(search) ?? `/${lng}/calendars`} replace />;
