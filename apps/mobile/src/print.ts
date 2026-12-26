@@ -12,7 +12,7 @@ export async function sharePdf(html: string, name: string) {
   const file = new File(Paths.cache, `${name.replace(/[^\p{L}\p{N} _-]+/gu, " ").trim().slice(0, 60) || "MediTime"}.pdf`);
   try {
     if (file.exists) file.delete();
-    new File(uri).move(file);
+    await new File(uri).move(file);
     await openPdf(file.uri);
   } finally {
     // The list of someone's medicines must not stay in the phone's temporary files.
