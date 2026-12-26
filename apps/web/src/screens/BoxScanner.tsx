@@ -96,6 +96,12 @@ export function BoxScanner({ onFound, onSearch, onByHand }: { onFound: (item: Ca
           <video ref={video} muted playsInline className="size-full object-cover" />
           <div aria-hidden className="absolute inset-0 m-auto aspect-square h-[75%] rounded-2xl border-4 border-white/90 shadow-[0_0_0_999px_rgb(0_0_0/0.45)]" />
           {state.kind === "starting" && <Spinner className="absolute inset-0 m-auto size-7 text-white" />}
+          {/* On the picture, where camera applications put it: it is the picture that it changes. */}
+          {cameras.length > 1 && (
+            <button type="button" onClick={other} aria-label={t("scan.other_camera")} title={t("scan.other_camera")} className="absolute right-3 bottom-3 grid size-12 place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm outline-none transition-[background-color,transform] hover:bg-black/70 focus-visible:ring-[3px] focus-visible:ring-white/80 active:scale-95">
+              <SwitchCamera className="size-6" aria-hidden />
+            </button>
+          )}
         </div>
       ) : (
         <div role="status" className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-xl bg-slot px-5 py-8 text-center">
@@ -107,7 +113,6 @@ export function BoxScanner({ onFound, onSearch, onByHand }: { onFound: (item: Ca
       )}
       <p className="text-center text-sm text-muted-foreground">{t("scan.where")}</p>
       <div className="flex flex-wrap justify-center gap-2">
-        {filming && cameras.length > 1 && <Button variant="outline" onClick={other}><SwitchCamera />{t("scan.other_camera")}</Button>}
         <Button variant="secondary" onClick={onSearch}><Search />{t("scan.by_name")}</Button>
         <Button variant="outline" asChild>
           <label className="cursor-pointer focus-within:ring-[3px] focus-within:ring-ring/50"><ImageUp />{t("scan.photo")}<input type="file" accept="image/*" className="sr-only" onChange={(event) => void fromPhoto(event)} /></label>
