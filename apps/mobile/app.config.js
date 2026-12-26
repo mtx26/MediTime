@@ -66,7 +66,7 @@ const config = {
     ...(appJson.expo.plugins ?? []),
     'expo-localization',
     'expo-background-task',
-    ['expo-widgets', { widgets }],
+    ['expo-widgets', { widgets, bundleIdentifier: `${appJson.expo.ios.bundleIdentifier}.widgets` }],
     '@react-native-community/datetimepicker',
     ['expo-notifications', {
       icon: './assets/adaptive-icon-dark.png',
