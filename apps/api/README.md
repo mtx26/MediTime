@@ -79,6 +79,10 @@ openssl rand -hex 32 | docker secret create meditime_next_postgres_password -
 openssl rand -base64 32 | docker secret create meditime_next_better_auth_secret -
 docker secret create meditime_next_anthropic_api_key <file holding the key>
 docker secret create meditime_next_resend_api_key <file holding the key>
+# Sign-in with Google and with Apple. Without one of them, create its secret with any
+# text: it is used only when the matching identifiers are set on the stack.
+docker secret create meditime_next_google_client_secret <file holding the client secret>
+docker secret create meditime_next_apple_private_key <the .p8 file of the Apple key>
 ```
 
 Then deploy the stack with `API_IMAGE` and `WEB_IMAGE` (explicit tags published by the CI
