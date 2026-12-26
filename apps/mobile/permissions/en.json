@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MediTime uses the camera to scan the code of a box and to photograph a prescription.",
+    "NSPhotoLibraryUsageDescription": "MediTime opens the picture you choose: a prescription or your profile photo."
+  }
+}

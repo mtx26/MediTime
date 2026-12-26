@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "MediTimeは、箱のコードの読み取りと処方箋の撮影にカメラを使用します。",
+    "NSPhotoLibraryUsageDescription": "MediTimeは、選択した写真（処方箋またはプロフィール写真）を開きます。"
+  }
+}

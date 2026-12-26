@@ -1,0 +1,1 @@
+Primeira versão: calendários, porta-comprimidos guiado, estoque, receitas e compartilhamento.
