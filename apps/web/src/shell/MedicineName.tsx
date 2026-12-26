@@ -1,6 +1,6 @@
 import { doseIn, type Known, knownOf } from "@meditime/client";
 import { useQuery } from "@tanstack/react-query";
-import { type ComponentProps, type KeyboardEvent, type ReactNode, useEffect, useId, useState } from "react";
+import { type ComponentProps, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { queries } from "@/lib/client";
 import { useFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -42,6 +42,10 @@ export function MedicineName({ name, dose, labels, onName, onDose, onPick, nameF
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive((Math.max(active, 0) + found.length - 1) % found.length); }
     else if (e.key === "Enter" && found[active]) { e.preventDefault(); pick(found[active]); }
   };
+  // The list opens under the field: in a short window (a keyboard on screen), it is brought into view.
+  const list = useRef<HTMLUListElement>(null);
+  const open = found.length > 0;
+  useEffect(() => { if (open) list.current?.scrollIntoView({ block: "nearest" }); }, [open]);
   const combobox = {
     autoComplete: "off", role: "combobox", "aria-expanded": found.length > 0, "aria-controls": id, "aria-autocomplete": "list",
     "aria-activedescendant": active >= 0 && found[active] ? `${id}-${active}` : undefined, onBlur: () => setAsking(false), onKeyDown: keys,
@@ -50,7 +54,7 @@ export function MedicineName({ name, dose, labels, onName, onDose, onPick, nameF
     <>
       <div className={cn("relative min-w-0", nameField?.className)}>
         <Field {...nameField} {...combobox} className={undefined} label={labels.name} value={name} onChange={(e) => typing("name", onName)(e.target.value)} />
-        <ul id={id} role="listbox" aria-label={labels.name} className={cn("absolute inset-x-0 top-full z-10 mt-1 max-h-64 overflow-y-auto overscroll-contain rounded-lg border bg-card p-1 shadow-lg", !found.length && "hidden")}>
+        <ul ref={list} id={id} role="listbox" aria-label={labels.name} className={cn("absolute inset-x-0 top-full z-10 mt-1 max-h-64 scroll-mb-3 overflow-y-auto overscroll-contain rounded-lg border bg-card p-1 shadow-lg [@media(max-height:560px)]:max-h-40", !found.length && "hidden")}>
           {found.map((item, index) => {
             const itemDose = doseIn(item.dose);
             return (
