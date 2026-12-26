@@ -1,0 +1,1 @@
+ALTER TABLE "medicine_catalog" ADD COLUMN "marketed" boolean;

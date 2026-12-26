@@ -13,13 +13,24 @@ export type Form = (typeof forms)[number];
 /** Whether a medicine of this form goes in the weekly pillbox, until the person says otherwise. */
 export const goesInPillbox = (form: Form) => form === "tablet" || form === "capsule" || form === "sachet";
 
-/** The form the reference list writes in full (`comprimé pelliculé`, `solution buvable`), tablets when it tells nothing. */
+/**
+ * The form the reference lists write in full, in French, German or Italian (`comprimé pelliculé`,
+ * `Injektionslösung`, `capsula rigida`), tablets when it tells nothing. The first match wins:
+ * a tablet to dissolve is still a tablet, a powder in a capsule to inhale is inhaled.
+ */
 export function formIn(text: string | null | undefined): Form {
   const found: [RegExp, Form][] = [
-    [/inhal|aérosol|aerosol/, "inhaler"], [/inject|seringue|stylo/, "injection"], [/patch|transderm|pflaster/, "patch"],
-    [/crème|creme|cream|pommade|gel\b|salbe|onguent/, "cream"], [/goutte|drop|tropfen|druppel/, "drops"],
-    [/sirop|syrup|sirup|buvable|oral solution|suspension|siroop/, "syrup"], [/sachet|poudre|granul|beutel/, "sachet"],
-    [/gélule|gelule|capsule|kapsel/, "capsule"],
+    [/^(?!ga[sz]).*(comprimé|tablet|compressa)/, "tablet"],
+    [/inhal|inalaz|aérosol|aerosol|nébulis|nebuli|vernebl/, "inhaler"],
+    [/injec|injek|iniett|seringue|siringa|spritze|stylo|perfusion|infusion|parentéral|parenteral/, "injection"],
+    [/patch|transderm|pflaster|emplâtre|cerotto/, "patch"],
+    [/goutte|drop|tropfen|druppel|gocce|collyre|collirio/, "drops"],
+    [/crème|creme|cream|crema|pommade|gel\b|salbe|onguent|unguento|cutané|cutanea|auf der haut/, "cream"],
+    // After the drops and the ointments for the nose: what is left is a spray, counted in puffs.
+    [/nasal|nasen/, "inhaler"],
+    [/sirop|syrup|sirup|siroop|sciroppo|buvable|oral solution|soluzione orale|suspension|sospensione|(lösung|flüssigkeit) zum einnehmen/, "syrup"],
+    [/gélule|gelule|capsul|kapsel/, "capsule"],
+    [/sachet|poudre|granul|beutel|pulver|polvere|bustin/, "sachet"],
   ];
   const lower = text?.toLowerCase() ?? "";
   return found.find(([pattern]) => pattern.test(lower))?.[1] ?? "tablet";

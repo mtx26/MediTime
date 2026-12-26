@@ -61,3 +61,29 @@ export function fields(record: string, separator: string): string[] {
   found.push(field);
   return found;
 }
+
+const entities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+const unescape = (text: string) => text.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(\w+));/giu, (whole, hex: string, decimal: string, name: string) =>
+  hex ? String.fromCodePoint(parseInt(hex, 16)) : decimal ? String.fromCodePoint(Number(decimal)) : entities[name] ?? whole);
+
+/**
+ * The records of a flat XML export, `<tag><A>1</A><B/></tag>` repeated, as objects of their
+ * fields. Read as the file arrives: one of them weighs 55 MB, written on a single line.
+ */
+export async function* elements(body: AsyncIterable<Uint8Array>, tag: string): AsyncGenerator<Record<string, string>> {
+  const decoder = new TextDecoder("utf-8"), open = `<${tag}>`, close = `</${tag}>`;
+  let rest = "";
+  const read = function* () {
+    let from = 0, end: number;
+    while ((end = rest.indexOf(close, from)) !== -1) {
+      const record = rest.slice(rest.indexOf(open, from) + open.length, end);
+      yield Object.fromEntries([...record.matchAll(/<(\w+)>([^<]*)<\/\1>/gu)].map(([, field, value]) => [field, unescape(value).trim()]));
+      from = end + close.length;
+    }
+    rest = rest.slice(from);
+  };
+  for await (const chunk of body) {
+    rest += decoder.decode(chunk, { stream: true });
+    yield* read();
+  }
+}

@@ -232,6 +232,9 @@ export const medicineCatalog = pgTable("medicine_catalog", {
   // updates it. Both are null for rows copied from Supabase, until the first refresh replaces them.
   source: text(),
   sourceKey: text("source_key"),
+  // Whether the pack is sold today. Null when the list does not tell. A pack no longer sold
+  // stays: someone may still hold such a box.
+  marketed: boolean(),
   name: text(),
   dose: text(),
   pharmaceuticalForm: text("pharmaceutical_form"),
