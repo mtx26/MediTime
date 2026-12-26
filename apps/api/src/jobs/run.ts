@@ -3,6 +3,7 @@ import { db, pool } from "../db/client.js";
 import { sendEmail } from "../email.js";
 import { sendPush } from "../push.js";
 import { toLanguage } from "../texts.js";
+import { refreshCatalog } from "./catalog.js";
 import { sendReminders } from "./reminders.js";
 import { decreaseDailyStock } from "./stock.js";
 import { purgeSessions, purgeTrash } from "./trash.js";
@@ -18,6 +19,8 @@ const jobs: Record<string, (now: Date) => Promise<unknown>> = {
   reminders: (now) => sendReminders(db, now, { timeZone: config.jobs.timeZone, language: toLanguage(config.jobs.language), webUrl: config.webUrl, sendEmail, sendPush }),
   "ended sessions": (now) => purgeSessions(db, now),
   trash: (now) => purgeTrash(db, now, config.jobs.trashRetentionDays),
+  // Last: a download takes a while, and nothing above depends on it.
+  catalog: (now) => refreshCatalog(db, now, config.catalog),
 };
 
 async function pass() {

@@ -221,9 +221,17 @@ export const pushDevices = pgTable("push_devices", {
   updatedAt: updatedAt(),
 }, (t) => [index("push_devices_user_idx").on(t.userId)]);
 
-/** Reference list of medicines (Belgian AFMPS/FAMHP export), searched when adding a medicine. */
+/**
+ * Reference list of medicines, searched when adding a medicine. One row per pack, refreshed from
+ * public national lists (`src/catalog`). Medicines point to it by the text of `fmdCode` only:
+ * replacing its rows breaks nothing.
+ */
 export const medicineCatalog = pgTable("medicine_catalog", {
   id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  // The list a row comes from (`be`, `fr`) and what names the pack there, so that a refresh
+  // updates it. Both are null for rows copied from Supabase, until the first refresh replaces them.
+  source: text(),
+  sourceKey: text("source_key"),
   name: text(),
   dose: text(),
   pharmaceuticalForm: text("pharmaceutical_form"),
@@ -247,5 +255,16 @@ export const medicineCatalog = pgTable("medicine_catalog", {
 }, (t) => [
   index("medicine_catalog_fmd_idx").on(t.fmdCode),
   index("medicine_catalog_cnk_idx").on(t.cnkCode),
-  index("medicine_catalog_name_idx").on(t.name),
+  // The search compares names in lower case, by their beginning.
+  index("medicine_catalog_search_idx").using("btree", sql`lower(${t.name}) text_pattern_ops`),
+  uniqueIndex("medicine_catalog_source_key_idx").on(t.source, t.sourceKey),
 ]);
+
+/** When each list of the catalog was last read, so that a restart does not download it again. */
+export const catalogSources = pgTable("catalog_sources", {
+  source: text().primaryKey(),
+  // Last attempt, failed or not: a list that keeps failing is not asked for at every pass.
+  checkedAt: at("checked_at").notNull(),
+  refreshedAt: at("refreshed_at"),
+  rows: integer(),
+});
