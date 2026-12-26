@@ -39,7 +39,7 @@ export default function CalendarWeek() {
 
   const failed = [calendar, schedule].find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => { void calendar.refetch(); void schedule.refetch(); }} />;
-  if (!calendar.data || !schedule.data) return <Loading />;
+  if (!calendar.data || !schedule.data) return <Loading shape="week" />;
 
   return (
     <>

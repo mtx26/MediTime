@@ -20,7 +20,7 @@ export default function PillboxHistory() {
   const restore = useAction(mutations.restorePillbox(calendarId));
   const failed = [calendar, history].find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => { void calendar.refetch(); void history.refetch(); }} />;
-  if (!calendar.data || !history.data) return <Loading />;
+  if (!calendar.data || !history.data) return <Loading shape="rows" />;
 
   const canEdit = calendar.data.role !== "viewer";
   const monday = weekDays(today())[0];

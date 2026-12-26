@@ -145,7 +145,7 @@ function Reminders() {
   const update = useAction(mutations.updateSettings());
   const format = useFormat();
   if (settings.isError && !settings.data) return <Failure error={settings.error} onRetry={() => void settings.refetch()} />;
-  if (!settings.data) return <Loading />;
+  if (!settings.data) return <Loading shape="panels" bare />;
   // Shown as asked while it is being saved.
   const current = { ...settings.data, ...(update.isPending ? update.variables : null) };
   const toggle = (key: "pushEnabled" | "emailEnabled", label: string) => (
@@ -228,7 +228,7 @@ function Security() {
     },
   });
   if (accounts.isError && !accounts.data) return <Failure error={accounts.error} onRetry={() => void accounts.refetch()} />;
-  if (!accounts.data) return <Loading />;
+  if (!accounts.data) return <Loading shape="panels" bare />;
   const page = `${location.origin}${pathname}`;
   // The server wants a recent sign-in: whoever finds this page open must not add their own way in.
   const refused = ({ status }: { status: number }) => {

@@ -33,7 +33,7 @@ export default function Medicines() {
 
   const failed = [calendar, medicines].find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => { void calendar.refetch(); void medicines.refetch(); }} />;
-  if (!calendar.data || !medicines.data) return <Loading />;
+  if (!calendar.data || !medicines.data) return <Loading shape="rows" />;
 
   const canEdit = calendar.data.role !== "viewer";
   const imports = <Button variant="outline" asChild data-tour="prescription"><Link to="../prescription" relative="path"><Camera />{t("prescription.import")}</Link></Button>;

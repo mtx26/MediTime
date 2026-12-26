@@ -18,7 +18,7 @@ export default function Invitation() {
   const invitations = useQuery(queries.invitations());
   const { accept, decline, busy } = useAnswer(id);
   if (invitations.isError && !invitations.data) return <Failure error={invitations.error} onRetry={() => void invitations.refetch()} />;
-  if (!invitations.data) return <Loading />;
+  if (!invitations.data) return <Loading shape="rows" />;
 
   const invitation = invitations.data.find((i) => i.id === id);
   const calendars = `/${lng}/calendars`;

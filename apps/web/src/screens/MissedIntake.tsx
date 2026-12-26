@@ -33,7 +33,7 @@ export default function MissedIntake() {
   const all = [calendar, schedule, medicines, missed, ...(byPillbox ? [pillbox] : [])];
   const failed = all.find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => all.forEach((query) => void query.refetch())} />;
-  if (!calendar.data || !medicines.data || !missed.data) return <Loading />;
+  if (!calendar.data || !medicines.data || !missed.data) return <Loading shape="rows" />;
 
   const canEdit = calendar.data.role !== "viewer";
   const ready = schedule.data && (!byPillbox || pillbox.data);
@@ -52,7 +52,7 @@ export default function MissedIntake() {
           </button>
         ))}
       </div>
-      {!ready ? <Loading /> : (
+      {!ready ? <Loading shape="rows" bare /> : (
         <>
           {notPrepared && intakes.length > 0 && <p className="rounded-xl bg-secondary px-4 py-3.5">{t("missed.not_prepared")}</p>}
           {intakes.length === 0 && <p className="py-3 text-muted-foreground">{t("calendar_week.nothing")}</p>}

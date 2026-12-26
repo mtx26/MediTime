@@ -29,7 +29,7 @@ export default function MissedDays() {
   const preview = useQuery({ ...queries.missedIntakesPreview(calendarId, { medicineId: medicineId ?? "", from, to }), enabled: !!medicineId, placeholderData: keepPreviousData });
   const record = useAction(mutations.recordMissedIntakes(calendarId));
   if (medicines.isError && !medicines.data) return <Failure error={medicines.error} onRetry={() => void medicines.refetch()} />;
-  if (!medicines.data) return <Loading />;
+  if (!medicines.data) return <Loading shape="rows" />;
 
   const tracked = medicines.data.filter((m) => m.boxCapacity > 0 && m.schedules.length > 0);
   const back = preview.isPlaceholderData ? undefined : preview.data;
