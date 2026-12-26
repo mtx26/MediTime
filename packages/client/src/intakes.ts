@@ -5,13 +5,22 @@ const taken = (schedules: Schedule[], day: Day) =>
   schedules.reduce((sum, s) => sum + (isDue(s, day) ? Math.round(s.tabletCount * 100) : 0), 0);
 export const tabletsOn = (schedules: Schedule[], day: Day) => taken(schedules, day) / 100;
 
-/** Reads what people type for a number of tablets: `1`, `0,5`, `½`, `1 ½`. */
+/** Reads what people type for a number of tablets: `1`, `0,5`, `½`, `1 ½`, `1/3`, `1 1/3`. Kept to the hundredth, as the server does. */
 export function parseTablets(text: string): number | null {
-  const match = /^(\d*)([.,]\d{1,2})?\s*([¼½¾])?$/.exec(text.trim());
-  if (!match || match[0] === "" || (match[2] && match[3])) return null;
-  const fraction = { "¼": 25, "½": 50, "¾": 75 }[match[3]] ?? 0;
-  const hundredths = Math.round(Number(`${match[1] || 0}${(match[2] ?? "").replace(",", ".")}`) * 100) + fraction;
+  const match = /^(\d*)([.,]\d{1,2})?\s*(?:([¼½¾⅓⅔])|(\d{1,2})\s*\/\s*(\d{1,2}))?$/.exec(text.trim());
+  if (!match || match[0] === "") return null;
+  const [, whole, decimal, sign, over, under] = match;
+  const part = sign ? { "¼": 25, "½": 50, "¾": 75, "⅓": 33, "⅔": 67 }[sign]! : under ? (Number(under) ? Math.round((Number(over) / Number(under)) * 100) : NaN) : 0;
+  // `1,5½` means nothing; `3 1/2` needs its space, or it would read as 31 halves.
+  if ((decimal && part) || (under && whole && !/\d\s+\d/.test(text))) return null;
+  const hundredths = Math.round(Number(`${whole || 0}${(decimal ?? "").replace(",", ".")}`) * 100) + part;
   return hundredths > 0 && hundredths <= 999_900 ? hundredths / 100 : null;
+}
+
+/** The next value a + or − button gives: back on the steps, wherever a typed value stood between them. */
+export function stepFrom(value: number, step: number, up: boolean, min: number, max: number) {
+  const at = value / step, next = (up ? Math.floor(at + 1e-6) + 1 : Math.ceil(at - 1e-6) - 1) * step;
+  return Math.min(max, Math.max(min, Math.round(next * 100) / 100));
 }
 
 /** What is taken from `from` to `to`, repeating every `cycle.length` days. */

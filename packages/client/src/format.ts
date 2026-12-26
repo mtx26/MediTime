@@ -17,10 +17,10 @@ export function createFormat(t: Translate, language: string) {
   const day = (d: Day) => first(dayMonth.format(date(d)));
   const upperFirst = (text: string) => text.charAt(0).toLocaleUpperCase(language) + text.slice(1);
   const number = (value: number) => new Intl.NumberFormat(language, { maximumFractionDigits: 6 }).format(value);
-  /** `1½` tablets: halves are how they are spoken of and cut. */
+  /** `1½` tablets: halves, thirds and quarters are how they are spoken of and cut. */
   const tablets = (count: number) => {
     const whole = Math.floor(count);
-    const fraction = { 0.25: "¼", 0.5: "½", 0.75: "¾" }[Math.round((count - whole) * 100) / 100];
+    const fraction = { 0.25: "¼", 0.33: "⅓", 0.5: "½", 0.67: "⅔", 0.75: "¾" }[Math.round((count - whole) * 100) / 100];
     return fraction ? `${whole || ""}${fraction}` : number(count);
   };
   /** `2 gélules`, `5 ml`, `1½ comprimé`: a quantity with the unit of its form. */

@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { errorStatus } from "@meditime/client";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
 type NoticeProps = { icon: LucideIcon; tone?: "info" | "warning"; title: string; children?: ReactNode; actions?: ReactNode };
@@ -23,9 +22,22 @@ export function Notice({ icon: Icon, tone = "info", title, children, actions }: 
   );
 }
 
-export function Loading() {
+/** Shapes of the page to come, where its title and its cards will be: nothing jumps when they arrive. */
+export function Loading({ cards = 3 }: { cards?: number }) {
   const { t } = useTranslation();
-  return <div role="status" aria-label={t("loading")} className="flex min-h-[60vh] items-center justify-center text-primary"><Spinner className="size-7" /></div>;
+  const line = "rounded-md bg-muted-foreground/15";
+  return (
+    <div role="status" aria-label={t("loading")} className="mx-auto flex w-full max-w-7xl animate-pulse flex-col gap-6">
+      <div className="flex flex-col gap-2.5"><div className={cn(line, "h-4 w-24")} /><div className={cn(line, "h-8 w-60 max-w-full")} /></div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: cards }, (_, index) => (
+          <div key={index} className="flex flex-col gap-3.5 rounded-2xl border bg-card p-5">
+            <div className={cn(line, "h-5 w-1/2")} /><div className={cn(line, "h-4 w-5/6")} /><div className={cn(line, "h-4 w-1/3")} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export function NoConnection({ onRetry }: { onRetry: () => void }) {

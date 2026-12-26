@@ -2,10 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import * as IntentLauncher from "expo-intent-launcher";
 import * as Linking from "expo-linking";
 import { useLocalSearchParams } from "expo-router";
-import { Lock, Mail, Pill } from "lucide-react-native";
+import { Lock, Mail } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, StyleSheet, View } from "react-native";
+import { Image, Platform, StyleSheet, View } from "react-native";
 import { auth, openSession, queries, returnTo, signInWith } from "../client";
 import { isIos, useColors } from "../theme";
 import { Button } from "../ui/Button";
@@ -113,7 +113,7 @@ export default function SignIn() {
   return (
     <Screen>
       <View style={styles.brand}>
-        <View style={[styles.logo, { backgroundColor: colors.primary }]}><Pill size={44} color={colors.onPrimary} strokeWidth={2.2} /></View>
+        <Image source={require("../../assets/splash-icon.png") as number} style={styles.logo} accessible={false} />
         <Text accessibilityRole="header" size={32} weight={isIos ? "strong" : "semibold"} color={colors.primary}>{t("app.name")}</Text>
         <Text size={16} muted center>{t("sign_in.pitch")}</Text>
       </View>
@@ -144,7 +144,7 @@ export default function SignIn() {
 
 const styles = StyleSheet.create({
   brand: { alignItems: "center", gap: 8, marginTop: 44, marginBottom: 8 },
-  logo: { width: 80, height: 80, borderRadius: 24, alignItems: "center", justifyContent: "center" },
+  logo: { width: 96, height: 96 },
   or: { flexDirection: "row", alignItems: "center", gap: 12 },
   rule: { flex: 1, height: 1 },
   providers: { flexDirection: "row", flexWrap: "wrap", gap: 12 },

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createInstance } from "i18next";
 import { describe, expect, it } from "vitest";
 import { addDays, type Day, type Schedule } from "../src/days";
-import { intakeLines, intakeSentence, type IntakeWords, intakeText, parseTablets, tabletsOn } from "../src/intakes";
+import { intakeLines, intakeSentence, type IntakeWords, intakeText, parseTablets, stepFrom, tabletsOn } from "../src/intakes";
 
 const day0 = "2026-12-24"; // a Thursday
 const languages = ["fr", "en", "de", "es", "it", "pt", "ru", "ja", "zh"];
@@ -75,6 +75,9 @@ describe("intakeText", () => {
 it("reads the numbers of tablets people type", () => {
   expect(["1", " 0,5 ", "1.25", "½", "1½", "2 ¾", ".5"].map(parseTablets)).toEqual([1, 0.5, 1.25, 0.5, 1.5, 2.75, 0.5]);
   expect(["", "0", "-1", "abc", "1,555", "0,5½", "10000", "½½"].map(parseTablets)).toEqual(Array(8).fill(null));
+  expect(["1/3", "2/3", " 1 / 4 ", "1 1/3", "⅓", "1⅔", "3/2"].map(parseTablets)).toEqual([0.33, 0.67, 0.25, 1.33, 0.33, 1.67, 1.5]);
+  expect(["1/0", "0/3", "11/3", "1,5 1/3", "/3", "1/"].map(parseTablets)).toEqual(Array(6).fill(null));
+  expect([stepFrom(0.33, 0.5, true, 0.5, 99), stepFrom(0.33, 0.5, false, 0.5, 99), stepFrom(1.33, 0.5, false, 0.5, 99), stepFrom(1, 0.5, true, 0.5, 99), stepFrom(99, 0.5, true, 0.5, 99), stepFrom(7, 2.5, true, 2.5, 99)]).toEqual([0.5, 0.5, 1, 1.5, 99, 7.5]);
 });
 
 describe("intakeLines", () => {

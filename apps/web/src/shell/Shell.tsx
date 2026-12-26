@@ -1,4 +1,4 @@
-import { Bell as BellIcon, CalendarDays, ChevronLeft, LogOut, Pill, Settings as SettingsIcon } from "lucide-react";
+import { Bell as BellIcon, CalendarDays, ChevronLeft, LogOut, Settings as SettingsIcon } from "lucide-react";
 import { deviceSettings } from "@meditime/client";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { type MouseEvent, type ReactNode, useEffect } from "react";
@@ -14,7 +14,7 @@ export function Logo({ className }: { className?: string }) {
   const { t } = useTranslation();
   return (
     <span className={cn("flex items-center gap-2 text-xl font-extrabold tracking-tight text-primary dark:text-secondary-foreground", className)}>
-      <Pill className="size-6" strokeWidth={2.4} aria-hidden />{t("app.name")}
+      <img src="/icons/icon-192.png" alt="" width={28} height={28} className="size-7" />{t("app.name")}
     </span>
   );
 }

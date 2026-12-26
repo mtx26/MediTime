@@ -13,6 +13,7 @@ import { useFormat, useUnitSuffix } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Confirm } from "@/shell/Confirm";
 import { Field } from "@/shell/Field";
+import { MedicineName } from "@/shell/MedicineName";
 import { BoxScanner } from "./BoxScanner";
 import { IntakeEditor } from "./IntakeEditor";
 import { IntakeSummary } from "./IntakeSummary";
@@ -92,7 +93,7 @@ function Form({ calendarId, medicine, draft, onChange, onIntakes, onCancel, onCl
         <Leaflet code={draft.fmdCode} />
       </DialogHeader>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-[2fr_1fr_1fr]">
-        <Field label={t("medicine_form.name")} required maxLength={200} value={draft.name} onChange={(e) => onChange({ name: e.target.value })} className="col-span-2 sm:col-span-1" />
+        <MedicineName label={t("medicine_form.name")} required maxLength={200} value={draft.name} onChange={(name) => onChange({ name })} onPick={(known) => onChange({ ...(known.form ? withForm(draft, known.form) : {}), name: known.name, fmdCode: known.fmdCode, ...(known.dose && { dose: known.dose }) })} className="col-span-2 sm:col-span-1" />
         <div className="flex min-w-0 flex-col gap-1.5">
           <label htmlFor={formId} className="text-sm font-semibold">{t("medicine_form.form")}</label>
           <Select value={draft.form} onValueChange={(form: MedicineForm) => onChange(withForm(draft, form))}>

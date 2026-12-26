@@ -15,6 +15,7 @@ import { Choice } from "../ui/Choice";
 import { confirm } from "../ui/confirm";
 import { Toggle } from "../ui/controls";
 import { Field, Fields } from "../ui/Field";
+import { NameSuggestions } from "./NameSuggestions";
 import { Card, Group, Label, Note, Row } from "../ui/Group";
 import { Screen } from "../ui/Screen";
 import { Failure, Loading } from "../ui/states";
@@ -149,6 +150,7 @@ function Form({ calendar, medicine, draft, onChange, onScan, onIntakes, onLeave,
         <Field label={t("medicine_form.name")} maxLength={200} value={draft.name} onChangeText={(name) => onChange({ name })} />
         <Field label={t("medicine_form.dose")} suffix="mg" keyboardType="decimal-pad" maxLength={10} value={draft.dose} onChangeText={(text) => onChange({ dose: text })} />
       </Fields>
+      <NameSuggestions name={draft.name} onPick={(known) => onChange({ ...(known.form ? withForm(draft, known.form) : {}), name: known.name, fmdCode: known.fmdCode, ...(known.dose && { dose: known.dose }) })} />
       <View style={styles.pair}>
         <Button kind="glass" small icon={ScanLine} style={styles.half} onPress={onScan}>{t("scan.this")}</Button>
         {leaflet && <Button kind="glass" small icon={FileText} style={styles.half} onPress={() => void Linking.openURL(leaflet).catch(() => undefined)}>{t("medicine_form.leaflet")}</Button>}
