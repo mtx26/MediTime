@@ -1,4 +1,4 @@
-import { addDays, createFormat, defaultMomentTimes, intakesTimeline, pillboxTimeline, stockTimeline, today, weekDays, widgetContent } from "@meditime/client";
+import { addDays, createFormat, defaultMomentTimes, errorStatus, intakesTimeline, pillboxTimeline, stockTimeline, today, weekDays, widgetContent } from "@meditime/client";
 import * as BackgroundTask from "expo-background-task";
 import * as TaskManager from "expo-task-manager";
 import i18n from "i18next";
@@ -13,6 +13,9 @@ const task = "widgets";
 /** What was last given: the system counts how often a widget is drawn again. */
 let shown = "";
 
+/** Raised when the widgets are emptied: what was being read for the account before must not come back after. */
+let turn = 0;
+
 async function show(...given: Parameters<typeof showWidgets>) {
   const next = JSON.stringify(given);
   if (next === shown) return;
@@ -23,7 +26,8 @@ async function show(...given: Parameters<typeof showWidgets>) {
 const t = (key: string, values?: Record<string, unknown>) => i18n.t(key, values ?? {});
 
 /** Gives the widgets the coming week. `fresh`: asks the server again even for what is known. */
-async function refresh(fresh = false) {
+async function read(fresh: boolean) {
+  const mine = turn;
   const age = { staleTime: fresh ? 0 : Infinity };
   await languageReady;
   const [calendars, settings] = await Promise.all([queryClient.fetchQuery({ ...queries.calendars(), ...age }), queryClient.fetchQuery({ ...queries.settings(), ...age })]);
@@ -39,19 +43,29 @@ async function refresh(fresh = false) {
     return { id: calendar.id, calendar, medicines, current, next };
   }));
   const pillboxes = all.flatMap(({ id, calendar, current, next }) => (current && next ? [{ id, calendar, entries: pillboxTimeline(calendar, current, next, t, format) }] : []));
-  const content = <T extends object>(entries: Parameters<typeof widgetContent<T>>[0]) => widgetContent(entries, t, settings.hideNames);
+  const content = <T extends object>(entries: Parameters<typeof widgetContent<T>>[0]) => widgetContent(entries, t);
   // Kept by a widget nobody chose a calendar for.
   const choicesOf = (among: { id: string; calendar: { name: string } }[]) => [{ name: t("widgets.first"), value: "first" }, ...among.map(({ id, calendar }) => ({ name: calendar.name, value: id }))];
+  if (mine !== turn) return;
   await show({
-    intakes: content(all.map(({ id, calendar, medicines }) => ({ id, entries: intakesTimeline(calendar, medicines, settings.momentTimes ?? defaultMomentTimes, t, format) }))),
-    stock: content(all.map(({ id, calendar, medicines, current }) => ({ id, entries: stockTimeline(calendar, medicines, current, t, format) }))),
+    intakes: content(all.map(({ id, calendar, medicines }) => ({ id, entries: intakesTimeline(calendar, medicines, settings.momentTimes ?? defaultMomentTimes, t, format, settings.hideNames) }))),
+    stock: content(all.map(({ id, calendar, medicines, current }) => ({ id, entries: stockTimeline(calendar, medicines, current, t, format, settings.hideNames) }))),
     pillbox: content(pillboxes),
   }, { all: choicesOf(all), pillbox: choicesOf(pillboxes) });
 }
 
 /** Nothing of an account stays on the home screen once it is signed out. */
-export function clearWidgets() {
-  if (native) void show({ intakes: widgetContent([], t), stock: widgetContent([], t), pillbox: widgetContent([], t) }, { all: [], pillbox: [] });
+export async function clearWidgets() {
+  turn++;
+  if (native) await show({ intakes: widgetContent([], t), stock: widgetContent([], t), pillbox: widgetContent([], t) }, { all: [], pillbox: [] });
+}
+
+/** Without a network the widgets keep what they show; without a session, ended from another device, they are emptied. */
+async function refresh(fresh = false) {
+  try { await read(fresh); } catch (error) {
+    if (errorStatus(error) === 401) await clearWidgets();
+    else throw error;
+  }
 }
 
 // Someone else may change a treatment while this phone is not opened: the system runs this from time to time.
@@ -64,7 +78,7 @@ export function useWidgets() {
   useEffect(() => {
     if (!native) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    // Several answers come together. Without a network the widgets keep what they show.
+    // Several answers come together.
     const later = () => { clearTimeout(timer); timer = setTimeout(() => void refresh().catch(() => undefined), 1000); };
     later();
     const stop = queryClient.getQueryCache().subscribe((event) => { if (event.type === "updated" && (event.action.type === "success" || event.action.type === "invalidate")) later(); });

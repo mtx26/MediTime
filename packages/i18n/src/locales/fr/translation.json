@@ -1219,7 +1219,7 @@
     "signed_out": "Ouvrez MediTime pour commencer",
     "enough": "Rien à racheter",
     "filled": "Pilulier prêt",
-    "hidden": "Médicaments à prendre",
+    "hidden": "Médicaments",
     "to_fill": "Pilulier à remplir",
     "fill": "Remplir",
     "first": "Premier calendrier",
@@ -1227,6 +1227,6 @@
     "times": "Heures des prises",
     "times_text": "Quand vous prenez ce qui est prévu à chaque moment.",
     "hide_names": "Cacher les médicaments",
-    "hide_names_text": "Leurs noms ne s'affichent pas sur l'écran verrouillé."
+    "hide_names_text": "Leurs noms n'apparaissent ni dans les notifications, ni dans les widgets."
   }
 }

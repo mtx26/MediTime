@@ -40,7 +40,7 @@ function Application() {
   const userId = data ? data.user.id : isPending || error ? undefined : null;
   // During render, not in an effect: screens below must never read the previous account's cache.
   onAccount(userId);
-  useEffect(() => { if (userId === null) clearWidgets(); }, [userId]);
+  useEffect(() => { if (userId === null) void clearWidgets().catch(() => undefined); }, [userId]);
 
   const status = <StatusBar style={dark ? "light" : "dark"} />;
   if (minimum && isOlder(Constants.expoConfig?.version ?? "0", minimum)) return <>{status}<UpdateNeeded url={{ ios: version.data!.iosUrl, android: version.data!.androidUrl }} /></>;

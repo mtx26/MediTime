@@ -1221,7 +1221,7 @@
     "signed_out": "Abra o MediTime para começar",
     "enough": "Nada a comprar",
     "filled": "Porta-comprimidos pronto",
-    "hidden": "Medicamentos a tomar",
+    "hidden": "Medicamentos",
     "to_fill": "Porta-comprimidos por encher",
     "fill": "Encher",
     "first": "Primeiro calendário",
@@ -1229,6 +1229,6 @@
     "times": "Horas das tomas",
     "times_text": "Quando toma o que está previsto para cada momento.",
     "hide_names": "Ocultar os medicamentos",
-    "hide_names_text": "Os nomes não aparecem no ecrã bloqueado."
+    "hide_names_text": "Os nomes não aparecem nas notificações nem nos widgets."
   }
 }

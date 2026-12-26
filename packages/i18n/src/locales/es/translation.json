@@ -1221,7 +1221,7 @@
     "signed_out": "Abra MediTime para empezar",
     "enough": "Nada que comprar",
     "filled": "Pastillero listo",
-    "hidden": "Medicamentos por tomar",
+    "hidden": "Medicamentos",
     "to_fill": "Pastillero por llenar",
     "fill": "Llenar",
     "first": "Primer calendario",
@@ -1229,6 +1229,6 @@
     "times": "Horas de las tomas",
     "times_text": "Cuándo toma lo previsto para cada momento.",
     "hide_names": "Ocultar los medicamentos",
-    "hide_names_text": "Sus nombres no aparecen en la pantalla bloqueada."
+    "hide_names_text": "Sus nombres no aparecen en las notificaciones ni en los widgets."
   }
 }

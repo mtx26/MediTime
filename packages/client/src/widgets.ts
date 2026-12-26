@@ -50,7 +50,7 @@ export type PillboxWidget = {
 /** What one calendar shows from this date on. */
 export type WidgetEntry<T = IntakesWidget> = { date: Date; props: T };
 /** Everything one widget may show: the person chooses the calendar in the widget itself. */
-export type WidgetContent<T> = { calendars: (T & { id: string })[]; empty: string; /** Written on a locked phone in place of the medicines, for who does not want them read there. */ hidden?: string };
+export type WidgetContent<T> = { calendars: (T & { id: string })[]; empty: string };
 
 /** Intakes may be changed by someone else: past this, the widget asks to open the application rather than show old ones. */
 const daysAhead = 7;
@@ -77,15 +77,21 @@ function momentsOf(medicines: Due[], day: Day, title: (id: TimeOfDay) => string,
   });
 }
 
-/** What to show and from when: one entry each time the next intake changes. */
-export function intakesTimeline(calendar: { name: string }, medicines: Due[], times: MomentTimes, t: Translate, format: Format, now = new Date()): WidgetEntry[] {
+/**
+ * What to show and from when: one entry each time the next intake changes. With `hideNames` the
+ * medicines are only counted: a widget is also seen from a locked phone, where iOS does not
+ * always cover what is marked as private, so it never receives their names.
+ */
+export function intakesTimeline(calendar: { name: string }, medicines: Due[], times: MomentTimes, t: Translate, format: Format, hideNames: boolean, now = new Date()): WidgetEntry[] {
   const start = today(now);
   const entries: WidgetEntry[] = [];
+  const planned = (date: Day, title: (id: TimeOfDay) => string) => momentsOf(medicines, date, title, format)
+    .map((moment) => (hideNames ? { ...moment, lines: [{ name: t("widgets.hidden"), quantity: String(moment.lines.length) }] } : moment));
   const upperFirst = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
   for (let i = 0; i < daysAhead; i++) {
     const date = addDays(start, i);
-    const day = momentsOf(medicines, date, (id) => t(id), format);
-    const tomorrow = momentsOf(medicines, addDays(date, 1), (id) => t(`widgets.tomorrow_${id}`), format)[0];
+    const day = planned(date, (id) => t(id));
+    const tomorrow = planned(addDays(date, 1), (id) => t(`widgets.tomorrow_${id}`))[0];
     let from = at(date, "00:00");
     const midnight = at(addDays(date, 1), "00:00");
     const add = (next?: WidgetMoment) => entries.push({ date: from, props: {
@@ -108,7 +114,7 @@ export function intakesTimeline(calendar: { name: string }, medicines: Due[], ti
 }
 
 /** Medicines to buy again, day after day: a stock that follows the days goes down without anyone opening the application. */
-export function stockTimeline(calendar: { id: string; name: string; stockDecrement: "daily" | "pillbox" }, medicines: Stocked[], pillbox: Week | undefined, t: Translate, format: Format, now = new Date()): WidgetEntry<StockWidget>[] {
+export function stockTimeline(calendar: { id: string; name: string; stockDecrement: "daily" | "pillbox" }, medicines: Stocked[], pillbox: Week | undefined, t: Translate, format: Format, hideNames: boolean, now = new Date()): WidgetEntry<StockWidget>[] {
   const start = today(now);
   const common = { calendar: calendar.name, title: t("shopping.title") };
   const taken = ({ schedules }: Stocked, day: Day) => schedules.reduce((sum, s) => (isDue(s, day) ? sum + Math.round(s.tabletCount * 100) : sum), 0);
@@ -123,8 +129,8 @@ export function stockTimeline(calendar: { id: string; name: string; stockDecreme
     const low = runningOut(then, coverage(calendar, pillbox, day) ?? (() => null)).filter((medicine) => medicine.low);
     const [first] = low;
     return { date: at(day, "00:00"), props: {
-      ...common, count: low.length, empty: first ? undefined : t("widgets.enough"),
-      first: first && { name: first.name, left: format.shortage(first.stock, first.form), share: Math.min(1, Math.max(0, first.stock / first.boxCapacity)) },
+      ...common, count: low.length, empty: !first ? t("widgets.enough") : hideNames ? t("server.low_stock_several", { count: low.length }) : undefined,
+      first: hideNames ? undefined : first && { name: first.name, left: format.shortage(first.stock, first.form), share: Math.min(1, Math.max(0, first.stock / first.boxCapacity)) },
     } };
   });
   return [...entries, { date: at(addDays(start, daysAhead), "00:00"), props: { ...common, count: 0, empty: t("widgets.outdated") } }];
@@ -150,13 +156,13 @@ export function pillboxTimeline(calendar: { id: string; name: string }, current:
 }
 
 /** One timeline for the widget from those of its calendars: an entry each time one of them changes. */
-export function widgetContent<T extends object>(calendars: { id: string; entries: WidgetEntry<T>[] }[], t: Translate, hideNames = false, now = new Date()): WidgetEntry<WidgetContent<T>>[] {
-  const empty = t("widgets.signed_out"), hidden = hideNames ? t("widgets.hidden") : undefined;
+export function widgetContent<T extends object>(calendars: { id: string; entries: WidgetEntry<T>[] }[], t: Translate, now = new Date()): WidgetEntry<WidgetContent<T>>[] {
+  const empty = t("widgets.signed_out");
   const without = <V extends object>(value: V): V => JSON.parse(JSON.stringify(value)) as V;
   const shown = calendars.filter(({ entries }) => entries.length > 0);
-  if (shown.length === 0) return [{ date: now, props: without({ calendars: [], empty, hidden }) }];
+  if (shown.length === 0) return [{ date: now, props: without({ calendars: [], empty }) }];
   const dates = [...new Set(shown.flatMap(({ entries }) => entries.map(({ date }) => date.getTime())))].sort((a, b) => a - b);
   return dates.map((time) => ({ date: new Date(time), props: without({
-    empty, hidden, calendars: shown.map(({ id, entries }) => ({ id, ...(entries.filter(({ date }) => date.getTime() <= time).at(-1) ?? entries[0]).props })),
+    empty, calendars: shown.map(({ id, entries }) => ({ id, ...(entries.filter(({ date }) => date.getTime() <= time).at(-1) ?? entries[0]).props })),
   }) }));
 }

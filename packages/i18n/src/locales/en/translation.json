@@ -1194,7 +1194,7 @@
     "signed_out": "Open MediTime to start",
     "enough": "Nothing to buy",
     "filled": "Pillbox ready",
-    "hidden": "Medicines to take",
+    "hidden": "Medicines",
     "to_fill": "Pillbox to fill",
     "fill": "Fill",
     "first": "First calendar",
@@ -1202,6 +1202,6 @@
     "times": "Intake times",
     "times_text": "When you take what is planned for each moment.",
     "hide_names": "Hide medicines",
-    "hide_names_text": "Their names are not shown on the lock screen."
+    "hide_names_text": "Their names are not shown in notifications or widgets."
   }
 }

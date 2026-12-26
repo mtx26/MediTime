@@ -11,7 +11,7 @@ import { dayIn } from "./stock.js";
 type Options = { timeZone: string; language: Language; webUrl: string; sendEmail: SendEmail; sendPush: SendPush };
 type Medicine = { id: string; name: string; form: string; doseMg: number | null; stock: number; boxCapacity: number; stockAlertThreshold: number; schedules: Schedule[] };
 /** What to tell, and what to remember once it is told. */
-type Reminder = { push: Push; calendarId: string; medicineIds: (string | null)[]; week: Day | null };
+type Reminder = { push: Push; /** Told by e-mail, when it says more than a phone may show. */ email?: Push; calendarId: string; medicineIds: (string | null)[]; week: Day | null };
 
 const timeIn = (timeZone: string, at: Date) => new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).format(at);
 const daysBetween = (from: Day, to: Day) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
@@ -41,7 +41,7 @@ async function medicinesOf(db: Db, calendarId: string): Promise<Medicine[]> {
   return rows.map((row) => ({ ...row, schedules: schedules.filter((s) => s.medicine_schedules.medicineId === row.id).map((s) => s.medicine_schedules) }));
 }
 
-type Account = { userId: string; language: Language; lowStockRepeat: "once" | "daily" | "weekly"; pillboxDay: number | null };
+type Account = { userId: string; language: Language; lowStockRepeat: "once" | "daily" | "weekly"; pillboxDay: number | null; hideNames: boolean };
 
 /** What an account is to be told today, calendar by calendar. */
 async function dueFor(db: Db, account: Account, today: Day, zone: string): Promise<Reminder[]> {
@@ -66,13 +66,16 @@ async function dueFor(db: Db, account: Account, today: Day, zone: string): Promi
     if (toBuy.length > 0) {
       const [first] = toBuy;
       const name = [first.name, first.doseMg === null ? "" : `${number(first.doseMg)} mg`].filter(Boolean).join(" ");
+      const several = text("low_stock_several", { count: String(toBuy.length) });
+      const push = {
+        title: text("low_stock_title", { calendar: calendar.name }),
+        body: toBuy.length > 1 ? several : first.stock > 0 ? text("low_stock_one", { medicine: name, tablets: amountIn(account.language, first.stock, first.form) }) : text("low_stock_none", { medicine: name }),
+        url: `/calendar/${calendar.id}/stock-alerts`,
+      };
       due.push({
         calendarId: calendar.id, medicineIds: toBuy.map((medicine) => medicine.id), week: null,
-        push: {
-          title: text("low_stock_title", { calendar: calendar.name }),
-          body: toBuy.length > 1 ? text("low_stock_several", { count: String(toBuy.length) }) : first.stock > 0 ? text("low_stock_one", { medicine: name, tablets: amountIn(account.language, first.stock, first.form) }) : text("low_stock_none", { medicine: name }),
-          url: `/calendar/${calendar.id}/stock-alerts`,
-        },
+        // A phone shows it while locked.
+        push: account.hideNames ? { ...push, body: several } : push, email: push,
       });
     }
 
@@ -103,7 +106,7 @@ export async function sendReminders(db: Db, now: Date, options: Options) {
     .select({
       userId: userSettings.userId, email: user.email, emailEnabled: userSettings.emailEnabled, pushEnabled: userSettings.pushEnabled,
       time: userSettings.notificationTime, timeZone: userSettings.timeZone, language: userSettings.language,
-      lowStockRepeat: userSettings.lowStockRepeat, pillboxDay: userSettings.pillboxDay, remindedOn: userSettings.remindedOn,
+      lowStockRepeat: userSettings.lowStockRepeat, pillboxDay: userSettings.pillboxDay, remindedOn: userSettings.remindedOn, hideNames: userSettings.hideNames,
     })
     .from(userSettings).innerJoin(user, eq(user.id, userSettings.userId));
   let sent = 0, failed = 0;
@@ -113,12 +116,12 @@ export async function sendReminders(db: Db, now: Date, options: Options) {
     if (account.remindedOn === today || timeIn(zone, now) < account.time) continue;
     const language = account.language ? toLanguage(account.language) : options.language;
     let missed = false;
-    for (const { push, calendarId, medicineIds, week } of await dueFor(db, { ...account, language }, today, zone)) {
+    for (const { push, email = push, calendarId, medicineIds, week } of await dueFor(db, { ...account, language }, today, zone)) {
       // Written down before it leaves: a reminder that could not be would leave again at every pass.
       const told = await db.insert(reminders).values(medicineIds.map((medicineId) => ({ userId: account.userId, calendarId, medicineId, week, sentAt: now }))).returning({ id: reminders.id });
       let reached = 0, errors = 0;
       if (account.pushEnabled) await pushTo(db, options.sendPush, account.userId, push).then((phones) => { reached += phones; }, () => { errors++; });
-      if (account.emailEnabled) await options.sendEmail(reminderEmail(account.email, language, push, `${options.webUrl}/${language}${push.url}`)).then(() => { reached++; }, () => { errors++; });
+      if (account.emailEnabled) await options.sendEmail(reminderEmail(account.email, language, email, `${options.webUrl}/${language}${email.url}`)).then(() => { reached++; }, () => { errors++; });
       // Nothing got through although something should have: the next pass tries again.
       if (errors > 0 && reached === 0) {
         await db.delete(reminders).where(inArray(reminders.id, told.map((row) => row.id)));

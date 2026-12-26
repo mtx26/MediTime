@@ -6,7 +6,7 @@ const format = createFormat(t, "fr");
 const medicine = (name: string, ...intakes: [TimeOfDay, number, string?][]) => ({
   name, form: "tablet", schedules: intakes.map(([timeOfDay, tabletCount, startDate]) => ({ timeOfDay, tabletCount, intervalDays: startDate ? 2 : 1, startDate: startDate ?? null, endDate: null })),
 }) as unknown as Medicine;
-const timeline = (medicines: Medicine[], now: Date, times = defaultMomentTimes) => intakesTimeline({ name: "Mamie" }, medicines, times, t, format, now);
+const timeline = (medicines: Medicine[], now: Date, times = defaultMomentTimes, hideNames = false) => intakesTimeline({ name: "Mamie" }, medicines, times, t, format, hideNames, now);
 const noonOf26 = new Date(2026, 11, 26, 12, 30);
 
 describe("what the widget shows next", () => {
@@ -56,7 +56,7 @@ describe("medicines to buy again", () => {
   const calendar = { id: "c", name: "Mamie" };
 
   it("goes down each day when the stock follows the days", () => {
-    const entries = stockTimeline({ ...calendar, stockDecrement: "daily" }, [bisoprolol], undefined, t, format, noonOf26);
+    const entries = stockTimeline({ ...calendar, stockDecrement: "daily" }, [bisoprolol], undefined, t, format, false, noonOf26);
     expect(entries.map(({ props }) => props.count)).toEqual([0, 0, 1, 1, 1, 1, 1, 0]);
     expect(entries[1].props.empty).toBe("widgets.enough");
     expect(day(entries, 2)).toEqual([28, 0]);
@@ -66,12 +66,12 @@ describe("medicines to buy again", () => {
 
   it("stays the same until the pillbox is filled", () => {
     const pillbox = { weekStart: "2026-12-21", fill: {}, medicines: [] };
-    const entries = stockTimeline({ ...calendar, stockDecrement: "pillbox" }, [{ ...bisoprolol, stock: 6 }], pillbox, t, format, noonOf26);
+    const entries = stockTimeline({ ...calendar, stockDecrement: "pillbox" }, [{ ...bisoprolol, stock: 6 }], pillbox, t, format, false, noonOf26);
     expect(entries.slice(0, 7).every(({ props }) => props.first?.share === 0.2)).toBe(true);
   });
 
   it("never mentions a medicine whose stock is not tracked", () => {
-    const entries = stockTimeline({ ...calendar, stockDecrement: "daily" }, [{ ...bisoprolol, boxCapacity: 0, stock: 0 }], undefined, t, format, noonOf26);
+    const entries = stockTimeline({ ...calendar, stockDecrement: "daily" }, [{ ...bisoprolol, boxCapacity: 0, stock: 0 }], undefined, t, format, false, noonOf26);
     expect(entries.every(({ props }) => props.count === 0)).toBe(true);
   });
 });
@@ -93,8 +93,18 @@ describe("the pillbox to fill", () => {
 describe("several calendars in one widget", () => {
   const entry = (hour: number, name: string) => ({ date: new Date(2026, 11, 26, hour), props: { name } });
   it("changes when one of them does", () => {
-    const entries = widgetContent([{ id: "a", entries: [entry(0, "a0"), entry(10, "a10")] }, { id: "b", entries: [entry(8, "b8"), entry(12, "b12")] }], t, false, noonOf26);
+    const entries = widgetContent([{ id: "a", entries: [entry(0, "a0"), entry(10, "a10")] }, { id: "b", entries: [entry(8, "b8"), entry(12, "b12")] }], t, noonOf26);
     expect(entries.map(({ props }) => props.calendars.map(({ name }) => name).join())).toEqual(["a0,b8", "a0,b8", "a10,b8", "a10,b12"]);
   });
-  it("asks to open the application when there is no calendar", () => expect(widgetContent([], t, true, noonOf26)).toEqual([{ date: noonOf26, props: { calendars: [], empty: "widgets.signed_out", hidden: "widgets.hidden" } }]));
+  it("asks to open the application when there is no calendar", () => expect(widgetContent([], t, noonOf26)).toEqual([{ date: noonOf26, props: { calendars: [], empty: "widgets.signed_out" } }]));
+});
+
+it("never gives a widget the names of medicines someone hides", () => {
+  const taken = [medicine("Bisoprolol", ["morning", 1], ["evening", 1]), medicine("Metformine", ["evening", 1])];
+  const intakes = timeline(taken, noonOf26, defaultMomentTimes, true);
+  expect(intakes[0].props.next?.lines).toEqual([{ name: "widgets.hidden", quantity: "2" }]);
+  const low = { name: "Bisoprolol", form: "tablet", stock: 1, boxCapacity: 30, stockAlertThreshold: 5, schedules: taken[0].schedules } as Parameters<typeof stockTimeline>[1][number];
+  const stock = stockTimeline({ id: "c", name: "Mamie", stockDecrement: "daily" }, [low], undefined, t, format, true, noonOf26);
+  expect(stock[0].props).toMatchObject({ count: 1, empty: "server.low_stock_several" });
+  expect(JSON.stringify([intakes, stock])).not.toMatch(/Bisoprolol|Metformine/);
 });

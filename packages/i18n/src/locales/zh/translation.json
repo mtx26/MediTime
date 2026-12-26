@@ -1171,7 +1171,7 @@
     "signed_out": "打开 MediTime 开始使用",
     "enough": "无需购买",
     "filled": "药盒已备好",
-    "hidden": "有药需要服用",
+    "hidden": "药品",
     "to_fill": "药盒待装",
     "fill": "装药",
     "first": "第一个日历",
@@ -1179,6 +1179,6 @@
     "times": "服药时间",
     "times_text": "您在每个时段服药的时间。",
     "hide_names": "隐藏药品",
-    "hide_names_text": "锁定屏幕上不显示药品名称。"
+    "hide_names_text": "通知和小组件中不显示药品名称。"
   }
 }

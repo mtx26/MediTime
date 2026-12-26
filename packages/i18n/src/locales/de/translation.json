@@ -1196,7 +1196,7 @@
     "signed_out": "Öffnen Sie MediTime, um zu beginnen",
     "enough": "Nichts nachzukaufen",
     "filled": "Pillenbox bereit",
-    "hidden": "Medikamente einnehmen",
+    "hidden": "Medikamente",
     "to_fill": "Pillenbox zu füllen",
     "fill": "Füllen",
     "first": "Erster Kalender",
@@ -1204,6 +1204,6 @@
     "times": "Einnahmezeiten",
     "times_text": "Wann Sie einnehmen, was für jeden Moment geplant ist.",
     "hide_names": "Medikamente verbergen",
-    "hide_names_text": "Ihre Namen erscheinen nicht auf dem Sperrbildschirm."
+    "hide_names_text": "Ihre Namen erscheinen weder in Mitteilungen noch in Widgets."
   }
 }

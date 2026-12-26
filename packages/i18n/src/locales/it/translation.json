@@ -1221,7 +1221,7 @@
     "signed_out": "Apra MediTime per iniziare",
     "enough": "Niente da ricomprare",
     "filled": "Portapillole pronto",
-    "hidden": "Farmaci da prendere",
+    "hidden": "Farmaci",
     "to_fill": "Portapillole da riempire",
     "fill": "Riempi",
     "first": "Primo calendario",
@@ -1229,6 +1229,6 @@
     "times": "Orari delle assunzioni",
     "times_text": "Quando prende ciò che è previsto per ogni momento.",
     "hide_names": "Nascondi i farmaci",
-    "hide_names_text": "I loro nomi non appaiono sulla schermata di blocco."
+    "hide_names_text": "I loro nomi non appaiono né nelle notifiche né nei widget."
   }
 }
