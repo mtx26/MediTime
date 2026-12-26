@@ -2,6 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- The theme before the first paint: the pages written ahead show before the application starts (same rule as src/lib/theme.ts). -->
+    <script>{ const saved = localStorage.getItem("theme"); if (saved === "dark" || (saved !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark"); }</script>
     <!-- Title, description, robots, manifest and language links follow the page: see src/lib/page-meta.ts -->
     <title>MediTime</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />

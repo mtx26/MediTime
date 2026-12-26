@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { contactAddress } from "@/lib/contact";
+import { useTakeOver } from "@/lib/page-meta";
 import { PageHeader, Logo } from "@/shell/Shell";
 
 export const Privacy = () => <Text name="privacy" sections={legalTexts.privacy} />;
@@ -12,6 +13,7 @@ export const Terms = () => <Text name="terms" sections={legalTexts.terms} />;
 function Text({ name, sections }: { name: LegalName; sections: LegalBlock[][] }) {
   const { t } = useTranslation();
   const { lng } = useParams();
+  useTakeOver();
   const show = (block: LegalBlock, at: string): ReactNode => {
     if (block === "contact") return <p><a className="font-semibold text-primary hover:underline" href={`mailto:${contactAddress}`}>{contactAddress}</a></p>;
     if ("title" in block) return <h3 className="mt-2 font-semibold text-foreground">{t(`${at}.${block.title}`)}</h3>;

@@ -29,8 +29,9 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "npm run build:aasa && vite build",
+    "build": "npm run build:aasa && vite build && npm run build:pages",
     "build:aasa": "node ../../scripts/generate-apple-app-site-association.cjs",
+    "build:pages": "VITE_API_URL=http://unused.invalid vite build --ssr src/prerender.tsx --outDir dist-pages --emptyOutDir --logLevel warn && node dist-pages/prerender.js",
     "type-check": "node ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "preview": "vite preview"
   },

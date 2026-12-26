@@ -240,10 +240,6 @@
   "evening": "Soir",
   "expires_at": "Expire le",
   "home": "Accueil",
-  "home_meta": {
-    "description": "Gérez et partagez facilement vos prises de médicaments.",
-    "title": "MediTime - Planificateur de traitements"
-  },
   "ics": {
     "calendar_ics": "Calendrier ICS"
   },
@@ -1114,7 +1110,7 @@
     "guided": "Un pilulier guidé",
     "guided_text": "Un médicament à la fois, les sept jours sous les yeux. Vous suivez, vous remplissez, c'est fait.",
     "stock": "Plus de boîte vide",
-    "stock_text": "Le stock baisse tout seul. Vous êtes prévenu par téléphone, e-mail ou SMS avant la dernière boîte.",
+    "stock_text": "Le stock baisse tout seul. Vous êtes prévenu par notification ou par e-mail avant la dernière boîte.",
     "together": "À plusieurs",
     "together_text": "Un frère, une infirmière, un voisin : chacun voit ou modifie, selon ce que vous décidez.",
     "prescription": "Commencez avec une ordonnance",

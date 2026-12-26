@@ -242,10 +242,6 @@
   "evening": "Noite",
   "expires_at": "Expira em",
   "home": "Bem-vindo",
-  "home_meta": {
-    "description": "Gerencie e compartilhe facilmente sua ingestão de medicamentos.",
-    "title": "MediTime - Planejador de Tratamento"
-  },
   "ics": {
     "calendar_ics": "Calendário ICS"
   },
@@ -1116,7 +1112,7 @@
     "guided": "Um porta-comprimidos guiado",
     "guided_text": "Um medicamento por vez, com os sete dias à vista. Siga, encha e pronto.",
     "stock": "Chega de caixas vazias",
-    "stock_text": "O estoque baixa sozinho. Você é avisado por celular, e-mail ou SMS antes da última caixa.",
+    "stock_text": "O estoque baixa sozinho. Você é avisado por notificação ou e-mail antes da última caixa.",
     "together": "Em grupo",
     "together_text": "Um irmão, uma enfermeira, um vizinho: cada um vê ou edita, como você decidir.",
     "prescription": "Comece com uma receita",

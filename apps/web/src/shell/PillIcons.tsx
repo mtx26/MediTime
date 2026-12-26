@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 const paint: Record<Shape["as"], string> = { solid: "fill-current", faint: "fill-current opacity-20", line: "fill-none stroke-current stroke-[10]", score: "fill-none stroke-card stroke-[8]" };
 
 /** What goes in a box of the pillbox, as it looks, and its number: whole pieces, then the part of the last one. */
-export function PillIcons({ count, form = "tablet" }: { count: number; form?: Form }) {
+export function PillIcons({ count, form = "tablet", bare }: { count: number; form?: Form; /** The picture alone, in a box too small for its number. */ bare?: boolean }) {
   const format = useFormat();
   const pieces = piecesOf(count, form), number = format.tablets(count);
   const label = <span className="sr-only">{format.quantity(count, form)}</span>;
@@ -32,7 +32,7 @@ export function PillIcons({ count, form = "tablet" }: { count: number; form?: Fo
           ))}
         </span>
       </span>
-      <strong aria-hidden className={cn("leading-tight", pieces.many ? "text-xl sm:text-2xl" : "text-base sm:text-lg")}>{pieces.many ? `× ${number}` : number}</strong>
+      {!bare && <strong aria-hidden className={cn("leading-tight", pieces.many ? "text-xl sm:text-2xl" : "text-base sm:text-lg")}>{pieces.many ? `× ${number}` : number}</strong>}
     </span>
   );
 }

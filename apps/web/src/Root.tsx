@@ -5,7 +5,7 @@ import { enabledLanguageCodes } from "@meditime/config";
 import { DEFAULT_LANG } from "@meditime/constants";
 import { auth, onAccount } from "@/lib/client";
 import { nextPath } from "@/lib/next-path";
-import { usePageMeta } from "@/lib/page-meta";
+import { usePageMeta, useTakeOver } from "@/lib/page-meta";
 import Agenda from "@/screens/Agenda";
 import CalendarList from "@/screens/CalendarList";
 import CalendarSettings from "@/screens/CalendarSettings";
@@ -54,6 +54,7 @@ function Session({ signedIn, shell = signedIn }: { signedIn: boolean; shell?: bo
   const userId = isPending || error ? undefined : (data?.user.id ?? null);
   // During render, not in an effect: screens below must never read the previous account's cache.
   onAccount(userId);
+  useTakeOver(!isPending);
   // While the session is read: already the frame and the skeleton of the page asked for, the very one the page
   // draws while its data comes, so that nothing changes when it takes over. Signing in is a form, quick to come.
   if (isPending) {

@@ -3,7 +3,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["**/node_modules/", "apps/web/dist/", "apps/web/src/components/ui/", "apps/mobile/*.js", "apps/mobile/scripts/", "apps/mobile/.expo/", "apps/backend/", "packages/!(client)/", "scripts/"] },
+  { ignores: ["**/node_modules/", "apps/web/dist/", "apps/web/dist-pages/", "apps/web/src/components/ui/", "apps/mobile/*.js", "apps/mobile/scripts/", "apps/mobile/.expo/", "apps/backend/", "packages/!(client)/", "scripts/"] },
   {
     files: ["apps/api/**/*.ts", "apps/{web,mobile}/**/*.{ts,tsx}", "packages/client/**/*.ts"],
     extends: [js.configs.recommended, tseslint.configs.recommendedTypeChecked],

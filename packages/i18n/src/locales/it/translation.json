@@ -242,10 +242,6 @@
   "evening": "Sera",
   "expires_at": "Scade il",
   "home": "Benvenuto",
-  "home_meta": {
-    "description": "Gestisci e condividi facilmente l'assunzione dei tuoi farmaci.",
-    "title": "MediTime - Pianificatore di trattamento"
-  },
   "ics": {
     "calendar_ics": "Calendario ICS"
   },
@@ -1116,7 +1112,7 @@
     "guided": "Un portapillole guidato",
     "guided_text": "Un medicinale alla volta, con i sette giorni sott'occhio. Segue, riempie, fatto.",
     "stock": "Mai più scatole vuote",
-    "stock_text": "La scorta si aggiorna da sola. Riceve un avviso su telefono, e-mail o SMS prima dell'ultima scatola.",
+    "stock_text": "La scorta si aggiorna da sola. Riceve un avviso con una notifica o un'e-mail prima dell'ultima scatola.",
     "together": "Insieme",
     "together_text": "Un fratello, un'infermiera, un vicino: ognuno vede o modifica, come decide lei.",
     "prescription": "Inizi con una ricetta",

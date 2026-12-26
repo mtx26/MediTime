@@ -1,7 +1,7 @@
 import { today, weekDays } from "@meditime/client";
 import { Pill, TriangleAlert, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useFormat } from "@/lib/format";
 import { PillIcons } from "@/shell/PillIcons";
@@ -13,34 +13,39 @@ const strengths = [
   { id: "together", icon: Users },
 ] as const;
 
-/** What MediTime is, for those who do not know it yet. On a phone, people come to use it: they get the sign-in page. */
+/**
+ * What MediTime is, for those who do not know it yet. On a phone, the bare address of the site is typed
+ * by people who come to use it: they get the sign-in page. `/fr/home`, which a search leads to, stays:
+ * search engines visit as a phone, and would never see it otherwise.
+ */
 export default function Home() {
   const { t } = useTranslation();
   const { lng } = useParams();
-  if (window.matchMedia("(max-width: 639px)").matches) return <Navigate to={`/${lng}/login`} replace />;
+  const { pathname } = useLocation();
+  if (!pathname.endsWith("/home") && window.matchMedia("(max-width: 639px)").matches) return <Navigate to={`/${lng}/login`} replace />;
   const login = `/${lng}/login`;
   const create = <Button size="lg" asChild><Link to={login}>{t("landing.create")}</Link></Button>;
   return (
     <div className="min-h-dvh bg-card">
       <header className="border-b">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-8">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-5 sm:px-8">
           <Logo className="mr-auto" />
           <Button variant="ghost" asChild><Link to={login}>{t("landing.sign_in")}</Link></Button>
-          <Button asChild><Link to={login}>{t("landing.create_short")}</Link></Button>
+          <Button asChild className="max-sm:hidden"><Link to={login}>{t("landing.create_short")}</Link></Button>
         </div>
       </header>
       <main>
         <div className="bg-background">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-8 py-16 lg:grid-cols-2 lg:py-20">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-10 sm:px-8 sm:py-16 lg:grid-cols-2 lg:py-20">
             <div>
-              <h1 className="text-5xl leading-[1.1] font-extrabold tracking-tight text-balance">{t("landing.title")}</h1>
+              <h1 className="text-4xl leading-[1.1] sm:text-5xl font-extrabold tracking-tight text-balance">{t("landing.title")}</h1>
               <p className="mt-5 text-lg leading-relaxed text-pretty text-muted-foreground">{t("landing.text")}</p>
               <div className="mt-7 flex flex-wrap gap-3">{create}<Button size="lg" variant="outline" asChild><Link to={login}>{t("landing.sign_in")}</Link></Button></div>
             </div>
             <Example />
           </div>
         </div>
-        <div className="mx-auto flex max-w-6xl flex-col gap-16 px-8 py-16">
+        <div className="mx-auto flex max-w-6xl flex-col gap-12 px-5 py-12 sm:gap-16 sm:px-8 sm:py-16">
           <ul className="grid gap-10 md:grid-cols-3">
             {strengths.map(({ id, icon: Icon }) => (
               <li key={id}>
@@ -50,7 +55,7 @@ export default function Home() {
               </li>
             ))}
           </ul>
-          <section className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-secondary p-10">
+          <section className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-secondary p-6 sm:p-10">
             <div className="max-w-xl"><h2 className="text-2xl font-extrabold tracking-tight">{t("landing.prescription")}</h2><p className="mt-1.5 text-lg text-muted-foreground">{t("landing.prescription_text")}</p></div>
             {create}
           </section>
@@ -76,11 +81,11 @@ function Example() {
     <figure aria-label={t("landing.example")} className="overflow-hidden rounded-2xl bg-card shadow-2xl ring-1 ring-border">
       <p className="bg-red-600 py-2.5 text-center text-lg font-bold text-white">{t("morning")}</p>
       <p className="bg-neutral-950 py-3 text-center text-xl font-bold text-white">Bisoprolol ({format.dose(2.5)})</p>
-      <ol className="grid grid-cols-7 gap-2 p-5 pb-8">
+      <ol className="grid grid-cols-7 gap-1 p-3 pb-6 sm:gap-2 sm:p-5 sm:pb-8">
         {weekDays(today()).map((day, i) => (
           <li key={day} className="text-center text-sm font-bold">
             {format.weekday(day)}
-            <div className="mt-2 grid aspect-square place-items-center rounded-xl border bg-background p-1">{i % 2 === 0 && <PillIcons count={1} />}</div>
+            <div className="mt-2 grid aspect-square place-items-center rounded-xl border bg-background p-1">{i % 2 === 0 && <PillIcons count={1} bare />}</div>
           </li>
         ))}
       </ol>

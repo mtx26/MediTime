@@ -1,10 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { enabledLanguageCodes } from "@meditime/config";
-import { DEFAULT_LANG } from "@meditime/constants";
-
-/** What search engines may list; the same pages as in the sitemap (`site-files.ts`). */
-const publicPages = ["", "/", "/home", "/login", "/privacy", "/terms"];
+import { headOf } from "./head";
 
 function set(tag: "meta" | "link", key: [string, string], attributes: Record<string, string>) {
   const found = document.head.querySelector(`${tag}[${key[0]}="${key[1]}"]`);
@@ -17,15 +13,18 @@ export function usePageMeta(path: string) {
   const { t, i18n } = useTranslation();
   const { language } = i18n;
   useEffect(() => {
-    const listed = publicPages.includes(path);
-    const address = (lang: string) => `${location.origin}/${lang}${path}`;
+    const head = headOf(path, language, import.meta.env.VITE_SITE_URL || location.origin, t);
     document.documentElement.lang = language;
-    document.title = t(listed ? "home_meta.title" : "app.name");
-    set("meta", ["name", "description"], { content: t("home_meta.description") });
-    set("meta", ["name", "robots"], { content: listed ? "index,follow" : "noindex" });
+    document.title = head.title;
+    set("meta", ["name", "description"], { content: head.description });
+    set("meta", ["name", "robots"], { content: head.listed ? "index,follow" : "noindex" });
     set("link", ["rel", "manifest"], { href: `/manifests/manifest-${language}.json` });
-    set("link", ["rel", "canonical"], { href: address(language) });
-    for (const lang of enabledLanguageCodes) set("link", ["hreflang", lang], { rel: "alternate", href: address(lang) });
-    set("link", ["hreflang", "x-default"], { rel: "alternate", href: address(DEFAULT_LANG) });
+    set("link", ["rel", "canonical"], { href: head.canonical });
+    for (const [lang, href] of head.alternates) set("link", ["hreflang", lang], { rel: "alternate", href });
   }, [t, language, path]);
+}
+
+/** Takes away the page written ahead (`prerender.tsx`) once the application has the real one to show, before it is painted. */
+export function useTakeOver(ready = true) {
+  useLayoutEffect(() => { if (ready) document.getElementById("prerendered")?.remove(); }, [ready]);
 }
