@@ -45,6 +45,14 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
 
+      # Portainer only says it after the merge: `docker stack config` lets an undeclared secret through.
+      - name: Check the production stack
+        run: docker compose -f apps/api/stack.yml config -q
+        env:
+          API_IMAGE: check
+          WEB_IMAGE: check
+          BETTER_AUTH_URL: http://check
+
       # Whole workspace: Vitest runs on the Vite version hoisted for apps/web.
       - run: npm ci --ignore-scripts
 

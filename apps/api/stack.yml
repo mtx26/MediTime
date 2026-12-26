@@ -214,6 +214,8 @@ secrets:
     external: true
   meditime_next_apple_private_key:
     external: true
+  meditime_next_apns_private_key:
+    external: true
 
 volumes:
   postgres-data:
