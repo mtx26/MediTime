@@ -120,7 +120,11 @@ test("links stop working when revoked, when their creator is removed, and when t
 });
 
 test("settings are created on first use and validated", async () => {
-  expect(await json(stranger, "/api/me/settings")).toEqual({ emailEnabled: true, pushEnabled: true, smsEnabled: false, phone: null, notificationTime: "08:00:00", timeZone: null, language: null, lowStockRepeat: "daily", pillboxDay: 7, tourDone: false });
+  expect(await json(stranger, "/api/me/settings")).toEqual({ emailEnabled: true, pushEnabled: true, smsEnabled: false, phone: null, notificationTime: "08:00:00", timeZone: null, language: null, lowStockRepeat: "daily", pillboxDay: 7, momentTimes: { morning: "08:00", noon: "12:00", afternoon: "16:00", evening: "19:00", bedtime: "22:00" }, hideNames: false, tourDone: false });
+  const momentTimes = { morning: "06:30", noon: "12:15", afternoon: "16:00", evening: "20:00", bedtime: "23:00" };
+  expect(await (await call(stranger, "PATCH", "/api/me/settings", { momentTimes, hideNames: true })).json()).toMatchObject({ momentTimes, hideNames: true });
+  // A moment without its hour could not be shown.
+  for (const refused of [{ morning: "06:30" }, { ...momentTimes, noon: "24:00" }, { ...momentTimes, night: "03:00" }]) expect((await call(stranger, "PATCH", "/api/me/settings", { momentTimes: refused })).status, JSON.stringify(refused)).toBe(400);
   expect(await (await call(stranger, "PATCH", "/api/me/settings", { tourDone: true })).json()).toMatchObject({ tourDone: true });
   const res = await call(stranger, "PATCH", "/api/me/settings", { smsEnabled: true, phone: "+32470123456", notificationTime: "07:30", timeZone: "Europe/Brussels" });
   expect(await res.json()).toMatchObject({ smsEnabled: true, phone: "+32470123456", notificationTime: "07:30:00", timeZone: "Europe/Brussels", emailEnabled: true });

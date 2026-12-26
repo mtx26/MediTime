@@ -1,0 +1,2 @@
+ALTER TABLE "user_settings" ADD COLUMN "moment_times" jsonb DEFAULT '{"morning":"08:00","noon":"12:00","afternoon":"16:00","evening":"19:00","bedtime":"22:00"}'::jsonb NOT NULL;--> statement-breakpoint
+ALTER TABLE "user_settings" ADD COLUMN "hide_names" boolean DEFAULT false NOT NULL;
