@@ -253,9 +253,10 @@
     "title": "{{name}} 邀请您",
     "view": "您可以查看日历“{{calendar}}”的服药、库存和药盒。",
     "edit": "您可以查看和修改日历“{{calendar}}”的服药、库存和药盒。",
-    "gone_title": "此邀请已失效",
-    "gone_text": "已被使用、已取消，或是发给 {{email}} 以外的邮箱。",
-    "see_calendars": "查看我的日历"
+    "gone_title": "此账户没有邀请",
+    "gone_text": "您当前以 {{email}} 登录。如果邀请发送到了其他地址，请切换账户；否则该邀请已被使用或取消。",
+    "see_calendars": "查看我的日历",
+    "switch": "切换账户"
   },
   "link": "关联",
   "loading": "加载中…",
@@ -1132,7 +1133,9 @@
     "inhaler": "吸入器",
     "injection": "注射",
     "patch": "贴剂",
-    "cream": "乳膏"
+    "cream": "乳膏",
+    "suppository": "栓剂",
+    "other": "其他"
   },
   "units": {
     "tablet_label": "片数",
@@ -1152,6 +1155,10 @@
     "patch_label": "贴数",
     "patch_other": "{{amount}}贴",
     "cream_label": "涂抹次数",
-    "cream_other": "{{amount}}次涂抹"
+    "cream_other": "{{amount}}次涂抹",
+    "suppository_label": "栓剂",
+    "other_label": "剂",
+    "suppository_other": "{{amount}} 粒栓剂",
+    "other_other": "{{amount}} 剂"
   }
 }

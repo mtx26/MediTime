@@ -251,9 +251,10 @@
     "title": "{{name}} vous invite",
     "view": "Vous pourrez voir le calendrier « {{calendar}} » : ses prises, son stock et son pilulier.",
     "edit": "Vous pourrez voir et modifier le calendrier « {{calendar}} » : ses prises, son stock et son pilulier.",
-    "gone_title": "Cette invitation ne marche plus",
-    "gone_text": "Elle a déjà servi, elle a été annulée, ou elle est pour une autre adresse que {{email}}.",
-    "see_calendars": "Voir mes calendriers"
+    "gone_title": "Pas d'invitation pour ce compte",
+    "gone_text": "Vous êtes connecté avec {{email}}. Si l'invitation a été envoyée à une autre adresse, changez de compte. Sinon, elle a déjà servi ou a été annulée.",
+    "see_calendars": "Voir mes calendriers",
+    "switch": "Changer de compte"
   },
   "link": "Lien",
   "loading": "Chargement…",
@@ -1158,7 +1159,9 @@
     "inhaler": "Inhalateur",
     "injection": "Injection",
     "patch": "Patch",
-    "cream": "Crème"
+    "cream": "Crème",
+    "suppository": "Suppositoire",
+    "other": "Autre"
   },
   "units": {
     "tablet_label": "Comprimés",
@@ -1196,6 +1199,14 @@
     "cream_label": "Applications",
     "cream_one": "{{amount}} application",
     "cream_many": "{{amount}} applications",
-    "cream_other": "{{amount}} applications"
+    "cream_other": "{{amount}} applications",
+    "suppository_label": "Suppositoires",
+    "other_label": "Doses",
+    "suppository_one": "{{amount}} suppositoire",
+    "suppository_many": "{{amount}} suppositoires",
+    "suppository_other": "{{amount}} suppositoires",
+    "other_one": "{{amount}} dose",
+    "other_many": "{{amount}} doses",
+    "other_other": "{{amount}} doses"
   }
 }

@@ -13,6 +13,7 @@ export * from "./intakes";
 export * from "./legal";
 export * from "./medicine";
 export * from "./pillbox";
+export * from "./pills";
 export * from "./prescription";
 export * from "./print";
 export * from "./sharing";
