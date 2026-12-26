@@ -1227,6 +1227,9 @@
     "times": "Heures des prises",
     "times_text": "Quand vous prenez ce qui est prévu à chaque moment.",
     "hide_names": "Cacher les médicaments",
-    "hide_names_text": "Leurs noms n'apparaissent ni dans les notifications, ni dans les widgets."
+    "hide_names_text": "Leurs noms n'apparaissent ni dans les notifications, ni dans les widgets.",
+    "days_left_one": "Encore {{count}} jour",
+    "days_left_many": "Encore {{count}} jours",
+    "days_left_other": "Encore {{count}} jours"
   }
 }

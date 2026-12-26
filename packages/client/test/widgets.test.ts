@@ -87,6 +87,11 @@ describe("the pillbox to fill", () => {
   });
   it("offers this week first", () => expect(fills(null).slice(0, 3)).toEqual(["/calendar/c/pillbox?week=2026-12-21", "/calendar/c/pillbox?week=2026-12-21", "/calendar/c/pillbox?week=2026-12-28"]));
   it("counts the days left in the one that is filled", () => expect(pillboxTimeline({ id: "c", name: "Mamie" }, week("2026-12-21", {}), week("2026-12-28", {}), t, format, noonOf26).map(({ props }) => props.daysLeft)).toEqual([2, 1, 7, 6, 5, 4, 3, 0]));
+  it("says which week is to fill, or how long the filled one lasts", () => {
+    const details = (fill: unknown) => pillboxTimeline({ id: "c", name: "Mamie" }, week("2026-12-21", fill), week("2026-12-28", null), t, format, noonOf26).slice(0, 2).map(({ props }) => props.detail);
+    expect(details(null)[0]).toBe("21 déc. – 27 déc.");
+    expect(details({})).toEqual(["widgets.days_left", "28 déc. – 3 janv."]);
+  });
   it("offers nothing when both are filled", () => expect(fills({}, {}).every((fill) => fill === null)).toBe(true));
 });
 

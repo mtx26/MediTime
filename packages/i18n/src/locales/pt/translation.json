@@ -1229,6 +1229,9 @@
     "times": "Horas das tomas",
     "times_text": "Quando toma o que está previsto para cada momento.",
     "hide_names": "Ocultar os medicamentos",
-    "hide_names_text": "Os nomes não aparecem nas notificações nem nos widgets."
+    "hide_names_text": "Os nomes não aparecem nas notificações nem nos widgets.",
+    "days_left_one": "Falta {{count}} dia",
+    "days_left_many": "Faltam {{count}} dias",
+    "days_left_other": "Faltam {{count}} dias"
   }
 }

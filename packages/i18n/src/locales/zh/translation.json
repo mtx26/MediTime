@@ -1179,6 +1179,7 @@
     "times": "服药时间",
     "times_text": "您在每个时段服药的时间。",
     "hide_names": "隐藏药品",
-    "hide_names_text": "通知和小组件中不显示药品名称。"
+    "hide_names_text": "通知和小组件中不显示药品名称。",
+    "days_left_other": "还剩 {{count}} 天"
   }
 }

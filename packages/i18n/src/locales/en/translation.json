@@ -1202,6 +1202,8 @@
     "times": "Intake times",
     "times_text": "When you take what is planned for each moment.",
     "hide_names": "Hide medicines",
-    "hide_names_text": "Their names are not shown in notifications or widgets."
+    "hide_names_text": "Their names are not shown in notifications or widgets.",
+    "days_left_one": "{{count}} day left",
+    "days_left_other": "{{count}} days left"
   }
 }
