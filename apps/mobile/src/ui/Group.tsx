@@ -5,12 +5,12 @@ import { isIos, shape, useColors } from "../theme";
 import { Text } from "./Text";
 
 /** Rows on one surface, a thin line between them. */
-export function Group({ children }: { children: ReactNode }) {
+export function Group({ children, style }: { children: ReactNode; style?: ViewStyle }) {
   const colors = useColors();
   const rows = Children.toArray(children);
   if (rows.length === 0) return null;
   return (
-    <View style={{ backgroundColor: colors.card, borderRadius: shape.radius, overflow: "hidden" }}>
+    <View style={[{ backgroundColor: colors.card, borderRadius: shape.radius, overflow: "hidden" }, style]}>
       {rows.map((row, index) => (
         <View key={index}>
           {index > 0 && <View style={{ height: 1, marginHorizontal: 16, backgroundColor: colors.separator }} />}

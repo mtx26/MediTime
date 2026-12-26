@@ -23,15 +23,24 @@
       "unrestrictedWebAccess": false,
       "kidsAgeBand": null,
       "ageRatingOverride": "NONE",
-      "koreaAgeRatingOverride": "NONE"
+      "koreaAgeRatingOverride": "NONE",
+      "ageRatingOverrideV2": "NONE",
+      "healthOrWellnessTopics": true,
+      "lootBox": false,
+      "advertising": false,
+      "ageAssurance": false,
+      "gunsOrOtherWeapons": "NONE",
+      "messagingAndChat": false,
+      "parentalControls": false,
+      "userGeneratedContent": false
     },
     "release": {
       "automaticRelease": false
     },
     "info": {
       "fr-FR": {
-        "title": "MediTime",
-        "subtitle": "Le pilulier de vos proches",
+        "title": "MediTime : pilulier familial",
+        "subtitle": "Stock, rappels et partage",
         "description": "Le pilulier de vos proches, case par case.\n\nVoyez quoi mettre dans chaque case, soyez prévenu avant la rupture de stock, et partagez le suivi en famille.\n\n• Un pilulier guidé\nUn médicament à la fois, les sept jours sous les yeux. Vous suivez, vous remplissez, c'est fait.\n\n• Plus de boîte vide\nLe stock baisse tout seul. Vous êtes prévenu par notification ou par e-mail avant la dernière boîte.\n\n• À plusieurs\nUn frère, une infirmière, un voisin : chacun voit ou modifie, selon ce que vous décidez.\n\n• Commencez avec une ordonnance\nPrenez-la en photo : les médicaments et les prises sont lus pour vous. Vous vérifiez, puis vous enregistrez.\n\n• Vos données restent les vôtres\nElles sont hébergées sur notre serveur, et ne sont visibles que par les personnes que vous invitez.\n\nL’application n’a pas vocation à se substituer à un avis médical. L’utilisateur reste seul responsable de l’usage des informations affichées.",
         "keywords": [
           "pilulier",
@@ -53,8 +62,8 @@
         "privacyPolicyUrl": "https://meditime-app.com/fr/privacy"
       },
       "en-US": {
-        "title": "MediTime",
-        "subtitle": "The pillbox of your family",
+        "title": "MediTime: Family Pillbox",
+        "subtitle": "Stock, reminders and sharing",
         "description": "Your family's pillbox, slot by slot.\n\nSee what goes in each slot, be warned before you run out, and share the follow-up with your family.\n\n• A guided pillbox\nOne medicine at a time, with the seven days in view. Follow, fill, done.\n\n• No more empty boxes\nThe stock goes down by itself. You are warned by notification or e-mail before the last box.\n\n• Together\nA brother, a nurse, a neighbour: each one views or edits, as you decide.\n\n• Start with a prescription\nTake a photo of it: the medicines and intakes are read for you. You check, then save.\n\n• Your data stays yours\nIt is hosted on our server, and only visible to the people you invite.\n\nThe application is not intended to replace medical advice. The user remains solely responsible for the use of the information displayed.",
         "keywords": [
           "pillbox",
@@ -76,8 +85,8 @@
         "privacyPolicyUrl": "https://meditime-app.com/en/privacy"
       },
       "de-DE": {
-        "title": "MediTime",
-        "subtitle": "Die Pillendose der Familie",
+        "title": "MediTime: Familien-Pillendose",
+        "subtitle": "Vorrat, Erinnerungen, Teilen",
         "description": "Die Pillendose Ihrer Lieben, Fach für Fach.\n\nSehen Sie, was in jedes Fach gehört, werden Sie rechtzeitig vor dem Ende des Vorrats gewarnt und teilen Sie alles mit der Familie.\n\n• Eine geführte Pillendose\nEin Medikament nach dem anderen, die sieben Tage im Blick. Folgen, füllen, fertig.\n\n• Nie mehr leere Packungen\nDer Vorrat sinkt von selbst. Sie werden vor der letzten Packung per Benachrichtigung oder E-Mail gewarnt.\n\n• Gemeinsam\nEin Bruder, eine Pflegekraft, ein Nachbar: Jeder sieht oder ändert, wie Sie es festlegen.\n\n• Beginnen Sie mit einem Rezept\nFotografieren Sie es: Medikamente und Einnahmen werden für Sie gelesen. Sie prüfen und speichern.\n\n• Ihre Daten bleiben Ihre\nSie liegen auf unserem Server und sind nur für die Personen sichtbar, die Sie einladen.\n\nDie Anwendung ersetzt keinen medizinischen Rat. Der Benutzer bleibt allein für die Verwendung der angezeigten Informationen verantwortlich.",
         "keywords": [
           "Pillendose",
@@ -98,8 +107,8 @@
         "privacyPolicyUrl": "https://meditime-app.com/de/privacy"
       },
       "es-ES": {
-        "title": "MediTime",
-        "subtitle": "El pastillero de los suyos",
+        "title": "MediTime: pastillero familiar",
+        "subtitle": "Existencias, avisos y familia",
         "description": "El pastillero de los suyos, casilla a casilla.\n\nVea qué poner en cada casilla, reciba un aviso antes de quedarse sin existencias y comparta el seguimiento en familia.\n\n• Un pastillero guiado\nUn medicamento cada vez, con los siete días a la vista. Siga, llene y listo.\n\n• Se acabaron las cajas vacías\nLas existencias bajan solas. Recibe un aviso por notificación o por correo antes de la última caja.\n\n• Entre varios\nUn hermano, una enfermera, un vecino: cada uno ve o modifica, según lo que usted decida.\n\n• Empiece con una receta\nHágale una foto: los medicamentos y las tomas se leen por usted. Usted comprueba y guarda.\n\n• Sus datos siguen siendo suyos\nSe alojan en nuestro servidor y solo las ven las personas que usted invita.\n\nLa aplicación no pretende sustituir el consejo médico. El usuario es el único responsable del uso de la información mostrada.",
         "keywords": [
           "pastillero",
@@ -120,8 +129,8 @@
         "privacyPolicyUrl": "https://meditime-app.com/es/privacy"
       },
       "it": {
-        "title": "MediTime",
-        "subtitle": "Il portapillole di famiglia",
+        "title": "MediTime: portapillole",
+        "subtitle": "Scorte, promemoria e famiglia",
         "description": "Il portapillole dei suoi cari, casella per casella.\n\nVeda cosa mettere in ogni casella, riceva un avviso prima che la scorta finisca e condivida tutto in famiglia.\n\n• Un portapillole guidato\nUn medicinale alla volta, con i sette giorni sott'occhio. Segue, riempie, fatto.\n\n• Mai più scatole vuote\nLa scorta si aggiorna da sola. Riceve un avviso con una notifica o un'e-mail prima dell'ultima scatola.\n\n• Insieme\nUn fratello, un'infermiera, un vicino: ognuno vede o modifica, come decide lei.\n\n• Inizi con una ricetta\nLa fotografi: medicinali e assunzioni vengono letti per lei. Controlla e salva.\n\n• I suoi dati restano suoi\nSono ospitati sul nostro server e visibili solo alle persone che invita.\n\nL'applicazione non intende sostituire il parere medico. L'utente rimane l'unico responsabile dell'utilizzo delle informazioni visualizzate.",
         "keywords": [
           "portapillole",
@@ -142,8 +151,8 @@
         "privacyPolicyUrl": "https://meditime-app.com/it/privacy"
       },
       "pt-BR": {
-        "title": "MediTime",
-        "subtitle": "O porta-comprimidos da família",
+        "title": "MediTime: porta-comprimidos",
+        "subtitle": "Estoque, lembretes e família",
         "description": "O porta-comprimidos da sua família, casa por casa.\n\nVeja o que colocar em cada casa, seja avisado antes de o estoque acabar e compartilhe o acompanhamento em família.\n\n• Um porta-comprimidos guiado\nUm medicamento por vez, com os sete dias à vista. Siga, encha e pronto.\n\n• Chega de caixas vazias\nO estoque baixa sozinho. Você é avisado por notificação ou e-mail antes da última caixa.\n\n• Em grupo\nUm irmão, uma enfermeira, um vizinho: cada um vê ou edita, como você decidir.\n\n• Comece com uma receita\nTire uma foto: os medicamentos e as tomas são lidos para você. Você confere e salva.\n\n• Seus dados continuam seus\nFicam hospedados no nosso servidor e só são visíveis para quem você convida.\n\nO aplicativo não se destina a substituir o aconselhamento médico. O usuário é o único responsável pelo uso das informações exibidas.",
         "keywords": [
           "remédio",
@@ -164,8 +173,8 @@
         "privacyPolicyUrl": "https://meditime-app.com/pt/privacy"
       },
       "ru": {
-        "title": "MediTime",
-        "subtitle": "Таблетница вашей семьи",
+        "title": "MediTime: семейная таблетница",
+        "subtitle": "Запас, напоминания, близкие",
         "description": "Таблетница ваших близких, ячейка за ячейкой.\n\nСмотрите, что положить в каждую ячейку, узнавайте заранее, что запас кончается, и следите вместе с семьёй.\n\n• Таблетница с подсказками\nПо одному лекарству, все семь дней перед глазами. Следуйте, заполняйте, готово.\n\n• Больше никаких пустых упаковок\nЗапас уменьшается сам. Вас предупредят уведомлением или по почте до последней упаковки.\n\n• Вместе\nБрат, медсестра, сосед: каждый смотрит или изменяет, как решите вы.\n\n• Начните с рецепта\nСфотографируйте его: лекарства и приёмы будут прочитаны за вас. Проверьте и сохраните.\n\n• Ваши данные остаются вашими\nОни хранятся на нашем сервере и видны только тем, кого вы пригласили.\n\nПриложение не предназначено для замены медицинской консультации. Пользователь несет полную ответственность за использование отображаемой информации.",
         "keywords": [
           "таблетница",
@@ -186,8 +195,8 @@
         "privacyPolicyUrl": "https://meditime-app.com/ru/privacy"
       },
       "ja": {
-        "title": "MediTime",
-        "subtitle": "ご家族のピルケース",
+        "title": "MediTime：家族のピルケース",
+        "subtitle": "在庫・リマインダー・共有",
         "description": "ご家族のピルケースを、ひとマスずつ。\n\n各マスに入れる薬がわかり、在庫切れの前にお知らせ。ご家族とも共有できます。\n\n• ガイド付きピルケース\n薬を一つずつ、7日分を見ながら。順に入れるだけで完了です。\n\n• もう薬を切らしません\n在庫は自動で減ります。最後の箱になる前に、通知またはメールでお知らせします。\n\n• みんなで\nご兄弟、看護師、ご近所の方。閲覧か編集かはあなたが決めます。\n\n• 処方箋から始める\n写真を撮るだけで薬と服用方法を読み取ります。確認して保存してください。\n\n• データはあなたのものです\n当方のサーバーで保管し、招待した方だけが閲覧できます。\n\nこのアプリケーションは医師のアドバイスに代わるものではありません。表示される情報の使用については、ユーザーが単独で責任を負います。",
         "keywords": [
           "お薬",
@@ -209,8 +218,8 @@
         "privacyPolicyUrl": "https://meditime-app.com/ja/privacy"
       },
       "zh-Hans": {
-        "title": "MediTime",
-        "subtitle": "全家人的药盒",
+        "title": "MediTime：家庭药盒",
+        "subtitle": "库存、提醒与共享",
         "description": "家人的药盒，一格一格装好。\n\n看清每格该放什么，断货前收到提醒，并与家人共同照看。\n\n• 引导式装药\n一次一种药，七天一目了然。跟着装，就完成了。\n\n• 不再断药\n库存自动减少。在最后一盒之前，通过通知或邮件提醒您。\n\n• 多人协作\n兄弟、护士、邻居：谁能查看、谁能修改，由您决定。\n\n• 从一张处方开始\n拍张照片，药品和服法会自动读出。您核对后保存即可。\n\n• 您的数据始终属于您\n数据存放在我们的服务器上，仅您邀请的人可见。\n\n本应用程序并非旨在替代医疗建议。用户对其所显示信息的使用负全部责任。",
         "keywords": [
           "药盒",
