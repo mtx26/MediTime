@@ -7,10 +7,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { mutations, queries, useAction } from "@/lib/client";
 import { useFormat } from "@/lib/format";
+import { preview as sample } from "@/lib/samples";
 import { Radios } from "@/shell/controls";
 import { DayField } from "@/shell/DayPicker";
 import { PageHeader } from "@/shell/Shell";
-import { Failure, Loading } from "@/shell/states";
+import { Failure, Skeleton } from "@/shell/states";
 
 /** The API looks at three months at most. */
 const longest = 91;
@@ -29,7 +30,7 @@ export default function MissedDays() {
   const preview = useQuery({ ...queries.missedIntakesPreview(calendarId, { medicineId: medicineId ?? "", from, to }), enabled: !!medicineId, placeholderData: keepPreviousData });
   const record = useAction(mutations.recordMissedIntakes(calendarId));
   if (medicines.isError && !medicines.data) return <Failure error={medicines.error} onRetry={() => void medicines.refetch()} />;
-  if (!medicines.data) return <Loading shape="rows" />;
+  if (!medicines.data) return <Skeleton><MissedDays /></Skeleton>;
 
   const tracked = medicines.data.filter((m) => m.boxCapacity > 0 && m.schedules.length > 0);
   const back = preview.isPlaceholderData ? undefined : preview.data;
@@ -62,6 +63,7 @@ export default function MissedDays() {
             ))}
           </div>
           <div aria-live="polite" className="empty:hidden">
+            {medicineId && !back && !preview.isError && <Skeleton><p className="rounded-lg px-4 py-3.5 leading-relaxed">{t("missed.intakes", { count: sample.intakes.length })}<br /><strong>{t("missed.stock_goes", { before: number(sample.stock), after: number(sample.stock + sample.tablets) })}</strong></p></Skeleton>}
             {back && (back.tablets > 0
               ? <p className="rounded-lg bg-green-100 px-4 py-3.5 leading-relaxed text-green-900 dark:bg-green-950 dark:text-green-200">{t("missed.intakes", { count: back.intakes.length })}<br /><strong>{t("missed.stock_goes", { before: number(back.stock), after: number(Math.round((back.stock + back.tablets) * 100) / 100) })}</strong></p>
               : <p className="rounded-lg bg-secondary px-4 py-3.5">{t("missed.nothing_back")}</p>)}

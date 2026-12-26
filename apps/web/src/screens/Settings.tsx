@@ -24,7 +24,7 @@ import { Panel } from "@/shell/Panel";
 import { PersonAvatar } from "@/shell/PersonAvatar";
 import { providers } from "@/shell/provider-logos";
 import { PageHeader, useSignOut } from "@/shell/Shell";
-import { Failure, Loading } from "@/shell/states";
+import { Failure, Skeleton } from "@/shell/states";
 import { useRestartTour } from "@/shell/Tour";
 import { PhotoDialog } from "./PhotoDialog";
 
@@ -39,6 +39,7 @@ export default function Settings() {
   const { t } = useTranslation();
   const { lng, section } = useParams();
   const current = sections.find(({ id }) => id === section);
+  const { data: session } = auth.useSession();
   if (!current) return <Navigate to={`/${lng}/settings/account`} replace />;
   return (
     <>
@@ -51,7 +52,8 @@ export default function Settings() {
             </NavLink>
           ))}
         </nav>
-        <div className="flex flex-col gap-5"><current.Section /></div>
+        {/* No account yet in the skeleton drawn while the session is read. */}
+        <div className="flex flex-col gap-5">{session && <current.Section />}</div>
       </div>
     </>
   );
@@ -145,7 +147,7 @@ function Reminders() {
   const update = useAction(mutations.updateSettings());
   const format = useFormat();
   if (settings.isError && !settings.data) return <Failure error={settings.error} onRetry={() => void settings.refetch()} />;
-  if (!settings.data) return <Loading shape="panels" bare />;
+  if (!settings.data) return <Skeleton><Reminders /></Skeleton>;
   // Shown as asked while it is being saved.
   const current = { ...settings.data, ...(update.isPending ? update.variables : null) };
   const toggle = (key: "pushEnabled" | "emailEnabled", label: string) => (
@@ -228,7 +230,7 @@ function Security() {
     },
   });
   if (accounts.isError && !accounts.data) return <Failure error={accounts.error} onRetry={() => void accounts.refetch()} />;
-  if (!accounts.data) return <Loading shape="panels" bare />;
+  if (!accounts.data) return <Skeleton><Security /></Skeleton>;
   const page = `${location.origin}${pathname}`;
   // The server wants a recent sign-in: whoever finds this page open must not add their own way in.
   const refused = ({ status }: { status: number }) => {

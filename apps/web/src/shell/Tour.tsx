@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { mutations, queries } from "@/lib/client";
+import { useSkeleton } from "./states";
 
 type Page = "list" | "calendar" | "boxes";
 /**
@@ -41,7 +42,8 @@ export function Tour({ page, routes = {} }: { page: Page; routes?: Partial<Recor
   // Someone who opened a calendar by themselves has understood its card.
   const [step, setStep] = useState(() => (page === "calendar" ? Math.max(firstOf("calendar"), saved()) : saved()));
   const [target, setTarget] = useState<{ step: number; current: HTMLElement } | null>(null);
-  const here = settings.data?.tourDone === false && step < steps.length && steps[step].page === page;
+  // A page still drawn as a skeleton has nothing to point at.
+  const here = !useSkeleton() && settings.data?.tourDone === false && step < steps.length && steps[step].page === page;
   const go = (to: number) => {
     if (to >= steps.length) { save(0); mutate({ tourDone: true }); } else save(to);
     setStep(to);
@@ -50,7 +52,7 @@ export function Tour({ page, routes = {} }: { page: Page; routes?: Partial<Recor
   };
   useEffect(() => {
     if (!here) return;
-    const find = () => document.querySelector<HTMLElement>(`[data-tour="${steps[step].id}"]`);
+    const find = () => document.querySelector<HTMLElement>(`[data-tour="${steps[step].id}"]:not(.skeleton *)`);
     const show = (current: HTMLElement) => { current.scrollIntoView({ block: "nearest" }); setTarget({ step, current }); };
     const current = find();
     if (current) return show(current);

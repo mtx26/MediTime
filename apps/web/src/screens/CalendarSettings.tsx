@@ -11,7 +11,7 @@ import { Confirm } from "@/shell/Confirm";
 import { Radios } from "@/shell/controls";
 import { Panel } from "@/shell/Panel";
 import { PageHeader } from "@/shell/Shell";
-import { Failure, Loading } from "@/shell/states";
+import { Failure, Skeleton } from "@/shell/states";
 
 export default function CalendarSettings() {
   const { calendarId = "", lng } = useParams();
@@ -20,7 +20,7 @@ export default function CalendarSettings() {
   const update = useAction(mutations.updateCalendar(calendarId));
   const [deleting, setDeleting] = useState(false);
   if (calendar.isError && !calendar.data) return <Failure error={calendar.error} onRetry={() => void calendar.refetch()} />;
-  if (!calendar.data) return <Loading shape="panels" />;
+  if (!calendar.data) return <Skeleton><CalendarSettings /></Skeleton>;
   const { name, role, stockDecrement } = calendar.data;
   if (role !== "owner" && role !== "admin") return <Navigate to={`/${lng}/calendar/${calendarId}`} replace />;
   const saved = { onSuccess: () => toast.success(t("preferences.saved")) };

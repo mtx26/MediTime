@@ -9,6 +9,7 @@ import { useFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { MonthNav } from "@/shell/DayPicker";
 import { type Moment, moments } from "@/shell/moments";
+import { Skeleton } from "@/shell/states";
 
 export type Intake = { date: Day; timeOfDay: Moment; medicineId: string; name: string; form: Form; inPillbox: boolean; doseMg: number | null; tabletCount: number };
 
@@ -19,18 +20,23 @@ export function useShownDay() {
   return { day, show: (next: Day) => setParams(next === today() ? {} : { day: next }, { replace: true }) };
 }
 
-/** A pillbox grid on a wide screen, one day at a time on a phone. `intakes` is null while the week loads. */
-export function WeekView({ intakes, day, onShow }: { intakes: Intake[] | null; day: Day; onShow: (day: Day) => void }) {
+/**
+ * A pillbox grid on a wide screen, one day at a time on a phone.
+ * `loading`: the week is on its way and `intakes` are those of the week shown before. They give the skeleton its shape, while the way to other weeks stays usable.
+ */
+export function WeekView({ intakes, loading = false, day, onShow }: { intakes: Intake[]; loading?: boolean; day: Day; onShow: (day: Day) => void }) {
   const { t } = useTranslation();
   const format = useFormat();
   const now = today();
   const days = weekDays(day);
-  const at = (date: Day, moment: Moment) => intakes?.filter((i) => i.date === date && i.timeOfDay === moment) ?? [];
+  // The same lines on the same days of the week, as this week will most likely have.
+  const shown = loading ? intakes.map((i) => ({ ...i, date: days[weekDays(i.date).indexOf(i.date)] })) : intakes;
+  const at = (date: Day, moment: Moment) => shown.filter((i) => i.date === date && i.timeOfDay === moment);
   // A moment nobody takes anything at has no row.
-  const used = moments.filter(({ id }) => intakes?.some((i) => i.timeOfDay === id));
-  const dayIsEmpty = intakes && !intakes.some((i) => i.date === day);
+  const used = moments.filter(({ id }) => shown.some((i) => i.timeOfDay === id));
+  const dayIsEmpty = !shown.some((i) => i.date === day);
   return (
-    <section className="rounded-xl border bg-card p-3 shadow-xs sm:p-5" aria-busy={!intakes}>
+    <section className="rounded-xl border bg-card p-3 shadow-xs sm:p-5" aria-busy={loading}>
       <div data-tour="week" className="mb-4 flex flex-wrap items-center gap-2">
         <WeekPicker day={day} onPick={onShow} />
         <div className="ml-auto flex gap-2">
@@ -41,7 +47,9 @@ export function WeekView({ intakes, day, onShow }: { intakes: Intake[] | null; d
       </div>
 
       {/* Wide screen: the pillbox, one column a day. */}
-      <table className="hidden w-full table-fixed border-separate border-spacing-2 lg:table">
+      <div className="max-lg:hidden">
+      <Skeleton when={loading}>
+      <table className="w-full table-fixed border-separate border-spacing-2">
         <thead>
           <tr>
             <td className="w-26" />
@@ -70,9 +78,11 @@ export function WeekView({ intakes, day, onShow }: { intakes: Intake[] | null; d
               ))}
             </tr>
           ))}
-          {intakes && used.length === 0 && <tr><td colSpan={8} className="py-6 text-center text-muted-foreground">{t("calendar_week.nothing_week")}</td></tr>}
+          {used.length === 0 && <tr><td colSpan={8} className="py-6 text-center text-muted-foreground">{t("calendar_week.nothing_week")}</td></tr>}
         </tbody>
       </table>
+      </Skeleton>
+      </div>
 
       {/* Phone: the week as a strip, then the chosen day. */}
       <div className="lg:hidden">
@@ -84,6 +94,7 @@ export function WeekView({ intakes, day, onShow }: { intakes: Intake[] | null; d
           ))}
         </div>
         <h2 className="mt-5 mb-1 text-xl font-extrabold tracking-tight">{format.fullDay(day)}</h2>
+        <Skeleton when={loading}>
         {dayIsEmpty && <p className="py-3 text-muted-foreground">{t("calendar_week.nothing")}</p>}
         {moments.map(({ id, icon: Icon, color }) => at(day, id).length > 0 && (
           <section key={id} className="mt-3">
@@ -98,6 +109,7 @@ export function WeekView({ intakes, day, onShow }: { intakes: Intake[] | null; d
             </ul>
           </section>
         ))}
+        </Skeleton>
       </div>
     </section>
   );

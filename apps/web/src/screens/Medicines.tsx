@@ -10,7 +10,7 @@ import { useFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/shell/Shell";
 import { Tour } from "@/shell/Tour";
-import { Failure, Loading } from "@/shell/states";
+import { Failure, Skeleton, useSkeleton } from "@/shell/states";
 import { NoMedicines } from "./NoMedicines";
 import { Trash } from "@/shell/Trash";
 import { IntakeSummary } from "./IntakeSummary";
@@ -29,11 +29,13 @@ export default function Medicines() {
   const history = useQuery({ ...queries.pillboxHistory(calendarId), enabled: byPillbox });
   const [params] = useSearchParams();
   // An empty calendar leads here with what the person chose to do first.
-  const [open, setOpen] = useState<Medicine | "new" | "scan" | null>(() => { const add = params.get("add"); return add === "new" || add === "scan" ? add : null; });
+  const skeleton = useSkeleton();
+  // The form waits for the page itself.
+  const [open, setOpen] = useState<Medicine | "new" | "scan" | null>(() => { const add = params.get("add"); return !skeleton && (add === "new" || add === "scan") ? add : null; });
 
   const failed = [calendar, medicines].find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => { void calendar.refetch(); void medicines.refetch(); }} />;
-  if (!calendar.data || !medicines.data) return <Loading shape="rows" />;
+  if (!calendar.data || !medicines.data) return <Skeleton><Medicines /></Skeleton>;
 
   const canEdit = calendar.data.role !== "viewer";
   const imports = <Button variant="outline" asChild data-tour="prescription"><Link to="../prescription" relative="path"><Camera />{t("prescription.import")}</Link></Button>;

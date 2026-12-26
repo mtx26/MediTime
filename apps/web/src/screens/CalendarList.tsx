@@ -6,9 +6,10 @@ import { Link, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { mutations, queries, useAction } from "@/lib/client";
 import { useFormat } from "@/lib/format";
+import { sampleIntakes } from "@/lib/samples";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/shell/Shell";
-import { Failure, Loading, Notice } from "@/shell/states";
+import { Failure, Notice, Skeleton } from "@/shell/states";
 import { Tour } from "@/shell/Tour";
 import { Trash } from "@/shell/Trash";
 import { useAnswer } from "./invitations";
@@ -19,7 +20,7 @@ export default function CalendarList() {
   const { lng } = useParams();
   const calendars = useQuery(queries.calendars());
   const add = <Button asChild data-tour="new"><Link to={`/${lng}/add-calendar`}><Plus />{t("calendar_list.new")}</Link></Button>;
-  if (calendars.isPending) return <Loading />;
+  if (calendars.isPending) return <Skeleton><CalendarList /></Skeleton>;
   if (!calendars.data) return <Failure error={calendars.error} onRetry={() => void calendars.refetch()} />;
   return (
     <>
@@ -51,7 +52,7 @@ function Card({ calendar }: { calendar: Calendar }) {
         <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">{t(calendar.role === "owner" ? "calendar_list.owner" : "calendar_list.shared")}</span>
         <ChevronRight className="size-4.5 shrink-0 text-muted-foreground" aria-hidden />
       </div>
-      <p className="min-h-6 text-muted-foreground">{data && format.dayCount(data.intakes.filter((intake) => intake.date === day).map((intake) => intake.timeOfDay))}</p>
+      <Skeleton when={!data}><p className="min-h-6 text-muted-foreground">{format.dayCount((data?.intakes ?? sampleIntakes(day)).filter((intake) => intake.date === day).map((intake) => intake.timeOfDay))}</p></Skeleton>
       {low.length > 0 && (
         <p className="mt-auto flex items-center gap-1.5 self-start rounded-full bg-warning px-2.5 py-1 text-xs font-semibold text-warning-foreground">
           <TriangleAlert className="size-3.5 shrink-0" aria-hidden />{format.lowStock(low)}

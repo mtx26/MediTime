@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { mutations, queries, useAction } from "@/lib/client";
 import { useFormat } from "@/lib/format";
-import { Failure, Loading } from "@/shell/states";
+import { Failure, Skeleton } from "@/shell/states";
 import { PillboxSteps } from "./PillboxSteps";
 import { useRefill } from "./stock";
 
@@ -27,7 +27,7 @@ function Week() {
   const schedule = useQuery(queries.schedule(calendarId, days[0]));
   const failed = [calendar, schedule].find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => { void calendar.refetch(); void schedule.refetch(); }} />;
-  if (!calendar.data || !schedule.data) return <Loading shape="week" />;
+  if (!calendar.data || !schedule.data) return <Skeleton><Week /></Skeleton>;
   const back = `/${lng}/calendar/${calendarId}?day=${days.includes(today()) ? today() : days[0]}`;
   return <PillboxSteps intakes={schedule.data.intakes} days={days} name={calendar.data.name} back={back} summary={(again) => <Finish calendar={calendar.data} days={days} back={back} again={again} />} />;
 }
@@ -47,7 +47,8 @@ function Completion({ medicineId }: { medicineId: string }) {
   const all = [calendar, medicines, history, schedule];
   const failed = all.find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => all.forEach((query) => void query.refetch())} />;
-  if (!calendar.data || !medicines.data || !history.data || !schedule.data) return <Loading shape="week" />;
+  // Which boxes were left empty is not known yet: the skeleton is the one of a whole week.
+  if (!calendar.data || !medicines.data || !history.data || !schedule.data) return <Skeleton><Week /></Skeleton>;
 
   const back = `/${lng}/calendar/${calendarId}/boxes`;
   const medicine = medicines.data.find((m) => m.id === medicineId);
@@ -85,7 +86,8 @@ function Finish({ calendar, days, back, again }: { calendar: Calendar; days: Day
   const restore = useAction(mutations.restorePillbox(calendar.id));
   const failed = [pillbox, medicines].find((query) => query.isError && !query.data);
   if (failed) return <Failure error={failed.error} onRetry={() => { void pillbox.refetch(); void medicines.refetch(); }} />;
-  if (counted && (!pillbox.data || !medicines.data)) return <Loading shape="week" />;
+  // Drawn as when nothing is counted: the same title, sentence and button.
+  if (counted && (!pillbox.data || !medicines.data)) return <Skeleton><Finish calendar={{ ...calendar, stockDecrement: "daily" }} days={days} back={back} again={again} /></Skeleton>;
 
   const done = pillbox.data?.fill;
   const mayFill = counted && !done && calendar.role !== "viewer";

@@ -108,6 +108,71 @@
   }
 }
 
+/*
+ * A page drawn while its data is on the way (`Skeleton`): its real layout, filled with samples, where
+ * text is replaced by bars and every control or coloured mark by one grey block.
+ * The grey is opaque, so that a block inside a block does not show.
+ */
+.skeleton,
+.skeleton-bars {
+  --bar: color-mix(in srgb, var(--muted-foreground) 15%, var(--card));
+}
+.skeleton {
+  /* The blocks of the page stay the children of what holds it: same gaps, same grid. */
+  display: contents;
+  & > *,
+  & + .skeleton-bars {
+    @apply animate-pulse;
+  }
+  & * {
+    color: transparent;
+    caret-color: transparent;
+    border-color: var(--border);
+    --tw-ring-color: transparent;
+  }
+  & ::placeholder {
+    color: transparent;
+  }
+  & :is(svg, img, [data-slot="switch-thumb"], ::-webkit-calendar-picker-indicator) {
+    opacity: 0;
+  }
+  /* Buttons and fields, then anything painted in a colour of its own: a badge, the tile of an icon, a gauge. */
+  & :is([data-slot="button"], [data-slot$="-trigger"], input, textarea, [role="switch"], [role="checkbox"]),
+  & :is([class^="bg-"], [class*=" bg-"]):not([class~="bg-card"], [class~="bg-background"], [class~="bg-slot"], [class~="bg-transparent"], td) {
+    /* Read by `textBars`: no bar for the text of a block. */
+    --skeleton-filled: 1;
+    appearance: none;
+    background: var(--bar);
+    border-color: transparent;
+    box-shadow: none;
+    & * {
+      visibility: hidden;
+    }
+  }
+  /* The box of today is a box like the others: what it holds is still to come. */
+  & td[class*="bg-"] {
+    background: var(--slot);
+  }
+  & :disabled {
+    opacity: 1;
+  }
+  & [type="radio"] {
+    border-radius: 50%;
+  }
+}
+/* Laid over the page, from its top left corner. */
+.skeleton-bars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  & > * {
+    position: absolute;
+    border-radius: calc(var(--radius) - 2px);
+    background: var(--bar);
+  }
+}
+
 /* People who asked their system for less movement get none here. */
 @media (prefers-reduced-motion: reduce) {
   *,
