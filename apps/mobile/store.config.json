@@ -23,7 +23,16 @@
       "unrestrictedWebAccess": false,
       "kidsAgeBand": null,
       "ageRatingOverride": "NONE",
-      "koreaAgeRatingOverride": "NONE"
+      "koreaAgeRatingOverride": "NONE",
+      "ageRatingOverrideV2": "NONE",
+      "healthOrWellnessTopics": true,
+      "lootBox": false,
+      "advertising": false,
+      "ageAssurance": false,
+      "gunsOrOtherWeapons": "NONE",
+      "messagingAndChat": false,
+      "parentalControls": false,
+      "userGeneratedContent": false
     },
     "release": {
       "automaticRelease": false

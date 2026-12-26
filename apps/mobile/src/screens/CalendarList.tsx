@@ -16,6 +16,7 @@ import { Screen } from "../ui/Screen";
 import { Failure, Loading } from "../ui/states";
 import { Text } from "../ui/Text";
 import { Tour, type TourTarget } from "../ui/Tour";
+import { Pairs } from "../ui/wide";
 import { useAnswer } from "./invitations";
 
 export default function CalendarList() {
@@ -56,6 +57,7 @@ export default function CalendarList() {
   }
   return (
     <Screen
+      wide
       title={title}
       tabs
       onRefresh={() => void queryClient.invalidateQueries()}
@@ -63,12 +65,14 @@ export default function CalendarList() {
       floating={!isIos && <Floating onPress={add} />}
     >
       {invitations.data?.map((invitation) => <Invited key={invitation.id} invitation={invitation} />)}
+      <Pairs>
       {calendars.data.map((calendar, index) => (
         // The visit shows the first card: where it is on the page is only known once drawn.
-        <View key={calendar.id} ref={index === 0 ? first : undefined} collapsable={false} onLayout={index === 0 ? () => first.current?.measureInWindow((x, y, width, height) => setTarget({ x: x + 56, y: y + height + 14 })) : undefined}>
+        <View key={calendar.id} style={styles.whole} ref={index === 0 ? first : undefined} collapsable={false} onLayout={index === 0 ? () => first.current?.measureInWindow((x, y, width, height) => setTarget({ x: x + 56, y: y + height + 14 })) : undefined}>
           <CalendarCard calendar={calendar} />
         </View>
       ))}
+      </Pairs>
       {trash}
       {calendars.data.length > 0 && <Tour page="list" targets={{ card: target ?? undefined, shared: tab(1), bell: tab(2), account: tab(3) }} onCalendar={() => router.push(`/calendar/${calendars.data[0].id}`)} />}
     </Screen>
@@ -89,8 +93,8 @@ function CalendarCard({ calendar }: { calendar: Calendar }) {
   const toFill = hooks.useWeekToFill(calendar);
   const count = data ? format.dayCount(data.intakes.filter((intake) => intake.date === day).map((intake) => intake.timeOfDay)) : " ";
   return (
-    <Card>
-      <Pressable accessibilityRole="button" onPress={() => router.push(`/calendar/${calendar.id}`)} style={({ pressed }) => [styles.card, pressed && { opacity: 0.55 }]}>
+    <Card style={styles.whole}>
+      <Pressable accessibilityRole="button" onPress={() => router.push(`/calendar/${calendar.id}`)} style={({ pressed }) => [styles.card, styles.whole, pressed && { opacity: 0.55 }]}>
         <View style={styles.line}>
           <Text size={21} weight="bold" style={styles.fill}>{calendar.name}</Text>
           <Text size={14} muted>{t(calendar.role === "owner" ? "calendar_list.owner" : "calendar_list.shared")}</Text>
@@ -142,6 +146,8 @@ const styles = StyleSheet.create({
   pill: { width: 96, height: 96 },
   wide: { alignSelf: "stretch", marginTop: 12 },
   card: { gap: 12 },
+  /** As tall as the card beside it. */
+  whole: { flexGrow: 1 },
   line: { flexDirection: "row", alignItems: "center", gap: 8 },
   fill: { flex: 1 },
   buttons: { flexDirection: "row", gap: 10 },

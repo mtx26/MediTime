@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { isIos, useColors } from "../theme";
 import { IconButton } from "./Button";
 import { Text } from "./Text";
+import { columnWidth, useRoom } from "./wide";
 
 type Props = {
   title?: string;
@@ -28,6 +29,8 @@ type Props = {
   above?: ReactNode;
   /** Vertical centring, for screens that hold one message. */
   center?: boolean;
+  /** Has enough to fill a tablet: see `Pairs` and `Columns`. */
+  wide?: boolean;
   children: ReactNode;
 };
 
@@ -35,20 +38,23 @@ type Props = {
 export const tabBarHeight = isIos ? 66 : 80;
 
 /** Every page: its header the way each system draws it, then the content. */
-export function Screen({ title, over, leave, onLeave, action, footer, tabs, floating, onRefresh, center, above, children }: Props) {
+export function Screen({ title, over, leave, onLeave, action, footer, tabs, floating, onRefresh, center, above, wide, children }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { t } = useTranslation();
+  const room = useRoom();
+  const column = [styles.column, wide && room.wide && { maxWidth: columnWidth.wide }];
+  // Beside the buttons of the page, or alone, the tabs of an iPad take the top.
+  const topRow = !!(leave || action) || (tabs && room.tabsAbove);
   const goBack = onLeave ?? (() => (router.canGoBack() ? router.back() : router.replace("/calendars")));
   const left = leave && <IconButton icon={leave === "close" ? X : isIos ? ChevronLeft : ArrowLeft} label={t(leave === "close" ? "cancel" : "back")} onPress={goBack} />;
   const right = action && <IconButton icon={action.icon} label={action.label} onPress={action.onPress} />;
-  const bar = !!(left || right);
   const bottom = tabs ? tabBarHeight + insets.bottom + (floating ? 88 : 24) : insets.bottom + 24;
   return (
     <KeyboardAvoidingView behavior={isIos ? "padding" : undefined} style={[styles.page, { backgroundColor: colors.background }]}>
       {!isIos && title && (
-        <View style={[styles.appBar, styles.column, { paddingTop: insets.top }]}>
+        <View style={[styles.appBar, column, { paddingTop: insets.top }]}>
           {left ?? <View style={{ width: 12 }} />}
           <View style={styles.fill}>
             <Text accessibilityRole="header" size={left ? 22 : 28}>{title}</Text>
@@ -61,8 +67,8 @@ export function Screen({ title, over, leave, onLeave, action, footer, tabs, floa
         style={styles.fill}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
-        contentContainerStyle={[styles.content, styles.column, {
-          paddingTop: isIos || !title ? insets.top + (bar && isIos ? 60 : 12) : 8,
+        contentContainerStyle={[styles.content, column, {
+          paddingTop: isIos || !title ? insets.top + (topRow && isIos ? 60 : 12) : 8,
           paddingBottom: footer ? 16 : bottom,
         }, center && styles.center]}
         refreshControl={onRefresh && <RefreshControl refreshing={false} onRefresh={onRefresh} tintColor={colors.muted} progressViewOffset={isIos ? insets.top : 0} />}
@@ -80,7 +86,7 @@ export function Screen({ title, over, leave, onLeave, action, footer, tabs, floa
         <>
           {/* The page scrolls under the clock: it stays readable. */}
           <View pointerEvents="none" style={[styles.clock, { height: insets.top, backgroundColor: colors.background }]} />
-          {bar && <View pointerEvents="box-none" style={[styles.buttons, styles.column, { top: insets.top + 6 }]}>{left ?? <View />}{right}</View>}
+          {(left || right) && <View pointerEvents="box-none" style={[styles.buttons, column, { top: insets.top + 6 }]}>{left ?? <View />}{right}</View>}
         </>
       )}
       {floating && <View pointerEvents="box-none" style={[styles.floating, { bottom: tabBarHeight + insets.bottom + 16 }]}>{floating}</View>}
@@ -97,7 +103,7 @@ const styles = StyleSheet.create({
   page: { flex: 1 },
   fill: { flex: 1 },
   /** On tablets, lines stay short enough to read. */
-  column: { width: "100%", maxWidth: 640, alignSelf: "center" },
+  column: { width: "100%", maxWidth: columnWidth.narrow, alignSelf: "center" },
   appBar: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 56, paddingHorizontal: 8, paddingBottom: 4 },
   content: { flexGrow: 1, gap: 16, paddingHorizontal: 16 },
   center: { flexGrow: 1 },

@@ -11,6 +11,7 @@ import { Avatar, Card, Group, Label, nameOf, Row, Tag, Tile, Value } from "../ui
 import { Screen } from "../ui/Screen";
 import { Failure, Loading, Message } from "../ui/states";
 import { Text } from "../ui/Text";
+import { Pairs } from "../ui/wide";
 
 type Calendar = { id: string; name: string; role: "owner" | "admin" | "editor" | "viewer"; stockDecrement: "daily" | "pillbox" };
 
@@ -41,9 +42,9 @@ export default function SharedCalendars() {
     return format.list([...others.filter(({ acceptedAt }) => acceptedAt).map((person) => nameOf(person).split(" ")[0]), ...(waiting ? [t("shared_tab.invited", { count: waiting })] : [])]);
   };
   return (
-    <Screen title={title} tabs onRefresh={() => void queryClient.invalidateQueries()}>
+    <Screen wide title={title} tabs onRefresh={() => void queryClient.invalidateQueries()}>
       {withMe.length > 0 && <Label>{t("shared_tab.with_me")}</Label>}
-      {withMe.map((calendar) => <WithMe key={calendar.id} calendar={calendar} owner={people.get(calendar.id)!.find(({ role }) => role === "owner")} />)}
+      <Pairs>{withMe.map((calendar) => <WithMe key={calendar.id} calendar={calendar} owner={people.get(calendar.id)!.find(({ role }) => role === "owner")} />)}</Pairs>
       {byMe.length > 0 && <Label>{t("shared_tab.by_me")}</Label>}
       <Group>
         {byMe.map(({ id, name }) => <Row key={id} title={name} text={summary(id)} left={<Tile icon={Users} />} right={<Value>{t("shared_tab.manage")}</Value>} onPress={() => router.push(`/calendar/${id}/share`)} />)}

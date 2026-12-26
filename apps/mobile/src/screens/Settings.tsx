@@ -15,6 +15,7 @@ import { Sheet } from "../ui/Sheet";
 import { Failure, Loading } from "../ui/states";
 import { TimePicker } from "../ui/TimePicker";
 import { toast } from "../ui/Toasts";
+import { Columns } from "../ui/wide";
 
 const looks = { system: "preferences.auto", light: "preferences.light", dark: "preferences.dark" } as const;
 
@@ -27,9 +28,13 @@ export default function Settings() {
   const [open, setOpen] = useState<"look" | "language" | null>(null);
   const close = () => setOpen(null);
   return (
-    <Screen title={t("preferences.title")} tabs>
+    <Screen wide title={t("preferences.title")} tabs>
+      <Columns>
+      <>
       <Group>{data && <Row title={nameOf(data.user)} text={data.user.email} left={<Avatar person={data.user} size={48} />} right={<Value />} bold height={72} onPress={() => router.push("/settings/account")} />}</Group>
       <Reminders />
+      </>
+      <>
       <Label>{t("preferences.application")}</Label>
       <Group>
         <Row title={t("preferences.look")} right={<Value>{t(looks[appearance])}</Value>} height={52} onPress={() => setOpen("look")} />
@@ -37,6 +42,8 @@ export default function Settings() {
         <Row title={t("preferences.help")} right={<Value />} height={52} onPress={() => router.push("/settings/help")} />
       </Group>
       <Group><Row title={t("shell.sign_out")} color={colors.danger.text} height={50} onPress={() => void signOut()} /></Group>
+      </>
+      </Columns>
       <Sheet title={t("preferences.look")} text={t("preferences.look_text")} visible={open === "look"} onClose={close}>
         <Group>{appearances.map((id) => <Row key={id} title={t(looks[id])} selected={id === appearance} right={<Mark on={id === appearance} />} height={52} onPress={() => { choose(id); close(); }} />)}</Group>
       </Sheet>

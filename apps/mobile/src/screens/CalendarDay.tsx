@@ -17,10 +17,12 @@ import { Failure, Loading } from "../ui/states";
 import { Text } from "../ui/Text";
 import { Tour } from "../ui/Tour";
 import { WeekStrip } from "../ui/WeekStrip";
+import { WeekNav, WeekTable } from "../ui/WeekTable";
+import { columnWidth, useRoom } from "../ui/wide";
 import { CalendarActions } from "./CalendarActions";
 import { NoMedicines } from "./NoMedicines";
 
-/** A calendar opens on one day: today first. */
+/** A calendar opens on one day, today first; on a tablet, on its whole week. */
 export default function CalendarDay() {
   const { calendarId } = useLocalSearchParams<{ calendarId: string }>();
   const { t } = useTranslation();
@@ -30,6 +32,8 @@ export default function CalendarDay() {
   const [menu, setMenu] = useState(false);
   const { top } = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const { wide } = useRoom();
+  const column = wide ? columnWidth.wide : columnWidth.narrow;
   const [day, setDay] = useState<Day>(today);
   const calendar = useQuery(queries.calendar(calendarId));
   // One entry per week in the cache; the previous week stays on screen while the next loads.
@@ -42,19 +46,22 @@ export default function CalendarDay() {
   const retry = () => void queryClient.invalidateQueries({ queryKey: keys.calendar(calendarId) });
   if (failed) return <Screen center leave="back" tabs><Failure error={failed.error} onRetry={retry} /></Screen>;
 
+  const week = weekDays(day);
   const intakes = schedule.data?.intakes.filter((intake) => intake.date === day);
   return (
-    <Screen title={format.fullDay(day)} over={calendar.data?.name ?? " "} leave="back" tabs onRefresh={retry} action={calendar.data && { icon: isIos ? Ellipsis : EllipsisVertical, label: t("calendar_week.more"), onPress: () => setMenu(true) }}>
+    <Screen wide title={wide ? format.week(week[0], week[6]) : format.fullDay(day)} over={calendar.data?.name ?? " "} leave="back" tabs onRefresh={retry} action={calendar.data && { icon: isIos ? Ellipsis : EllipsisVertical, label: t("calendar_week.more"), onPress: () => setMenu(true) }}>
       {/* Everything the visit tells about is in the menu of the round button, at the top right. */}
-      {calendar.data && !menu && <Tour page="calendar" targets={Object.fromEntries((["boxes", "pillbox", "share", "more"] as const).map((id) => [id, { x: Math.min(width, 640 + (width - 640) / 2) - 38, y: top + 66 }]))} />}
+      {calendar.data && !menu && <Tour page="calendar" targets={Object.fromEntries((["boxes", "pillbox", "share", "more"] as const).map((id) => [id, { x: Math.min(width, (width + column) / 2) - 38, y: top + 66 }]))} />}
       {calendar.data && <CalendarActions calendar={calendar.data} visible={menu} onClose={() => setMenu(false)} />}
       {empty && calendar.data && <View style={styles.empty}><NoMedicines calendarId={calendarId} canEdit={calendar.data.role !== "viewer"} /></View>}
       {!empty && <>
-      <WeekStrip day={day} onShow={setDay} />
-      {!weekDays(today()).includes(day) && <Button kind="text" small onPress={() => setDay(today())}>{t("calendar_week.today")}</Button>}
-      {calendar.data && <ToFill calendar={calendar.data} />}
+      {wide ? <View style={styles.bar}><WeekNav day={day} onShow={setDay} />{calendar.data && <ToFill calendar={calendar.data} />}</View> : <>
+        <WeekStrip day={day} onShow={setDay} />
+        {!weekDays(today()).includes(day) && <Button kind="text" small onPress={() => setDay(today())}>{t("calendar_week.today")}</Button>}
+        {calendar.data && <ToFill calendar={calendar.data} />}
+      </>}
       {low.length > 0 && <Banner icon={TriangleAlert} onPress={() => router.push(`/calendar/${calendarId}/boxes`)}>{format.lowStock(low)}</Banner>}
-      {!intakes || schedule.isPlaceholderData ? <Loading cards={2} /> : intakes.length === 0 ? <Text size={16} muted center style={styles.nothing}>{t("calendar_week.nothing")}</Text> : moments.map(({ id, icon }) => {
+      {!intakes || schedule.isPlaceholderData ? <Loading cards={2} /> : wide ? <WeekTable day={day} intakes={schedule.data!.intakes} /> : intakes.length === 0 ? <Text size={16} muted center style={styles.nothing}>{t("calendar_week.nothing")}</Text> : moments.map(({ id, icon }) => {
         const taken = intakes.filter((intake) => intake.timeOfDay === id);
         return taken.length > 0 && (
           <View key={id} style={styles.moment}>
@@ -75,7 +82,7 @@ function ToFill({ calendar }: { calendar: { id: string; role: string; stockDecre
   const { t } = useTranslation();
   const router = useRouter();
   const week = hooks.useWeekToFill(calendar);
-  return week && <Button icon={Pill} onPress={() => router.push(`/calendar/${calendar.id}/pillbox?week=${week}`)}>{t("pillbox.fill")}</Button>;
+  return week && <Button icon={Pill} style={styles.fill} onPress={() => router.push(`/calendar/${calendar.id}/pillbox?week=${week}`)}>{t("pillbox.fill")}</Button>;
 }
 
-const styles = StyleSheet.create({ moment: { gap: 16 }, nothing: { paddingVertical: 24 }, empty: { alignItems: "center", gap: 14, paddingHorizontal: 12, paddingVertical: 48 } });
+const styles = StyleSheet.create({ bar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 50 }, fill: { minWidth: 260 }, moment: { gap: 16 }, nothing: { paddingVertical: 24 }, empty: { alignItems: "center", gap: 14, paddingHorizontal: 12, paddingVertical: 48 } });

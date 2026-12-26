@@ -11,6 +11,7 @@ import { Button, IconButton } from "../ui/Button";
 import { Avatar, Group, Label, nameOf, Note, Row, Tag, Tile, Value } from "../ui/Group";
 import { Screen } from "../ui/Screen";
 import { Failure, Loading } from "../ui/states";
+import { Columns } from "../ui/wide";
 import { useLeaveCalendar } from "./CalendarActions";
 import { useCopyLink, useLinkEnd } from "./SharedLink";
 
@@ -29,8 +30,8 @@ export default function Sharing() {
 
   const { role } = calendar.data;
   const manages = role === "owner" || role === "admin";
-  return (
-    <Screen title={t("sharing.title")} over={calendar.data.name} leave="back" tabs onRefresh={retry}>
+  const people = (
+    <>
       <Label>{t("sharing.members")}</Label>
       <Group>
         {members.data.map((member) => {
@@ -53,7 +54,11 @@ export default function Sharing() {
         })}
         {manages && <Row bold height={64} color={colors.primary} title={t("sharing.invite")} left={<Tile icon={Plus} />} onPress={() => router.push({ pathname: "/invite", params: { calendarId } })} />}
       </Group>
-      {manages && <Links calendarId={calendarId} />}
+    </>
+  );
+  return (
+    <Screen wide={manages} title={t("sharing.title")} over={calendar.data.name} leave="back" tabs onRefresh={retry}>
+      {manages ? <Columns>{people}<Links calendarId={calendarId} /></Columns> : people}
       <Leave calendar={calendar.data} />
     </Screen>
   );
