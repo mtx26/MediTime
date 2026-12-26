@@ -16,7 +16,7 @@ import { Screen } from "../ui/Screen";
 import { Failure, Loading } from "../ui/states";
 import { Text } from "../ui/Text";
 import { Tour, type TourTarget } from "../ui/Tour";
-import { Pairs } from "../ui/wide";
+import { Pairs, useRoom } from "../ui/wide";
 import { useAnswer } from "./invitations";
 
 export default function CalendarList() {
@@ -26,6 +26,7 @@ export default function CalendarList() {
   const invitations = useQuery(queries.invitations());
   const deleted = useQuery(queries.calendars({ trash: true }));
   const add = () => router.push("/add-calendar");
+  const { wide } = useRoom();
   const first = useRef<View>(null);
   const [target, setTarget] = useState<TourTarget | null>(null);
   const { width } = useWindowDimensions();
@@ -68,7 +69,7 @@ export default function CalendarList() {
       <Pairs>
       {calendars.data.map((calendar, index) => (
         // The visit shows the first card: where it is on the page is only known once drawn.
-        <View key={calendar.id} style={styles.whole} ref={index === 0 ? first : undefined} collapsable={false} onLayout={index === 0 ? () => first.current?.measureInWindow((x, y, width, height) => setTarget({ x: x + 56, y: y + height + 14 })) : undefined}>
+        <View key={calendar.id} style={wide && styles.whole} ref={index === 0 ? first : undefined} collapsable={false} onLayout={index === 0 ? () => first.current?.measureInWindow((x, y, width, height) => setTarget({ x: x + 56, y: y + height + 14 })) : undefined}>
           <CalendarCard calendar={calendar} />
         </View>
       ))}
@@ -83,6 +84,7 @@ type Calendar = { id: string; name: string; role: string; stockDecrement: "daily
 
 /** Touching the card opens the calendar; its only button is the pillbox, when it is still to prepare. */
 function CalendarCard({ calendar }: { calendar: Calendar }) {
+  const { wide } = useRoom();
   const { t } = useTranslation();
   const colors = useColors();
   const router = useRouter();
@@ -93,8 +95,8 @@ function CalendarCard({ calendar }: { calendar: Calendar }) {
   const toFill = hooks.useWeekToFill(calendar);
   const count = data ? format.dayCount(data.intakes.filter((intake) => intake.date === day).map((intake) => intake.timeOfDay)) : " ";
   return (
-    <Card style={styles.whole}>
-      <Pressable accessibilityRole="button" onPress={() => router.push(`/calendar/${calendar.id}`)} style={({ pressed }) => [styles.card, styles.whole, pressed && { opacity: 0.55 }]}>
+    <Card style={wide ? styles.whole : undefined}>
+      <Pressable accessibilityRole="button" onPress={() => router.push(`/calendar/${calendar.id}`)} style={({ pressed }) => [styles.card, wide && styles.whole, pressed && { opacity: 0.55 }]}>
         <View style={styles.line}>
           <Text size={21} weight="bold" style={styles.fill}>{calendar.name}</Text>
           <Text size={14} muted>{t(calendar.role === "owner" ? "calendar_list.owner" : "calendar_list.shared")}</Text>
@@ -146,7 +148,7 @@ const styles = StyleSheet.create({
   pill: { width: 96, height: 96 },
   wide: { alignSelf: "stretch", marginTop: 12 },
   card: { gap: 12 },
-  /** As tall as the card beside it. */
+  /** As tall as the card beside it, on a tablet: alone on its line, a card is as tall as what it says. */
   whole: { flexGrow: 1 },
   line: { flexDirection: "row", alignItems: "center", gap: 8 },
   fill: { flex: 1 },
