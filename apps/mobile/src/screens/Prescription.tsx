@@ -5,7 +5,7 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import * as Linking from "expo-linking";
-import { useLocalSearchParams, useNavigation, usePreventRemove, useRouter } from "expo-router";
+import { useLocalSearchParams, usePreventRemove, useRouter } from "expo-router";
 import { Camera, ChevronRight, FileText, FileUp, Images, Minus, Pencil, Plus } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -40,7 +40,6 @@ export default function Prescription() {
   const format = useFormat();
   const errorText = useErrorText();
   const router = useRouter();
-  const navigation = useNavigation();
   const calendar = useQuery(queries.calendar(calendarId));
   const medicines = useQuery(queries.medicines(calendarId));
   const analysis = useMutation(mutations.analyzePrescription());
@@ -59,11 +58,11 @@ export default function Prescription() {
   const up = !draft ? null : step === "add" && intakes.length > 0 ? () => setStep("intakes") : step !== "line" ? () => setStep("line") : isUnread(draft.line) ? null : () => setDraft(null);
   const started = analysis.isPending || !!review?.lines.length;
   // Whatever leaves the page (button, gesture, back key of Android) goes through here.
-  usePreventRemove(!done && started, ({ data }) => {
+  usePreventRemove(!done && started, ({ repeat }) => {
     if (up) return up();
     confirm({
       title: t("prescription.leave_title"), text: t("prescription.leave_text"), yes: t("prescription.leave"), no: t("prescription.stay"),
-      onYes: () => navigation.dispatch(data.action),
+      onYes: repeat,
     });
   });
   const leave = () => (router.canGoBack() ? router.back() : router.replace(`/calendar/${calendarId}/boxes`));

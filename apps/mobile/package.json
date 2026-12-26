@@ -19,7 +19,6 @@
     "@meditime/config": "^0.0.0",
     "@meditime/i18n": "^0.0.0",
     "@react-native-community/datetimepicker": "9.2.1",
-    "@react-navigation/native": "^7.1.8",
     "@tanstack/react-query": "^5.108.9",
     "expo": "^58.1.5",
     "expo-camera": "~58.0.15",
@@ -57,10 +56,15 @@
     "react-native-svg": "15.16.0"
   },
   "devDependencies": {
-    "@types/react": "~19.1.0",
+    "@types/react": "~19.3.0",
     "dotenv": "^17.0.1",
     "react-native-web": "^0.21.4",
     "typescript": "~5.9.2"
+  },
+  "expo": {
+    "install": {
+      "exclude": ["typescript"]
+    }
   },
   "private": true
 }

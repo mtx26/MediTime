@@ -41,7 +41,9 @@ export function BrowserTabs({ badge }: { badge?: string }) {
           })}
         </View>
       )}
-    />
+    >
+      {tabs.map(({ name }) => <Tabs.Screen key={name} name={name} />)}
+    </Tabs>
   );
 }
 

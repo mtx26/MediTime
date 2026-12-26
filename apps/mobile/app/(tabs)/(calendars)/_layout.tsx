@@ -1,7 +1,7 @@
 import { Stack } from "expo-router";
 import { useColors } from "../../../src/theme";
 
-export const unstable_settings = { initialRouteName: "calendars" };
+export const unstable_settings = { anchor: "calendars" };
 
 export default function CalendarsLayout() {
   const colors = useColors();
