@@ -5,7 +5,7 @@ import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
 import type { Env } from "../access.js";
 import { AnalysisFailed, analyzePrescription, type PrescriptionClient } from "../ai/prescription.js";
-import { hourlyLimiter } from "../hourly-limiter.js";
+import { limiter } from "../limiter.js";
 
 // The API accepts about 5 MB per image; base64 adds a third.
 const maxBase64Length = 7_000_000;
@@ -20,12 +20,17 @@ const dayOrNull = (text: string | null) => (text && z.iso.date().safeParse(text)
  * Reads a prescription and proposes medicines. Nothing is saved: the person reviews the
  * proposal, then creates the medicines through the usual routes.
  */
-export const documentRoutes = (ai: { client: PrescriptionClient | null; model: string; perHour: number }) => {
-  const allow = hourlyLimiter(ai.perHour);
+export const documentRoutes = (ai: { client: PrescriptionClient | null; model: string; perHour: number; perDay: number }) => {
+  const allow = limiter(ai.perHour), allowAll = limiter(ai.perDay, 24 * 3_600_000);
   return new Hono<Env>().post("/analyze", zValidator("json", body), async (c) => {
     if (!ai.client) throw new HTTPException(503, { message: "ai_not_configured" });
     // Each analysis is billed: one account cannot run them without bound.
     if (!allow(c.get("userId"))) throw new HTTPException(429, { message: "too_many_analyses" });
+    // Accounts are free to create: only a bound on all of them together bounds the bill.
+    if (!allowAll("all")) {
+      console.error(`Prescription analyses stopped: ${ai.perDay} in 24 hours (AI_ANALYSES_PER_DAY)`);
+      throw new HTTPException(429, { message: "analyses_paused" });
+    }
     try {
       const { medicines } = await analyzePrescription(ai.client, ai.model, c.req.valid("json"), new Date().toISOString().slice(0, 10));
       // The model's reading is a proposal; values the medicine routes would refuse are dropped here.

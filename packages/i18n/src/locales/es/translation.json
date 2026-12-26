@@ -474,14 +474,15 @@
     "invalid_request": "Compruebe lo que ha escrito.",
     "forbidden": "No tiene permiso para hacer eso.",
     "not_found": "No encontrado: puede que alguien lo haya eliminado.",
-    "too_many_requests": "Demasiados intentos. Espere un minuto.",
+    "too_many_requests": "Muchas solicitudes de golpe. Espere un minuto e inténtelo de nuevo.",
     "already_member": "Esta persona ya está en la lista.",
     "too_many_invitations": "Muchas invitaciones a la vez. Espere una hora.",
     "ai_not_configured": "La lectura de recetas no está disponible aquí.",
     "ai_busy": "El servicio de lectura está ocupado. Inténtelo en un minuto.",
     "too_many_analyses": "Muchas recetas de golpe. Espere una hora.",
     "analysis_failed": "No se pudo leer este documento. Pruebe con una foto más nítida.",
-    "document_unreadable": "No se pudo leer este documento. Pruebe con una foto más nítida."
+    "document_unreadable": "No se pudo leer este documento. Pruebe con una foto más nítida.",
+    "analyses_paused": "La lectura de recetas está en pausa hoy. Añada sus medicamentos a mano o inténtelo mañana."
   },
   "sign_in": {
     "pitch": "Los tratamientos de los suyos, claros.",

@@ -9,6 +9,7 @@ const ai = {
   client: config.anthropicApiKey ? new Anthropic({ apiKey: config.anthropicApiKey }).beta.messages : null,
   model: config.anthropicModel,
   perHour: config.aiAnalysesPerHour,
+  perDay: config.aiAnalysesPerDay,
 };
 
 serve({ fetch: createApp(db, createAuth(db), ai).fetch, port: config.port }, ({ port }) => {

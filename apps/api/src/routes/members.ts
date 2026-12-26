@@ -10,14 +10,14 @@ import { accountName } from "../db/account-name.js";
 import type { Db } from "../db/client.js";
 import { calendarLinks, calendarMembers, calendars, userSettings } from "../db/schema.js";
 import { linkEmail } from "../email.js";
-import { hourlyLimiter } from "../hourly-limiter.js";
+import { limiter } from "../limiter.js";
 import { notify } from "../notify.js";
 import { pushTo } from "../push.js";
 import { languages, textsIn, toLanguage } from "../texts.js";
 
-const mayInvite = hourlyLimiter(config.invitationsPerHour);
+const mayInvite = limiter(config.invitationsPerHour);
 // Whoever sends them: inviting and cancelling again must not flood an address.
-const mayWriteTo = hourlyLimiter(3);
+const mayWriteTo = limiter(3);
 const grantable = z.enum(["viewer", "editor", "admin"]);
 const memberParam = z.object({ memberId: z.uuid() });
 

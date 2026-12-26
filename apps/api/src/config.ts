@@ -48,6 +48,10 @@ export const config = {
   anthropicModel: process.env.ANTHROPIC_MODEL ?? "claude-opus-5-6",
   // Analyses one account may run per hour: each one is billed.
   aiAnalysesPerHour: Number(process.env.AI_ANALYSES_PER_HOUR ?? 20),
+  // Analyses all the accounts together may run in 24 hours: the ceiling of the bill.
+  aiAnalysesPerDay: Number(process.env.AI_ANALYSES_PER_DAY ?? 100),
+  // Requests one account may send per minute, far above what the clients do.
+  requestsPerMinute: Number(process.env.REQUESTS_PER_MINUTE ?? 300),
   // Headers read, in order, to find the client address for rate limiting. Use the one
   // your reverse proxy overwrites (`cf-connecting-ip` behind Cloudflare).
   clientIpHeaders: list("CLIENT_IP_HEADERS").length ? list("CLIENT_IP_HEADERS") : ["x-forwarded-for"],

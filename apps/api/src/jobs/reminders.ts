@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { user } from "../db/auth-schema.js";
 import type { Db } from "../db/client.js";
 import { calendarMembers, calendars, medicineSchedules, medicines, pillboxFills, reminders, userSettings } from "../db/schema.js";
@@ -114,12 +114,17 @@ export async function sendReminders(db: Db, now: Date, options: Options) {
     const language = account.language ? toLanguage(account.language) : options.language;
     let missed = false;
     for (const { push, calendarId, medicineIds, week } of await dueFor(db, { ...account, language }, today, zone)) {
+      // Written down before it leaves: a reminder that could not be would leave again at every pass.
+      const told = await db.insert(reminders).values(medicineIds.map((medicineId) => ({ userId: account.userId, calendarId, medicineId, week, sentAt: now }))).returning({ id: reminders.id });
       let reached = 0, errors = 0;
       if (account.pushEnabled) await pushTo(db, options.sendPush, account.userId, push).then((phones) => { reached += phones; }, () => { errors++; });
       if (account.emailEnabled) await options.sendEmail(reminderEmail(account.email, language, push, `${options.webUrl}/${language}${push.url}`)).then(() => { reached++; }, () => { errors++; });
       // Nothing got through although something should have: the next pass tries again.
-      if (errors > 0 && reached === 0) { missed = true; failed++; continue; }
-      await db.insert(reminders).values(medicineIds.map((medicineId) => ({ userId: account.userId, calendarId, medicineId, week, sentAt: now })));
+      if (errors > 0 && reached === 0) {
+        await db.delete(reminders).where(inArray(reminders.id, told.map((row) => row.id)));
+        missed = true; failed++;
+        continue;
+      }
       if (reached > 0) sent++;
     }
     if (!missed) await db.update(userSettings).set({ remindedOn: today, updatedAt: userSettings.updatedAt }).where(eq(userSettings.userId, account.userId));
