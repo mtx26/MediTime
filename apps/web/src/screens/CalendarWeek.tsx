@@ -10,7 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { mutations, queries, useAction } from "@/lib/client";
 import { useFormat } from "@/lib/format";
 import { Field } from "@/shell/Field";
-import { PageHeader } from "@/shell/Shell";
+import { PageHeader } from "@/shell/PageHeader";
 import { Tour } from "@/shell/Tour";
 import { Failure, Skeleton } from "@/shell/states";
 import { DeleteCalendar } from "./CalendarSettings";

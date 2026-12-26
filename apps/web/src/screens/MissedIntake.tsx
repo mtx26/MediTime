@@ -10,7 +10,7 @@ import { mutations, queries, useAction } from "@/lib/client";
 import { useFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { moments } from "@/shell/moments";
-import { PageHeader } from "@/shell/Shell";
+import { PageHeader } from "@/shell/PageHeader";
 import { Failure, Skeleton } from "@/shell/states";
 
 /** One intake that was not taken, among those of the last seven days: its tablets go back into the stock. */

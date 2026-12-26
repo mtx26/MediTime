@@ -4,7 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { mutations, useAction } from "@/lib/client";
 import { Field } from "@/shell/Field";
-import { PageHeader } from "@/shell/Shell";
+import { PageHeader } from "@/shell/PageHeader";
 
 export default function NewCalendar() {
   const { t } = useTranslation();

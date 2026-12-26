@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { queries } from "@/lib/client";
 import { useCopy } from "@/lib/copy";
 import { useFormat } from "@/lib/format";
-import { PageHeader } from "@/shell/Shell";
+import { PageHeader } from "@/shell/PageHeader";
 import { Failure, Skeleton, Notice } from "@/shell/states";
 import { useStock } from "./stock";
 

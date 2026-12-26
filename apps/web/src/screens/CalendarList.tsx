@@ -8,7 +8,7 @@ import { mutations, queries, useAction } from "@/lib/client";
 import { useFormat } from "@/lib/format";
 import { sampleIntakes } from "@/lib/samples";
 import { cn } from "@/lib/utils";
-import { PageHeader } from "@/shell/Shell";
+import { PageHeader } from "@/shell/PageHeader";
 import { Failure, Notice, Skeleton } from "@/shell/states";
 import { Tour } from "@/shell/Tour";
 import { Trash } from "@/shell/Trash";
