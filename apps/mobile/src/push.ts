@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AppState, Platform } from "react-native";
 import { mutations, queryClient } from "./client";
+import { onActivityToken } from "./widgets/activities";
 
 const native = Platform.OS !== "web";
 
@@ -56,15 +57,17 @@ export function usePushDevice() {
     if (!native || !status) return;
     if (status === "undetermined") return void Notifications.requestPermissionsAsync().then((asked) => setStatus(asked.status), () => undefined);
     if (status !== "granted") return;
-    void (async () => {
+    const register = async (activityToken?: string) => {
       if (Platform.OS === "android") await Notifications.setNotificationChannelAsync("default", { name: channel, importance: Notifications.AndroidImportance.HIGH });
       const projectId = (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId;
       if (!projectId) return;
       const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
-      await queryClient.getMutationCache().build(queryClient, mutations.registerDevice()).execute({ token, provider: "expo", platform: Platform.OS === "ios" ? "ios" : "android", projectId, deviceName: Constants.deviceName ?? null });
+      await queryClient.getMutationCache().build(queryClient, mutations.registerDevice()).execute({ token, provider: "expo", platform: Platform.OS === "ios" ? "ios" : "android", projectId, deviceName: Constants.deviceName ?? null, activityToken });
       // The settings list the phones that are reached.
       void queryClient.invalidateQueries({ queryKey: ["devices"] });
-      // Without a network or the provider, the next opening tries again.
-    })().catch(() => undefined);
+    };
+    // Without a network or the provider, the next opening tries again.
+    void register().catch(() => undefined);
+    return onActivityToken((token) => void register(token).catch(() => undefined));
   }, [status, setStatus, channel]);
 }

@@ -223,6 +223,10 @@ export const pushDevices = pgTable("push_devices", {
   platform: devicePlatform(),
   projectId: text("project_id"),
   deviceName: text("device_name"),
+  // Apple's address of this iPhone for what is to be taken now (`src/apns.ts`), and until when it
+  // was told: a phone that has just signed in is not told of the past.
+  activityToken: text("activity_token"),
+  activityShownThrough: at("activity_shown_through").defaultNow().notNull(),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 }, (t) => [index("push_devices_user_idx").on(t.userId)]);

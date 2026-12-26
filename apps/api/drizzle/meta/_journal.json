@@ -127,6 +127,13 @@
       "when": 1798313505808,
       "tag": "0017_productive_shard",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798319192224,
+      "tag": "0018_lazy_iron_fist",
+      "breakpoints": true
     }
   ]
 }

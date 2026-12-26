@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { Platform } from "react-native";
 import { queries, queryClient } from "../client";
 import { languageReady } from "../i18n";
+import { endActivities } from "./activities";
 import { showWidgets } from "./widgets";
 
 const native = Platform.OS !== "web";
@@ -57,6 +58,7 @@ async function read(fresh: boolean) {
 /** Nothing of an account stays on the home screen once it is signed out. */
 export async function clearWidgets() {
   turn++;
+  endActivities();
   if (native) await show({ intakes: widgetContent([], t), stock: widgetContent([], t), pillbox: widgetContent([], t) }, { all: [], pillbox: [] });
 }
 
