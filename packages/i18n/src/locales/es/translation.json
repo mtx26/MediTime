@@ -242,10 +242,6 @@
   "evening": "Noche",
   "expires_at": "Caduca el",
   "home": "Bienvenido",
-  "home_meta": {
-    "description": "Administre y comparta fácilmente su toma de medicamentos.",
-    "title": "MediTime - Planificador de tratamientos"
-  },
   "ics": {
     "calendar_ics": "Calendario del ICS"
   },
@@ -1116,7 +1112,7 @@
     "guided": "Un pastillero guiado",
     "guided_text": "Un medicamento cada vez, con los siete días a la vista. Siga, llene y listo.",
     "stock": "Se acabaron las cajas vacías",
-    "stock_text": "Las existencias bajan solas. Recibe un aviso en el teléfono, por correo o SMS antes de la última caja.",
+    "stock_text": "Las existencias bajan solas. Recibe un aviso por notificación o por correo antes de la última caja.",
     "together": "Entre varios",
     "together_text": "Un hermano, una enfermera, un vecino: cada uno ve o modifica, según lo que usted decida.",
     "prescription": "Empiece con una receta",

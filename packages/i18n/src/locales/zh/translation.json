@@ -242,10 +242,6 @@
   "evening": "晚上",
   "expires_at": "到期日期",
   "home": "欢迎",
-  "home_meta": {
-    "description": "轻松管理和分享您的药物摄入量。",
-    "title": "MediTime - 治疗计划器"
-  },
   "ics": {
     "calendar_ics": "ICS日历"
   },
@@ -1092,7 +1088,7 @@
     "guided": "引导式装药",
     "guided_text": "一次一种药，七天一目了然。跟着装，就完成了。",
     "stock": "不再断药",
-    "stock_text": "库存自动减少。在最后一盒之前，通过手机、邮件或短信提醒您。",
+    "stock_text": "库存自动减少。在最后一盒之前，通过通知或邮件提醒您。",
     "together": "多人协作",
     "together_text": "兄弟、护士、邻居：谁能查看、谁能修改，由您决定。",
     "prescription": "从一张处方开始",

@@ -242,10 +242,6 @@
   "evening": "Abend",
   "expires_at": "Läuft ab am",
   "home": "Willkommen",
-  "home_meta": {
-    "description": "Verwalten und teilen Sie Ihre Medikamenteneinnahme ganz einfach.",
-    "title": "MediTime - Behandlungsplaner"
-  },
   "ics": {
     "calendar_ics": "ICS-Kalender"
   },
@@ -1104,7 +1100,7 @@
     "guided": "Eine geführte Pillendose",
     "guided_text": "Ein Medikament nach dem anderen, die sieben Tage im Blick. Folgen, füllen, fertig.",
     "stock": "Nie mehr leere Packungen",
-    "stock_text": "Der Vorrat sinkt von selbst. Sie werden per Handy, E-Mail oder SMS vor der letzten Packung benachrichtigt.",
+    "stock_text": "Der Vorrat sinkt von selbst. Sie werden vor der letzten Packung per Benachrichtigung oder E-Mail gewarnt.",
     "together": "Gemeinsam",
     "together_text": "Ein Bruder, eine Pflegekraft, ein Nachbar: Jeder sieht oder ändert, wie Sie es festlegen.",
     "prescription": "Beginnen Sie mit einem Rezept",

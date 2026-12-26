@@ -240,10 +240,6 @@
   "evening": "Evening",
   "expires_at": "Expires on",
   "home": "Welcome",
-  "home_meta": {
-    "description": "Plan and share your medication schedules easily.",
-    "title": "MediTime - Medicine schedule planner"
-  },
   "ics": {
     "calendar_ics": "ICS Calendar"
   },
@@ -1102,7 +1098,7 @@
     "guided": "A guided pillbox",
     "guided_text": "One medicine at a time, with the seven days in view. Follow, fill, done.",
     "stock": "No more empty boxes",
-    "stock_text": "The stock goes down by itself. You are warned by phone, e-mail or text message before the last box.",
+    "stock_text": "The stock goes down by itself. You are warned by notification or e-mail before the last box.",
     "together": "Together",
     "together_text": "A brother, a nurse, a neighbour: each one views or edits, as you decide.",
     "prescription": "Start with a prescription",
