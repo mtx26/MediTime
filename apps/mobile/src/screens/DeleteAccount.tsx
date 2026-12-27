@@ -7,7 +7,8 @@ import { auth, receivedToken } from "../client";
 import { useColors } from "../theme";
 import { Button } from "../ui/Button";
 import { Screen } from "../ui/Screen";
-import { Loading, Message } from "../ui/states";
+import { Skeleton, useSkeleton } from "../ui/skeleton";
+import { Message } from "../ui/states";
 import { Text } from "../ui/Text";
 import { toast } from "../ui/Toasts";
 
@@ -20,13 +21,14 @@ export default function DeleteAccount() {
   const [state, setState] = useState<"ready" | "busy" | "offline" | "refused" | "done">("ready");
   /** Undefined while the link is being checked; it can only be once. */
   const [token, setToken] = useState<string | null>();
+  const skeleton = useSkeleton();
   const url = Linking.useLinkingURL();
   const checked = useRef<string | null>(null);
   useEffect(() => {
-    if (!url || checked.current === url) return;
+    if (!url || skeleton || checked.current === url) return;
     checked.current = url;
     receivedToken(url).then(setToken, () => setToken(null));
-  }, [url]);
+  }, [url, skeleton]);
   // The sign-in page only exists once the application knows that the session is gone.
   const done = state === "done" && !session;
   useEffect(() => { if (done) router.replace("/login"); }, [done, router]);
@@ -45,8 +47,8 @@ export default function DeleteAccount() {
 
   // Only the account itself can confirm: signed out, there is nothing to delete from here.
   if (!session && state !== "done") return <Redirect href="/login" />;
-  if (token === undefined) return <Screen leave="close" onLeave={keep}><Loading cards={1} /></Screen>;
-  if (!token || state === "refused") {
+  if (token === undefined && !skeleton) return <Skeleton><DeleteAccount /></Skeleton>;
+  if ((!token && !skeleton) || state === "refused") {
     return <Screen center leave="close" onLeave={keep}><Message icon={Clock} tone="warning" title={t("new_password.expired_title")} actions={<Button onPress={keep}>{t("preferences.delete_keep")}</Button>}>{t("preferences.delete_expired")}</Message></Screen>;
   }
   return (

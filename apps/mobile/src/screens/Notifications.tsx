@@ -13,7 +13,8 @@ import { Button } from "../ui/Button";
 import { confirm } from "../ui/confirm";
 import { Banner, Card, Group, Label, Row, Tile, type ToneName } from "../ui/Group";
 import { Screen } from "../ui/Screen";
-import { Failure, Loading, Message } from "../ui/states";
+import { Skeleton } from "../ui/skeleton";
+import { Failure, Message } from "../ui/states";
 import { Text } from "../ui/Text";
 import { useAnswer } from "./invitations";
 import { useRefill } from "./stock";
@@ -49,7 +50,7 @@ export default function Notifications() {
   const title = t("notice.title");
   const failed = all.find((query) => query.isError && !query.data);
   if (failed) return <Screen title={title} tabs center><Failure error={failed.error} onRetry={() => all.forEach((query) => void query.refetch())} /></Screen>;
-  if (!calendars.data || !notifications.data || !invitations.data) return <Screen title={title} tabs><Loading /></Screen>;
+  if (!calendars.data || !notifications.data || !invitations.data) return <Skeleton><Notifications /></Skeleton>;
 
   // Low stocks and invitations are shown above from their present state, not from when they were told.
   const info = notifications.data.flatMap((n) => (n.type in kinds ? [{ ...n, ...kinds[n.type as keyof typeof kinds], data: n.data as { calendarName?: string | null; actorName?: string | null } }] : []));

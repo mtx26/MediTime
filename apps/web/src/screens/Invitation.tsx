@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { auth, queries } from "@/lib/client";
-import { invitation as sample } from "@/lib/samples";
+import { invitation as sample } from "@meditime/client/samples";
 import { useSignOut } from "@/shell/Shell";
 import { Failure, Notice, Skeleton, useSkeleton } from "@/shell/states";
 import { useAnswer } from "./invitations";

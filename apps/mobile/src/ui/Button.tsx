@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View, type ViewStyle } from "react-native";
 import { isIos, shape, useColors } from "../theme";
 import { Glass } from "./Glass";
+import { useSkeleton } from "./skeleton";
 import { Text } from "./Text";
 
 type Props = {
@@ -26,6 +27,7 @@ type Props = {
 
 export function Button({ children, onPress, kind = "primary", icon: Icon, iconAfter: After, mark, small, busy, disabled, selected, label, style }: Props) {
   const colors = useColors();
+  const skeleton = useSkeleton();
   const tone = {
     primary: { background: colors.primary, text: colors.onPrimary },
     soft: colors.soft,
@@ -59,7 +61,7 @@ export function Button({ children, onPress, kind = "primary", icon: Icon, iconAf
         styles.button,
         // Glass draws its own shadow, which clipping would cut.
         kind !== "glass" && { backgroundColor: tone.background, overflow: "hidden" },
-        kind === "primary" && isIos && !small && !off && { overflow: "visible", boxShadow: "0 6px 18px rgba(0,122,255,0.28)" },
+        kind === "primary" && isIos && !small && !off && !skeleton && { overflow: "visible", boxShadow: "0 6px 18px rgba(0,122,255,0.28)" },
         { borderRadius: height / 2, opacity: disabled ? 0.45 : pressed && isIos ? 0.7 : 1 },
         style,
       ]}

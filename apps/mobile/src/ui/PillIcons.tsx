@@ -3,14 +3,14 @@ import { StyleSheet, View } from "react-native";
 import Svg, { G, Path } from "react-native-svg";
 import { useFormat } from "../i18n";
 import { useColors } from "../theme";
+import { useSkeleton } from "./skeleton";
 import { Text } from "./Text";
-
-const blue = "#0D6EFD";
 
 /** What goes in a box of the pillbox, as it looks, and its number: whole pieces, then the part of the last one. */
 export function PillIcons({ count, form = "tablet" }: { count: number; form?: Form }) {
   const format = useFormat();
   const colors = useColors();
+  const blue = useSkeleton() ? colors.bar : "#0D6EFD";
   const pieces = piecesOf(count, form), number = format.tablets(count);
   if (!pieces) {
     return (

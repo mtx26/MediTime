@@ -1,8 +1,8 @@
-import { addDays, type Day, defaultMomentTimes, today, weekDays } from "@meditime/client";
 import { QueryClient, type QueryKey } from "@tanstack/react-query";
-import type { queries } from "./client";
+import { addDays, type Day, today, weekDays } from "./days";
+import type { Queries } from "./queries";
+import { defaultMomentTimes } from "./widgets";
 
-type Queries = typeof queries;
 /** What a query of the API answers. */
 type Data<K extends keyof Queries> = ReturnType<Queries[K]> extends { queryFn?: infer Fn } ? (Fn extends (...args: never[]) => infer Answer ? Awaited<Answer> : never) : never;
 
@@ -50,6 +50,12 @@ const settings: Data<"settings"> = {
 
 /** An invitation, for the page that answers one: the list of those waiting is empty, as it most often is. */
 export const invitation: Data<"invitations">[number] = { id: id(0), calendarId: id(0), calendarName: calendars[0].name, role: "editor", invitedBy: members[0].name, createdAt: ago(1) };
+
+/** A link that opens the calendar without an account: the list of them is empty, as it most often is. */
+export const link: Data<"links">[number] = { id: id(0), calendarId: id(0), kind: "share", token: id(0), createdBy: id(0), expiresAt: null, lastAccessedAt: null, lastUserAgent: null, createdAt: ago(1) };
+
+/** What was deleted, for the page that gives it back. */
+export const deleted = medicines.slice(0, 2).map(({ id, name }) => ({ id, name, deletedAt: ago(2) }));
 
 /** What giving back a few days of a medicine would change. */
 export const preview: Data<"missedIntakesPreview"> = { stock: 12, tablets: 2, intakes: [{ date: today(), timeOfDay: "morning", tabletCount: 1 }, { date: today(), timeOfDay: "evening", tabletCount: 1 }] };

@@ -9,7 +9,8 @@ import { useFormat } from "../i18n";
 import { Button } from "../ui/Button";
 import { Avatar, Card, Group, Label, nameOf, Row, Tag, Tile, Value } from "../ui/Group";
 import { Screen } from "../ui/Screen";
-import { Failure, Loading, Message } from "../ui/states";
+import { Skeleton } from "../ui/skeleton";
+import { Failure, Message } from "../ui/states";
 import { Text } from "../ui/Text";
 import { Pairs } from "../ui/wide";
 
@@ -24,11 +25,8 @@ export default function SharedCalendars() {
   const members = useQueries({ queries: all.map(({ id }) => queries.members(id)) });
   const title = t("shared_tab.title");
   if (!calendars.data || members.some((query) => query.isPending)) {
-    return (
-      <Screen title={title} tabs center={calendars.isError}>
-        {calendars.isError ? <Failure error={calendars.error} onRetry={() => void calendars.refetch()} /> : <Loading cards={2} />}
-      </Screen>
-    );
+    if (!calendars.isError) return <Skeleton><SharedCalendars /></Skeleton>;
+    return <Screen title={title} tabs center><Failure error={calendars.error} onRetry={() => void calendars.refetch()} /></Screen>;
   }
   const people = new Map(all.map(({ id }, index) => [id, members[index].data ?? []]));
   const withMe = all.filter(({ role }) => role !== "owner");

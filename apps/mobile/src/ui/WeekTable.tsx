@@ -7,6 +7,7 @@ import { isIos, useColors } from "../theme";
 import { Button, IconButton } from "./Button";
 import { Card } from "./Group";
 import { moments } from "./moments";
+import { useSkeleton } from "./skeleton";
 import { Text } from "./Text";
 
 type Intake = { date: Day; timeOfDay: (typeof moments)[number]["id"]; medicineId: string; name: string; form: Form; tabletCount: number };
@@ -28,7 +29,9 @@ export function WeekTable({ day, intakes }: { day: Day; intakes: Intake[] }) {
   const { t } = useTranslation();
   const format = useFormat();
   const colors = useColors();
-  const days = weekDays(day), now = today();
+  const skeleton = useSkeleton();
+  // The box of today is a box like the others while what it holds is still to come.
+  const days = weekDays(day), now = skeleton ? null : today();
   // A moment nobody takes anything at has no row.
   const used = moments.filter(({ id }) => intakes.some((intake) => intake.timeOfDay === id));
   if (used.length === 0) return <Card><Text size={16} muted center style={styles.nothing}>{t("calendar_week.nothing_week")}</Text></Card>;

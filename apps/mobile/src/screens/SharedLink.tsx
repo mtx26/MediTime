@@ -1,4 +1,5 @@
 import { addDays, expiryOf, lastDayOf, linkDays, type LinkEnd, linkEndOf, sharedCalendarUrl, today } from "@meditime/client";
+import { link as sample } from "@meditime/client/samples";
 import { useQuery } from "@tanstack/react-query";
 import Constants from "expo-constants";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -15,7 +16,8 @@ import { MonthGrid } from "../ui/Days";
 import { Group, Label, Note, Row, Value } from "../ui/Group";
 import { Screen } from "../ui/Screen";
 import { Sheet } from "../ui/Sheet";
-import { Failure, Loading, NotFound } from "../ui/states";
+import { Skeleton, useSkeleton } from "../ui/skeleton";
+import { Failure, NotFound } from "../ui/states";
 
 /** Copies the address where anyone sees the calendar without an account: a page of the web client. */
 export function useCopyLink() {
@@ -37,6 +39,7 @@ export default function SharedLink() {
   const { t } = useTranslation();
   const format = useFormat();
   const router = useRouter();
+  const skeleton = useSkeleton();
   const copy = useCopyLink();
   const works = useLinkEnd();
   const now = today();
@@ -50,9 +53,9 @@ export default function SharedLink() {
   const retry = () => { void calendar.refetch(); void links.refetch(); };
   const failed = [calendar, links].find((query) => query.isError && !query.data);
   if (failed) return <Screen center leave="back" tabs><Failure error={failed.error} onRetry={retry} /></Screen>;
-  if (!calendar.data || !links.data) return <Screen title={t("sharing.link")} over={calendar.data?.name ?? " "} leave="back" tabs><Loading cards={2} /></Screen>;
+  if (!calendar.data || !links.data) return <Skeleton><SharedLink /></Skeleton>;
 
-  const link = linkId ? links.data.find(({ id }) => id === linkId) : null;
+  const link = !linkId ? null : skeleton ? sample : links.data.find(({ id }) => id === linkId);
   // Deleted meanwhile, here or by someone else.
   if (link === undefined) return <Screen center leave="back" tabs><NotFound /></Screen>;
 

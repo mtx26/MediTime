@@ -13,7 +13,8 @@ import { Card, Group, Row, Tag } from "../ui/Group";
 import { providers } from "../ui/provider-logos";
 import { Screen } from "../ui/Screen";
 import { Sheet } from "../ui/Sheet";
-import { Failure, Loading } from "../ui/states";
+import { Skeleton } from "../ui/skeleton";
+import { Failure } from "../ui/states";
 import { Text } from "../ui/Text";
 
 /** This page, where the providers and the e-mailed link come back. */
@@ -25,7 +26,8 @@ export default function LinkedAccounts() {
   const colors = useColors();
   const tell = useTellFailure();
   const accounts = useAccounts();
-  const { data: enabled = [] } = useQuery(queries.signInProviders());
+  // While it is not known, one line: the most common.
+  const { data: enabled = accounts.data ? [] : ["google"] } = useQuery(queries.signInProviders());
   const { code, error: answered } = useLocalSearchParams<{ code?: string; error?: string }>();
   const [refused, setRefused] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -67,28 +69,29 @@ export default function LinkedAccounts() {
   if (accounts.isError && !accounts.data) return <Screen center leave="back" tabs><Failure error={accounts.error} onRetry={() => void accounts.refetch()} /></Screen>;
   // One set up on this server, or already linked before it was removed.
   const shown = providers.filter(({ id }) => enabled.includes(id) || accounts.linked(id));
+  const ways = (
+    <Group>
+      {shown.map(({ id, name, logo }) => {
+        const account = accounts.linked(id);
+        return (
+          <Row
+            key={id} title={name} height={64} left={<View style={styles.logo}>{accounts.data && logo(colors.text)}</View>}
+            right={account ? (
+              <View style={styles.linked}>
+                <View><Tag tone="good" icon={Check}>{t("preferences.is_linked")}</Tag></View>
+                <IconButton plain icon={X} label={t("sharing.remove", { name })} onPress={() => confirm({ title: t("sharing.remove_title", { name }), text: t("preferences.unlink_text"), yes: t("preferences.remove"), no: t("cancel"), onYes: () => void unlink(account.id) })} />
+              </View>
+            ) : <Button kind="soft" small busy={busy === id} disabled={!!busy} label={`${t("preferences.link")} : ${name}`} style={styles.link} onPress={() => void link(id)}>{t("preferences.link")}</Button>}
+          />
+        );
+      })}
+    </Group>
+  );
   return (
     <Screen title={t("preferences.linked")} over={t("preferences.my_account")} leave="back" tabs>
       <Text size={16} muted style={styles.text}>{t("preferences.linked_text")}</Text>
       {!!problem && <Card style={{ backgroundColor: colors.warning.background }}><Text accessibilityRole="alert" size={15} color={colors.warning.text}>{t(problem === "link" ? "sign_in.link_refused" : problem === "account_already_linked_to_different_user" ? "preferences.link_taken" : "preferences.link_failed")}</Text></Card>}
-      {!accounts.data ? <Loading cards={1} /> : (
-        <Group>
-          {shown.map(({ id, name, logo }) => {
-            const account = accounts.linked(id);
-            return (
-              <Row
-                key={id} title={name} height={64} left={<View style={styles.logo}>{logo(colors.text)}</View>}
-                right={account ? (
-                  <View style={styles.linked}>
-                    <View><Tag tone="good" icon={Check}>{t("preferences.is_linked")}</Tag></View>
-                    <IconButton plain icon={X} label={t("sharing.remove", { name })} onPress={() => confirm({ title: t("sharing.remove_title", { name }), text: t("preferences.unlink_text"), yes: t("preferences.remove"), no: t("cancel"), onYes: () => void unlink(account.id) })} />
-                  </View>
-                ) : <Button kind="soft" small busy={busy === id} disabled={!!busy} label={`${t("preferences.link")} : ${name}`} style={styles.link} onPress={() => void link(id)}>{t("preferences.link")}</Button>}
-              />
-            );
-          })}
-        </Group>
-      )}
+      {accounts.data ? ways : <Skeleton part>{ways}</Skeleton>}
       <Sheet title={t("preferences.confirm_you")} text={t("preferences.confirm_you_text")} visible={confirming} onClose={() => setConfirming(false)}><SignInAgain /></Sheet>
     </Screen>
   );

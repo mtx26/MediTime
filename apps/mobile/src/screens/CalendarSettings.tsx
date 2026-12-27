@@ -8,15 +8,15 @@ import { Button } from "../ui/Button";
 import { Mark } from "../ui/controls";
 import { Group, Label, Note, Row, Value } from "../ui/Group";
 import { Screen } from "../ui/Screen";
-import { Failure, Loading } from "../ui/states";
+import { Skeleton } from "../ui/skeleton";
+import { Failure } from "../ui/states";
 import { RenameCalendar, useDeleteCalendar } from "./CalendarActions";
 
 export default function CalendarSettings() {
   const { calendarId } = useLocalSearchParams<{ calendarId: string }>();
-  const { t } = useTranslation();
   const calendar = useQuery(queries.calendar(calendarId));
   if (calendar.isError && !calendar.data) return <Screen center leave="back" tabs><Failure error={calendar.error} onRetry={() => void calendar.refetch()} /></Screen>;
-  if (!calendar.data) return <Screen title={t("preferences.title")} over=" " leave="back" tabs><Loading cards={2} /></Screen>;
+  if (!calendar.data) return <Skeleton><CalendarSettings /></Skeleton>;
   if (calendar.data.role !== "owner" && calendar.data.role !== "admin") return <Redirect href={`/calendar/${calendarId}`} />;
   return <Settings calendar={calendar.data} />;
 }

@@ -10,7 +10,8 @@ import { useColors } from "../theme";
 import { Button, IconButton } from "../ui/Button";
 import { Avatar, Group, Label, nameOf, Note, Row, Tag, Tile, Value } from "../ui/Group";
 import { Screen } from "../ui/Screen";
-import { Failure, Loading } from "../ui/states";
+import { Skeleton } from "../ui/skeleton";
+import { Failure } from "../ui/states";
 import { Columns } from "../ui/wide";
 import { useLeaveCalendar } from "./CalendarActions";
 import { useCopyLink, useLinkEnd } from "./SharedLink";
@@ -26,7 +27,7 @@ export default function Sharing() {
   const retry = () => { void calendar.refetch(); void members.refetch(); };
   const failed = [calendar, members].find((query) => query.isError && !query.data);
   if (failed) return <Screen center leave="back" tabs><Failure error={failed.error} onRetry={retry} /></Screen>;
-  if (!calendar.data || !members.data) return <Screen title={t("sharing.title")} over={calendar.data?.name ?? " "} leave="back" tabs><Loading cards={2} /></Screen>;
+  if (!calendar.data || !members.data) return <Skeleton><Sharing /></Skeleton>;
 
   const { role } = calendar.data;
   const manages = role === "owner" || role === "admin";
@@ -73,7 +74,7 @@ function Links({ calendarId }: { calendarId: string }) {
   const works = useLinkEnd();
   const links = useQuery(queries.links(calendarId));
   const shared = links.data?.filter((link) => link.kind === "share");
-  if (!shared) return null;
+  if (!shared) return links.isError ? null : <Skeleton part><Links calendarId={calendarId} /></Skeleton>;
   const open = (linkId?: string) => router.push(`/calendar/${calendarId}/link${linkId ? `?linkId=${linkId}` : ""}` as Href);
   return (
     <>

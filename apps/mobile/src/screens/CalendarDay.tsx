@@ -1,4 +1,5 @@
 import { type Day, keys, today, weekDays } from "@meditime/client";
+import { sampleIntakes } from "@meditime/client/samples";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ellipsis, EllipsisVertical, Pill, TriangleAlert } from "lucide-react-native";
@@ -13,7 +14,8 @@ import { Button } from "../ui/Button";
 import { Banner, Group, Label, Row } from "../ui/Group";
 import { moments } from "../ui/moments";
 import { Screen } from "../ui/Screen";
-import { Failure, Loading } from "../ui/states";
+import { Skeleton } from "../ui/skeleton";
+import { Failure } from "../ui/states";
 import { Text } from "../ui/Text";
 import { Tour } from "../ui/Tour";
 import { WeekStrip } from "../ui/WeekStrip";
@@ -28,7 +30,6 @@ export default function CalendarDay() {
   const { t } = useTranslation();
   const format = useFormat();
   const router = useRouter();
-  const colors = useColors();
   const [menu, setMenu] = useState(false);
   const { top } = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -47,7 +48,6 @@ export default function CalendarDay() {
   if (failed) return <Screen center leave="back" tabs><Failure error={failed.error} onRetry={retry} /></Screen>;
 
   const week = weekDays(day);
-  const intakes = schedule.data?.intakes.filter((intake) => intake.date === day);
   return (
     <Screen wide title={wide ? format.week(week[0], week[6]) : format.fullDay(day)} over={calendar.data?.name ?? " "} leave="back" tabs onRefresh={retry} action={calendar.data && { icon: isIos ? Ellipsis : EllipsisVertical, label: t("calendar_week.more"), onPress: () => setMenu(true) }}>
       {/* Everything the visit tells about is in the menu of the round button, at the top right. */}
@@ -61,20 +61,32 @@ export default function CalendarDay() {
         {calendar.data && <ToFill calendar={calendar.data} />}
       </>}
       {low.length > 0 && <Banner icon={TriangleAlert} onPress={() => router.push(`/calendar/${calendarId}/boxes`)}>{format.lowStock(low)}</Banner>}
-      {!intakes || schedule.isPlaceholderData ? <Loading cards={2} /> : wide ? <WeekTable day={day} intakes={schedule.data!.intakes} /> : intakes.length === 0 ? <Text size={16} muted center style={styles.nothing}>{t("calendar_week.nothing")}</Text> : moments.map(({ id, icon }) => {
-        const taken = intakes.filter((intake) => intake.timeOfDay === id);
-        return taken.length > 0 && (
-          <View key={id} style={styles.moment}>
-            <Label icon={icon} color={colors[id]}>{t(id)}</Label>
-            <Group>
-              {taken.map(({ medicineId, name, form, doseMg, tabletCount }) => <Row key={medicineId} title={name} text={format.dose(doseMg)} right={<Text size={20} weight="strong">{format.amount(tabletCount, form)}</Text>} />)}
-            </Group>
-          </View>
-        );
-      })}
+      {schedule.data && !schedule.isPlaceholderData ? <Intakes day={day} week={schedule.data.intakes} /> : <Skeleton part><Intakes day={day} week={sampleIntakes(day)} /></Skeleton>}
       </>}
     </Screen>
   );
+}
+
+/** What there is to take: that day, or its whole week on a tablet. */
+function Intakes({ day, week }: { day: Day; week: ReturnType<typeof sampleIntakes> }) {
+  const { t } = useTranslation();
+  const format = useFormat();
+  const colors = useColors();
+  const { wide } = useRoom();
+  if (wide) return <WeekTable day={day} intakes={week} />;
+  const intakes = week.filter((intake) => intake.date === day);
+  if (intakes.length === 0) return <Text size={16} muted center style={styles.nothing}>{t("calendar_week.nothing")}</Text>;
+  return moments.map(({ id, icon }) => {
+    const taken = intakes.filter((intake) => intake.timeOfDay === id);
+    return taken.length > 0 && (
+      <View key={id} style={styles.moment}>
+        <Label icon={icon} color={colors[id]}>{t(id)}</Label>
+        <Group>
+          {taken.map(({ medicineId, name, form, doseMg, tabletCount }) => <Row key={medicineId} title={name} text={format.dose(doseMg)} right={<Text size={20} weight="strong">{format.amount(tabletCount, form)}</Text>} />)}
+        </Group>
+      </View>
+    );
+  });
 }
 
 /** The pillbox is offered only while it is still to prepare. */

@@ -37,6 +37,13 @@ There is no realtime channel. Data stays fresh this way:
 The application must report the signed-in account to `clearCacheOnAccountChange`, so
 that one person's data is never shown to the next.
 
+## Skeletons
+
+`@meditime/client/samples` answers every query of a page with filler, and sends nothing. While
+its data is on the way, a page draws itself with these samples, greyed (`Skeleton`, in both
+applications): the skeleton always has the layout of the page, on a phone and on a tablet. A
+page that waits for a new query needs a sample for it.
+
 ## Days
 
 `src/days.ts` handles calendar days as `YYYY-MM-DD` strings (week, intakes due, last day a
