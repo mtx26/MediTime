@@ -299,33 +299,38 @@
   "prepared_by": "Hergestellt von",
   "privacy": {
     "label": "Vertraulichkeit",
-    "last_update": "Letzte Aktualisierung: 26. Dezember 2026",
+    "last_update": "Letzte Aktualisierung: 27. Dezember 2026",
     "section1": {
-      "content": "MediTime ist eine Webanwendung, die die Verwaltung von Medikamenteneinnahme erleichtert. Sie ermöglicht es Nutzern, personalisierte Kalender zu erstellen, Erinnerungen zu erhalten und Zeitpläne mit Angehörigen oder medizinischem Fachpersonal zu teilen. Das Projekt wurde von Matis Gillet (alias mtx_26) persönlich entwickelt und verfolgt keinen kommerziellen Zweck.",
+      "content": "MediTime ist eine Web- und Mobilanwendung, die die Verwaltung von Medikamenteneinnahme erleichtert. Sie ermöglicht es Nutzern, personalisierte Kalender zu erstellen, Erinnerungen zu erhalten und Zeitpläne mit Angehörigen oder medizinischem Fachpersonal zu teilen. Das Projekt wurde von Matis Gillet (alias mtx_26) persönlich entwickelt und verfolgt keinen kommerziellen Zweck.",
       "title": "1. Wer sind wir?"
     },
     "section2": {
       "personal_data": {
-        "email": "E-Mail-Adresse, Name und Foto: Ihre eigenen Angaben oder die von Google oder Apple übermittelten, wenn Sie sich darüber anmelden.",
+        "email": "E-Mail-Adresse und Name: Ihre eigenen Angaben oder die von Google oder Apple übermittelten, wenn Sie sich darüber anmelden. Profilfoto, falls Sie eines hinzufügen.",
         "title": "personenbezogene Daten",
-        "uid": "Eindeutige Kennung: wird automatisch für jeden Benutzer generiert."
+        "uid": "Eindeutige Kennung: wird automatisch für jeden Benutzer generiert.",
+        "guests": "E-Mail-Adresse der Personen, die Sie zum Teilen eines Kalenders einladen."
       },
       "tech_data": {
-        "device": "IP-Adresse und Browser Ihrer Anmeldungen, zum Schutz Ihres Kontos. Es werden keine Nutzungsstatistiken erhoben.",
+        "device": "IP-Adresse und Browser Ihrer Anmeldungen, zum Schutz Ihres Kontos.",
         "title": "Technische Daten",
-        "tokens": "Push-Benachrichtigungstoken (falls aktiviert)."
+        "tokens": "Wenn Sie Benachrichtigungen aktivieren: Kennung, Typ und Name Ihres Telefons.",
+        "settings": "Einstellungen: Sprache, Zeitzone, Uhrzeiten und Auswahl Ihrer Erinnerungen.",
+        "links": "Freigabe- und Kalenderlinks: Datum und Browser des letzten Aufrufs, auch ohne Konto.",
+        "logs": "Protokolle der Website: IP-Adresse, aufgerufene Seite und Browser.",
+        "cookies": "In Ihrem Browser: ein Anmelde-Cookie und Ihre Anzeigeeinstellungen. Keine Werbe-Cookies, keine Nutzungsstatistiken."
       },
       "title": "2. Welche Daten werden erhoben?",
       "treatment_data": {
         "boxes": "Angaben zu den Kartons (Menge, Bestand, Verpackung).",
-        "history": "Kalender bearbeiten und Verlauf teilen.",
+        "history": "Verlauf: gefüllte Pillendosen, vergessene Einnahmen und Bestandsänderungen, jeweils mit der Person, die sie eingetragen hat.",
         "medicines": "Medikamentennamen, Dosierungen, Häufigkeiten, Einnahmezeiten.",
-        "title": "Daten im Zusammenhang mit der Verarbeitung",
-        "prescriptions": "Rezepte, die Sie importieren (Foto oder PDF): Sie werden gelesen, um die Medikamente vorzuschlagen, und danach nicht aufbewahrt."
+        "title": "Daten zu Behandlungen",
+        "prescriptions": "Rezepte, die Sie importieren (Foto oder PDF): Sie werden gelesen, um die Medikamente vorzuschlagen. MediTime bewahrt sie nicht auf."
       }
     },
     "section3": {
-      "no_ads": "Es werden keine Daten verkauft, weitergegeben oder für Werbezwecke verwendet.",
+      "no_ads": "Es werden keine Daten verkauft oder für Werbezwecke verwendet.",
       "reminders": "Senden Sie Erinnerungen oder Benachrichtigungen, wenn der Benutzer Benachrichtigungen aktiviert hat.",
       "sharing": "Ermöglichen Sie sicheres Teilen mit anderen Benutzern.",
       "stability": "Verbessern Sie die Stabilität und Sicherheit der Anwendung.",
@@ -334,22 +339,36 @@
     },
     "section4": {
       "location": "Der Server steht in Belgien, in der Europäischen Union. Die oben genannten Dienste können die ihnen übermittelten Daten außerhalb der Europäischen Union verarbeiten.",
-      "title": "4. Wo werden die Daten gespeichert?",
-      "server": "Der eigene Server von MediTime in Belgien: Konten, Kalender, Medikamente und Profilfotos werden dort gespeichert (PostgreSQL-Datenbank).",
-      "email": "Resend, für den Versand von E-Mails (Anmeldung, Einladungen, Erinnerungen): erhält Ihre Adresse und den Inhalt der Nachricht.",
-      "push": "Expo, anschließend Apple oder Google, für Benachrichtigungen auf dem Telefon, wenn Sie diese aktivieren: Sie erhalten die Kennung Ihres Geräts und den Text der Benachrichtigung.",
-      "ai": "Anthropic, nur wenn Sie ein Rezept importieren: Das Bild oder PDF wird dorthin gesendet, um die Medikamente auszulesen."
+      "title": "4. Wo liegen die Daten, und wie lange?",
+      "server": "Der eigene Server von MediTime in Belgien: Konten, Kalender, Medikamente und Profilfotos werden dort gespeichert.",
+      "email": "Resend, für den Versand von E-Mails (Anmeldung, Einladungen, Erinnerungen): erhält Ihre Adresse und den Inhalt der Nachricht, die einen Kalender und ein Medikament nennen kann.",
+      "push": "Expo, anschließend Apple, für Benachrichtigungen auf dem iPhone, wenn Sie diese aktivieren: Sie erhalten die Kennung Ihres Geräts und den Text der Benachrichtigung, der einen Kalender, ein Medikament oder die einladende Person nennen kann.",
+      "ai": "Anthropic, nur wenn Sie ein Rezept importieren: Das vollständige Bild oder PDF wird dorthin gesendet, um die Medikamente auszulesen. Für Anthropic gelten eigene Aufbewahrungsfristen.",
+      "old_photos": "Cloudinary oder Google, für Profilfotos aus der früheren Version von MediTime: Wenn Sie sie ersetzen oder Ihr Konto löschen, werden sie dort nicht gelöscht.",
+      "backups": "Tägliche Sicherungskopien: auf diesem Server und, verschlüsselt, auf einer separaten Festplatte und bei einem externen Dateihoster.",
+      "cloudflare": "Cloudflare, über das der gesamte Datenverkehr zwischen Ihnen und dem Server zu dessen Schutz läuft: Es verarbeitet Ihre IP-Adresse und die ausgetauschten Daten.",
+      "signin": "Google oder Apple, wenn Sie sich darüber anmelden: Sie wissen, dass Sie MediTime nutzen.",
+      "push_next": "Ab Version 2.1 der mobilen Anwendung: Auf Android erhält Google (Firebase) die Benachrichtigungen anstelle von Apple; auf dem iPhone werden die gerade fälligen Einnahmen (Kalender, Medikamente, Mengen) zusätzlich direkt an Apple gesendet, um auf dem Sperrbildschirm zu erscheinen. Die Einstellung „Medikamente verbergen“ entfernt deren Namen aus den Benachrichtigungen, nicht aus den E-Mails.",
+      "retention": {
+        "title": "Aufbewahrungsdauer",
+        "account": "Konto, Kalender und Verlauf: solange Ihr Konto besteht, auch wenn Sie es nicht mehr nutzen.",
+        "sessions": "Anmeldungen: bis Sie sich abmelden oder etwa 7 Tage nach der letzten Nutzung.",
+        "trash": "Gelöschter Kalender oder gelöschtes Medikament: 30 Tage im Papierkorb, danach endgültig gelöscht.",
+        "deletion": "Gelöschtes Konto: sofort vom Server gelöscht, zusammen mit den Kalendern, die Ihnen gehören, auch für die Personen, mit denen sie geteilt sind. Ihr Name oder Ihre E-Mail-Adresse kann in Benachrichtigungen verbleiben, die andere erhalten haben.",
+        "copies": "Sicherungskopien: Was Sie löschen, kann dort etwas länger als ein Jahr verbleiben."
+      }
     },
     "section5": {
-      "auth": "Der Zugriff auf die Daten ist durch Authentifizierung geschützt.",
-      "encryption": "Die gesamte Kalenderfreigabe ist verschlüsselt und benutzergesteuert.",
-      "passwords": "Kennungen sind nie sichtbar oder im Klartext gespeichert.",
-      "title": "5. Weitergabe und Sicherheit"
+      "auth": "Ein Kalender ist für die eingeladenen Personen sichtbar sowie für alle, die einen Freigabe- oder Kalenderlink besitzen, bis dieser Link abläuft oder gelöscht wird.",
+      "encryption": "Der Austausch zwischen Ihrem Gerät und MediTime ist verschlüsselt (HTTPS).",
+      "passwords": "Ihr Passwort wird nie im Klartext gespeichert, nur sein Hashwert.",
+      "title": "5. Weitergabe und Sicherheit",
+      "members": "Die Mitglieder eines Kalenders sehen Ihren Namen, Ihre E-Mail-Adresse und Ihr Foto."
     },
     "section6": {
-      "access": "Zeigen Sie Ihre Daten an oder exportieren Sie sie.",
+      "access": "Ihre Daten in der Anwendung einsehen oder eine Kopie davon anfordern.",
       "contact": "So üben Sie diese Rechte aus:",
-      "delete": "Fordern Sie ihre dauerhafte Löschung an.",
+      "delete": "Ihr Konto in den Einstellungen löschen oder seine Löschung verlangen.",
       "disable": "Benachrichtigungen deaktivieren.",
       "intro": "Gemäß der DSGVO können Sie jederzeit:",
       "revoke": "Widerrufen Sie den Zugriff auf freigegebene Kalender.",
@@ -381,7 +400,7 @@
   "stock_alerts": "Nicht vorrätige Medikamente",
   "terms": {
     "label": "Nutzungsbedingungen",
-    "last_update": "Letzte Aktualisierung: 26. Dezember 2026",
+    "last_update": "Letzte Aktualisierung: 27. Dezember 2026",
     "section1": {
       "p1": "Der Zweck dieser Bedingungen besteht darin, die Nutzungsbedingungen der MediTime-Anwendung festzulegen, die von Matis Gillet (alias mtx_26) persönlich und ohne Gewinnabsicht entwickelt wurde.",
       "p2": "Durch die Nutzung der Anwendung akzeptieren Sie diese Bedingungen vorbehaltlos.",
@@ -392,7 +411,7 @@
       "intro": "MediTime ermöglicht seinen Benutzern:",
       "list": {
         "item1": "Erstellen und verwalten Sie Medikamentenpläne;",
-        "item2": "Erhalten Sie Behandlungserinnerungen (Benachrichtigungen);",
+        "item2": "Erinnerungen erhalten, um ein Medikament nachzukaufen oder die Pillendose zu füllen (Benachrichtigungen oder E-Mails);",
         "item3": "Teilen Sie Kalender mit anderen Personen (Links oder Konten)."
       },
       "title": "2. Funktionalität"
@@ -421,7 +440,7 @@
       "title": "5. Verantwortlichkeiten"
     },
     "section6": {
-      "conclusion": "Die Löschung ist endgültig und kann nicht rückgängig gemacht werden.",
+      "conclusion": "Die Löschung kann nicht rückgängig gemacht werden. Sicherungskopien werden später gelöscht, wie in der Datenschutzerklärung angegeben.",
       "intro": "Sie können jederzeit:",
       "list": {
         "item1": "Ihr Konto und Ihre Daten in den Einstellungen oder per E-Mail löschen;",
@@ -896,7 +915,7 @@
     "choose_file": "Foto oder PDF wählen",
     "start_title": "Ihr Rezept",
     "start_text": "MediTime liest es und zeigt Ihnen, was sich ändert. Ohne Ihre Zustimmung wird nichts gespeichert.",
-    "privacy": "Das Dokument wird von einem KI-Dienst gelesen. MediTime bewahrt es nicht auf.",
+    "privacy": "Das Dokument wird an Anthropic gesendet, einen KI-Dienst, der es liest. MediTime bewahrt es nicht auf.",
     "reading": "Rezept wird gelesen…",
     "failed": "Lesen nicht möglich",
     "unreadable": "Diese Datei lässt sich nicht öffnen. Wählen Sie ein Foto oder ein PDF.",
@@ -1109,7 +1128,7 @@
     "everywhere": "Auf iPhone, Android und Computer",
     "everywhere_text": "Überall derselbe Kalender, und ein Link zum Ansehen für alle ohne Konto.",
     "privacy": "Ihre Daten bleiben Ihre",
-    "privacy_text": "Sie liegen auf unserem Server und sind nur für die Personen sichtbar, die Sie einladen."
+    "privacy_text": "Sie liegen auf unserem Server, und Sie entscheiden, mit wem Sie sie teilen."
   },
   "shared_tab": {
     "title": "Geteilt",

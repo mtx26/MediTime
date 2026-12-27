@@ -7,13 +7,16 @@ export type LegalBlock = { title: string } | { text: string } | { list: string[]
 const privacy: LegalBlock[][] = [
   [{ text: "content" }],
   [
-    { title: "personal_data.title" }, { list: ["personal_data.email", "personal_data.uid"] },
+    { title: "personal_data.title" }, { list: ["personal_data.email", "personal_data.uid", "personal_data.guests"] },
     { title: "treatment_data.title" }, { list: ["treatment_data.medicines", "treatment_data.boxes", "treatment_data.prescriptions", "treatment_data.history"] },
-    { title: "tech_data.title" }, { list: ["tech_data.tokens", "tech_data.device"] },
+    { title: "tech_data.title" }, { list: ["tech_data.tokens", "tech_data.settings", "tech_data.device", "tech_data.links", "tech_data.logs", "tech_data.cookies"] },
   ],
   [{ list: ["sync", "reminders", "sharing", "stability"] }, { text: "no_ads" }],
-  [{ list: ["server", "email", "push", "ai"] }, { text: "location" }],
-  [{ list: ["encryption", "auth", "passwords"] }],
+  [
+    { list: ["server", "old_photos", "backups", "cloudflare", "signin", "email", "push", "push_next", "ai"] }, { text: "location" },
+    { title: "retention.title" }, { list: ["retention.account", "retention.sessions", "retention.trash", "retention.deletion", "retention.copies"] },
+  ],
+  [{ list: ["encryption", "auth", "members", "passwords"] }],
   [{ text: "intro" }, { list: ["access", "delete", "revoke", "disable"] }, { text: "contact" }, "contact"],
   [{ text: "developer" }, "contact"],
 ];
