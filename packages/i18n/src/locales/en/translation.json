@@ -1,248 +1,24 @@
 {
-  "Fri": "Friday",
-  "Mon": "Monday",
-  "Sat": "Saturday",
-  "Sun": "Sunday",
-  "Thu": "Thursday",
-  "Tue": "Tuesday",
-  "Wed": "Wednesday",
   "access": "Access",
   "accounts": "Accounts",
   "add": "Add",
   "admin": "Admin",
-  "api": {
-    "ai": {
-      "analyze_error": "Error during the analysis of the medical document with Gemini",
-      "analyze_success": "medical document successfully analyzed",
-      "internal_error": "internal error during the analysis of the medical document",
-      "missing_image": "missing image",
-      "save_error": "Error saving analysis results",
-      "save_list_warning": "List of 'boxes' missing or empty",
-      "save_result": "Analysis result successfully recorded"
-    },
-    "boxes": {
-      "box_not_found": "medicine box not found",
-      "created": "medicine box created",
-      "creation_error": "error occurred while creating the medicine box",
-      "delete_error": "Error while deleting the medicine box",
-      "deleted": "medicine box removed",
-      "fetch_error": "error during the retrieval of medicine boxes",
-      "medications_used": "medications used",
-      "missing_fields": "Missing required fields",
-      "no_medication": "no medication to use",
-      "pillbox_already_used": "The pillbox has already been used for this period.",
-      "refill_error": "error during restocking of the medicine box",
-      "refilled": "medicine box refilled",
-      "retrieved": "recovered medicine boxes",
-      "status_fetch_error": "Error retrieving Pillbox usage status",
-      "status_retrieved": "Pillbox usage status retrieved",
-      "unsupported_counting_mode": "Unsupported counting method",
-      "update_error": "error during modification of the medicine box",
-      "updated": "modified medicine box",
-      "usage_cancel_error": "Error while canceling the use of the pillbox",
-      "usage_cancelled": "Pillbox usage cancelled",
-      "usage_not_found": "Pillbox usage not found",
-      "usages_fetch_error": "Error retrieving Pillbox usage",
-      "usages_retrieved": "Pillbox usage data recovered",
-      "use_error": "error when using the pillbox"
-    },
-    "calendar": {
-      "calendar_generated": "calendar generated",
-      "created": "calendar created",
-      "creation_error": "error while creating the calendar",
-      "delete_error": "Error deleting calendar",
-      "deleted": "calendar deleted",
-      "fetch_error": "Error retrieving calendars",
-      "generation_error": "error during calendar generation",
-      "missing_id": "missing calendar_id",
-      "notifications_fetch_error": "Error retrieving notification settings",
-      "notifications_retrieved": "notification settings retrieved",
-      "notifications_update_error": "Error updating notification settings",
-      "notifications_updated": "notification settings updated",
-      "pdf_download_error": "Error downloading PDF",
-      "rename_error": "error renaming calendar",
-      "renamed": "renowned calendar",
-      "retrieved": "retrieved calendars",
-      "stock_method_fetch_error": "error during retrieval of the stock reduction method",
-      "stock_method_retrieved": "inventory reduction method recovered",
-      "stock_method_update_error": "Error during the update of the stock reduction method",
-      "stock_method_updated": "updated inventory reduction method",
-      "negative_stock_table_fetch_error": "missing medsId",
-      "negative_stock_table_retrieved": "negative stock table retrieved"
-    },
-    "ics": {
-      "calendar_not_found": "Calendar not found or token invalid",
-      "link_created": "Calendar link successfully created",
-      "link_creation_error": "Error creating calendar link",
-      "link_delete_error": "Error deleting calendar link",
-      "link_deleted": "Calendar link removed",
-      "link_not_found": "Link not found or unauthorized",
-      "links_fetch_error": "Error retrieving calendar links",
-      "links_list": "List of calendar links",
-      "shared_link_created": "Shared calendar link successfully created",
-      "shared_link_creation_error": "Error creating shared calendar link",
-      "shared_link_delete_error": "Error deleting shared calendar link",
-      "shared_link_deleted": "Shared calendar link removed",
-      "shared_link_not_found": "Link not found or unauthorized",
-      "shared_links_fetch_error": "Error retrieving shared calendar links",
-      "shared_links_list": "List of shared calendar links",
-      "generation_error": "api.ics.generation_error"
-    },
-    "invitations": {
-      "accept_error": "error when accepting the invitation",
-      "accepted": "invitation accepted",
-      "already_invited": "user already invited",
-      "calendar_accept_error": "Error accepting invitation",
-      "calendar_accepted": "Calendar invitation accepted",
-      "calendar_delete_error": "Error deleting invitation",
-      "calendar_deleted": "Calendar invitation removed",
-      "calendar_reject_error": "Error rejecting invitation",
-      "calendar_rejected": "Calendar invitation rejected",
-      "delete_error": "Error deleting shared user",
-      "fetch_error": "Error retrieving invitation",
-      "found": "invitation found",
-      "not_found": "invitation not found",
-      "reject_error": "error when rejecting the invitation",
-      "rejected": "invitation rejected",
-      "self_invitation": "invitation to oneself",
-      "send_error": "Error sending invitation",
-      "sent": "invitation sent",
-      "shared_user_deleted": "shared user deleted"
-    },
-    "notifications": {
-      "fetch_error": "error retrieving notifications",
-      "marked_read": "notification marked as read",
-      "missing_data": "missing data",
-      "not_found": "Error marking notification as read",
-      "retrieved": "notifications retrieved",
-      "token_save_error": "error during token registration",
-      "token_saved": "token registered",
-      "all_marked_read": "all notifications marked as read",
-      "mark_all_read_error": "error marking all notifications as read",
-      "marked_read_error": "Error marking notification as read",
-      "no_unread_notifications": "no unread notifications found"
-    },
-    "pdf": {
-      "download_error": "Error downloading PDF",
-      "missing_box_id": "missing box_id",
-      "url_not_found": "URL not found"
-    },
-    "shared_boxes": {
-      "box_not_found": "medicine box not found",
-      "created": "medicine box created",
-      "creation_error": "error occurred while creating the medicine box",
-      "delete_error": "Error while deleting the medicine box",
-      "deleted": "medicine box removed",
-      "fetch_error": "error during medication retrieval",
-      "missing_fields": "Missing required fields",
-      "pillbox_already_used_week": "the pillbox has already been used this week",
-      "pillbox_used": "pill organizer used successfully",
-      "refill_error": "error during restocking of the medicine box",
-      "refilled": "medicine box refilled",
-      "retrieved": "retrieved medications",
-      "status_fetch_error": "Error retrieving Pillbox usage status",
-      "status_retrieved": "Pillbox usage status retrieved",
-      "update_error": "error during modification of the medicine box",
-      "updated": "modified medicine box",
-      "usage_cancel_error": "Error while canceling the use of the pillbox",
-      "usage_cancelled": "Pillbox usage cancelled",
-      "usage_not_found": "Pillbox usage not found",
-      "usages_fetch_error": "Error retrieving pillbox usage",
-      "usages_retrieved": "uses of the recovered pillbox",
-      "use_error": "error when using the pill organizer"
-    },
-    "shared_calendar": {
-      "calendars_retrieved": "shared calendars retrieved",
-      "delete_error": "Error deleting shared calendar",
-      "deleted": "shared calendar removed",
-      "fetch_empty": "Empty shared calendar",
-      "fetch_error": "Error retrieving shared calendar",
-      "grouped_data_error": "Error loading grouped shared data",
-      "grouped_data_retrieved": "Grouped shared data retrieved",
-      "invalid_id": "shared calendar not found",
-      "notifications_fetch_error": "Error updating notifications",
-      "notifications_retrieved": "Updated notifications",
-      "stock_method_fetch_error": "error during retrieval of the stock reduction method",
-      "stock_method_retrieved": "inventory reduction method recovered",
-      "negative_stock_table_fetch_error": "missing medsId",
-      "negative_stock_table_retrieved": "negative stock table retrieved"
-    },
-    "tokens": {
-      "already_shared": "token already shared",
-      "calendar_generated": "calendar generated",
-      "calendar_generation_error": "error during calendar generation",
-      "created": "token created",
-      "creation_error": "error during token creation",
-      "delete_error": "error while deleting the token",
-      "deleted": "token removed",
-      "expiration_update_error": "Error updating token expiration",
-      "expiration_updated": "token expiration update",
-      "fetch_error": "Error retrieving tokens",
-      "metadata_fetch_error": "Error retrieving token metadata",
-      "metadata_retrieved": "retrieved token metadata",
-      "not_found": "token not found",
-      "retrieved": "tokens recovered"
-    },
-    "user": {
-      "fetch_error": "error retrieving user data",
-      "info_retrieved": "user information retrieved",
-      "no_data": "error during update",
-      "not_found": "user not found",
-      "photo_error": "Error updating user photo",
-      "photo_success": "user photo updated",
-      "updated": "updated user data",
-      "notification_time_error": "Error retrieving or updating notification time",
-      "notification_time_retrieved": "notification time retrieved",
-      "notification_time_updated": "notification time update"
-    },
-    "missed_intakes": {
-      "error": "Error applying missed intakes"
-    },
-    "shared_missed_intakes": {
-      "error": "Error applying shared missed intakes"
-    }
-  },
   "app": {
     "description": "Schedule your treatments and share your medical calendars with ease.",
     "name": "MediTime"
   },
   "back": "Back",
-  "boxes": {
-    "condition": {
-      "inactive": "Inactive drug",
-      "none": "No conditions of taking"
-    },
-    "delete": "DELETE",
-    "edit": "To modify",
-    "export_pdf": "Export",
-    "scan_qr_code": "Scanner QR code",
-    "stock": {
-      "badge": {
-        "alerts_disabled": "Alerts disabled",
-        "high": "High stock",
-        "low": "Low stock",
-        "out": "Out of stock"
-      }
-    },
-    "view_notice": "See the instructions"
-  },
   "calendars": "Calendars",
   "cancel": "Cancel",
   "close": "Close",
   "contact": "Contact",
   "created_at": "Created on",
   "date": "Date",
-  "day_view": {
-    "title": "Daily view"
-  },
   "delete": "DELETE",
   "done": "Finished",
   "evening": "Evening",
   "expires_at": "Expires on",
   "home": "Welcome",
-  "ics": {
-    "calendar_ics": "ICS Calendar"
-  },
   "invitation": {
     "title": "{{name}} invites you",
     "view": "You will be able to see the calendar “{{calendar}}”: its intakes, stock and pillbox.",
@@ -256,16 +32,10 @@
   "loading": "Loading…",
   "login": "Login",
   "low_stock": "Low stock",
-  "medicines": {
-    "label": "Drugs"
-  },
   "mg": "mg",
   "morning": "Morning",
   "next": "Following",
   "noon": "Noon",
-  "notification": {
-    "mark_all_read": "Mark all as read"
-  },
   "owner": "Owner",
   "pillbox": {
     "fill": "Fill the pillbox",
@@ -293,7 +63,6 @@
     "completed": "Pillbox completed",
     "completed_text": "Add the box you have just opened to the stock."
   },
-  "pillbox_uses": "History of the pillbox",
   "prepared_by": "Prepared by",
   "privacy": {
     "label": "Confidentiality",
@@ -362,12 +131,6 @@
   "register": "Registration",
   "rename": "Rename",
   "retry": "Try again",
-  "send_invitation": "Send an invitation",
-  "send_sms": "Send by SMS",
-  "settings": {
-    "account": "My account",
-    "label": "Settings"
-  },
   "share": "Share",
   "shared": "Shared",
   "shortcuts": {
@@ -376,7 +139,6 @@
     "calendarShort": "Calendar"
   },
   "stock": "Stock",
-  "stock_alerts": "Out of stock drugs",
   "terms": {
     "label": "Terms of Use",
     "last_update": "Last updated: 26 December 2026",
@@ -441,12 +203,8 @@
   "user": "User",
   "week": "Week",
   "yes": "Yes",
-  "missed_intakes": {
-    "title": "Missed intake"
-  },
   "error": "error",
   "notifications": "Notifications",
-  "unexpected_error": "unexpected error",
   "edit": "edit",
   "confirm": "confirm",
   "shell": {

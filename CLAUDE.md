@@ -11,7 +11,6 @@ Medication management app. npm workspaces monorepo, Node >= 22.12.
 | `apps/mobile` | Mobile client (Expo). |
 | `packages/client` | Typed API client, cache and authentication shared by web and mobile. |
 | `packages/*` | Shared `client` (data, rules and formats of both clients), `config`, `constants`, `i18n`. |
-| `apps/backend` | **Legacy** Python backend (Supabase/Firebase), replaced by `apps/api`. Read-only: do not edit it or add code to it. |
 
 ## Commands
 

@@ -1,248 +1,24 @@
 {
-  "Fri": "Vendredi",
-  "Mon": "Lundi",
-  "Sat": "Samedi",
-  "Sun": "Dimanche",
-  "Thu": "Jeudi",
-  "Tue": "Mardi",
-  "Wed": "Mercredi",
   "access": "Accès",
   "accounts": "Comptes",
   "add": "Ajouter",
   "admin": "Admin",
-  "api": {
-    "ai": {
-      "analyze_error": "Erreur lors de l'analyse du document médical avec Gemini",
-      "analyze_success": "document médical analysé avec succès",
-      "internal_error": "erreur interne lors de l'analyse du document médical",
-      "missing_image": "image manquante",
-      "save_error": "Erreur lors de l'enregistrement du résultat de l'analyse",
-      "save_list_warning": "Liste 'boxes' manquante ou vide",
-      "save_result": "Résultat de l'analyse enregistré avec succès"
-    },
-    "boxes": {
-      "box_not_found": "boite de médicaments non trouvée",
-      "created": "boite de médicaments créée",
-      "creation_error": "erreur lors de la création de la boite de médicaments",
-      "delete_error": "erreur lors de la suppression de la boite de médicaments",
-      "deleted": "boite de médicaments supprimée",
-      "fetch_error": "erreur lors de la récupération des boites de médicaments",
-      "medications_used": "médicaments utilisés",
-      "missing_fields": "champs requis manquants",
-      "no_medication": "aucun médicament à utiliser",
-      "pillbox_already_used": "le pillbox a déjà été utilisé pour cette période",
-      "refill_error": "erreur lors du réapprovisionnement de la boite de médicaments",
-      "refilled": "boite de médicaments réapprovisionnée",
-      "retrieved": "boites de médicaments récupérées",
-      "status_fetch_error": "erreur lors de la récupération du statut d'utilisation du pillbox",
-      "status_retrieved": "statut d'utilisation du pillbox récupéré",
-      "unsupported_counting_mode": "mode de décompte non supporté",
-      "update_error": "erreur lors de la modification de la boite de médicaments",
-      "updated": "boite de médicaments modifiée",
-      "usage_cancel_error": "erreur lors de l'annulation de l'utilisation du pillbox",
-      "usage_cancelled": "utilisation du pillbox annulée",
-      "usage_not_found": "utilisation du pillbox non trouvée",
-      "usages_fetch_error": "erreur lors de la récupération des usages du pillbox",
-      "usages_retrieved": "usages du pillbox récupérés",
-      "use_error": "erreur lors de l'utilisation du pillbox"
-    },
-    "calendar": {
-      "calendar_generated": "calendrier généré",
-      "created": "calendrier créé",
-      "creation_error": "erreur lors de la création du calendrier",
-      "delete_error": "erreur lors de la suppression du calendrier",
-      "deleted": "calendrier supprimé",
-      "fetch_error": "erreur lors de la récupération des calendriers",
-      "generation_error": "erreur lors de la génération du calendrier",
-      "missing_id": "calendar_id manquant",
-      "notifications_fetch_error": "erreur lors de la récupération du paramètre de notifications",
-      "notifications_retrieved": "paramètre de notifications récupéré",
-      "notifications_update_error": "erreur lors de la mise à jour du paramètre de notifications",
-      "notifications_updated": "paramètre de notifications mis à jour",
-      "pdf_download_error": "Erreur lors du téléchargement du PDF",
-      "rename_error": "erreur lors de la renommation du calendrier",
-      "renamed": "calendrier renommé",
-      "retrieved": "calendriers récupérés",
-      "stock_method_fetch_error": "erreur lors de la récupération de la méthode de diminution de stock",
-      "stock_method_retrieved": "méthode de diminution de stock récupérée",
-      "stock_method_update_error": "erreur lors de la mise à jour de la méthode de diminution de stock",
-      "stock_method_updated": "methode de diminution de stock mise à jour",
-      "negative_stock_table_fetch_error": "missing medsId",
-      "negative_stock_table_retrieved": "negative stock table retrieved"
-    },
-    "ics": {
-      "calendar_not_found": "Calendrier introuvable ou token invalide",
-      "link_created": "Lien calendrier créé avec succès",
-      "link_creation_error": "Erreur lors de la création du lien calendrier",
-      "link_delete_error": "Erreur lors de la suppression du lien calendrier",
-      "link_deleted": "Lien calendrier supprimé",
-      "link_not_found": "Lien introuvable ou non autorisé",
-      "links_fetch_error": "Erreur lors de la récupération des liens calendrier",
-      "links_list": "Liste des liens calendrier",
-      "shared_link_created": "Lien calendrier partagé créé avec succès",
-      "shared_link_creation_error": "Erreur lors de la création du lien calendrier partagé",
-      "shared_link_delete_error": "Erreur lors de la suppression du lien calendrier partagé",
-      "shared_link_deleted": "Lien calendrier partagé supprimé",
-      "shared_link_not_found": "Lien introuvable ou non autorisé",
-      "shared_links_fetch_error": "Erreur lors de la récupération des liens calendrier partagé",
-      "shared_links_list": "Liste des liens calendrier partagé",
-      "generation_error": "api.ics.generation_error"
-    },
-    "invitations": {
-      "accept_error": "erreur lors de l'acceptation de l'invitation",
-      "accepted": "invitation acceptée",
-      "already_invited": "utilisateur déjà invité",
-      "calendar_accept_error": "Erreur lors de l'acceptation de l'invitation",
-      "calendar_accepted": "Invitation de calendrier acceptée",
-      "calendar_delete_error": "Erreur lors de la suppression de l'invitation",
-      "calendar_deleted": "Invitation de calendrier supprimée",
-      "calendar_reject_error": "Erreur lors du rejet de l'invitation",
-      "calendar_rejected": "Invitation de calendrier rejetée",
-      "delete_error": "erreur lors de la suppression de l'utilisateur partagé",
-      "fetch_error": "Erreur lors de la récupération de l'invitation",
-      "found": "invitation trouvée",
-      "not_found": "invitation introuvable",
-      "reject_error": "erreur lors du rejet de l'invitation",
-      "rejected": "invitation rejetée",
-      "self_invitation": "invitation à soi-même",
-      "send_error": "erreur lors de l'envoi de l'invitation",
-      "sent": "invitation envoyée",
-      "shared_user_deleted": "utilisateur partagé supprimé"
-    },
-    "notifications": {
-      "fetch_error": "erreur lors de la récupération des notifications",
-      "marked_read": "notification marquée comme lue",
-      "missing_data": "données manquantes",
-      "not_found": "erreur lors de la marque de la notification comme lue",
-      "retrieved": "notifications récupérées",
-      "token_save_error": "erreur lors de l'enregistrement du token",
-      "token_saved": "token enregistré",
-      "all_marked_read": "all notifications marked as read",
-      "mark_all_read_error": "error marking all notifications as read",
-      "marked_read_error": "Error marking notification as read",
-      "no_unread_notifications": "no unread notifications found"
-    },
-    "pdf": {
-      "download_error": "Erreur lors du téléchargement du PDF",
-      "missing_box_id": "box_id manquant",
-      "url_not_found": "URL non trouvée"
-    },
-    "shared_boxes": {
-      "box_not_found": "boite de médicaments non trouvée",
-      "created": "boite de médicaments créée",
-      "creation_error": "erreur lors de la création de la boite de médicaments",
-      "delete_error": "erreur lors de la suppression de la boite de médicaments",
-      "deleted": "boite de médicaments supprimée",
-      "fetch_error": "erreur lors de la récupération des médicaments",
-      "missing_fields": "champs requis manquants",
-      "pillbox_already_used_week": "le pilulier a déjà été utilisé cette semaine",
-      "pillbox_used": "pilulier utilisé avec succès",
-      "refill_error": "erreur lors du réapprovisionnement de la boite de médicaments",
-      "refilled": "boite de médicaments réapprovisionnée",
-      "retrieved": "médicaments récupérés",
-      "status_fetch_error": "erreur lors de la récupération du statut d'utilisation du pillbox",
-      "status_retrieved": "statut d'utilisation du pillbox récupéré",
-      "update_error": "erreur lors de la modification de la boite de médicaments",
-      "updated": "boite de médicaments modifiée",
-      "usage_cancel_error": "erreur lors de l'annulation de l'utilisation du pillbox",
-      "usage_cancelled": "utilisation du pillbox annulée",
-      "usage_not_found": "utilisation du pillbox non trouvée",
-      "usages_fetch_error": "erreur lors de la récupération des usages du pilulier",
-      "usages_retrieved": "usages du pilulier récupérés",
-      "use_error": "erreur lors de l'utilisation du pilulier"
-    },
-    "shared_calendar": {
-      "calendars_retrieved": "calendriers partagés récupérés",
-      "delete_error": "erreur lors de la suppression du calendrier partagé",
-      "deleted": "calendrier partagé supprimé",
-      "fetch_empty": "calendrier partagé vide",
-      "fetch_error": "erreur lors de la récupération du calendrier partagé",
-      "grouped_data_error": "Erreur lors du chargement des données partagées groupées",
-      "grouped_data_retrieved": "Données partagées groupées récupérées",
-      "invalid_id": "calendrier partagé non trouvé",
-      "notifications_fetch_error": "Erreur lors de la mise à jour des notifications",
-      "notifications_retrieved": "Notifications mises à jour",
-      "stock_method_fetch_error": "erreur lors de la récupération de la méthode de diminution de stock",
-      "stock_method_retrieved": "méthode de diminution de stock récupérée",
-      "negative_stock_table_fetch_error": "missing medsId",
-      "negative_stock_table_retrieved": "negative stock table retrieved"
-    },
-    "tokens": {
-      "already_shared": "token déjà partagé",
-      "calendar_generated": "calendrier généré",
-      "calendar_generation_error": "erreur lors de la génération du calendrier",
-      "created": "token créé",
-      "creation_error": "erreur lors de la création du token",
-      "delete_error": "erreur lors de la suppression du token",
-      "deleted": "token supprimé",
-      "expiration_update_error": "erreur lors de la mise à jour de l'expiration du token",
-      "expiration_updated": "expiration du token mise à jour",
-      "fetch_error": "erreur lors de la récupération des tokens",
-      "metadata_fetch_error": "erreur lors de la récupération des métadonnées du token",
-      "metadata_retrieved": "métadonnées du token récupérées",
-      "not_found": "token non trouvé",
-      "retrieved": "tokens récupérés"
-    },
-    "user": {
-      "fetch_error": "erreur lors de la récupération des données utilisateur",
-      "info_retrieved": "informations utilisateur récupérées",
-      "no_data": "erreur lors de la mise à jour",
-      "notification_time_error": "erreur lors de la récupération ou de la mise à jour de l'heure de notification",
-      "notification_time_retrieved": "heure de notification récupérée",
-      "notification_time_updated": "heure de notification mise à jour",
-      "not_found": "utilisateur introuvable",
-      "photo_error": "erreur lors de la mise à jour de la photo de l'utilisateur",
-      "photo_success": "photo de l'utilisateur mise à jour",
-      "updated": "données utilisateur mises à jour"
-    },
-    "missed_intakes": {
-      "error": "Error applying missed intakes"
-    },
-    "shared_missed_intakes": {
-      "error": "Error applying shared missed intakes"
-    }
-  },
   "app": {
     "description": "Planifiez vos traitements et partagez vos calendriers médicaux avec simplicité.",
     "name": "MediTime"
   },
   "back": "Retour",
-  "boxes": {
-    "condition": {
-      "inactive": "Médicament inactif",
-      "none": "Aucune condition de prise"
-    },
-    "delete": "Supprimer",
-    "edit": "Modifier",
-    "export_pdf": "Exporter",
-    "scan_qr_code": "Scanner QR code",
-    "stock": {
-      "badge": {
-        "alerts_disabled": "Alertes désactivées",
-        "high": "Stock élevé",
-        "low": "Stock bas",
-        "out": "Stock épuisé"
-      }
-    },
-    "view_notice": "Voir la notice"
-  },
   "calendars": "Calendriers",
   "cancel": "Annuler",
   "close": "Fermer",
   "contact": "Contact",
   "created_at": "Créé le",
   "date": "Date",
-  "day_view": {
-    "title": "Vue journalière"
-  },
   "delete": "Supprimer",
   "done": "Terminé",
   "evening": "Soir",
   "expires_at": "Expire le",
   "home": "Accueil",
-  "ics": {
-    "calendar_ics": "Calendrier ICS"
-  },
   "invitation": {
     "title": "{{name}} vous invite",
     "view": "Vous pourrez voir le calendrier « {{calendar}} » : ses prises, son stock et son pilulier.",
@@ -256,16 +32,10 @@
   "loading": "Chargement…",
   "login": "Connexion",
   "low_stock": "Stock faible",
-  "medicines": {
-    "label": "Médicaments"
-  },
   "mg": "mg",
   "morning": "Matin",
   "next": "Suivant",
   "noon": "Midi",
-  "notification": {
-    "mark_all_read": "Tout marquer comme lu"
-  },
   "owner": "Propriétaire",
   "pillbox": {
     "fill": "Remplir le pilulier",
@@ -294,7 +64,6 @@
     "completed": "Pilulier complété",
     "completed_text": "Ajoutez au stock la boîte que vous venez d'ouvrir."
   },
-  "pillbox_uses": "Historique du pilulier",
   "prepared_by": "Préparé par",
   "privacy": {
     "label": "Confidentialité",
@@ -363,12 +132,6 @@
   "register": "Inscription",
   "rename": "Renommer",
   "retry": "Réessayer",
-  "send_invitation": "Envoyer une invitation",
-  "send_sms": "Envoyer par SMS",
-  "settings": {
-    "account": "Mon compte",
-    "label": "Paramètres"
-  },
   "share": "Partager",
   "shared": "Partagés",
   "shortcuts": {
@@ -377,7 +140,6 @@
     "calendarShort": "Calendrier"
   },
   "stock": "Stock",
-  "stock_alerts": "Médicaments en rupture",
   "terms": {
     "label": "Conditions d'utilisation",
     "last_update": "Dernière mise à jour : 26 décembre 2026",
@@ -442,12 +204,8 @@
   "user": "Utilisateur",
   "week": "Semaine",
   "yes": "Oui",
-  "missed_intakes": {
-    "title": "Prise oubliée"
-  },
   "error": "error",
   "notifications": "Notifications",
-  "unexpected_error": "unexpected error",
   "edit": "edit",
   "confirm": "confirm",
   "shell": {

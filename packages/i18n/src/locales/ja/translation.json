@@ -1,230 +1,14 @@
 {
-  "Fri": "金曜日",
-  "Mon": "月曜日",
-  "Sat": "土曜日",
-  "Sun": "日曜日",
-  "Thu": "木曜日",
-  "Tue": "火曜日",
-  "Wed": "水曜日",
   "access": "アクセス",
   "accounts": "アカウント",
   "add": "追加",
   "admin": "管理者",
-  "api": {
-    "ai": {
-      "analyze_error": "Geminiによる医療文書の分析中にエラーが発生しました",
-      "analyze_success": "医療文書の分析に成功",
-      "internal_error": "医療文書の分析中に内部エラーが発生しました",
-      "missing_image": "画像がありません",
-      "save_error": "分析結果の保存中にエラーが発生しました",
-      "save_list_warning": "欠落または空の「ボックス」のリスト",
-      "save_result": "分析結果が正常に記録されました"
-    },
-    "boxes": {
-      "box_not_found": "薬箱が見つかりません",
-      "created": "薬箱を作成しました",
-      "creation_error": "薬箱の作成中にエラーが発生しました",
-      "delete_error": "薬箱の削除中にエラーが発生しました",
-      "deleted": "薬箱を取り外しました",
-      "fetch_error": "薬箱の回収中にエラーが発生しました",
-      "medications_used": "使用される薬剤",
-      "missing_fields": "必須フィールドがありません",
-      "no_medication": "使用する薬がない",
-      "pillbox_already_used": "この期間、ピルケースはすでに使用されていました。",
-      "refill_error": "薬箱の補充中にエラーが発生しました",
-      "refilled": "薬箱の補充",
-      "retrieved": "回収された薬箱",
-      "status_fetch_error": "ピルボックスの使用状況の取得中にエラーが発生しました",
-      "status_retrieved": "ピルボックスの使用状況を取得しました",
-      "unsupported_counting_mode": "サポートされていないカウント方法",
-      "update_error": "薬箱の変更中にエラーが発生しました",
-      "updated": "改造された薬箱",
-      "usage_cancel_error": "ピルボックスの使用をキャンセル中にエラーが発生しました",
-      "usage_cancelled": "ピルボックスの使用は中止されました",
-      "usage_not_found": "ピルボックスの使用法が見つかりません",
-      "usages_fetch_error": "ピルボックスの使用状況の取得中にエラーが発生しました",
-      "usages_retrieved": "ピルボックスの使用データが回復されました",
-      "use_error": "ピルボックス使用時のエラー"
-    },
-    "calendar": {
-      "calendar_generated": "カレンダー生成",
-      "created": "カレンダーを作成しました",
-      "creation_error": "カレンダー作成中にエラーが発生しました",
-      "delete_error": "カレンダーの削除中にエラーが発生しました",
-      "deleted": "カレンダーを削除しました",
-      "fetch_error": "カレンダーの取得中にエラーが発生しました",
-      "generation_error": "カレンダー生成中にエラーが発生しました",
-      "missing_id": "カレンダーIDがありません",
-      "notifications_fetch_error": "通知設定の取得中にエラーが発生しました",
-      "notifications_retrieved": "通知設定を取得しました",
-      "notifications_update_error": "通知設定の更新中にエラーが発生しました",
-      "notifications_updated": "通知設定が更新されました",
-      "pdf_download_error": "PDFのダウンロード中にエラーが発生しました",
-      "rename_error": "カレンダーの名前変更中にエラーが発生しました",
-      "renamed": "有名なカレンダー",
-      "retrieved": "取得したカレンダー",
-      "stock_method_fetch_error": "在庫削減方法の取得中にエラーが発生しました",
-      "stock_method_retrieved": "在庫削減方法が回復した",
-      "stock_method_update_error": "在庫削減方法の更新中にエラーが発生しました",
-      "stock_method_updated": "更新された在庫削減方法",
-      "negative_stock_table_fetch_error": "不足しているmedsId",
-      "negative_stock_table_retrieved": "マイナスの株価表を取得しました"
-    },
-    "ics": {
-      "calendar_not_found": "カレンダーが見つからないかトークンが無効です",
-      "link_created": "カレンダーリンクが正常に作成されました",
-      "link_creation_error": "カレンダーリンクの作成中にエラーが発生しました",
-      "link_delete_error": "カレンダーリンクの削除中にエラーが発生しました",
-      "link_deleted": "カレンダーリンクが削除されました",
-      "link_not_found": "リンクが見つからないか、許可されていません",
-      "links_fetch_error": "カレンダーリンクの取得中にエラーが発生しました",
-      "links_list": "カレンダーリンクのリスト",
-      "shared_link_created": "共有カレンダーのリンクが正常に作成されました",
-      "shared_link_creation_error": "共有カレンダーリンクの作成中にエラーが発生しました",
-      "shared_link_delete_error": "共有カレンダーのリンクの削除中にエラーが発生しました",
-      "shared_link_deleted": "共有カレンダーのリンクが削除されました",
-      "shared_link_not_found": "リンクが見つからないか、許可されていません",
-      "shared_links_fetch_error": "共有カレンダーのリンクの取得中にエラーが発生しました",
-      "shared_links_list": "共有カレンダーのリンクのリスト",
-      "generation_error": "api.ics.generation_error"
-    },
-    "invitations": {
-      "accept_error": "招待を承諾する際のエラー",
-      "accepted": "招待を承諾",
-      "already_invited": "ユーザーは既に招待されています",
-      "calendar_accept_error": "招待の承諾中にエラーが発生しました",
-      "calendar_accepted": "カレンダーの招待を承認しました",
-      "calendar_delete_error": "招待の削除中にエラーが発生しました",
-      "calendar_deleted": "カレンダーの招待状が削除されました",
-      "calendar_reject_error": "招待を拒否中にエラーが発生しました",
-      "calendar_rejected": "カレンダーの招待を拒否しました",
-      "delete_error": "共有ユーザーの削除中にエラーが発生しました",
-      "fetch_error": "招待状の取得中にエラーが発生しました",
-      "found": "招待状が見つかりました",
-      "not_found": "招待状が見つかりません",
-      "reject_error": "招待を拒否する際のエラー",
-      "rejected": "招待を拒否",
-      "self_invitation": "自分への招待",
-      "send_error": "招待の送信中にエラーが発生しました",
-      "sent": "招待状を送信しました",
-      "shared_user_deleted": "共有ユーザーが削除されました"
-    },
-    "notifications": {
-      "fetch_error": "通知の取得中にエラーが発生しました",
-      "marked_read": "通知を既読としてマーク",
-      "missing_data": "欠損データ",
-      "not_found": "通知を既読にする際にエラーが発生しました",
-      "retrieved": "通知を取得しました",
-      "token_save_error": "トークン登録中にエラーが発生しました",
-      "token_saved": "トークンが登録されました",
-      "all_marked_read": "すべての通知が既読としてマークされています",
-      "mark_all_read_error": "すべての通知を既読としてマークするとエラーが発生します",
-      "marked_read_error": "通知を既読としてマークする際にエラーが発生しました",
-      "no_unread_notifications": "未読の通知は見つかりませんでした"
-    },
-    "pdf": {
-      "download_error": "PDFのダウンロード中にエラーが発生しました",
-      "missing_box_id": "box_id がありません",
-      "url_not_found": "URLが見つかりません"
-    },
-    "shared_boxes": {
-      "box_not_found": "薬箱が見つかりません",
-      "created": "薬箱を作成しました",
-      "creation_error": "薬箱の作成中にエラーが発生しました",
-      "delete_error": "薬箱の削除中にエラーが発生しました",
-      "deleted": "薬箱を取り外しました",
-      "fetch_error": "薬剤回収中のエラー",
-      "missing_fields": "必須フィールドがありません",
-      "pillbox_already_used_week": "今週すでにピルケースが使われた",
-      "pillbox_used": "ピルオーガナイザーをうまく活用",
-      "refill_error": "薬箱の補充中にエラーが発生しました",
-      "refilled": "薬箱の補充",
-      "retrieved": "回収された医薬品",
-      "status_fetch_error": "ピルボックスの使用状況の取得中にエラーが発生しました",
-      "status_retrieved": "ピルボックスの使用状況を取得しました",
-      "update_error": "薬箱の変更中にエラーが発生しました",
-      "updated": "改造された薬箱",
-      "usage_cancel_error": "ピルボックスの使用をキャンセル中にエラーが発生しました",
-      "usage_cancelled": "ピルボックスの使用は中止されました",
-      "usage_not_found": "ピルボックスの使用法が見つかりません",
-      "usages_fetch_error": "ピルボックスの使用状況を取得中にエラーが発生しました",
-      "usages_retrieved": "ピルケースの使用履歴を取得しました",
-      "use_error": "ピルオーガナイザー使用時のエラー"
-    },
-    "shared_calendar": {
-      "calendars_retrieved": "共有カレンダーを取得しました",
-      "delete_error": "共有カレンダーの削除中にエラーが発生しました",
-      "deleted": "共有カレンダーが削除されました",
-      "fetch_empty": "空の共有カレンダー",
-      "fetch_error": "共有カレンダーの取得中にエラーが発生しました",
-      "grouped_data_error": "グループ化された共有データの読み込み中にエラーが発生しました",
-      "grouped_data_retrieved": "グループ化された共有データを取得",
-      "invalid_id": "共有カレンダーが見つかりません",
-      "notifications_fetch_error": "通知の更新中にエラーが発生しました",
-      "notifications_retrieved": "通知を更新しました",
-      "stock_method_fetch_error": "在庫削減方法の取得中にエラーが発生しました",
-      "stock_method_retrieved": "在庫削減方法が回復した",
-      "negative_stock_table_fetch_error": "不足しているmedsId",
-      "negative_stock_table_retrieved": "マイナスの株価表を取得しました"
-    },
-    "tokens": {
-      "already_shared": "トークンはすでに共有されています",
-      "calendar_generated": "カレンダー生成",
-      "calendar_generation_error": "カレンダー生成中にエラーが発生しました",
-      "created": "トークンが作成されました",
-      "creation_error": "トークン作成中にエラーが発生しました",
-      "delete_error": "トークンの削除中にエラーが発生しました",
-      "deleted": "トークンが削除されました",
-      "expiration_update_error": "トークンの有効期限の更新中にエラーが発生しました",
-      "expiration_updated": "トークンの有効期限の更新",
-      "fetch_error": "トークンの取得中にエラーが発生しました",
-      "metadata_fetch_error": "トークンのメタデータの取得中にエラーが発生しました",
-      "metadata_retrieved": "取得したトークンのメタデータ",
-      "not_found": "トークンが見つかりません",
-      "retrieved": "回収されたトークン"
-    },
-    "user": {
-      "fetch_error": "ユーザーデータの取得中にエラーが発生しました",
-      "info_retrieved": "ユーザー情報を取得しました",
-      "no_data": "更新中にエラーが発生しました",
-      "not_found": "ユーザーが見つかりません",
-      "photo_error": "ユーザー写真の更新中にエラーが発生しました",
-      "photo_success": "ユーザーの写真が更新されました",
-      "updated": "更新されたユーザーデータ",
-      "notification_time_error": "通知時間の取得または更新中にエラーが発生しました",
-      "notification_time_retrieved": "通知時刻を取得しました",
-      "notification_time_updated": "通知時間の更新"
-    },
-    "missed_intakes": {
-      "error": "Error applying missed intakes"
-    },
-    "shared_missed_intakes": {
-      "error": "Error applying shared missed intakes"
-    }
-  },
   "app": {
     "description": "治療をスケジュールし、医療カレンダーを簡単に共有できます。",
     "name": "MediTime"
   },
   "back": "戻る",
   "boxes": {
-    "condition": {
-      "inactive": "不活性薬剤",
-      "none": "受講条件なし"
-    },
-    "delete": "消去",
-    "edit": "変更するには",
-    "export_pdf": "輸出",
-    "scan_qr_code": "スキャナーQRコード",
-    "stock": {
-      "badge": {
-        "alerts_disabled": "アラートが無効になっています",
-        "high": "在庫が多い",
-        "low": "在庫が少ない",
-        "out": "在庫切れ"
-      }
-    },
-    "view_notice": "説明書をご覧ください",
     "add_manual_desc": "情報を手動で入力して薬箱を作成します",
     "add_with_qr_desc": "お薬のパッケージに記載されているデータマトリックスコードをスキャンしてください。"
   },
@@ -234,17 +18,11 @@
   "contact": "接触",
   "created_at": "作成日",
   "date": "日付",
-  "day_view": {
-    "title": "日次ビュー"
-  },
   "delete": "消去",
   "done": "終了した",
   "evening": "夕方",
   "expires_at": "有効期限",
   "home": "いらっしゃいませ",
-  "ics": {
-    "calendar_ics": "ICSカレンダー"
-  },
   "invitation": {
     "title": "{{name}}さんからの招待",
     "view": "カレンダー「{{calendar}}」の服用、在庫、ピルケースを見られます。",
@@ -258,16 +36,10 @@
   "loading": "読み込み中…",
   "login": "ログイン",
   "low_stock": "在庫が少ない",
-  "medicines": {
-    "label": "薬物"
-  },
   "mg": "ミリグラム",
   "morning": "朝",
   "next": "続く",
   "noon": "正午",
-  "notification": {
-    "mark_all_read": "すべてを既読にする"
-  },
   "owner": "所有者",
   "pillbox": {
     "fill": "ピルケースに入れる",
@@ -294,7 +66,6 @@
     "completed": "ピルケースの補充完了",
     "completed_text": "開けたばかりの箱を在庫に追加してください。"
   },
-  "pillbox_uses": "ピルケースの履歴",
   "prepared_by": "によって準備された",
   "privacy": {
     "label": "機密保持",
@@ -363,12 +134,6 @@
   "register": "登録",
   "rename": "名前を変更",
   "retry": "再試行",
-  "send_invitation": "招待状を送る",
-  "send_sms": "SMSで送信",
-  "settings": {
-    "account": "私のアカウント",
-    "label": "設定"
-  },
   "share": "共有",
   "shared": "共有",
   "shortcuts": {
@@ -377,7 +142,6 @@
     "calendarShort": "カレンダー"
   },
   "stock": "ストック",
-  "stock_alerts": "在庫切れの薬",
   "terms": {
     "label": "利用規約",
     "last_update": "最終更新日：2026年12月26日",
@@ -444,10 +208,6 @@
   "yes": "はい",
   "error": "エラー",
   "notifications": "通知",
-  "missed_intakes": {
-    "title": "Prise oubliée"
-  },
-  "unexpected_error": "unexpected error",
   "edit": "編集",
   "confirm": "確認する",
   "shell": {

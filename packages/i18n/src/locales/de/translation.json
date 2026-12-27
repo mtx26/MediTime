@@ -1,230 +1,14 @@
 {
-  "Fri": "Freitag",
-  "Mon": "Montag",
-  "Sat": "SAMSTAG",
-  "Sun": "Sonntag",
-  "Thu": "DONNERSTAG",
-  "Tue": "Dienstag",
-  "Wed": "Mittwoch",
   "access": "Zugang",
   "accounts": "Konten",
   "add": "Hinzufügen",
   "admin": "Administrator",
-  "api": {
-    "ai": {
-      "analyze_error": "Fehler bei der Analyse des medizinischen Dokuments mit Gemini",
-      "analyze_success": "Medizinisches Dokument erfolgreich analysiert",
-      "internal_error": "Interner Fehler bei der Analyse des medizinischen Dokuments",
-      "missing_image": "fehlendes Bild",
-      "save_error": "Ergebnisse der Fehlerspeicheranalyse",
-      "save_list_warning": "Liste der fehlenden oder leeren Felder",
-      "save_result": "Analyseergebnis erfolgreich aufgezeichnet"
-    },
-    "boxes": {
-      "box_not_found": "Medikamentenbox nicht gefunden",
-      "created": "Medizinbox erstellt",
-      "creation_error": "Beim Erstellen der Medikamentenbox ist ein Fehler aufgetreten.",
-      "delete_error": "Fehler beim Löschen der Medikamentenbox",
-      "deleted": "Medikamentenbox entfernt",
-      "fetch_error": "Fehler beim Abrufen der Medikamentenboxen",
-      "medications_used": "verwendete Medikamente",
-      "missing_fields": "Fehlende Pflichtfelder",
-      "no_medication": "keine Medikamente verwenden",
-      "pillbox_already_used": "Die Pillenbox wurde für diesen Zeitraum bereits verwendet.",
-      "refill_error": "Fehler beim Auffüllen der Medikamentenbox",
-      "refilled": "Medikamentenbox wieder aufgefüllt",
-      "retrieved": "wiedergefundene Medikamentenboxen",
-      "status_fetch_error": "Fehler beim Abrufen des Pillbox-Nutzungsstatus",
-      "status_retrieved": "Pillbox-Nutzungsstatus abgerufen",
-      "unsupported_counting_mode": "Nicht unterstützte Zählmethode",
-      "update_error": "Fehler bei der Modifizierung der Medikamentenbox",
-      "updated": "modifizierte Medikamentenbox",
-      "usage_cancel_error": "Fehler beim Abbrechen der Pillenboxen-Nutzung",
-      "usage_cancelled": "Pillbox-Nutzung eingestellt",
-      "usage_not_found": "Pillbox-Nutzung nicht gefunden",
-      "usages_fetch_error": "Fehler beim Abrufen der Pillbox-Nutzung",
-      "usages_retrieved": "Daten zur Pillbox-Nutzung wiederhergestellt",
-      "use_error": "Fehler bei der Verwendung der Pillenbox"
-    },
-    "calendar": {
-      "calendar_generated": "Kalender generiert",
-      "created": "Kalender erstellt",
-      "creation_error": "Fehler beim Erstellen des Kalenders",
-      "delete_error": "Fehler beim Löschen des Kalenders",
-      "deleted": "Kalender gelöscht",
-      "fetch_error": "Fehler beim Abrufen der Kalender",
-      "generation_error": "Fehler bei der Kalendergenerierung",
-      "missing_id": "fehlende Kalender-ID",
-      "notifications_fetch_error": "Fehler beim Abrufen der Benachrichtigungseinstellungen",
-      "notifications_retrieved": "Benachrichtigungseinstellungen abgerufen",
-      "notifications_update_error": "Fehler beim Aktualisieren der Benachrichtigungseinstellungen",
-      "notifications_updated": "Benachrichtigungseinstellungen aktualisiert",
-      "pdf_download_error": "Fehler beim Herunterladen der PDF-Datei",
-      "rename_error": "Fehler beim Umbenennen des Kalenders",
-      "renamed": "bekannter Kalender",
-      "retrieved": "abgerufene Kalender",
-      "stock_method_fetch_error": "Fehler beim Abrufen der Bestandsreduzierungsmethode",
-      "stock_method_retrieved": "Methode zur Bestandsreduzierung wiederverwertet",
-      "stock_method_update_error": "Fehler bei der Aktualisierung der Bestandsreduzierungsmethode",
-      "stock_method_updated": "aktualisierte Bestandsreduzierungsmethode",
-      "negative_stock_table_fetch_error": "fehlende Medikamenten-ID",
-      "negative_stock_table_retrieved": "Negative-Bestandstabelle abgerufen"
-    },
-    "ics": {
-      "calendar_not_found": "Kalender nicht gefunden oder Token ungültig",
-      "link_created": "Kalenderverknüpfung erfolgreich erstellt",
-      "link_creation_error": "Fehler beim Erstellen des Kalenderlinks",
-      "link_delete_error": "Fehler beim Löschen des Kalenderlinks",
-      "link_deleted": "Kalenderlink entfernt",
-      "link_not_found": "Link nicht gefunden oder nicht autorisiert",
-      "links_fetch_error": "Fehler beim Abrufen der Kalenderlinks",
-      "links_list": "Liste der Kalenderlinks",
-      "shared_link_created": "Link zum freigegebenen Kalender erfolgreich erstellt",
-      "shared_link_creation_error": "Fehler beim Erstellen des freigegebenen Kalenderlinks",
-      "shared_link_delete_error": "Fehler beim Löschen des freigegebenen Kalenderlinks",
-      "shared_link_deleted": "Link zum gemeinsamen Kalender entfernt",
-      "shared_link_not_found": "Link nicht gefunden oder nicht autorisiert",
-      "shared_links_fetch_error": "Fehler beim Abrufen der freigegebenen Kalenderlinks",
-      "shared_links_list": "Liste der freigegebenen Kalenderlinks",
-      "generation_error": "api.ics.generation_error"
-    },
-    "invitations": {
-      "accept_error": "Fehler beim Annehmen der Einladung",
-      "accepted": "Einladung angenommen",
-      "already_invited": "Benutzer bereits eingeladen",
-      "calendar_accept_error": "Fehler beim Annehmen der Einladung",
-      "calendar_accepted": "Kalendereinladung angenommen",
-      "calendar_delete_error": "Fehler beim Löschen der Einladung",
-      "calendar_deleted": "Kalendereinladung entfernt",
-      "calendar_reject_error": "Fehler beim Ablehnen der Einladung",
-      "calendar_rejected": "Kalendereinladung abgelehnt",
-      "delete_error": "Fehler beim Löschen des freigegebenen Benutzers",
-      "fetch_error": "Fehler beim Abrufen der Einladung",
-      "found": "Einladung gefunden",
-      "not_found": "Einladung nicht gefunden",
-      "reject_error": "Fehler beim Ablehnen der Einladung",
-      "rejected": "Einladung abgelehnt",
-      "self_invitation": "Einladung an sich selbst",
-      "send_error": "Fehler beim Senden der Einladung",
-      "sent": "Einladung verschickt",
-      "shared_user_deleted": "gemeinsam genutzter Benutzer gelöscht"
-    },
-    "notifications": {
-      "fetch_error": "Fehler beim Abrufen von Benachrichtigungen",
-      "marked_read": "Benachrichtigung als gelesen markiert",
-      "missing_data": "fehlende Daten",
-      "not_found": "Fehler beim Markieren der Benachrichtigung als gelesen",
-      "retrieved": "Benachrichtigungen abgerufen",
-      "token_save_error": "Fehler bei der Token-Registrierung",
-      "token_saved": "Token registriert",
-      "all_marked_read": "Alle Benachrichtigungen als gelesen markiert",
-      "mark_all_read_error": "Fehler beim Markieren aller Benachrichtigungen als gelesen",
-      "marked_read_error": "Fehler beim Markieren der Benachrichtigung als gelesen",
-      "no_unread_notifications": "Keine ungelesenen Benachrichtigungen gefunden"
-    },
-    "pdf": {
-      "download_error": "Fehler beim Herunterladen der PDF-Datei",
-      "missing_box_id": "fehlende Box-ID",
-      "url_not_found": "URL nicht gefunden"
-    },
-    "shared_boxes": {
-      "box_not_found": "Medikamentenbox nicht gefunden",
-      "created": "Medizinbox erstellt",
-      "creation_error": "Beim Erstellen der Medikamentenbox ist ein Fehler aufgetreten.",
-      "delete_error": "Fehler beim Löschen der Medikamentenbox",
-      "deleted": "Medikamentenbox entfernt",
-      "fetch_error": "Fehler bei der Medikamentenentnahme",
-      "missing_fields": "Fehlende Pflichtfelder",
-      "pillbox_already_used_week": "Der Pillenkasten wurde diese Woche bereits benutzt.",
-      "pillbox_used": "Pillenorganizer erfolgreich eingesetzt",
-      "refill_error": "Fehler beim Auffüllen der Medikamentenbox",
-      "refilled": "Medikamentenbox wieder aufgefüllt",
-      "retrieved": "abgerufene Medikamente",
-      "status_fetch_error": "Fehler beim Abrufen des Pillbox-Nutzungsstatus",
-      "status_retrieved": "Pillbox-Nutzungsstatus abgerufen",
-      "update_error": "Fehler bei der Modifizierung der Medikamentenbox",
-      "updated": "modifizierte Medikamentenbox",
-      "usage_cancel_error": "Fehler beim Abbrechen der Pillenboxen-Nutzung",
-      "usage_cancelled": "Pillbox-Nutzung eingestellt",
-      "usage_not_found": "Pillbox-Nutzung nicht gefunden",
-      "usages_fetch_error": "Fehler beim Abrufen der Pillenboxen-Nutzung",
-      "usages_retrieved": "Verwendungsmöglichkeiten der geborgenen Pillbox",
-      "use_error": "Fehler bei der Verwendung des Pillenorganizers"
-    },
-    "shared_calendar": {
-      "calendars_retrieved": "Abgerufene freigegebene Kalender",
-      "delete_error": "Fehler beim Löschen des freigegebenen Kalenders",
-      "deleted": "gemeinsamer Kalender entfernt",
-      "fetch_empty": "Leerer freigegebener Kalender",
-      "fetch_error": "Fehler beim Abrufen des freigegebenen Kalenders",
-      "grouped_data_error": "Fehler beim Laden gruppierter gemeinsam genutzter Daten",
-      "grouped_data_retrieved": "Gruppierte, gemeinsam genutzte Daten abgerufen",
-      "invalid_id": "Gemeinsamer Kalender nicht gefunden",
-      "notifications_fetch_error": "Fehler beim Aktualisieren von Benachrichtigungen",
-      "notifications_retrieved": "Aktualisierte Benachrichtigungen",
-      "stock_method_fetch_error": "Fehler beim Abrufen der Bestandsreduzierungsmethode",
-      "stock_method_retrieved": "Methode zur Bestandsreduzierung wiederverwertet",
-      "negative_stock_table_fetch_error": "fehlende Medikamenten-ID",
-      "negative_stock_table_retrieved": "Negative-Bestandstabelle abgerufen"
-    },
-    "tokens": {
-      "already_shared": "Token bereits geteilt",
-      "calendar_generated": "Kalender generiert",
-      "calendar_generation_error": "Fehler bei der Kalendergenerierung",
-      "created": "Token erstellt",
-      "creation_error": "Fehler bei der Token-Erstellung",
-      "delete_error": "Fehler beim Löschen des Tokens",
-      "deleted": "Token entfernt",
-      "expiration_update_error": "Fehler beim Aktualisieren des Tokenablaufs",
-      "expiration_updated": "Aktualisierung zum Tokenablauf",
-      "fetch_error": "Fehler beim Abrufen der Tokens",
-      "metadata_fetch_error": "Fehler beim Abrufen der Token-Metadaten",
-      "metadata_retrieved": "abgerufene Token-Metadaten",
-      "not_found": "Token nicht gefunden",
-      "retrieved": "zurückgewonnene Token"
-    },
-    "user": {
-      "fetch_error": "Fehler beim Abrufen der Benutzerdaten",
-      "info_retrieved": "abgerufene Benutzerinformationen",
-      "no_data": "Fehler beim Aktualisieren",
-      "not_found": "Benutzer nicht gefunden",
-      "photo_error": "Fehler beim Aktualisieren des Benutzerfotos",
-      "photo_success": "Benutzerfoto aktualisiert",
-      "updated": "aktualisierte Benutzerdaten",
-      "notification_time_error": "Fehler beim Abrufen oder Aktualisieren der Benachrichtigungszeit",
-      "notification_time_retrieved": "Benachrichtigungszeit abgerufen",
-      "notification_time_updated": "Aktualisierung der Benachrichtigungszeit"
-    },
-    "missed_intakes": {
-      "error": "Error applying missed intakes"
-    },
-    "shared_missed_intakes": {
-      "error": "Error applying shared missed intakes"
-    }
-  },
   "app": {
     "description": "Planen Sie Ihre Behandlungen und teilen Sie Ihre medizinischen Kalender mit Leichtigkeit.",
     "name": "MediTime"
   },
   "back": "Zurück",
   "boxes": {
-    "condition": {
-      "inactive": "Inaktiver Wirkstoff",
-      "none": "Keine Bedingungen für die Einnahme"
-    },
-    "delete": "LÖSCHEN",
-    "edit": "Ändern",
-    "export_pdf": "Export",
-    "scan_qr_code": "QR-Code scannen",
-    "stock": {
-      "badge": {
-        "alerts_disabled": "Benachrichtigungen deaktiviert",
-        "high": "Hoher Lagerbestand",
-        "low": "Geringer Lagerbestand",
-        "out": "Produkt nicht vorrätig"
-      }
-    },
-    "view_notice": "Siehe die Anweisungen",
     "add_manual_desc": "Erstellen Sie eine Medikamentenbox, indem Sie die Informationen manuell eingeben.",
     "add_with_qr_desc": "Scannen Sie den DataMatrix-Code auf Ihrer Medikamentenverpackung."
   },
@@ -234,17 +18,11 @@
   "contact": "Kontakt",
   "created_at": "Erstellt am",
   "date": "Datum",
-  "day_view": {
-    "title": "Tagesansicht"
-  },
   "delete": "LÖSCHEN",
   "done": "Fertig",
   "evening": "Abend",
   "expires_at": "Läuft ab am",
   "home": "Willkommen",
-  "ics": {
-    "calendar_ics": "ICS-Kalender"
-  },
   "invitation": {
     "title": "{{name}} lädt Sie ein",
     "view": "Sie können den Kalender „{{calendar}}“ sehen: Einnahmen, Vorrat und Pillenbox.",
@@ -258,16 +36,10 @@
   "loading": "Laden…",
   "login": "Login",
   "low_stock": "Geringer Lagerbestand",
-  "medicines": {
-    "label": "Drogen"
-  },
   "mg": "mg",
   "morning": "Morgen",
   "next": "Gefolgt",
   "noon": "Mittag",
-  "notification": {
-    "mark_all_read": "Alle als gelesen markieren"
-  },
   "owner": "Eigentümer",
   "pillbox": {
     "fill": "Pillenbox füllen",
@@ -295,7 +67,6 @@
     "completed": "Pillenbox aufgefüllt",
     "completed_text": "Fügen Sie die gerade geöffnete Packung dem Bestand hinzu."
   },
-  "pillbox_uses": "Verlauf der Pillenbox",
   "prepared_by": "Hergestellt von",
   "privacy": {
     "label": "Vertraulichkeit",
@@ -364,12 +135,6 @@
   "register": "Anmeldung",
   "rename": "Umbenennen",
   "retry": "Erneut versuchen",
-  "send_invitation": "Senden einer Einladung",
-  "send_sms": "Per SMS senden",
-  "settings": {
-    "account": "Mein Konto",
-    "label": "Einstellungen"
-  },
   "share": "Aktie",
   "shared": "Geteilt",
   "shortcuts": {
@@ -378,7 +143,6 @@
     "calendarShort": "Kalender"
   },
   "stock": "Aktie",
-  "stock_alerts": "Nicht vorrätige Medikamente",
   "terms": {
     "label": "Nutzungsbedingungen",
     "last_update": "Letzte Aktualisierung: 26. Dezember 2026",
@@ -445,10 +209,6 @@
   "yes": "Ja",
   "error": "Fehler",
   "notifications": "Benachrichtigungen",
-  "missed_intakes": {
-    "title": "Prise oubliée"
-  },
-  "unexpected_error": "unexpected error",
   "edit": "bearbeiten",
   "confirm": "bestätigen",
   "shell": {

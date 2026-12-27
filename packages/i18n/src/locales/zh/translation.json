@@ -1,230 +1,14 @@
 {
-  "Fri": "星期五",
-  "Mon": "周一",
-  "Sat": "周六",
-  "Sun": "星期日",
-  "Thu": "周四",
-  "Tue": "周二",
-  "Wed": "周三",
   "access": "使用权",
   "accounts": "账户",
   "add": "添加",
   "admin": "行政",
-  "api": {
-    "ai": {
-      "analyze_error": "使用 Gemini 分析医疗文件时出现错误",
-      "analyze_success": "医疗文件分析成功",
-      "internal_error": "医疗文件分析过程中出现内部错误",
-      "missing_image": "图片缺失",
-      "save_error": "错误保存分析结果",
-      "save_list_warning": "缺失或为空的“框”列表",
-      "save_result": "分析结果已成功记录"
-    },
-    "boxes": {
-      "box_not_found": "未找到药盒",
-      "created": "创建药箱",
-      "creation_error": "创建药箱时发生错误",
-      "delete_error": "删除药盒时出错",
-      "deleted": "药箱已移除",
-      "fetch_error": "取回药品箱时出错",
-      "medications_used": "使用的药物",
-      "missing_fields": "缺少必填字段",
-      "no_medication": "无需使用任何药物",
-      "pillbox_already_used": "这段时间以来，药盒一直都在使用。",
-      "refill_error": "补货过程中药品箱出现错误",
-      "refilled": "药箱已重新装满",
-      "retrieved": "回收的药箱",
-      "status_fetch_error": "获取药盒使用状态时出错",
-      "status_retrieved": "已获取药盒使用状态",
-      "unsupported_counting_mode": "不支持的计数方法",
-      "update_error": "药盒改造过程中出错",
-      "updated": "改良型药箱",
-      "usage_cancel_error": "取消药盒使用时出错",
-      "usage_cancelled": "取消使用药盒",
-      "usage_not_found": "未发现药盒使用情况",
-      "usages_fetch_error": "获取药盒使用情况时出错",
-      "usages_retrieved": "已恢复药盒使用数据",
-      "use_error": "使用药盒时出错"
-    },
-    "calendar": {
-      "calendar_generated": "生成的日历",
-      "created": "创建日历",
-      "creation_error": "创建日历时出错",
-      "delete_error": "删除日历时出错",
-      "deleted": "日历已删除",
-      "fetch_error": "获取日历时出错",
-      "generation_error": "日历生成过程中出错",
-      "missing_id": "缺少 calendar_id",
-      "notifications_fetch_error": "获取通知设置时出错",
-      "notifications_retrieved": "已检索通知设置",
-      "notifications_update_error": "更新通知设置时出错",
-      "notifications_updated": "通知设置已更新",
-      "pdf_download_error": "下载PDF文件时出错",
-      "rename_error": "重命名日历时出错",
-      "renamed": "著名日历",
-      "retrieved": "已检索的日历",
-      "stock_method_fetch_error": "库存减少方法检索过程中出现错误",
-      "stock_method_retrieved": "库存减少法回收",
-      "stock_method_update_error": "库存减少方法更新过程中出错",
-      "stock_method_updated": "更新后的库存减少方法",
-      "negative_stock_table_fetch_error": "缺少 medsId",
-      "negative_stock_table_retrieved": "已检索到负库存表"
-    },
-    "ics": {
-      "calendar_not_found": "未找到日历或令牌无效",
-      "link_created": "日历链接已成功创建",
-      "link_creation_error": "创建日历链接时出错",
-      "link_delete_error": "删除日历链接时出错",
-      "link_deleted": "日历链接已移除",
-      "link_not_found": "链接未找到或未经授权",
-      "links_fetch_error": "获取日历链接时出错",
-      "links_list": "日历链接列表",
-      "shared_link_created": "共享日历链接已成功创建",
-      "shared_link_creation_error": "创建共享日历链接时出错",
-      "shared_link_delete_error": "删除共享日历链接时出错",
-      "shared_link_deleted": "已移除共享日历链接",
-      "shared_link_not_found": "链接未找到或未经授权",
-      "shared_links_fetch_error": "获取共享日历链接时出错",
-      "shared_links_list": "共享日历链接列表",
-      "generation_error": "api.ics.generation_error"
-    },
-    "invitations": {
-      "accept_error": "接受邀请时出错",
-      "accepted": "邀请已接受",
-      "already_invited": "用户已受邀",
-      "calendar_accept_error": "接受邀请时出错",
-      "calendar_accepted": "已接受日历邀请",
-      "calendar_delete_error": "删除邀请时出错",
-      "calendar_deleted": "日历邀请已移除",
-      "calendar_reject_error": "拒绝邀请时出错",
-      "calendar_rejected": "日历邀请已拒绝",
-      "delete_error": "删除共享用户时出错",
-      "fetch_error": "获取邀请时出错",
-      "found": "找到邀请",
-      "not_found": "未找到邀请",
-      "reject_error": "拒绝邀请时出错",
-      "rejected": "邀请被拒绝",
-      "self_invitation": "自我邀请",
-      "send_error": "发送邀请时出错",
-      "sent": "已发送邀请函",
-      "shared_user_deleted": "共享用户已删除"
-    },
-    "notifications": {
-      "fetch_error": "检索通知时出错",
-      "marked_read": "已读通知",
-      "missing_data": "缺失数据",
-      "not_found": "错误：将通知标记为已读",
-      "retrieved": "已检索通知",
-      "token_save_error": "令牌注册过程中出错",
-      "token_saved": "已注册令牌",
-      "all_marked_read": "所有标记为已读的通知",
-      "mark_all_read_error": "错误：所有通知均被标记为已读",
-      "marked_read_error": "错误：将通知标记为已读",
-      "no_unread_notifications": "未找到未读通知"
-    },
-    "pdf": {
-      "download_error": "下载PDF文件时出错",
-      "missing_box_id": "缺少 box_id",
-      "url_not_found": "未找到网址"
-    },
-    "shared_boxes": {
-      "box_not_found": "未找到药盒",
-      "created": "创建药箱",
-      "creation_error": "创建药箱时发生错误",
-      "delete_error": "删除药盒时出错",
-      "deleted": "药箱已移除",
-      "fetch_error": "取药过程中出错",
-      "missing_fields": "缺少必填字段",
-      "pillbox_already_used_week": "本周药盒已经使用过了。",
-      "pillbox_used": "药盒使用成功",
-      "refill_error": "补货过程中药品箱出现错误",
-      "refilled": "药箱已重新装满",
-      "retrieved": "已取回的药物",
-      "status_fetch_error": "获取药盒使用状态时出错",
-      "status_retrieved": "已获取药盒使用状态",
-      "update_error": "药盒改造过程中出错",
-      "updated": "改良型药箱",
-      "usage_cancel_error": "取消药盒使用时出错",
-      "usage_cancelled": "取消使用药盒",
-      "usage_not_found": "未发现药盒使用情况",
-      "usages_fetch_error": "检索药盒使用情况时出错",
-      "usages_retrieved": "回收的药盒的用途",
-      "use_error": "使用药盒时出错"
-    },
-    "shared_calendar": {
-      "calendars_retrieved": "已检索共享日历",
-      "delete_error": "删除共享日历时出错",
-      "deleted": "已移除共享日历",
-      "fetch_empty": "空的共享日历",
-      "fetch_error": "获取共享日历时出错",
-      "grouped_data_error": "加载分组共享数据时出错",
-      "grouped_data_retrieved": "已检索的分组共享数据",
-      "invalid_id": "未找到共享日历",
-      "notifications_fetch_error": "更新通知时出错",
-      "notifications_retrieved": "更新通知",
-      "stock_method_fetch_error": "库存减少方法检索过程中出现错误",
-      "stock_method_retrieved": "库存减少法回收",
-      "negative_stock_table_fetch_error": "缺少 medsId",
-      "negative_stock_table_retrieved": "已检索到负库存表"
-    },
-    "tokens": {
-      "already_shared": "令牌已共享",
-      "calendar_generated": "生成的日历",
-      "calendar_generation_error": "日历生成过程中出错",
-      "created": "已创建令牌",
-      "creation_error": "创建令牌时出错",
-      "delete_error": "删除令牌时出错",
-      "deleted": "令牌已移除",
-      "expiration_update_error": "更新令牌过期时间时出错",
-      "expiration_updated": "代币到期更新",
-      "fetch_error": "获取令牌时出错",
-      "metadata_fetch_error": "获取令牌元数据时出错",
-      "metadata_retrieved": "检索到的令牌元数据",
-      "not_found": "未找到令牌",
-      "retrieved": "已恢复的代币"
-    },
-    "user": {
-      "fetch_error": "获取用户数据时出错",
-      "info_retrieved": "检索到的用户信息",
-      "no_data": "更新过程中出错",
-      "not_found": "用户未找到",
-      "photo_error": "用户照片更新错误",
-      "photo_success": "用户照片已更新",
-      "updated": "用户数据已更新",
-      "notification_time_error": "获取或更新通知时间时出错",
-      "notification_time_retrieved": "获取通知时间",
-      "notification_time_updated": "通知时间更新"
-    },
-    "missed_intakes": {
-      "error": "Error applying missed intakes"
-    },
-    "shared_missed_intakes": {
-      "error": "Error applying shared missed intakes"
-    }
-  },
   "app": {
     "description": "安排您的治疗并轻松分享您的医疗日历。",
     "name": "MediTime"
   },
   "back": "返回",
   "boxes": {
-    "condition": {
-      "inactive": "非活性药物",
-      "none": "无条件服用"
-    },
-    "delete": "删除",
-    "edit": "修改",
-    "export_pdf": "出口",
-    "scan_qr_code": "扫描二维码",
-    "stock": {
-      "badge": {
-        "alerts_disabled": "警报已禁用",
-        "high": "高库存",
-        "low": "库存不足",
-        "out": "缺货"
-      }
-    },
-    "view_notice": "查看说明",
     "add_manual_desc": "手动输入信息创建药品箱",
     "add_with_qr_desc": "扫描药品包装上的DataMatrix条形码"
   },
@@ -234,17 +18,11 @@
   "contact": "接触",
   "created_at": "创建于",
   "date": "日期",
-  "day_view": {
-    "title": "每日视图"
-  },
   "delete": "删除",
   "done": "完成的",
   "evening": "晚上",
   "expires_at": "到期日期",
   "home": "欢迎",
-  "ics": {
-    "calendar_ics": "ICS日历"
-  },
   "invitation": {
     "title": "{{name}} 邀请您",
     "view": "您可以查看日历“{{calendar}}”的服药、库存和药盒。",
@@ -258,16 +36,10 @@
   "loading": "加载中…",
   "login": "登录",
   "low_stock": "库存不足",
-  "medicines": {
-    "label": "药物"
-  },
   "mg": "毫克",
   "morning": "早晨",
   "next": "下列的",
   "noon": "中午",
-  "notification": {
-    "mark_all_read": "全部标记为已读"
-  },
   "owner": "所有者",
   "pillbox": {
     "fill": "填充药盒",
@@ -294,7 +66,6 @@
     "completed": "药盒已补齐",
     "completed_text": "请将刚打开的药盒计入库存。"
   },
-  "pillbox_uses": "药盒使用记录",
   "prepared_by": "编制",
   "privacy": {
     "label": "保密性",
@@ -363,12 +134,6 @@
   "register": "登记",
   "rename": "重命名",
   "retry": "重试",
-  "send_invitation": "发送邀请",
-  "send_sms": "通过短信发送",
-  "settings": {
-    "account": "我的账户",
-    "label": "设置"
-  },
   "share": "分享",
   "shared": "共享",
   "shortcuts": {
@@ -377,7 +142,6 @@
     "calendarShort": "日历"
   },
   "stock": "库存",
-  "stock_alerts": "缺货药品",
   "terms": {
     "label": "使用条款",
     "last_update": "最后更新：2026年12月26日",
@@ -444,10 +208,6 @@
   "yes": "是的",
   "error": "错误",
   "notifications": "通知",
-  "missed_intakes": {
-    "title": "Prise oubliée"
-  },
-  "unexpected_error": "unexpected error",
   "edit": "编辑",
   "confirm": "确认",
   "shell": {

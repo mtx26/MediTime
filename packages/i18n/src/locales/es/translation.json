@@ -1,230 +1,14 @@
 {
-  "Fri": "Viernes",
-  "Mon": "Lunes",
-  "Sat": "SÁBADO",
-  "Sun": "Domingo",
-  "Thu": "JUEVES",
-  "Tue": "Martes",
-  "Wed": "Miércoles",
   "access": "Acceso",
   "accounts": "Cuentas",
   "add": "Agregar",
   "admin": "Administración",
-  "api": {
-    "ai": {
-      "analyze_error": "Error durante el análisis del documento médico con Gemini",
-      "analyze_success": "Documento médico analizado con éxito",
-      "internal_error": "Error interno durante el análisis del documento médico",
-      "missing_image": "imagen faltante",
-      "save_error": "Error al guardar los resultados del análisis",
-      "save_list_warning": "Lista de 'casillas' faltantes o vacías",
-      "save_result": "Resultado del análisis registrado con éxito"
-    },
-    "boxes": {
-      "box_not_found": "caja de medicinas no encontrada",
-      "created": "caja de medicinas creada",
-      "creation_error": "Se produjo un error al crear la caja de medicamentos.",
-      "delete_error": "Error al eliminar el cuadro de medicamentos",
-      "deleted": "caja de medicinas retirada",
-      "fetch_error": "Error durante la recuperación de cajas de medicamentos",
-      "medications_used": "medicamentos utilizados",
-      "missing_fields": "Faltan campos obligatorios",
-      "no_medication": "No hay medicamentos que usar",
-      "pillbox_already_used": "El pastillero ya fue utilizado durante este periodo.",
-      "refill_error": "Error durante la reposición de la caja de medicamentos",
-      "refilled": "caja de medicinas rellenada",
-      "retrieved": "cajas de medicamentos recuperadas",
-      "status_fetch_error": "Error al recuperar el estado de uso de Pillbox",
-      "status_retrieved": "Estado de uso del pastillero recuperado",
-      "unsupported_counting_mode": "Método de conteo no compatible",
-      "update_error": "Error durante la modificación de la caja de medicamentos",
-      "updated": "caja de medicamentos modificada",
-      "usage_cancel_error": "Error al cancelar el uso del pastillero",
-      "usage_cancelled": "Se canceló el uso del pastillero",
-      "usage_not_found": "No se encontró el uso del pastillero",
-      "usages_fetch_error": "Error al recuperar el uso de Pillbox",
-      "usages_retrieved": "Datos de uso de Pillbox recuperados",
-      "use_error": "Error al usar el pastillero"
-    },
-    "calendar": {
-      "calendar_generated": "calendario generado",
-      "created": "calendario creado",
-      "creation_error": "error al crear el calendario",
-      "delete_error": "Error al eliminar el calendario",
-      "deleted": "calendario eliminado",
-      "fetch_error": "Error al recuperar calendarios",
-      "generation_error": "error durante la generación del calendario",
-      "missing_id": "falta calendar_id",
-      "notifications_fetch_error": "Error al recuperar la configuración de notificaciones",
-      "notifications_retrieved": "configuración de notificaciones recuperada",
-      "notifications_update_error": "Error al actualizar la configuración de notificaciones",
-      "notifications_updated": "Configuración de notificaciones actualizada",
-      "pdf_download_error": "Error al descargar el PDF",
-      "rename_error": "Error al cambiar el nombre del calendario",
-      "renamed": "calendario de renombre",
-      "retrieved": "calendarios recuperados",
-      "stock_method_fetch_error": "Error durante la recuperación del método de reducción de existencias",
-      "stock_method_retrieved": "método de reducción de inventario recuperado",
-      "stock_method_update_error": "Error durante la actualización del método de reducción de stock",
-      "stock_method_updated": "método de reducción de inventario actualizado",
-      "negative_stock_table_fetch_error": "ID de medicamentos faltantes",
-      "negative_stock_table_retrieved": "Tabla de existencias negativas recuperada"
-    },
-    "ics": {
-      "calendar_not_found": "Calendario no encontrado o token no válido",
-      "link_created": "Enlace de calendario creado exitosamente",
-      "link_creation_error": "Error al crear el enlace del calendario",
-      "link_delete_error": "Error al eliminar el enlace del calendario",
-      "link_deleted": "Enlace del calendario eliminado",
-      "link_not_found": "Enlace no encontrado o no autorizado",
-      "links_fetch_error": "Error al recuperar los enlaces del calendario",
-      "links_list": "Lista de enlaces de calendario",
-      "shared_link_created": "Enlace de calendario compartido creado exitosamente",
-      "shared_link_creation_error": "Error al crear un enlace de calendario compartido",
-      "shared_link_delete_error": "Error al eliminar el enlace del calendario compartido",
-      "shared_link_deleted": "Se eliminó el enlace del calendario compartido",
-      "shared_link_not_found": "Enlace no encontrado o no autorizado",
-      "shared_links_fetch_error": "Error al recuperar enlaces de calendario compartido",
-      "shared_links_list": "Lista de enlaces de calendarios compartidos",
-      "generation_error": "error_generación.ics.api"
-    },
-    "invitations": {
-      "accept_error": "error al aceptar la invitación",
-      "accepted": "invitación aceptada",
-      "already_invited": "usuario ya invitado",
-      "calendar_accept_error": "Error al aceptar la invitación",
-      "calendar_accepted": "Invitación de calendario aceptada",
-      "calendar_delete_error": "Error al eliminar la invitación",
-      "calendar_deleted": "Invitación del calendario eliminada",
-      "calendar_reject_error": "Error al rechazar la invitación",
-      "calendar_rejected": "Invitación de calendario rechazada",
-      "delete_error": "Error al eliminar usuario compartido",
-      "fetch_error": "Error al recuperar la invitación",
-      "found": "invitación encontrada",
-      "not_found": "invitación no encontrada",
-      "reject_error": "error al rechazar la invitación",
-      "rejected": "invitación rechazada",
-      "self_invitation": "invitación a uno mismo",
-      "send_error": "Error al enviar la invitación",
-      "sent": "invitación enviada",
-      "shared_user_deleted": "usuario compartido eliminado"
-    },
-    "notifications": {
-      "fetch_error": "Error al recuperar notificaciones",
-      "marked_read": "notificación marcada como leída",
-      "missing_data": "datos faltantes",
-      "not_found": "Error al marcar la notificación como leída",
-      "retrieved": "notificaciones recuperadas",
-      "token_save_error": "error durante el registro del token",
-      "token_saved": "token registrado",
-      "all_marked_read": "Todas las notificaciones marcadas como leídas",
-      "mark_all_read_error": "Error al marcar todas las notificaciones como leídas",
-      "marked_read_error": "Error al marcar la notificación como leída",
-      "no_unread_notifications": "No se encontraron notificaciones sin leer."
-    },
-    "pdf": {
-      "download_error": "Error al descargar el PDF",
-      "missing_box_id": "box_id faltante",
-      "url_not_found": "URL no encontrada"
-    },
-    "shared_boxes": {
-      "box_not_found": "caja de medicinas no encontrada",
-      "created": "caja de medicinas creada",
-      "creation_error": "Se produjo un error al crear la caja de medicamentos.",
-      "delete_error": "Error al eliminar el cuadro de medicamentos",
-      "deleted": "caja de medicinas retirada",
-      "fetch_error": "Error durante la recuperación de medicamentos",
-      "missing_fields": "Faltan campos obligatorios",
-      "pillbox_already_used_week": "El pastillero ya se ha utilizado esta semana",
-      "pillbox_used": "Organizador de pastillas utilizado con éxito",
-      "refill_error": "Error durante la reposición de la caja de medicamentos",
-      "refilled": "caja de medicinas rellenada",
-      "retrieved": "medicamentos recuperados",
-      "status_fetch_error": "Error al recuperar el estado de uso de Pillbox",
-      "status_retrieved": "Estado de uso del pastillero recuperado",
-      "update_error": "Error durante la modificación de la caja de medicamentos",
-      "updated": "caja de medicamentos modificada",
-      "usage_cancel_error": "Error al cancelar el uso del pastillero",
-      "usage_cancelled": "Se canceló el uso del pastillero",
-      "usage_not_found": "No se encontró el uso del pastillero",
-      "usages_fetch_error": "Error al recuperar el uso del pastillero",
-      "usages_retrieved": "Usos del pastillero recuperado",
-      "use_error": "Error al usar el pastillero"
-    },
-    "shared_calendar": {
-      "calendars_retrieved": "calendarios compartidos recuperados",
-      "delete_error": "Error al eliminar el calendario compartido",
-      "deleted": "calendario compartido eliminado",
-      "fetch_empty": "Calendario compartido vacío",
-      "fetch_error": "Error al recuperar el calendario compartido",
-      "grouped_data_error": "Error al cargar datos compartidos agrupados",
-      "grouped_data_retrieved": "Datos compartidos agrupados recuperados",
-      "invalid_id": "calendario compartido no encontrado",
-      "notifications_fetch_error": "Error al actualizar las notificaciones",
-      "notifications_retrieved": "Notificaciones actualizadas",
-      "stock_method_fetch_error": "Error durante la recuperación del método de reducción de existencias",
-      "stock_method_retrieved": "método de reducción de inventario recuperado",
-      "negative_stock_table_fetch_error": "ID de medicamentos faltantes",
-      "negative_stock_table_retrieved": "Tabla de existencias negativas recuperada"
-    },
-    "tokens": {
-      "already_shared": "token ya compartido",
-      "calendar_generated": "calendario generado",
-      "calendar_generation_error": "error durante la generación del calendario",
-      "created": "token creado",
-      "creation_error": "error durante la creación del token",
-      "delete_error": "Error al eliminar el token",
-      "deleted": "token eliminado",
-      "expiration_update_error": "Error al actualizar la expiración del token",
-      "expiration_updated": "actualización de vencimiento del token",
-      "fetch_error": "Error al recuperar tokens",
-      "metadata_fetch_error": "Error al recuperar los metadatos del token",
-      "metadata_retrieved": "metadatos del token recuperados",
-      "not_found": "token no encontrado",
-      "retrieved": "tokens recuperados"
-    },
-    "user": {
-      "fetch_error": "Error al recuperar datos del usuario",
-      "info_retrieved": "información del usuario recuperada",
-      "no_data": "error durante la actualización",
-      "not_found": "usuario no encontrado",
-      "photo_error": "Error al actualizar la foto del usuario",
-      "photo_success": "Foto de usuario actualizada",
-      "updated": "datos de usuario actualizados",
-      "notification_time_error": "Error al recuperar o actualizar la hora de notificación.",
-      "notification_time_retrieved": "hora de notificación recuperada",
-      "notification_time_updated": "Actualización de la hora de notificación"
-    },
-    "missed_intakes": {
-      "error": "Error applying missed intakes"
-    },
-    "shared_missed_intakes": {
-      "error": "Error applying shared missed intakes"
-    }
-  },
   "app": {
     "description": "Planifica tus tratamientos y comparte tus calendarios médicos con facilidad.",
     "name": "MediTime"
   },
   "back": "Atrás",
   "boxes": {
-    "condition": {
-      "inactive": "fármaco inactivo",
-      "none": "No hay condiciones de toma"
-    },
-    "delete": "BORRAR",
-    "edit": "Para modificar",
-    "export_pdf": "Exportar",
-    "scan_qr_code": "Escáner de código QR",
-    "stock": {
-      "badge": {
-        "alerts_disabled": "Alertas deshabilitadas",
-        "high": "Alto stock",
-        "low": "Stock bajo",
-        "out": "Agotado"
-      }
-    },
-    "view_notice": "Vea las instrucciones",
     "add_manual_desc": "Crea un botiquín introduciendo la información manualmente.",
     "add_with_qr_desc": "Escanee el código DataMatrix que aparece en el envase de su medicamento."
   },
@@ -234,17 +18,11 @@
   "contact": "Contacto",
   "created_at": "Creado el",
   "date": "Fecha",
-  "day_view": {
-    "title": "Vista diaria"
-  },
   "delete": "BORRAR",
   "done": "Finalizado",
   "evening": "Noche",
   "expires_at": "Caduca el",
   "home": "Bienvenido",
-  "ics": {
-    "calendar_ics": "Calendario del ICS"
-  },
   "invitation": {
     "title": "{{name}} le invita",
     "view": "Podrá ver el calendario «{{calendar}}»: sus tomas, existencias y pastillero.",
@@ -258,16 +36,10 @@
   "loading": "Cargando…",
   "login": "Acceso",
   "low_stock": "Stock bajo",
-  "medicines": {
-    "label": "Drogas"
-  },
   "mg": "mg",
   "morning": "Mañana",
   "next": "Siguiente",
   "noon": "Mediodía",
-  "notification": {
-    "mark_all_read": "Marcar todo como leído"
-  },
   "owner": "Dueño",
   "pillbox": {
     "fill": "Llenar el pastillero",
@@ -296,7 +68,6 @@
     "completed": "Pastillero completado",
     "completed_text": "Añada al stock la caja que acaba de abrir."
   },
-  "pillbox_uses": "Historia del pastillero",
   "prepared_by": "Preparado por",
   "privacy": {
     "label": "Confidencialidad",
@@ -365,12 +136,6 @@
   "register": "Registro",
   "rename": "Rebautizar",
   "retry": "Intentar otra vez",
-  "send_invitation": "Enviar una invitación",
-  "send_sms": "Enviar por SMS",
-  "settings": {
-    "account": "Mi cuenta",
-    "label": "Ajustes"
-  },
   "share": "Compartir",
   "shared": "Compartido",
   "shortcuts": {
@@ -379,7 +144,6 @@
     "calendarShort": "Calendario"
   },
   "stock": "Existencias",
-  "stock_alerts": "Medicamentos agotados",
   "terms": {
     "label": "Condiciones de uso",
     "last_update": "Última actualización: 26 de diciembre de 2026",
@@ -446,10 +210,6 @@
   "yes": "Sí",
   "error": "error",
   "notifications": "Notificaciones",
-  "missed_intakes": {
-    "title": "Prise oubliée"
-  },
-  "unexpected_error": "unexpected error",
   "edit": "editar",
   "confirm": "confirmar",
   "shell": {
