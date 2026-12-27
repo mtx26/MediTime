@@ -141,6 +141,31 @@ test("the pillbox is recalled on the day it is prepared, while it is not filled,
   expect((await pass(at("2032-04-18"))).pushes.filter(({ push: p }) => p.url.includes("pillbox")).map(({ push: p }) => p.url)).toEqual([`/calendar/${calendarId}/pillbox?week=2032-04-19`]);
 });
 
+test("on Sunday the pillbox recalled is always the one of the week that starts the next day", async () => {
+  const recalled = async (now: Date) => (await pass(now)).pushes.map(({ push: p }) => p.url).filter((url) => url.includes("pillbox"));
+  const page = (week: string) => `/calendar/${calendarId}/pillbox?week=${week}`;
+  // 2032-06-07 is a Monday. That week is recalled, and nobody fills it.
+  await settings(owner, { pillboxDay: 1 });
+  expect(await recalled(at("2032-06-07"))).toEqual([page("2032-06-07")]);
+  await settings(owner, { pillboxDay: 7 });
+  expect(await recalled(at("2032-06-13"))).toEqual([page("2032-06-14")]);
+  expect(await recalled(at("2032-06-13", "18:00"))).toEqual([]);
+  // Sunday where the person lives, still Saturday for the server.
+  await settings(owner, { timeZone: "Pacific/Auckland" });
+  expect(await recalled(at("2032-06-19", "21:00"))).toEqual([page("2032-06-21")]);
+  await settings(owner, { timeZone: "UTC" });
+  // The next week already filled: the one that ends today is not recalled instead.
+  expect((await call(owner, "POST", `/api/calendars/${calendarId}/pillbox`, { week: "2032-06-28" })).status).toBeLessThan(300);
+  expect(await recalled(at("2032-06-27"))).toEqual([]);
+  // Nor when nothing is to be taken in the next one.
+  const short = (await json(owner, "POST", "/api/calendars", { name: "Court" })).id;
+  await call(owner, "PATCH", `/api/calendars/${short}`, { stockDecrement: "pillbox" });
+  await json(owner, "POST", `/api/calendars/${short}/medicines`, { name: "Cure", stock: 30, boxCapacity: 30, stockAlertThreshold: 5, schedules: [{ timeOfDay: "evening", tabletCount: 1, endDate: "2032-07-11" }] });
+  expect(await recalled(at("2032-07-11"))).toEqual([page("2032-07-12")]);
+  await call(owner, "DELETE", `/api/calendars/${short}`);
+  await settings(owner, { pillboxDay: null });
+});
+
 test("a phone whose sign-in has ended receives nothing, and an end date far away costs nothing", async () => {
   await settings(owner, { lowStockRepeat: "daily", pillboxDay: null });
   // A treatment said to end in the year 9999 is not walked day by day.

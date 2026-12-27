@@ -80,12 +80,11 @@ async function dueFor(db: Db, account: Account, today: Day, zone: string): Promi
     }
 
     if (calendar.mode !== "pillbox" || calendar.role === "viewer" || account.pillboxDay !== weekDay(today)) continue;
-    const monday = weekStart(today);
     const filled = await db.select({ week: pillboxFills.weekStart }).from(pillboxFills).where(and(eq(pillboxFills.calendarId, calendar.id), isNull(pillboxFills.restoredAt)));
     const waiting = (week: Day) => !filled.some((fill) => fill.week === week) && tabletsDue(all.flatMap((medicine) => medicine.schedules), week, 7) > 0;
-    // As the clients offer it: this week's pillbox, or on Sunday the next one.
-    const week = waiting(monday) ? monday : weekDay(today) === 7 && waiting(addDays(monday, 7)) ? addDays(monday, 7) : null;
-    if (!week || told.some((row) => row.week === week)) continue;
+    // On Sunday this week is over, filled or not: always the next one, which the clients offer first too.
+    const week = addDays(weekStart(today), weekDay(today) === 7 ? 7 : 0);
+    if (!waiting(week) || told.some((row) => row.week === week)) continue;
     const date = new Intl.DateTimeFormat(account.language, { timeZone: "UTC", day: "numeric", month: "long" }).format(new Date(`${week}T00:00:00Z`));
     due.push({
       calendarId: calendar.id, medicineIds: [null], week,
