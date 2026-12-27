@@ -8,7 +8,8 @@ import { Button } from "../ui/Button";
 import { Field, Fields } from "../ui/Field";
 import { Card, Note } from "../ui/Group";
 import { Screen } from "../ui/Screen";
-import { Failure, Loading } from "../ui/states";
+import { Skeleton } from "../ui/skeleton";
+import { Failure } from "../ui/states";
 import { Text } from "../ui/Text";
 import { toast } from "../ui/Toasts";
 
@@ -16,7 +17,7 @@ export default function Password() {
   const { t } = useTranslation();
   const accounts = useAccounts();
   if (accounts.isError && !accounts.data) return <Screen center leave="back" tabs><Failure error={accounts.error} onRetry={() => void accounts.refetch()} /></Screen>;
-  if (!accounts.data) return <Screen title={t("sign_in.password")} over={t("preferences.my_account")} leave="back" tabs><Loading cards={1} /></Screen>;
+  if (!accounts.data) return <Skeleton><Password /></Skeleton>;
   if (accounts.linked("credential")) return <Change />;
   // Opened with a link or a provider: the address is confirmed again before the account gets a password.
   return (

@@ -22,7 +22,8 @@ import { NameSuggestions } from "./NameSuggestions";
 import { Card, Group, Label } from "../ui/Group";
 import { ImageViewer } from "../ui/ImageViewer";
 import { Screen } from "../ui/Screen";
-import { Failure, Loading, Message, NotFound } from "../ui/states";
+import { Skeleton } from "../ui/skeleton";
+import { Failure, LoadingRows, Message, NotFound } from "../ui/states";
 import { Text } from "../ui/Text";
 import { toast } from "../ui/Toasts";
 import { AddIntake } from "./AddIntake";
@@ -70,7 +71,7 @@ export default function Prescription() {
 
   const failed = [calendar, medicines].find((query) => query.isError && !query.data);
   if (failed) return <Screen center leave="close" onLeave={leave}><Failure error={failed.error} onRetry={() => { void calendar.refetch(); void medicines.refetch(); }} /></Screen>;
-  if (!calendar.data || !medicines.data) return <Screen leave="close" onLeave={leave}><Loading cards={2} /></Screen>;
+  if (!calendar.data || !medicines.data) return <Skeleton><Prescription /></Skeleton>;
   if (calendar.data.role === "viewer") return <Screen center leave="close" onLeave={leave}><NotFound /></Screen>;
 
   const edit = (line: PrescriptionLine) => { setDraft({ line, name: line.name, dose: line.doseMg === null ? "" : typed(line.doseMg, i18n.language), schedules: line.schedules }); setStep("line"); };
@@ -124,7 +125,7 @@ export default function Prescription() {
       <Screen title={t("prescription.start_title")} over={calendar.data.name} leave="close" onLeave={leave}>
         {shown && <DocumentView shown={shown} />}
         <Text accessibilityLiveRegion="polite" weight="semibold" center>{t("prescription.reading")}</Text>
-        <Loading cards={2} />
+        <LoadingRows />
       </Screen>
     );
   }

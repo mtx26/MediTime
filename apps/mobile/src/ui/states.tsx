@@ -3,9 +3,9 @@ import { type LucideIcon, SearchX, Undo2, WifiOff } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
-import { isIos, useColors } from "../theme";
 import { Button } from "./Button";
-import { Card, Tile, type ToneName } from "./Group";
+import { Group, Row, Tile, type ToneName } from "./Group";
+import { Skeleton } from "./skeleton";
 import { Text } from "./Text";
 
 /** One message in the middle of the page, and what to do about it. For a `center` screen. */
@@ -37,24 +37,11 @@ export function Failure({ error, onRetry }: { error: unknown; onRetry: () => voi
   );
 }
 
-/** Shapes of the cards to come. */
-export function Loading({ cards = 3 }: { cards?: number }) {
-  const { t } = useTranslation();
-  const { track } = useColors();
-  return (
-    <View accessible accessibilityLabel={t("loading")} accessibilityRole="progressbar" style={{ gap: 16 }}>
-      {Array.from({ length: cards }, (_, index) => (
-        <Card key={index}>
-          <View style={[styles.line, { width: "52%", height: isIos ? 22 : 20, backgroundColor: track }]} />
-          <View style={[styles.line, { width: "84%", backgroundColor: track }]} />
-          <View style={[styles.line, { width: "38%", backgroundColor: track }]} />
-        </Card>
-      ))}
-    </View>
-  );
+/** The lines of a list that is being searched or worked out: only its answer tells what they are. */
+export function LoadingRows() {
+  return <Skeleton part><Group>{["Samplemed", "Placeholdine", "Fillerine"].map((name) => <Row key={name} title={name} text="500 mg" />)}</Group></Skeleton>;
 }
 
 const styles = StyleSheet.create({
   actions: { alignSelf: "stretch", gap: 12, marginTop: 6 },
-  line: { height: 15, borderRadius: 8 },
 });

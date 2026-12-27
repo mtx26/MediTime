@@ -12,7 +12,8 @@ import { Mark, Toggle } from "../ui/controls";
 import { Avatar, Group, Label, nameOf, Note, Row, Value } from "../ui/Group";
 import { Screen } from "../ui/Screen";
 import { Sheet } from "../ui/Sheet";
-import { Failure, Loading } from "../ui/states";
+import { Skeleton } from "../ui/skeleton";
+import { Failure } from "../ui/states";
 import { moments } from "../ui/moments";
 import { TimePicker } from "../ui/TimePicker";
 import { toast } from "../ui/Toasts";
@@ -65,12 +66,12 @@ const clock = (time: string, language: string) => {
 /** What the widgets and a locked phone show. */
 function OnPhone() {
   const { t, i18n } = useTranslation();
-  const { data } = useQuery(queries.settings());
+  const { data, isError } = useQuery(queries.settings());
   const update = useAction(mutations.updateSettings());
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<TimeOfDay | null>(null);
   // Its failure is told by the reminders above, which read the same settings.
-  if (!data) return null;
+  if (!data) return isError ? null : <Skeleton part><OnPhone /></Skeleton>;
   const { momentTimes = defaultMomentTimes, hideNames } = { ...data, ...(update.isPending ? update.variables : null) };
   return (
     <>
@@ -95,7 +96,7 @@ function Reminders() {
   const [open, setOpen] = useState<"time" | "repeat" | "day" | null>(null);
   const format = useFormat();
   if (settings.isError && !settings.data) return <Failure error={settings.error} onRetry={() => void settings.refetch()} />;
-  if (!settings.data) return <Loading cards={1} />;
+  if (!settings.data) return <Skeleton part><Reminders /></Skeleton>;
   // Shown as asked while it is being saved.
   const current = { ...settings.data, ...(update.isPending ? update.variables : null) };
   const toggle = (key: "pushEnabled" | "emailEnabled", label: string) => <Toggle label={label} on={current[key]} disabled={update.isPending} onChange={(on) => update.mutate({ [key]: on })} />;

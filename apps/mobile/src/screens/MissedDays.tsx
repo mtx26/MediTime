@@ -12,7 +12,8 @@ import { Mark } from "../ui/controls";
 import { DayRow } from "../ui/Days";
 import { Group, Label, Row } from "../ui/Group";
 import { Screen } from "../ui/Screen";
-import { Failure, Loading } from "../ui/states";
+import { Skeleton } from "../ui/skeleton";
+import { Failure } from "../ui/states";
 import { Text } from "../ui/Text";
 import { toast } from "../ui/Toasts";
 
@@ -36,9 +37,11 @@ export default function MissedDays() {
   const record = useAction(mutations.recordMissedIntakes(calendarId));
   if (medicines.isError && !medicines.data) return <Screen center leave="back" tabs><Failure error={medicines.error} onRetry={() => void medicines.refetch()} /></Screen>;
 
-  const tracked = medicines.data?.filter((m) => m.boxCapacity > 0 && m.schedules.length > 0);
+  if (!medicines.data) return <Skeleton><MissedDays /></Skeleton>;
+
+  const tracked = medicines.data.filter((m) => m.boxCapacity > 0 && m.schedules.length > 0);
   const back = preview.isPlaceholderData ? undefined : preview.data;
-  const form = medicines.data?.find((m) => m.id === medicineId)?.form ?? "tablet";
+  const form = medicines.data.find((m) => m.id === medicineId)?.form ?? "tablet";
   const number = (value: number) => (value < 0 ? `−${format.amount(-value, form)}` : format.amount(value, form));
   // The two dates stay in order, and within what can be asked.
   const changeFrom = (day: string) => { setFrom(day); setTo(to < day ? day : to > addDays(day, longest) ? addDays(day, longest) : to); };
@@ -50,7 +53,7 @@ export default function MissedDays() {
   return (
     <Screen title={t("missed.several")} over={calendar.data?.name ?? " "} leave="back" tabs>
       <Text size={16} muted style={{ marginHorizontal: 6 }}>{t("missed.why")}</Text>
-      {!tracked ? <Loading cards={2} /> : tracked.length === 0 ? <Text size={16}>{t("shopping.empty_text")}</Text> : <>
+      {tracked.length === 0 ? <Text size={16}>{t("shopping.empty_text")}</Text> : <>
         <Label>{t("missed.which")}</Label>
         <Group>
           {tracked.map((m) => <Row key={m.id} title={m.name} text={format.dose(m.doseMg)} selected={m.id === medicineId} right={<Mark on={m.id === medicineId} />} onPress={() => setMedicineId(m.id)} />)}

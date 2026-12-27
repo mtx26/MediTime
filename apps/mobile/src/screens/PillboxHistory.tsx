@@ -8,7 +8,8 @@ import { useFormat } from "../i18n";
 import { Button } from "../ui/Button";
 import { Group, Label, Note, Row, Tile } from "../ui/Group";
 import { Screen } from "../ui/Screen";
-import { Failure, Loading } from "../ui/states";
+import { Skeleton } from "../ui/skeleton";
+import { Failure } from "../ui/states";
 import { toast } from "../ui/Toasts";
 
 export default function PillboxHistory() {
@@ -22,7 +23,7 @@ export default function PillboxHistory() {
   const retry = () => { void calendar.refetch(); void history.refetch(); };
   const failed = [calendar, history].find((query) => query.isError && !query.data);
   if (failed) return <Screen center leave="back" tabs><Failure error={failed.error} onRetry={retry} /></Screen>;
-  if (!calendar.data || !history.data) return <Screen title={t("pillbox_history.title")} over={calendar.data?.name ?? " "} leave="back" tabs><Loading cards={2} /></Screen>;
+  if (!calendar.data || !history.data) return <Skeleton><PillboxHistory /></Skeleton>;
 
   const canEdit = calendar.data.role !== "viewer";
   const monday = weekDays(today())[0];

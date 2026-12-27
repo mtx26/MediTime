@@ -17,7 +17,8 @@ import { Field, Fields } from "../ui/Field";
 import { NameSuggestions } from "./NameSuggestions";
 import { Card, Group, Label, Note, Row } from "../ui/Group";
 import { Screen } from "../ui/Screen";
-import { Failure, Loading } from "../ui/states";
+import { Skeleton, useSkeleton } from "../ui/skeleton";
+import { Failure } from "../ui/states";
 import { Text } from "../ui/Text";
 import { toast } from "../ui/Toasts";
 import { AddIntake } from "./AddIntake";
@@ -31,10 +32,11 @@ export default function MedicineEditor() {
   const { calendarId, medicineId, scan } = useLocalSearchParams<{ calendarId: string; medicineId?: string; scan?: string }>();
   const calendar = useQuery(queries.calendar(calendarId));
   const medicines = useQuery({ ...queries.medicines(calendarId), enabled: !!medicineId });
+  const skeleton = useSkeleton();
   const failed = [calendar, medicines].find((query) => query.isError && !query.data);
   if (failed) return <Screen center leave="close"><Failure error={failed.error} onRetry={() => { void calendar.refetch(); void medicines.refetch(); }} /></Screen>;
-  if (!calendar.data || (medicineId && !medicines.data)) return <Screen leave="close"><Loading cards={2} /></Screen>;
-  return <Steps calendar={calendar.data} found={medicines.data?.find(({ id }) => id === medicineId) ?? null} scan={!!scan} />;
+  if (medicineId && !medicines.data) return <Skeleton><MedicineEditor /></Skeleton>;
+  return <Steps calendar={{ id: calendarId, name: calendar.data?.name ?? " " }} found={medicines.data?.find(({ id }, index) => (skeleton ? index === 0 : id === medicineId)) ?? null} scan={!!scan} />;
 }
 
 type Step = "search" | "scan" | "form" | "intakes" | "add";
@@ -139,6 +141,7 @@ function Form({ calendar, medicine, draft, onChange, onScan, onIntakes, onLeave,
   return (
     <Screen
       title={medicine?.name ?? t("medicine_list.add")}
+      named={!!medicine}
       over={calendar.name}
       leave="close"
       onLeave={onLeave}

@@ -14,7 +14,8 @@ import { StockBar } from "../ui/controls";
 import { Group } from "../ui/Group";
 import { PillIcons } from "../ui/PillIcons";
 import { Screen } from "../ui/Screen";
-import { Failure, Loading, Message } from "../ui/states";
+import { Skeleton, useSkeleton, Waiting } from "../ui/skeleton";
+import { Failure, Message } from "../ui/states";
 import { Text } from "../ui/Text";
 import { toast } from "../ui/Toasts";
 import { useFillingActivity } from "../widgets/activities";
@@ -40,7 +41,7 @@ function Week({ calendarId, week, onLeave: leave }: { calendarId: string; week?:
 
   const failed = [calendar, schedule].find((query) => query.isError && !query.data);
   if (failed) return <Screen center leave="close" onLeave={leave}><Failure error={failed.error} onRetry={() => { void calendar.refetch(); void schedule.refetch(); }} /></Screen>;
-  if (!calendar.data || !schedule.data) return <Screen leave="close" onLeave={leave}><Loading cards={1} /></Screen>;
+  if (!calendar.data || !schedule.data) return <Skeleton><Week calendarId={calendarId} week={week} onLeave={leave} /></Skeleton>;
   const steps = pillboxSteps(schedule.data.intakes);
   if (steps.length === 0) return <Screen center leave="close" onLeave={leave}><Message icon={Pill} title={t("pillbox.empty")} actions={<Button onPress={leave}>{t("pillbox.back")}</Button>}>{format.week(days[0], days[6])}</Message></Screen>;
   // Someone may remove a medicine while the pillbox is being filled.
@@ -62,7 +63,7 @@ function Completion({ calendarId, medicineId, onLeave }: { calendarId: string; m
   const all = [calendar, medicines, history, schedule];
   const failed = all.find((query) => query.isError && !query.data);
   if (failed) return <Screen center leave="close" onLeave={onLeave}><Failure error={failed.error} onRetry={() => all.forEach((query) => void query.refetch())} /></Screen>;
-  if (!calendar.data || !medicines.data || !history.data || !schedule.data) return <Screen leave="close" onLeave={onLeave}><Loading cards={1} /></Screen>;
+  if (!calendar.data || !medicines.data || !history.data || !schedule.data) return <Skeleton><Week calendarId={calendarId} onLeave={onLeave} /></Skeleton>;
 
   const medicine = medicines.data.find((m) => m.id === medicineId);
   const missing = medicine && history.data.length > 0 ? Math.max(0, -medicine.stock) : 0;
@@ -80,6 +81,20 @@ function Completion({ calendarId, medicineId, onLeave }: { calendarId: string; m
   );
 }
 
+/** The pillbox being filled, on a locked iPhone. */
+function Filling({ moment, name, days, tablets, step, count, calendar }: { moment: keyof typeof banners; name: string; days: Day[]; tablets: (day: Day) => number; step: number; count: number; calendar: Calendar }) {
+  const { t } = useTranslation();
+  const format = useFormat();
+  const settings = useQuery(queries.settings());
+  // Its name waits for the setting that may hide it.
+  useFillingActivity({
+    title: settings.data?.hideNames === false ? name : t("pillbox.title"), text: `${t(moment)}, ${calendar.name}`,
+    progress: t("pillbox.step", { step: step + 1, count }), short: `${step + 1}/${count}`,
+    days: days.map((day) => ({ letter: format.weekdayLetter(day), count: tablets(day) > 0 ? format.amount(tablets(day)) : undefined })),
+  }, `/calendar/${calendar.id}`);
+  return null;
+}
+
 /** White is written on them in both themes. */
 const banners = { morning: "#DC2626", noon: "#15803D", afternoon: "#C2410C", evening: "#2563EB", bedtime: "#7C3AED" };
 
@@ -89,13 +104,7 @@ function Step({ moment, name, form, doseMg, note, days, tablets, step, count, on
   const { t } = useTranslation();
   const format = useFormat();
   const colors = useColors();
-  const settings = useQuery(queries.settings());
-  // Its name waits for the setting that may hide it.
-  useFillingActivity({
-    title: settings.data?.hideNames === false ? name : t("pillbox.title"), text: `${t(moment)}, ${calendar.name}`,
-    progress: t("pillbox.step", { step: step + 1, count }), short: `${step + 1}/${count}`,
-    days: days.map((day) => ({ letter: format.weekdayLetter(day), count: tablets(day) > 0 ? format.amount(tablets(day)) : undefined })),
-  }, `/calendar/${calendar.id}`);
+  const skeleton = useSkeleton();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   // Upright (a tablet, or a phone that refuses to turn), seven boxes in a row would be tiny.
@@ -105,31 +114,34 @@ function Step({ moment, name, form, doseMg, note, days, tablets, step, count, on
   const box = Math.floor(Math.min((inner - (columns - 1) * 12) / columns, columns === 7 ? height * 0.42 : 200));
   return (
     <View style={[styles.page, { backgroundColor: colors.background }]}>
-      <View style={{ backgroundColor: banners[moment], paddingTop: insets.top }}><Text size={18} weight="strong" color="#FFFFFF" center maxFontSizeMultiplier={1.3} style={styles.moment}>{t(moment)}</Text></View>
+      {!skeleton && <Filling moment={moment} name={name} days={days} tablets={tablets} step={step} count={count} calendar={calendar} />}
+      <View style={{ backgroundColor: skeleton ? colors.bar : banners[moment], paddingTop: insets.top }}><Text size={18} weight="strong" color="#FFFFFF" center maxFontSizeMultiplier={1.3} style={styles.moment}>{t(moment)}</Text></View>
       <View style={[styles.name, { paddingLeft: side.left, paddingRight: side.right }]}>
         <Pressable accessibilityRole="button" accessibilityLabel={t("pillbox.leave")} onPress={onLeave} style={styles.close}><X size={24} color="#FFFFFF" strokeWidth={2.2} /></Pressable>
         <Text accessibilityRole="header" accessibilityLiveRegion="polite" size={20} weight="strong" color="#FFFFFF" center maxFontSizeMultiplier={1.4} style={styles.fill}>{name}{doseMg !== null && ` (${format.dose(doseMg)})`}{note && `, ${note}`}</Text>
         <View style={styles.close} />
       </View>
-      <ScrollView contentContainerStyle={[styles.days, { paddingLeft: side.left, paddingRight: side.right }]}>
-        <View style={[styles.grid, { width: columns * box + (columns - 1) * 12 }]}>
-          {days.map((day) => {
-            const now = day === today(), amount = tablets(day);
-            return (
-              <View key={day} accessible accessibilityLabel={`${format.fullDay(day)} : ${amount ? format.quantity(amount, form) : t("intakes.nothing")}`} style={{ width: box }}>
-                <Text size={16} weight="strong" color={now ? colors.primary : undefined} center maxFontSizeMultiplier={1.2}>{format.weekday(day)}</Text>
-                <Text size={13} muted center maxFontSizeMultiplier={1.2}>{format.numericDay(day)}</Text>
-                <View style={[styles.box, { height: box, backgroundColor: colors.card, borderColor: now ? colors.primary : colors.separator, borderWidth: now ? 2 : 1 }]}>{amount > 0 && <PillIcons count={amount} form={form} />}</View>
-              </View>
-            );
-          })}
+      <Waiting style={styles.page}>
+        <ScrollView contentContainerStyle={[styles.days, { paddingLeft: side.left, paddingRight: side.right }]}>
+          <View style={[styles.grid, { width: columns * box + (columns - 1) * 12 }]}>
+            {days.map((day) => {
+              const now = day === today(), amount = tablets(day);
+              return (
+                <View key={day} accessible accessibilityLabel={`${format.fullDay(day)} : ${amount ? format.quantity(amount, form) : t("intakes.nothing")}`} style={{ width: box }}>
+                  <Text size={16} weight="strong" color={now ? colors.primary : undefined} center maxFontSizeMultiplier={1.2}>{format.weekday(day)}</Text>
+                  <Text size={13} muted center maxFontSizeMultiplier={1.2}>{format.numericDay(day)}</Text>
+                  <View style={[styles.box, { height: box, backgroundColor: colors.card, borderColor: now ? colors.primary : colors.separator, borderWidth: now ? 2 : 1 }]}>{amount > 0 && <PillIcons count={amount} form={form} />}</View>
+                </View>
+              );
+            })}
+          </View>
+        </ScrollView>
+        <View style={[styles.nav, { paddingLeft: side.left, paddingRight: side.right, paddingBottom: Math.max(insets.bottom, 12) }]}>
+          <Button kind="glass" small icon={ArrowLeft} disabled={step === 0} style={styles.move} onPress={() => onMove(-1)}>{t("pillbox.previous")}</Button>
+          <Text size={15} muted center style={styles.shrink}>{t("pillbox.step", { step: step + 1, count })}</Text>
+          <Button small iconAfter={ArrowRight} style={styles.move} onPress={() => onMove(1)}>{t("pillbox.next")}</Button>
         </View>
-      </ScrollView>
-      <View style={[styles.nav, { paddingLeft: side.left, paddingRight: side.right, paddingBottom: Math.max(insets.bottom, 12) }]}>
-        <Button kind="glass" small icon={ArrowLeft} disabled={step === 0} style={styles.move} onPress={() => onMove(-1)}>{t("pillbox.previous")}</Button>
-        <Text size={15} muted center style={styles.shrink}>{t("pillbox.step", { step: step + 1, count })}</Text>
-        <Button small iconAfter={ArrowRight} style={styles.move} onPress={() => onMove(1)}>{t("pillbox.next")}</Button>
-      </View>
+      </Waiting>
     </View>
   );
 }
@@ -148,7 +160,7 @@ function Finish({ calendar, days, onLeave, onAgain }: { calendar: Calendar; days
   const restore = useAction(mutations.restorePillbox(calendar.id));
   const failed = [pillbox, medicines].find((query) => query.isError && !query.data);
   if (failed) return <Screen center leave="close" onLeave={onLeave}><Failure error={failed.error} onRetry={() => { void pillbox.refetch(); void medicines.refetch(); }} /></Screen>;
-  if (counted && (!pillbox.data || !medicines.data)) return <Screen leave="close" onLeave={onLeave}><Loading cards={1} /></Screen>;
+  if (counted && (!pillbox.data || !medicines.data)) return <Skeleton><Finish calendar={{ ...calendar, stockDecrement: "daily" }} days={days} onLeave={onLeave} onAgain={onAgain} /></Skeleton>;
 
   const done = pillbox.data?.fill;
   const mayFill = counted && !done && calendar.role !== "viewer";

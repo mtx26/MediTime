@@ -9,7 +9,8 @@ import { Button } from "../ui/Button";
 import { Field, Fields } from "../ui/Field";
 import { Note } from "../ui/Group";
 import { Screen } from "../ui/Screen";
-import { Loading, Message } from "../ui/states";
+import { Skeleton, useSkeleton } from "../ui/skeleton";
+import { Message } from "../ui/states";
 import { Text } from "../ui/Text";
 
 /** Opened from the reset e-mail, which works once and for a limited time. */
@@ -21,13 +22,14 @@ export default function NewPassword() {
   const [state, setState] = useState<"ready" | "busy" | "offline" | "refused" | "done">("ready");
   /** Undefined while the link is being checked; it can only be once. */
   const [token, setToken] = useState<string | null>();
+  const skeleton = useSkeleton();
   const url = Linking.useLinkingURL();
   const checked = useRef<string | null>(null);
   useEffect(() => {
-    if (!url || checked.current === url) return;
+    if (!url || skeleton || checked.current === url) return;
     checked.current = url;
     receivedToken(url).then(setToken, () => setToken(null));
-  }, [url]);
+  }, [url, skeleton]);
   const { data: session } = auth.useSession();
   // The sign-in page only exists once the application knows that the session is closed.
   const done = state === "done" && !session;
@@ -45,8 +47,8 @@ export default function NewPassword() {
     setState(error.status === 400 ? "refused" : "offline");
   };
 
-  if (token === undefined) return <Screen leave="close" onLeave={leave}><Loading cards={1} /></Screen>;
-  if (!token || state === "refused") {
+  if (token === undefined && !skeleton) return <Skeleton><NewPassword /></Skeleton>;
+  if ((!token && !skeleton) || state === "refused") {
     return (
       <Screen center leave="close" onLeave={leave}>
         <Message icon={Clock} tone="warning" title={t("new_password.expired_title")} actions={<Button onPress={leave}>{t("sign_in.submit")}</Button>}>{t("new_password.expired_text")}</Message>

@@ -12,7 +12,8 @@ import { Button } from "../ui/Button";
 import { Tick } from "../ui/controls";
 import { Card, Group, Label, Note, Row } from "../ui/Group";
 import { Screen } from "../ui/Screen";
-import { Failure, Loading, Message } from "../ui/states";
+import { Skeleton, useSkeleton } from "../ui/skeleton";
+import { Failure, Message } from "../ui/states";
 import { Text } from "../ui/Text";
 
 /** What to buy again, as a message to send to whoever goes to the pharmacy. */
@@ -24,6 +25,7 @@ export default function Shopping() {
   const calendar = useQuery(queries.calendar(calendarId));
   const medicines = useQuery(queries.medicines(calendarId));
   const stock = hooks.useStock(calendar.data);
+  const skeleton = useSkeleton();
   // Only what the person changed: the low ones are ticked to begin with.
   const [ticked, setTicked] = useState<Record<string, boolean>>({});
 
@@ -31,10 +33,10 @@ export default function Shopping() {
   const failed = [calendar, medicines].find((query) => query.isError && !query.data);
   if (failed) return <Screen center leave="back" tabs><Failure error={failed.error} onRetry={retry} /></Screen>;
   const title = t("shopping.title");
-  if (!calendar.data || !stock) return <Screen title={title} over={calendar.data?.name ?? " "} leave="back" tabs><Loading cards={2} /></Screen>;
+  if (!calendar.data || !stock) return <Skeleton><Shopping /></Skeleton>;
   if (stock.length === 0) return <Screen center leave="back" tabs><Message icon={Check} tone="good" title={t("shopping.empty_title")}>{t("shopping.empty_text")}</Message></Screen>;
 
-  const on = (medicine: { id: string; low: boolean }) => ticked[medicine.id] ?? medicine.low;
+  const on = (medicine: { id: string; low: boolean }) => ticked[medicine.id] ?? (skeleton || medicine.low);
   const chosen = stock.filter(on);
   const message = format.shoppingMessage(calendar.data.name, chosen);
   // The person chooses who receives it. Without a messaging application, the text is at least copied.

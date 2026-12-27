@@ -13,7 +13,8 @@ import { isIos, useColors } from "../theme";
 import { Button } from "../ui/Button";
 import { Card, Group, Row, Tag, Tile, Value } from "../ui/Group";
 import { Screen } from "../ui/Screen";
-import { Failure, Loading } from "../ui/states";
+import { Skeleton } from "../ui/skeleton";
+import { Failure } from "../ui/states";
 import { Text } from "../ui/Text";
 import { Tour, type TourTarget } from "../ui/Tour";
 import { Pairs, useRoom } from "../ui/wide";
@@ -39,11 +40,8 @@ export default function CalendarList() {
   const title = t("calendar_list.title");
 
   if (!calendars.data) {
-    return (
-      <Screen title={title} tabs center={calendars.isError}>
-        {calendars.isError ? <Failure error={calendars.error} onRetry={() => void calendars.refetch()} /> : <Loading />}
-      </Screen>
-    );
+    if (!calendars.isError) return <Skeleton><CalendarList /></Skeleton>;
+    return <Screen title={title} tabs center><Failure error={calendars.error} onRetry={() => void calendars.refetch()} /></Screen>;
   }
   if (calendars.data.length === 0 && !invitations.data?.length) {
     return (

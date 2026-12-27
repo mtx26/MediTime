@@ -10,13 +10,15 @@ import { confirm } from "../ui/confirm";
 import { Mark } from "../ui/controls";
 import { Avatar, Group, Label, nameOf, Note, Row, Tag } from "../ui/Group";
 import { Screen } from "../ui/Screen";
-import { Failure, Loading, NotFound } from "../ui/states";
+import { Skeleton, useSkeleton } from "../ui/skeleton";
+import { Failure, NotFound } from "../ui/states";
 
 /** What one person may do in the calendar, or an invitation still waiting. */
 export default function Member() {
   const { calendarId, memberId } = useLocalSearchParams<{ calendarId: string; memberId: string }>();
   const { t } = useTranslation();
   const router = useRouter();
+  const skeleton = useSkeleton();
   const { data: session } = auth.useSession();
   const calendar = useQuery(queries.calendar(calendarId));
   const members = useQuery(queries.members(calendarId));
@@ -25,9 +27,9 @@ export default function Member() {
   const retry = () => { void calendar.refetch(); void members.refetch(); };
   const failed = [calendar, members].find((query) => query.isError && !query.data);
   if (failed) return <Screen center leave="back" tabs><Failure error={failed.error} onRetry={retry} /></Screen>;
-  if (!calendar.data || !members.data) return <Screen title={t("sharing.access")} over={calendar.data?.name ?? " "} leave="back" tabs><Loading cards={2} /></Screen>;
+  if (!calendar.data || !members.data) return <Skeleton><Member /></Skeleton>;
 
-  const member = members.data.find(({ id }) => id === memberId);
+  const member = members.data.find(({ id, role }) => (skeleton ? role === "editor" : id === memberId));
   const manages = calendar.data.role === "owner" || calendar.data.role === "admin";
   if (!member || !manages || member.role === "owner" || member.userId === session?.user.id) return <Screen center leave="back" tabs><NotFound /></Screen>;
 

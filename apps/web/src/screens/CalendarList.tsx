@@ -6,7 +6,7 @@ import { Link, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { mutations, queries, useAction } from "@/lib/client";
 import { useFormat } from "@/lib/format";
-import { sampleIntakes } from "@/lib/samples";
+import { sampleIntakes } from "@meditime/client/samples";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/shell/PageHeader";
 import { Failure, Notice, Skeleton } from "@/shell/states";

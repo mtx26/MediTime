@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { errorStatus } from "@meditime/client";
 import { Button } from "@/components/ui/button";
-import { sampleClient } from "@/lib/samples";
+import { sampleClient } from "@meditime/client/samples";
 import { cn } from "@/lib/utils";
 
 type NoticeProps = { icon: LucideIcon; tone?: "info" | "warning"; title: string; children?: ReactNode; actions?: ReactNode };

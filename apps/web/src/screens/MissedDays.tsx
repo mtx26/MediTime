@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { mutations, queries, useAction } from "@/lib/client";
 import { useFormat } from "@/lib/format";
-import { preview as sample } from "@/lib/samples";
+import { preview as sample } from "@meditime/client/samples";
 import { Radios } from "@/shell/controls";
 import { DayField } from "@/shell/DayPicker";
 import { PageHeader } from "@/shell/PageHeader";

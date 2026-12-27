@@ -12,7 +12,8 @@ import { Button } from "../ui/Button";
 import { StockBar } from "../ui/controls";
 import { Group, Row, Tile, Value } from "../ui/Group";
 import { Screen } from "../ui/Screen";
-import { Failure, Loading } from "../ui/states";
+import { Skeleton } from "../ui/skeleton";
+import { Failure } from "../ui/states";
 import { Text } from "../ui/Text";
 import { Pairs, useRoom } from "../ui/wide";
 import { IntakeSummary } from "./IntakeSummary";
@@ -40,15 +41,16 @@ export default function Medicines() {
   if (failed) return <Screen center leave="back" tabs><Failure error={failed.error} onRetry={retry} /></Screen>;
   const edit = (params: { medicineId?: string; scan?: string } = {}) => router.push({ pathname: "/medicine", params: { calendarId, ...params } });
   const list = medicines.data;
-  const empty = !!calendar.data && list?.length === 0;
+  if (!list || !calendar.data) return <Skeleton><Medicines /></Skeleton>;
+  const empty = list.length === 0;
   const trash = !!deleted.data?.length && (
     <Group>
       <Row title={t("medicine_list.deleted")} left={<Tile icon={Trash2} tone="neutral" />} right={<Value>{deleted.data.length}</Value>} onPress={() => router.push(`/calendar/${calendarId}/deleted-boxes` as Href)} />
     </Group>
   );
   return (
-    <Screen wide={!empty} title={t("medicine_list.title")} over={calendar.data?.name ?? " "} leave="back" tabs onRefresh={retry} action={canEdit && !empty ? { icon: Plus, label: t("medicine_list.add"), onPress: () => edit() } : undefined}>
-      {!list || !calendar.data ? <Loading /> : empty ? (
+    <Screen wide={!empty} title={t("medicine_list.title")} over={calendar.data.name} leave="back" tabs onRefresh={retry} action={canEdit && !empty ? { icon: Plus, label: t("medicine_list.add"), onPress: () => edit() } : undefined}>
+      {empty ? (
         <>
           <View style={styles.empty}>
             <NoMedicines calendarId={calendarId} canEdit={canEdit} />

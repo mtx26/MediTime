@@ -12,7 +12,8 @@ import { Button } from "../ui/Button";
 import { Card, Group, Label, Row, Value } from "../ui/Group";
 import { moments } from "../ui/moments";
 import { Screen } from "../ui/Screen";
-import { Failure, Loading } from "../ui/states";
+import { Skeleton } from "../ui/skeleton";
+import { Failure } from "../ui/states";
 import { Text } from "../ui/Text";
 import { toast } from "../ui/Toasts";
 
@@ -22,7 +23,6 @@ export default function MissedIntake() {
   const { t } = useTranslation();
   const format = useFormat();
   const colors = useColors();
-  const router = useRouter();
   const now = today();
   const days = Array.from({ length: 7 }, (_, i) => addDays(now, i - 6));
   const [day, setDay] = useState(now);
@@ -32,18 +32,12 @@ export default function MissedIntake() {
   const missed = useQuery(queries.missedIntakes(calendarId, days[0], now));
   const byPillbox = calendar.data?.stockDecrement === "pillbox";
   const pillbox = useQuery({ ...queries.pillbox(calendarId, day), enabled: byPillbox });
-  const record = useAction(mutations.recordMissedIntakes(calendarId));
-  const undo = useAction(mutations.unrecordMissedIntakes(calendarId));
 
   const all = [calendar, schedule, medicines, missed, ...(byPillbox ? [pillbox] : [])];
   const failed = all.find((query) => query.isError && !query.data);
   if (failed) return <Screen center leave="back" tabs><Failure error={failed.error} onRetry={() => all.forEach((query) => void query.refetch())} /></Screen>;
 
-  const canEdit = !!calendar.data && calendar.data.role !== "viewer";
   const ready = calendar.data && medicines.data && missed.data && schedule.data && (!byPillbox || pillbox.data);
-  // Nothing left the stock that week: there is nothing to give back.
-  const notPrepared = byPillbox && pillbox.data && !pillbox.data.fill;
-  const intakes = schedule.data?.intakes.filter((i) => i.date === day) ?? [];
   return (
     <Screen title={t("missed.title")} over={calendar.data?.name ?? " "} leave="back" tabs>
       <View style={[styles.days, { backgroundColor: colors.card }]}>
@@ -57,42 +51,68 @@ export default function MissedIntake() {
           );
         })}
       </View>
-      {!ready ? <Loading cards={2} /> : <>
-        {notPrepared && intakes.length > 0 && <Card soft><Text size={15}>{t("missed.not_prepared")}</Text></Card>}
-        {intakes.length === 0 && <Text size={16} muted center style={styles.nothing}>{t("calendar_week.nothing")}</Text>}
-        {moments.map(({ id, icon }) => {
-          const own = intakes.filter((i) => i.timeOfDay === id);
-          return own.length > 0 && (
-            <View key={id} style={styles.moment}>
-              <Label icon={icon} color={colors[id]}>{t(id)}</Label>
-              <Group>
-                {own.map((intake) => {
-                  const tracked = (medicines.data.find((m) => m.id === intake.medicineId)?.boxCapacity ?? 0) > 0;
-                  const on = missed.data.some((m) => m.medicineId === intake.medicineId && m.date === day && m.timeOfDay === id);
-                  const asked = { medicineId: intake.medicineId, from: day, to: day, timeOfDay: id };
-                  const toggle = () => {
-                    if (on) undo.mutate(asked);
-                    else record.mutate(asked, { onSuccess: ({ tablets }) => { if (!tablets) toast(t("missed.nothing_back")); } });
-                  };
-                  return (
-                    <Row
-                      key={intake.medicineId}
-                      height={64}
-                      title={intake.name}
-                      text={on ? t("missed.given_back") : [format.dose(intake.doseMg), format.quantity(intake.tabletCount, intake.form), !tracked && t("medicine_list.untracked")].filter(Boolean).join(", ")}
-                      right={canEdit && tracked && (!notPrepared || on) && (
-                        <Button kind={on ? "danger" : "soft"} small icon={on ? Check : undefined} selected={on} label={`${t("missed.missed")} : ${intake.name}`} disabled={record.isPending || undo.isPending} style={{ alignSelf: "center" }} onPress={toggle}>{t("missed.missed")}</Button>
-                      )}
-                    />
-                  );
-                })}
-              </Group>
-            </View>
-          );
-        })}
-        {canEdit && <Group><Row height={64} title={t("missed.several")} text={t("missed.why")} right={<Value />} onPress={() => router.push(`/calendar/${calendarId}/missed-days`)} /></Group>}
-      </>}
+      {ready ? <Intakes calendarId={calendarId} day={day} first={days[0]} /> : <Skeleton part><Intakes calendarId={calendarId} day={day} first={days[0]} /></Skeleton>}
     </Screen>
+  );
+}
+
+/** The intakes of that day, once all that says whether they can be given back is known. */
+function Intakes({ calendarId, day, first }: { calendarId: string; day: string; first: string }) {
+  const { t } = useTranslation();
+  const format = useFormat();
+  const colors = useColors();
+  const router = useRouter();
+  // Already asked for by the page.
+  const { data: calendar } = useQuery(queries.calendar(calendarId));
+  const { data: schedule } = useQuery(queries.schedule(calendarId, day));
+  const { data: medicines } = useQuery(queries.medicines(calendarId));
+  const { data: missed } = useQuery(queries.missedIntakes(calendarId, first, today()));
+  const byPillbox = calendar?.stockDecrement === "pillbox";
+  const { data: pillbox } = useQuery({ ...queries.pillbox(calendarId, day), enabled: byPillbox });
+  const record = useAction(mutations.recordMissedIntakes(calendarId));
+  const undo = useAction(mutations.unrecordMissedIntakes(calendarId));
+  if (!calendar || !schedule || !medicines || !missed) return null;
+
+  const canEdit = calendar.role !== "viewer";
+  // Nothing left the stock that week: there is nothing to give back.
+  const notPrepared = byPillbox && pillbox && !pillbox.fill;
+  const intakes = schedule.intakes.filter((i) => i.date === day);
+  return (
+    <>
+      {notPrepared && intakes.length > 0 && <Card soft><Text size={15}>{t("missed.not_prepared")}</Text></Card>}
+      {intakes.length === 0 && <Text size={16} muted center style={styles.nothing}>{t("calendar_week.nothing")}</Text>}
+      {moments.map(({ id, icon }) => {
+        const own = intakes.filter((i) => i.timeOfDay === id);
+        return own.length > 0 && (
+          <View key={id} style={styles.moment}>
+            <Label icon={icon} color={colors[id]}>{t(id)}</Label>
+            <Group>
+              {own.map((intake) => {
+                const tracked = (medicines.find((m) => m.id === intake.medicineId)?.boxCapacity ?? 0) > 0;
+                const on = missed.some((m) => m.medicineId === intake.medicineId && m.date === day && m.timeOfDay === id);
+                const asked = { medicineId: intake.medicineId, from: day, to: day, timeOfDay: id };
+                const toggle = () => {
+                  if (on) undo.mutate(asked);
+                  else record.mutate(asked, { onSuccess: ({ tablets }) => { if (!tablets) toast(t("missed.nothing_back")); } });
+                };
+                return (
+                  <Row
+                    key={intake.medicineId}
+                    height={64}
+                    title={intake.name}
+                    text={on ? t("missed.given_back") : [format.dose(intake.doseMg), format.quantity(intake.tabletCount, intake.form), !tracked && t("medicine_list.untracked")].filter(Boolean).join(", ")}
+                    right={canEdit && tracked && (!notPrepared || on) && (
+                      <Button kind={on ? "danger" : "soft"} small icon={on ? Check : undefined} selected={on} label={`${t("missed.missed")} : ${intake.name}`} disabled={record.isPending || undo.isPending} style={{ alignSelf: "center" }} onPress={toggle}>{t("missed.missed")}</Button>
+                    )}
+                  />
+                );
+              })}
+            </Group>
+          </View>
+        );
+      })}
+      {canEdit && <Group><Row height={64} title={t("missed.several")} text={t("missed.why")} right={<Value />} onPress={() => router.push(`/calendar/${calendarId}/missed-days`)} /></Group>}
+    </>
   );
 }
 

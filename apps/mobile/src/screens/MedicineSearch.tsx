@@ -11,7 +11,7 @@ import { useColors } from "../theme";
 import { Button } from "../ui/Button";
 import { Group, Label, Row, Value } from "../ui/Group";
 import { Screen } from "../ui/Screen";
-import { Loading } from "../ui/states";
+import { LoadingRows } from "../ui/states";
 import { Text } from "../ui/Text";
 
 export function MedicineSearch({ over, onPick, onScan }: { over: string; onPick: (found: { name: string; dose: string; fmdCode: string | null; form?: Form; box?: string }) => void; onScan: () => void }) {
@@ -39,7 +39,7 @@ export function MedicineSearch({ over, onPick, onScan }: { over: string; onPick:
       <Button kind="soft" icon={ScanLine} onPress={onScan}>{t("scan.this")}</Button>
       {settled && catalog.error && <Text accessibilityRole="alert" size={15} color={colors.danger.text}>{errorText(catalog.error)}</Text>}
       {/* While the list is asked for: the page would otherwise look as if nothing was found. */}
-      {name.length >= 2 && !catalog.data?.length && !catalog.error && (!settled || catalog.isPending) && <Loading cards={1} />}
+      {name.length >= 2 && !catalog.data?.length && !catalog.error && (!settled || catalog.isPending) && <LoadingRows />}
       {name.length >= 2 && !!catalog.data?.length && (
         <>
           <Label>{t("medicine_form.catalog")}</Label>

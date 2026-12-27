@@ -13,7 +13,8 @@ import { Button } from "../ui/Button";
 import { confirm } from "../ui/confirm";
 import { Card, Group, Label, Row } from "../ui/Group";
 import { Screen } from "../ui/Screen";
-import { Failure, Loading } from "../ui/states";
+import { Skeleton } from "../ui/skeleton";
+import { Failure } from "../ui/states";
 import { Text } from "../ui/Text";
 import { toast } from "../ui/Toasts";
 
@@ -33,7 +34,7 @@ export default function Agenda() {
   const retry = () => all.forEach((query) => void query.refetch());
   const failed = all.find((query) => query.isError && !query.data);
   if (failed) return <Screen center leave="back" tabs><Failure error={failed.error} onRetry={retry} /></Screen>;
-  if (!calendar.data || !dates.data || !links.data) return <Screen title={t("agenda.title")} over={calendar.data?.name ?? " "} leave="back" tabs><Loading cards={2} /></Screen>;
+  if (!calendar.data || !dates.data || !links.data) return <Skeleton><Agenda /></Skeleton>;
 
   const { name } = calendar.data;
   const link = links.data.find((l) => l.kind === "ics" && l.token && l.createdBy === session?.user.id);

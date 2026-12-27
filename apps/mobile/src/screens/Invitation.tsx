@@ -1,13 +1,14 @@
+import { invitation as sample } from "@meditime/client/samples";
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { TriangleAlert, Users } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
 import { useSignOut } from "../accounts";
 import { auth, queries } from "../client";
 import { Button } from "../ui/Button";
 import { Screen } from "../ui/Screen";
-import { Failure, Loading, Message } from "../ui/states";
+import { Skeleton, useSkeleton } from "../ui/skeleton";
+import { Failure, Message } from "../ui/states";
 import { useAnswer } from "./invitations";
 
 /** Opened from the e-mail of an invitation. */
@@ -18,9 +19,11 @@ export default function Invitation() {
   const { data: session } = auth.useSession();
   const invitations = useQuery(queries.invitations());
   const signOut = useSignOut();
+  const skeleton = useSkeleton();
   const { accept, decline, busy } = useAnswer(id);
   const leave = () => router.replace("/calendars");
-  const invitation = invitations.data?.find((i) => i.id === id);
+  const invitation = skeleton ? sample : invitations.data?.find((i) => i.id === id);
+  if (invitations.isPending) return <Skeleton><Invitation /></Skeleton>;
   return (
     <Screen center leave="close" onLeave={leave}>
       {invitation ? (
@@ -38,7 +41,7 @@ export default function Invitation() {
         </>}>
           {t("invitation.gone_text", { email: session?.user.email })}
         </Message>
-      ) : invitations.isError ? <Failure error={invitations.error} onRetry={() => void invitations.refetch()} /> : <View style={{ alignSelf: "stretch" }}><Loading cards={1} /></View>}
+      ) : invitations.isError ? <Failure error={invitations.error} onRetry={() => void invitations.refetch()} /> : null}
     </Screen>
   );
 }
