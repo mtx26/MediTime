@@ -4,7 +4,7 @@
 #
 # Secrets are created on the server, outside the repository:
 #   meditime_next_postgres_password, meditime_next_better_auth_secret,
-#   meditime_next_anthropic_api_key, meditime_next_resend_api_key,
+#   anthropic_api_key (may be shared with other stacks), meditime_next_resend_api_key,
 #   meditime_next_google_client_secret, meditime_next_apple_private_key,
 #   meditime_next_apns_private_key
 # The API reads them from /run/secrets when it starts: they never appear in the
@@ -65,7 +65,7 @@ services:
     secrets:
       - meditime_next_postgres_password
       - meditime_next_better_auth_secret
-      - meditime_next_anthropic_api_key
+      - anthropic_api_key
       - meditime_next_resend_api_key
       - meditime_next_google_client_secret
       - meditime_next_apple_private_key
@@ -80,7 +80,7 @@ services:
       - -c
       - |
         export BETTER_AUTH_SECRET="$$(cat /run/secrets/meditime_next_better_auth_secret)"
-        export ANTHROPIC_API_KEY="$$(cat /run/secrets/meditime_next_anthropic_api_key)"
+        export ANTHROPIC_API_KEY="$$(cat /run/secrets/anthropic_api_key)"
         export RESEND_API_KEY="$$(cat /run/secrets/meditime_next_resend_api_key)"
         export GOOGLE_CLIENT_SECRET="$$(cat /run/secrets/meditime_next_google_client_secret)"
         export APPLE_PRIVATE_KEY="$$(cat /run/secrets/meditime_next_apple_private_key)"
@@ -206,7 +206,7 @@ secrets:
     external: true
   meditime_next_better_auth_secret:
     external: true
-  meditime_next_anthropic_api_key:
+  anthropic_api_key:
     external: true
   meditime_next_resend_api_key:
     external: true
