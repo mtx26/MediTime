@@ -66,7 +66,7 @@ const config = {
     ...(appJson.expo.plugins ?? []),
     'expo-localization',
     'expo-background-task',
-    ['./plugins/widget-refresh', widgets.map(({ name }) => name)],
+    ['./plugins/android-widgets', widgets.map(({ name }) => name)],
     ['expo-widgets', { widgets, enableAndroid: true, enablePushNotifications: true, bundleIdentifier: `${appJson.expo.ios.bundleIdentifier}.widgets` }],
     '@react-native-community/datetimepicker',
     ['expo-notifications', {
