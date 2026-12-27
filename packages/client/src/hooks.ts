@@ -1,5 +1,6 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { addDays, coveredUntil, type Day, type Schedule, today, weekDays } from "./days";
+import { pillboxToFill } from "./pillbox";
 import type { Queries } from "./queries";
 
 type Calendar = { id: string; stockDecrement: "daily" | "pillbox" };
@@ -48,15 +49,14 @@ export function createHooks(queries: Queries) {
     }).sort((a, b) => a.medicine.until.localeCompare(b.medicine.until));
   }
 
-  /** The pillbox waiting to be prepared: this week's, or on Sunday the next one. */
+  /** The first day of the week `pillboxToFill` gives. */
   function useWeekToFill(calendar: Calendar & { role: string }) {
     const week = weekDays(today());
     const enabled = calendar.stockDecrement === "pillbox" && calendar.role !== "viewer";
-    const next = addDays(week[0], 7);
+    const sunday = today() === week[6];
     const current = useQuery({ ...queries.pillbox(calendar.id, today()), enabled });
-    const following = useQuery({ ...queries.pillbox(calendar.id, next), enabled: enabled && today() === week[6] });
-    const waiting = (data: typeof current.data) => data && !data.fill && data.medicines.length > 0;
-    return waiting(current.data) ? week[0] : waiting(following.data) ? next : null;
+    const following = useQuery({ ...queries.pillbox(calendar.id, addDays(week[0], 7)), enabled: enabled && sunday });
+    return pillboxToFill(current.data, following.data, sunday)?.weekStart ?? null;
   }
 
   return { useCoverage, useStock, useLowStock, useToBuy, useWeekToFill };

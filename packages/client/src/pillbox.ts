@@ -15,6 +15,15 @@ export const pillboxSteps = (intakes: Intake[]) => timesOfDay.flatMap((moment) =
   });
 });
 
+/**
+ * The pillbox waiting to be prepared: this week's; on Sunday the next one, and this week's only
+ * once that one needs nothing. None on Sunday until the next week is known, not to offer the wrong one.
+ */
+export function pillboxToFill<W extends { fill: unknown; medicines: unknown[] }>(current: W | undefined, next: W | undefined, sunday: boolean): W | undefined {
+  if (sunday && !next) return undefined;
+  return (sunday ? [next, current] : [current]).find((week) => week && !week.fill && week.medicines.length > 0);
+}
+
 /** Boxes that stayed empty because the pillbox was filled with too little stock: the last ones of the week, `missing` tablets of them. */
 export function leftEmpty<I extends Intake>(intakes: I[], missing: number): I[] {
   const order = (i: Intake) => i.date + timesOfDay.indexOf(i.timeOfDay);

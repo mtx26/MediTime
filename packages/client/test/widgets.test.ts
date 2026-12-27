@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createFormat, defaultMomentTimes, intakesTimeline, type Medicine, pillboxTimeline, stockTimeline, type TimeOfDay, widgetContent } from "../src";
+import { createFormat, defaultMomentTimes, intakesTimeline, type Medicine, pillboxTimeline, pillboxToFill, stockTimeline, type TimeOfDay, widgetContent } from "../src";
 
 const t = (key: string) => key;
 const format = createFormat(t, "fr");
@@ -85,7 +85,9 @@ describe("the pillbox to fill", () => {
     const next = "/calendar/c/pillbox?week=2026-12-28";
     expect(fills({})).toEqual([null, next, next, next, next, next, next, null]);
   });
-  it("offers this week first", () => expect(fills(null).slice(0, 3)).toEqual(["/calendar/c/pillbox?week=2026-12-21", "/calendar/c/pillbox?week=2026-12-21", "/calendar/c/pillbox?week=2026-12-28"]));
+  it("offers this week until Saturday, and the next one from Sunday even if this one was not filled", () => expect(fills(null).slice(0, 3)).toEqual(["/calendar/c/pillbox?week=2026-12-21", "/calendar/c/pillbox?week=2026-12-28", "/calendar/c/pillbox?week=2026-12-28"]));
+  it("still offers this week on Sunday when the next one is filled", () => expect(fills(null, {}).slice(0, 3)).toEqual(["/calendar/c/pillbox?week=2026-12-21", "/calendar/c/pillbox?week=2026-12-21", null]));
+  it("offers nothing on Sunday while the next week is not known", () => expect(pillboxToFill(week("2026-12-21", null), undefined, true)).toBeUndefined());
   it("counts the days left in the one that is filled", () => expect(pillboxTimeline({ id: "c", name: "Mamie" }, week("2026-12-21", {}), week("2026-12-28", {}), t, format, noonOf26).map(({ props }) => props.daysLeft)).toEqual([2, 1, 7, 6, 5, 4, 3, 0]));
   it("says which week is to fill, or how long the filled one lasts", () => {
     const details = (fill: unknown) => pillboxTimeline({ id: "c", name: "Mamie" }, week("2026-12-21", fill), week("2026-12-28", null), t, format, noonOf26).slice(0, 2).map(({ props }) => props.detail);

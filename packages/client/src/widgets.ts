@@ -2,6 +2,7 @@ import { addDays, type Day, isDue, today, weekDays } from "./days";
 import type { Format, Translate } from "./format";
 import { coverage, runningOut } from "./hooks";
 import { type Medicine, type TimeOfDay, timesOfDay } from "./medicine";
+import { pillboxToFill } from "./pillbox";
 
 /**
  * What the widgets of a phone show. A widget runs apart from the application, without its
@@ -146,14 +147,13 @@ export function stockTimeline(calendar: { id: string; name: string; stockDecreme
   return [...entries, { date: at(addDays(start, daysAhead), "00:00"), props: { ...common, count: 0, empty: t("widgets.outdated") } }];
 }
 
-/** The pillbox waiting to be prepared, by the rule of the application: this week's, or on Sunday the next one. */
+/** The pillbox waiting to be prepared, by the rule of the application, `pillboxToFill`. */
 export function pillboxTimeline(calendar: { id: string; name: string }, current: Week, next: Week, t: Translate, format: Format, now = new Date()): WidgetEntry<PillboxWidget>[] {
   const start = today(now);
-  const waiting = (week: Week) => !week.fill && week.medicines.length > 0;
   const entries = Array.from({ length: daysAhead }, (_, i): WidgetEntry<PillboxWidget> => {
     const day = addDays(start, i), week = weekDays(day);
     const own = week[0] === current.weekStart ? current : next;
-    const toFill = waiting(own) ? own : own === current && day === week[6] && waiting(next) ? next : null;
+    const toFill = pillboxToFill(own, next, own === current && day === week[6]);
     const shown = (toFill ?? own).weekStart, daysLeft = own.fill ? 7 - week.indexOf(day) : 0;
     return { date: at(day, "00:00"), props: {
       calendar: calendar.name, detail: own.fill && !toFill ? t("widgets.days_left", { count: daysLeft }) : `${format.shortDay(shown)} – ${format.shortDay(addDays(shown, 6))}`,
