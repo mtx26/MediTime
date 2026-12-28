@@ -297,33 +297,38 @@
   "prepared_by": "Prepared by",
   "privacy": {
     "label": "Confidentiality",
-    "last_update": "Last updated: 26 December 2026",
+    "last_update": "Last updated: 27 December 2026",
     "section1": {
-      "content": "MediTime is a web application designed to facilitate the management of medication treatments. It allows users to create personalized calendars, receive reminders, and share schedules with loved ones or healthcare professionals. The project is developed personally by Matis Gillet (alias mtx_26), with no commercial purpose.",
+      "content": "MediTime is a web and mobile application designed to facilitate the management of medication treatments. It allows users to create personalized calendars, receive reminders, and share schedules with loved ones or healthcare professionals. The project is developed personally by Matis Gillet (alias mtx_26), with no commercial purpose.",
       "title": "1. Who are we?"
     },
     "section2": {
       "personal_data": {
-        "email": "E-mail address, name and photo: those you give, or those sent by Google or Apple if you sign in with them.",
+        "email": "E-mail address and name: those you give, or those sent by Google or Apple if you sign in with them. Profile photo, if you add one.",
         "title": "Personal data",
-        "uid": "Unique identifier: automatically generated for each user."
+        "uid": "Unique identifier: automatically generated for each user.",
+        "guests": "E-mail address of the people you invite to share a calendar."
       },
       "tech_data": {
-        "device": "IP address and browser of your sign-ins, to keep your account secure. No usage statistics are collected.",
+        "device": "IP address and browser of your sign-ins, to keep your account secure.",
         "title": "Technical data",
-        "tokens": "Push notification tokens (if enabled)."
+        "tokens": "If you turn on notifications: identifier, type and name of your phone.",
+        "settings": "Settings: language, time zone, times and choices of your reminders.",
+        "links": "Share and agenda links: date and browser of the last opening, even without an account.",
+        "logs": "Site logs: IP address, page requested and browser.",
+        "cookies": "In your browser: a sign-in cookie and your display preferences. No advertising cookies, no usage statistics."
       },
       "title": "2. What data is collected?",
       "treatment_data": {
         "boxes": "Information on the boxes (quantity, stock, packaging).",
-        "history": "Calendar edit and share history.",
+        "history": "History: pillboxes filled, missed intakes and stock changes, with who made them.",
         "medicines": "Drug names, dosages, frequencies, times of taking.",
-        "title": "Data related to processing",
-        "prescriptions": "Prescriptions you import (photo or PDF): they are read to suggest the medicines, and are not kept afterwards."
+        "title": "Data about treatments",
+        "prescriptions": "Prescriptions you import (photo or PDF): they are read to suggest the medicines. MediTime does not keep them."
       }
     },
     "section3": {
-      "no_ads": "No data is sold, shared or used for advertising purposes.",
+      "no_ads": "No data is sold or used for advertising purposes.",
       "reminders": "Send reminders or alerts if the user has enabled notifications.",
       "sharing": "Allow secure sharing with other users.",
       "stability": "Improve the stability and security of the application.",
@@ -332,22 +337,36 @@
     },
     "section4": {
       "location": "The server is in Belgium, in the European Union. The services listed above may process the data sent to them outside the European Union.",
-      "title": "4. Where is the data stored?",
-      "server": "MediTime's own server, in Belgium: accounts, calendars, medicines and profile photos are stored there (PostgreSQL database).",
-      "email": "Resend, to send e-mails (sign-in, invitations, reminders): it receives your address and the content of the message.",
-      "push": "Expo, then Apple or Google, for notifications on a phone, if you turn them on: they receive the identifier of your device and the text of the notification.",
-      "ai": "Anthropic, only when you import a prescription: the picture or PDF is sent to it to read the medicines."
+      "title": "4. Where is the data, and for how long?",
+      "server": "MediTime's own server, in Belgium: accounts, calendars, medicines and profile photos are stored there.",
+      "email": "Resend, to send e-mails (sign-in, invitations, reminders): it receives your address and the content of the message, which may name a calendar and a medicine.",
+      "push": "Expo, then Apple, for notifications on iPhone, if you turn them on: they receive the identifier of your device and the text of the notification, which may name a calendar, a medicine or the person who invites you.",
+      "ai": "Anthropic, only when you import a prescription: the whole picture or PDF is sent to it to read the medicines. Anthropic applies its own retention periods.",
+      "old_photos": "Cloudinary or Google, for profile photos carried over from the previous version of MediTime: replacing them or deleting your account does not erase them there.",
+      "backups": "Daily backup copies: on this server and, encrypted, on a separate disk and with an outside file host.",
+      "cloudflare": "Cloudflare, through which all traffic between you and the server passes, to protect it: it processes your IP address and the data exchanged.",
+      "signin": "Google or Apple, if you sign in with them: they know that you use MediTime.",
+      "push_next": "From version 2.1 of the mobile application: on Android, Google (Firebase) receives the notifications instead of Apple; on iPhone, what is to be taken now (calendar, medicines, quantities) is also sent directly to Apple, to be shown on the lock screen. The “Hide medicines” setting removes their names from notifications, not from e-mails.",
+      "retention": {
+        "title": "How long it is kept",
+        "account": "Account, calendars and history: as long as your account exists, even if you no longer use it.",
+        "sessions": "Sign-ins: until you sign out, or about 7 days after the last use.",
+        "trash": "Deleted calendar or medicine: 30 days in the trash, then erased.",
+        "deletion": "Deleted account: erased from the server at once, with the calendars you own, including for the people who share them. Your name, or your e-mail address, may remain in notifications others have received.",
+        "copies": "Backup copies: what you delete may stay there for a little over a year."
+      }
     },
     "section5": {
-      "auth": "Access to data is protected by authentication.",
-      "encryption": "All calendar sharing is encrypted and user-controlled.",
-      "passwords": "Identifiers are never visible or stored in clear text.",
-      "title": "5. Sharing and security"
+      "auth": "A calendar is visible to the people invited, and to anyone who holds a share or agenda link, until that link expires or is deleted.",
+      "encryption": "Exchanges between your device and MediTime are encrypted (HTTPS).",
+      "passwords": "Your password is never stored in clear text, only its hash.",
+      "title": "5. Sharing and security",
+      "members": "The members of a calendar see your name, your e-mail address and your photo."
     },
     "section6": {
-      "access": "View or export your data.",
+      "access": "View your data in the application, or ask for a copy of it.",
       "contact": "To exercise these rights:",
-      "delete": "Request their permanent deletion.",
+      "delete": "Delete your account from the settings, or ask for its deletion.",
       "disable": "Turn off notifications.",
       "intro": "In accordance with the GDPR, you can at any time:",
       "revoke": "Revoke access to shared calendars.",
@@ -379,7 +398,7 @@
   "stock_alerts": "Out of stock drugs",
   "terms": {
     "label": "Terms of Use",
-    "last_update": "Last updated: 26 December 2026",
+    "last_update": "Last updated: 27 December 2026",
     "section1": {
       "p1": "The purpose of these conditions is to define the terms of use of the MediTime application, developed personally by Matis Gillet (alias mtx_26), without profit motive.",
       "p2": "By using the application, you unconditionally accept these conditions.",
@@ -390,7 +409,7 @@
       "intro": "MediTime allows its users to:",
       "list": {
         "item1": "Create and manage medication schedules;",
-        "item2": "Receive treatment reminders (notifications);",
+        "item2": "Receive reminders to buy a medicine again or to fill the pillbox (notifications or e-mails);",
         "item3": "Share calendars with other people (links or accounts)."
       },
       "title": "2. Functionality"
@@ -419,7 +438,7 @@
       "title": "5. Responsibilities"
     },
     "section6": {
-      "conclusion": "The deletion is final and cannot be undone.",
+      "conclusion": "The deletion cannot be undone. Backup copies are erased later, as the privacy policy says.",
       "intro": "You can at any time:",
       "list": {
         "item1": "Delete your account and your data from the settings, or by e-mail;",
@@ -894,7 +913,7 @@
     "choose_file": "Choose a photo or a PDF",
     "start_title": "Your prescription",
     "start_text": "MediTime reads it and shows you what changes. Nothing is saved without your agreement.",
-    "privacy": "The document is read by an artificial intelligence service. MediTime does not keep it.",
+    "privacy": "The document is sent to Anthropic, an artificial intelligence service, which reads it. MediTime does not keep it.",
     "reading": "Reading the prescription…",
     "failed": "Could not be read",
     "unreadable": "This file cannot be opened. Choose a photo or a PDF.",
@@ -1107,7 +1126,7 @@
     "everywhere": "On iPhone, Android and computer",
     "everywhere_text": "The same calendar everywhere, and a viewing link for those without an account.",
     "privacy": "Your data stays yours",
-    "privacy_text": "It is hosted on our server, and only visible to the people you invite."
+    "privacy_text": "It is hosted on our server, and you choose who to share it with."
   },
   "shared_tab": {
     "title": "Shared",
