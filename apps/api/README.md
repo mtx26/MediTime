@@ -142,6 +142,10 @@ default 5011), give that address as `BETTER_AUTH_URL` and list it in `TRUSTED_OR
 `meditime://`. The mobile application uses the same address. The other variables of
 the table above keep their defaults; the host port is `API_HOST_PORT` (default 5010).
 
+Portainer can follow this file: turn on *GitOps updates > Webhook* on the stack and have the
+address called after each push to `main`. It then applies a changed `stack.yml`. A new image is
+still a change of `API_IMAGE` and `WEB_IMAGE` in the stack's variables.
+
 ## Develop
 
 Copy `.env.example`, then from `apps/api`:
