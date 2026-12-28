@@ -39,7 +39,6 @@ flowchart LR
 | `apps/mobile` | Application: Expo | [README](apps/mobile/README.md) |
 | `packages/client` | What the site and the application share | [README](packages/client/README.md) |
 | `packages/i18n`, `config`, `constants` | Texts and languages | |
-| `apps/backend` | Previous server, kept until the end of the [cutover](https://github.com/mtx26/MediTime/issues/270) | |
 
 ## Run it
 

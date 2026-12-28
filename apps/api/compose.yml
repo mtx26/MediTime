@@ -1,5 +1,4 @@
-# Stack of the rewritten backend (issue #271). Kept apart from the root
-# docker-compose.yml, which deploys the current production backend, until the cutover.
+# The whole of MediTime on one machine: PostgreSQL, the API, its scheduled jobs, the web client and database dumps.
 # Run from the repository root:
 #   docker compose -f apps/api/compose.yml up -d --build
 name: meditime-next

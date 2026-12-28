@@ -181,36 +181,9 @@ reviews the proposal, then creates the medicines. The document leaves the server
 this call; the default model requires 30-day data retention on the Anthropic account.
 Accepted formats: JPEG, PNG, WebP, GIF, PDF.
 
-## Leaving Supabase
-
-1. **Export**, before anything is deleted, through the Supabase *Session pooler*
-   with `pg_dump`: the whole `public` schema with its data, and `auth.users` and
-   `auth.identities` as data only. Keep the dumps outside any git repository,
-   readable by their owner only, and check them with `pg_restore --list` (one
-   `TABLE DATA` entry per table). Download Storage files separately if the project
-   has any (the application code does not use Storage).
-2. **Transform** the Supabase project into a database created by the migrations and
-   still empty. The source is the Supabase database itself, or a restored export:
-
-   ```sh
-   SUPABASE_DB_URL=postgres://... DATABASE_URL=postgres://... npx tsx src/db/migrate-supabase.ts [ISO date]
-   ```
-
-   It copies accounts (ids, password hashes, OAuth identities) and application data in
-   one transaction, and prints the rows written per table. Left behind: what was
-   already deleted in the old application, deleted or anonymous accounts, schedules
-   that can never fire. Sessions are not copied: every user signs in again once.
-
-   With a date, tokens created before it are treated as leaked: ICS feed and pending
-   invitation tokens are regenerated; public share links, pending e-mail invitations
-   and push tokens are not copied.
-3. Use new secrets everywhere: nothing from the Supabase project is reused.
-
-Never commit a dump: the schema lives in `src/db/schema.ts` and `drizzle/`.
-
 ## Data model
 
-Defined in `src/db/schema.ts`; it is not the Supabase schema.
+Defined in `src/db/schema.ts`.
 
 - **Identity** lives in the auth `user` table only; `user_settings` holds preferences.
 - **`calendar_members`** is the single source of access: the owner and every person a

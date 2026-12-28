@@ -1,8 +1,7 @@
-# Contexte de build = racine du dépôt (MediTime/), utilisé par ./Dockerfile.
-# Le build depuis apps/backend/ utilise apps/backend/.dockerignore.
+# Contexte de build = racine du dépôt.
 #
 # Les motifs doivent être préfixés par **/ pour s'appliquer aux sous-dossiers :
-# un `.env` seul ne filtre que le .env de la racine, pas apps/backend/.env.
+# un `.env` seul ne filtre que le .env de la racine.
 
 # Secrets — ne jamais embarquer dans une image
 **/.env
@@ -11,8 +10,6 @@
 **/*.pem
 **/*.key
 **/*.p12
-**/pils.json
-.vercel
 
 # Git et éditeurs
 .git
@@ -20,17 +17,7 @@
 .vscode
 .cursor
 
-# Caches et environnements Python
-**/__pycache__
-**/*.pyc
-**/*.pyo
-**/*.pyd
-**/.venv
-**/venv
-**/.pytest_cache
-**/.mypy_cache
-
-# Node : inutile pour l'image backend
+# Node : réinstallé dans l'image
 **/node_modules
 **/dist
 **/.expo

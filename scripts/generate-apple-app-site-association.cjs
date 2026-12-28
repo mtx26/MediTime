@@ -16,18 +16,17 @@ for (const envFile of ['.env', '.env.local', '.env.prod', '.env.dev']) {
 const appleTeamId = (process.env.VITE_APPLE_TEAM_ID || '').trim();
 const bundleId = (process.env.IOS_BUNDLE_ID || 'app.meditime.mobile').trim();
 
-// Les .env ne sont pas versionnés : sur Vercel, VITE_APPLE_TEAM_ID doit être
-// défini dans le dashboard. S'il manque, ce script écrivait un AASA avec
+// Les .env ne sont pas versionnés : la construction doit recevoir VITE_APPLE_TEAM_ID.
+// S'il manque, ce script écrivait un AASA avec
 // `details: []`, ce qui désactive les universal links iOS sans aucune erreur
 // visible — le site se déployait normalement et seuls les liens cassaient.
-const isProductionBuild =
-  process.env.VERCEL_ENV === 'production' || process.env.NODE_ENV === 'production';
+const isProductionBuild = process.env.NODE_ENV === 'production';
 
 if (isProductionBuild && !appleTeamId) {
   console.error(
     'VITE_APPLE_TEAM_ID est manquante : ' +
     "l'apple-app-site-association serait généré sans appID et les universal links " +
-    'iOS seraient inertes. Définissez la variable dans le projet Vercel.'
+    'iOS seraient inertes. Définissez la variable pour la construction.'
   );
   process.exit(1);
 }

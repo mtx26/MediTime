@@ -84,52 +84,6 @@
       "group": "build"
     },
     {
-      "label": "MediTime: Backend API",
-      "type": "shell",
-      "command": "start \"MediTime Backend API\" cmd /k \"cd /d \"\"${workspaceFolder}\\apps\\backend\"\" && .venv\\Scripts\\python.exe -m app.main\"",
-      "windows": {
-        "options": {
-          "shell": {
-            "executable": "cmd.exe",
-            "args": ["/d", "/c"]
-          }
-        }
-      },
-      "problemMatcher": [],
-      "group": "build",
-      "presentation": {
-        "reveal": "never"
-      }
-    },
-    {
-      "label": "MediTime: Scheduler",
-      "type": "shell",
-      "command": "start \"MediTime Scheduler\" cmd /k \"cd /d \"\"${workspaceFolder}\\apps\\backend\"\" && .venv\\Scripts\\python.exe scheduler.py\"",
-      "windows": {
-        "options": {
-          "shell": {
-            "executable": "cmd.exe",
-            "args": ["/d", "/c"]
-          }
-        }
-      },
-      "problemMatcher": [],
-      "group": "build",
-      "presentation": {
-        "reveal": "never"
-      }
-    },
-    {
-      "label": "MediTime: Backend + Scheduler",
-      "dependsOn": [
-        "MediTime: Backend API",
-        "MediTime: Scheduler"
-      ],
-      "dependsOrder": "parallel",
-      "problemMatcher": [],
-      "group": "build"
-    },
-    {
       "label": "MediTime: i18n translations",
       "type": "shell",
       "command": "start \"MediTime i18n\" cmd /k \"cd /d \"\"${workspaceFolder}\"\" && npm run i18n:sync\"",
@@ -150,8 +104,6 @@
     {
       "label": "MediTime: All dev apps",
       "dependsOn": [
-        "MediTime: Backend API",
-        "MediTime: Scheduler",
         "MediTime: Web frontend",
         "MediTime: Mobile Expo"
       ],

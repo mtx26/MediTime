@@ -1,6 +1,5 @@
-# Docker Swarm stack of the rewritten MediTime (issue #271): PostgreSQL, the API, its
-# scheduled jobs, the web client and scheduled database dumps. It runs next to the current production backend
-# (root docker-compose.yml) until the cutover, on its own port and its own database.
+# Docker Swarm stack of MediTime: PostgreSQL, the API, its scheduled jobs, the web client
+# and scheduled database dumps.
 #
 # Secrets are created on the server, outside the repository:
 #   meditime_next_postgres_password, meditime_next_better_auth_secret,

@@ -1,230 +1,14 @@
 {
-  "Fri": "Venerdì",
-  "Mon": "Lunedi",
-  "Sat": "SABATO",
-  "Sun": "Domenica",
-  "Thu": "GIOVEDÌ",
-  "Tue": "Martedì",
-  "Wed": "Mercoledì",
   "access": "Accesso",
   "accounts": "Conti",
   "add": "Aggiungere",
   "admin": "Amministratore",
-  "api": {
-    "ai": {
-      "analyze_error": "Errore durante l'analisi del documento medico con Gemini",
-      "analyze_success": "documento medico analizzato con successo",
-      "internal_error": "errore interno durante l'analisi del documento medico",
-      "missing_image": "immagine mancante",
-      "save_error": "Errore durante il salvataggio dei risultati dell'analisi",
-      "save_list_warning": "Elenco delle 'caselle' mancanti o vuote",
-      "save_result": "Risultato dell'analisi registrato con successo"
-    },
-    "boxes": {
-      "box_not_found": "scatola dei medicinali non trovata",
-      "created": "scatola di medicinali creata",
-      "creation_error": "si è verificato un errore durante la creazione della scatola dei medicinali",
-      "delete_error": "Errore durante l'eliminazione della scatola dei medicinali",
-      "deleted": "scatola dei medicinali rimossa",
-      "fetch_error": "errore durante il recupero delle scatole dei medicinali",
-      "medications_used": "farmaci utilizzati",
-      "missing_fields": "Campi obbligatori mancanti",
-      "no_medication": "nessun farmaco da usare",
-      "pillbox_already_used": "Il fortino è già stato utilizzato per questo periodo.",
-      "refill_error": "errore durante il rifornimento della scatola dei medicinali",
-      "refilled": "scatola dei medicinali riempita",
-      "retrieved": "scatole di medicinali recuperate",
-      "status_fetch_error": "Errore durante il recupero dello stato di utilizzo del portapillole",
-      "status_retrieved": "Recuperato lo stato di utilizzo del portapillole",
-      "unsupported_counting_mode": "Metodo di conteggio non supportato",
-      "update_error": "errore durante la modifica della scatola dei medicinali",
-      "updated": "scatola di medicinali modificata",
-      "usage_cancel_error": "Errore durante l'annullamento dell'utilizzo del fortino",
-      "usage_cancelled": "Utilizzo del fortino annullato",
-      "usage_not_found": "Utilizzo del portapillole non trovato",
-      "usages_fetch_error": "Errore durante il recupero dell'utilizzo del portapillole",
-      "usages_retrieved": "Recuperati i dati sull'utilizzo del fortino",
-      "use_error": "errore durante l'utilizzo del fortino"
-    },
-    "calendar": {
-      "calendar_generated": "calendario generato",
-      "created": "calendario creato",
-      "creation_error": "errore durante la creazione del calendario",
-      "delete_error": "Errore durante l'eliminazione del calendario",
-      "deleted": "calendario eliminato",
-      "fetch_error": "Errore durante il recupero dei calendari",
-      "generation_error": "errore durante la generazione del calendario",
-      "missing_id": "calendar_id mancante",
-      "notifications_fetch_error": "Errore durante il recupero delle impostazioni di notifica",
-      "notifications_retrieved": "impostazioni di notifica recuperate",
-      "notifications_update_error": "Errore durante l'aggiornamento delle impostazioni di notifica",
-      "notifications_updated": "impostazioni di notifica aggiornate",
-      "pdf_download_error": "Errore durante il download del PDF",
-      "rename_error": "errore durante la ridenominazione del calendario",
-      "renamed": "calendario rinomato",
-      "retrieved": "calendari recuperati",
-      "stock_method_fetch_error": "errore durante il recupero del metodo di riduzione delle scorte",
-      "stock_method_retrieved": "metodo di riduzione delle scorte recuperato",
-      "stock_method_update_error": "Errore durante l'aggiornamento del metodo di riduzione delle scorte",
-      "stock_method_updated": "metodo di riduzione delle scorte aggiornato",
-      "negative_stock_table_fetch_error": "ID del farmaco mancante",
-      "negative_stock_table_retrieved": "tabella di stock negativo recuperata"
-    },
-    "ics": {
-      "calendar_not_found": "Calendario non trovato o token non valido",
-      "link_created": "Collegamento al calendario creato con successo",
-      "link_creation_error": "Errore durante la creazione del collegamento al calendario",
-      "link_delete_error": "Errore durante l'eliminazione del collegamento al calendario",
-      "link_deleted": "Collegamento al calendario rimosso",
-      "link_not_found": "Collegamento non trovato o non autorizzato",
-      "links_fetch_error": "Errore durante il recupero dei link del calendario",
-      "links_list": "Elenco dei link del calendario",
-      "shared_link_created": "Collegamento al calendario condiviso creato correttamente",
-      "shared_link_creation_error": "Errore durante la creazione del collegamento al calendario condiviso",
-      "shared_link_delete_error": "Errore durante l'eliminazione del collegamento al calendario condiviso",
-      "shared_link_deleted": "Rimosso il collegamento al calendario condiviso",
-      "shared_link_not_found": "Collegamento non trovato o non autorizzato",
-      "shared_links_fetch_error": "Errore durante il recupero dei link del calendario condiviso",
-      "shared_links_list": "Elenco dei link del calendario condiviso",
-      "generation_error": "api.ics.generation_error"
-    },
-    "invitations": {
-      "accept_error": "errore durante l'accettazione dell'invito",
-      "accepted": "invito accettato",
-      "already_invited": "utente già invitato",
-      "calendar_accept_error": "Errore durante l'accettazione dell'invito",
-      "calendar_accepted": "Invito al calendario accettato",
-      "calendar_delete_error": "Errore durante l'eliminazione dell'invito",
-      "calendar_deleted": "Invito al calendario rimosso",
-      "calendar_reject_error": "Errore durante il rifiuto dell'invito",
-      "calendar_rejected": "Invito al calendario rifiutato",
-      "delete_error": "Errore durante l'eliminazione dell'utente condiviso",
-      "fetch_error": "Errore durante il recupero dell'invito",
-      "found": "invito trovato",
-      "not_found": "invito non trovato",
-      "reject_error": "errore durante il rifiuto dell'invito",
-      "rejected": "invito rifiutato",
-      "self_invitation": "invito a se stessi",
-      "send_error": "Errore durante l'invio dell'invito",
-      "sent": "invito inviato",
-      "shared_user_deleted": "utente condiviso eliminato"
-    },
-    "notifications": {
-      "fetch_error": "errore durante il recupero delle notifiche",
-      "marked_read": "notifica contrassegnata come letta",
-      "missing_data": "dati mancanti",
-      "not_found": "Errore durante la marcatura della notifica come letta",
-      "retrieved": "notifiche recuperate",
-      "token_save_error": "errore durante la registrazione del token",
-      "token_saved": "token registrato",
-      "all_marked_read": "tutte le notifiche contrassegnate come lette",
-      "mark_all_read_error": "errore nel contrassegnare tutte le notifiche come lette",
-      "marked_read_error": "Errore nel contrassegnare la notifica come letta",
-      "no_unread_notifications": "Nessuna notifica non letta trovata"
-    },
-    "pdf": {
-      "download_error": "Errore durante il download del PDF",
-      "missing_box_id": "box_id mancante",
-      "url_not_found": "URL non trovato"
-    },
-    "shared_boxes": {
-      "box_not_found": "scatola dei medicinali non trovata",
-      "created": "scatola di medicinali creata",
-      "creation_error": "si è verificato un errore durante la creazione della scatola dei medicinali",
-      "delete_error": "Errore durante l'eliminazione della scatola dei medicinali",
-      "deleted": "scatola dei medicinali rimossa",
-      "fetch_error": "errore durante il recupero del farmaco",
-      "missing_fields": "Campi obbligatori mancanti",
-      "pillbox_already_used_week": "il fortino è già stato utilizzato questa settimana",
-      "pillbox_used": "portapillole usato con successo",
-      "refill_error": "errore durante il rifornimento della scatola dei medicinali",
-      "refilled": "scatola dei medicinali riempita",
-      "retrieved": "farmaci recuperati",
-      "status_fetch_error": "Errore durante il recupero dello stato di utilizzo del portapillole",
-      "status_retrieved": "Recuperato lo stato di utilizzo del portapillole",
-      "update_error": "errore durante la modifica della scatola dei medicinali",
-      "updated": "scatola di medicinali modificata",
-      "usage_cancel_error": "Errore durante l'annullamento dell'utilizzo del fortino",
-      "usage_cancelled": "Annullato l'uso del fortino",
-      "usage_not_found": "Utilizzo del portapillole non trovato",
-      "usages_fetch_error": "Errore durante il recupero dell'utilizzo del fortino",
-      "usages_retrieved": "usi del fortino recuperato",
-      "use_error": "errore durante l'utilizzo dell'organizzatore di pillole"
-    },
-    "shared_calendar": {
-      "calendars_retrieved": "calendari condivisi recuperati",
-      "delete_error": "Errore durante l'eliminazione del calendario condiviso",
-      "deleted": "calendario condiviso rimosso",
-      "fetch_empty": "Calendario condiviso vuoto",
-      "fetch_error": "Errore durante il recupero del calendario condiviso",
-      "grouped_data_error": "Errore durante il caricamento dei dati condivisi raggruppati",
-      "grouped_data_retrieved": "Dati condivisi raggruppati recuperati",
-      "invalid_id": "calendario condiviso non trovato",
-      "notifications_fetch_error": "Errore durante l'aggiornamento delle notifiche",
-      "notifications_retrieved": "Notifiche aggiornate",
-      "stock_method_fetch_error": "errore durante il recupero del metodo di riduzione delle scorte",
-      "stock_method_retrieved": "metodo di riduzione delle scorte recuperato",
-      "negative_stock_table_fetch_error": "ID del farmaco mancante",
-      "negative_stock_table_retrieved": "tabella di stock negativo recuperata"
-    },
-    "tokens": {
-      "already_shared": "token già condiviso",
-      "calendar_generated": "calendario generato",
-      "calendar_generation_error": "errore durante la generazione del calendario",
-      "created": "token creato",
-      "creation_error": "errore durante la creazione del token",
-      "delete_error": "errore durante l'eliminazione del token",
-      "deleted": "token rimosso",
-      "expiration_update_error": "Errore durante l'aggiornamento della scadenza del token",
-      "expiration_updated": "aggiornamento scadenza token",
-      "fetch_error": "Errore durante il recupero dei token",
-      "metadata_fetch_error": "Errore durante il recupero dei metadati del token",
-      "metadata_retrieved": "metadati del token recuperati",
-      "not_found": "token non trovato",
-      "retrieved": "gettoni recuperati"
-    },
-    "user": {
-      "fetch_error": "errore durante il recupero dei dati utente",
-      "info_retrieved": "informazioni utente recuperate",
-      "no_data": "errore durante l'aggiornamento",
-      "not_found": "utente non trovato",
-      "photo_error": "Errore durante l'aggiornamento della foto dell'utente",
-      "photo_success": "foto utente aggiornata",
-      "updated": "dati utente aggiornati",
-      "notification_time_error": "Errore durante il recupero o l'aggiornamento dell'orario di notifica.",
-      "notification_time_retrieved": "tempo di notifica recuperato",
-      "notification_time_updated": "aggiornamento orario notifica"
-    },
-    "missed_intakes": {
-      "error": "Error applying missed intakes"
-    },
-    "shared_missed_intakes": {
-      "error": "Error applying shared missed intakes"
-    }
-  },
   "app": {
     "description": "Pianifica i tuoi trattamenti e condividi i tuoi calendari medici con facilità.",
     "name": "MediTime"
   },
   "back": "Indietro",
   "boxes": {
-    "condition": {
-      "inactive": "Farmaco inattivo",
-      "none": "Nessuna condizione di assunzione"
-    },
-    "delete": "ELIMINARE",
-    "edit": "Per modificare",
-    "export_pdf": "Esportare",
-    "scan_qr_code": "Scannerizza il codice QR",
-    "stock": {
-      "badge": {
-        "alerts_disabled": "Avvisi disabilitati",
-        "high": "Elevato stock",
-        "low": "Scorte basse",
-        "out": "Esaurito"
-      }
-    },
-    "view_notice": "Vedi le istruzioni",
     "add_manual_desc": "Crea un porta-medicinali inserendo manualmente le informazioni",
     "add_with_qr_desc": "Scansiona il codice DataMatrix presente sulla confezione del tuo medicinale."
   },
@@ -234,17 +18,11 @@
   "contact": "Contatto",
   "created_at": "Creato il",
   "date": "Data",
-  "day_view": {
-    "title": "Vista giornaliera"
-  },
   "delete": "ELIMINARE",
   "done": "Finito",
   "evening": "Sera",
   "expires_at": "Scade il",
   "home": "Benvenuto",
-  "ics": {
-    "calendar_ics": "Calendario ICS"
-  },
   "invitation": {
     "title": "{{name}} ti invita",
     "view": "Potrai vedere il calendario «{{calendar}}»: assunzioni, scorte e portapillole.",
@@ -258,16 +36,10 @@
   "loading": "Caricamento…",
   "login": "Login",
   "low_stock": "Scorte basse",
-  "medicines": {
-    "label": "Droghe"
-  },
   "mg": "mg",
   "morning": "Mattina",
   "next": "Seguente",
   "noon": "Mezzogiorno",
-  "notification": {
-    "mark_all_read": "Segna tutto come letto"
-  },
   "owner": "Proprietario",
   "pillbox": {
     "fill": "Riempi il portapillole",
@@ -296,7 +68,6 @@
     "completed": "Portapillole completato",
     "completed_text": "Aggiunga alle scorte la confezione appena aperta."
   },
-  "pillbox_uses": "Storia della casamatta",
   "prepared_by": "Preparato da",
   "privacy": {
     "label": "Riservatezza",
@@ -365,12 +136,6 @@
   "register": "Registrazione",
   "rename": "Rinominare",
   "retry": "Riprova",
-  "send_invitation": "Invia un invito",
-  "send_sms": "Invia tramite SMS",
-  "settings": {
-    "account": "Il mio conto",
-    "label": "Impostazioni"
-  },
   "share": "Condividere",
   "shared": "Condiviso",
   "shortcuts": {
@@ -379,7 +144,6 @@
     "calendarShort": "Calendario"
   },
   "stock": "Azione",
-  "stock_alerts": "Farmaci esauriti",
   "terms": {
     "label": "Termini di utilizzo",
     "last_update": "Ultimo aggiornamento: 26 dicembre 2026",
@@ -446,10 +210,6 @@
   "yes": "SÌ",
   "error": "errore",
   "notifications": "Notifiche",
-  "missed_intakes": {
-    "title": "Prise oubliée"
-  },
-  "unexpected_error": "unexpected error",
   "edit": "modificare",
   "confirm": "confermare",
   "shell": {
