@@ -1,8 +1,7 @@
-# Stack of the rewritten backend (issue #271). Kept apart from the root
-# docker-compose.yml, which deploys the current production backend, until the cutover.
+# Stack of the API. The root docker-compose.yml is the legacy backend.
 # Run from the repository root:
 #   docker compose -f apps/api/compose.yml up -d --build
-name: meditime-next
+name: meditime
 
 services:
   postgres:
