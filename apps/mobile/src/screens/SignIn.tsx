@@ -3,7 +3,7 @@ import * as IntentLauncher from "expo-intent-launcher";
 import * as Linking from "expo-linking";
 import { useLocalSearchParams } from "expo-router";
 import { Lock, Mail } from "lucide-react-native";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Image, Platform, StyleSheet, View } from "react-native";
 import { auth, openSession, queries, returnTo, signInWith } from "../client";
@@ -20,6 +20,9 @@ const openMail = () => Platform.OS === "android"
   ? IntentLauncher.startActivityAsync("android.intent.action.MAIN", { category: "android.intent.category.APP_EMAIL" })
   : Linking.openURL("message://");
 
+// Outside the page: signing out mounts it again, while the phone still gives the last link opened.
+let handledLink: string | null = null;
+
 /** One page to sign in and to sign up: the link sent by e-mail opens the account if there is none. */
 export default function SignIn() {
   const { t } = useTranslation();
@@ -34,12 +37,11 @@ export default function SignIn() {
 
   // The link of the e-mail comes back here, with the session or the reason it was refused.
   const url = Linking.useLinkingURL();
-  const handled = useRef<string | null>(null);
   useEffect(() => {
-    if (!url || handled.current === url) return;
+    if (!url || handledLink === url) return;
     const { hostname, path, queryParams } = Linking.parse(url);
     if ((hostname || path) !== "login" || !(queryParams?.code || queryParams?.error)) return;
-    handled.current = url;
+    handledLink = url;
     void (async () => {
       setBusy(true);
       if (!(await openSession(url))) setError(t("sign_in.link_refused"));
