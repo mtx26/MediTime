@@ -1,14 +1,13 @@
-# Docker Swarm stack of the rewritten MediTime (issue #271): PostgreSQL, the API, its
-# scheduled jobs, the web client and scheduled database dumps. It runs next to the current production backend
-# (root docker-compose.yml) until the cutover, on its own port and its own database.
+# Docker Swarm stack of MediTime: PostgreSQL, the API, its scheduled jobs, the web client and
+# scheduled database dumps.
 #
 # Secrets are created on the server, outside the repository:
-#   meditime_next_postgres_password, meditime_next_better_auth_secret,
-#   anthropic_api_key (may be shared with other stacks), meditime_next_resend_api_key,
-#   meditime_next_google_client_secret, meditime_next_apple_private_key,
-#   meditime_next_apns_private_key
+#   meditime_postgres_password, meditime_better_auth_secret,
+#   anthropic_api_key (may be shared with other stacks), meditime_resend_api_key,
+#   meditime_google_client_secret, meditime_apple_private_key,
+#   meditime_apns_private_key
 # A second stack on the same server (a test version) reads its own: SECRET_PREFIX replaces
-# meditime_next in these names.
+# the leading "meditime" of these names.
 # The API reads them from /run/secrets when it starts: they never appear in the
 # service environment (docker inspect, Portainer).
 
@@ -23,9 +22,9 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-meditime}
       POSTGRES_USER: ${POSTGRES_USER:-meditime}
-      POSTGRES_PASSWORD_FILE: /run/secrets/meditime_next_postgres_password
+      POSTGRES_PASSWORD_FILE: /run/secrets/meditime_postgres_password
     secrets:
-      - meditime_next_postgres_password
+      - meditime_postgres_password
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -73,12 +72,12 @@ services:
       CATALOG_SOURCES: ${CATALOG_SOURCES-be,fr,ch}
       UPLOAD_DIR: /data/uploads
     secrets:
-      - meditime_next_postgres_password
-      - meditime_next_better_auth_secret
+      - meditime_postgres_password
+      - meditime_better_auth_secret
       - anthropic_api_key
-      - meditime_next_resend_api_key
-      - meditime_next_google_client_secret
-      - meditime_next_apple_private_key
+      - meditime_resend_api_key
+      - meditime_google_client_secret
+      - meditime_apple_private_key
     volumes:
       - api-uploads:/data/uploads
     ports:
@@ -89,12 +88,12 @@ services:
       - sh
       - -c
       - |
-        export BETTER_AUTH_SECRET="$$(cat /run/secrets/meditime_next_better_auth_secret)"
+        export BETTER_AUTH_SECRET="$$(cat /run/secrets/meditime_better_auth_secret)"
         export ANTHROPIC_API_KEY="$$(cat /run/secrets/anthropic_api_key)"
-        export RESEND_API_KEY="$$(cat /run/secrets/meditime_next_resend_api_key)"
-        export GOOGLE_CLIENT_SECRET="$$(cat /run/secrets/meditime_next_google_client_secret)"
-        export APPLE_PRIVATE_KEY="$$(cat /run/secrets/meditime_next_apple_private_key)"
-        export DATABASE_URL="postgres://$$POSTGRES_USER:$$(cat /run/secrets/meditime_next_postgres_password)@postgres:5432/$$POSTGRES_DB"
+        export RESEND_API_KEY="$$(cat /run/secrets/meditime_resend_api_key)"
+        export GOOGLE_CLIENT_SECRET="$$(cat /run/secrets/meditime_google_client_secret)"
+        export APPLE_PRIVATE_KEY="$$(cat /run/secrets/meditime_apple_private_key)"
+        export DATABASE_URL="postgres://$$POSTGRES_USER:$$(cat /run/secrets/meditime_postgres_password)@postgres:5432/$$POSTGRES_DB"
         npm run migrate && exec npm start
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/status"]
@@ -139,16 +138,16 @@ services:
       APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
       APPLE_BUNDLE_ID: ${APPLE_BUNDLE_ID:-}
     secrets:
-      - meditime_next_postgres_password
-      - meditime_next_resend_api_key
-      - meditime_next_apns_private_key
+      - meditime_postgres_password
+      - meditime_resend_api_key
+      - meditime_apns_private_key
     command:
       - sh
       - -c
       - |
-        export RESEND_API_KEY="$$(cat /run/secrets/meditime_next_resend_api_key)"
-        export APNS_PRIVATE_KEY="$$(cat /run/secrets/meditime_next_apns_private_key)"
-        export DATABASE_URL="postgres://$$POSTGRES_USER:$$(cat /run/secrets/meditime_next_postgres_password)@postgres:5432/$$POSTGRES_DB"
+        export RESEND_API_KEY="$$(cat /run/secrets/meditime_resend_api_key)"
+        export APNS_PRIVATE_KEY="$$(cat /run/secrets/meditime_apns_private_key)"
+        export DATABASE_URL="postgres://$$POSTGRES_USER:$$(cat /run/secrets/meditime_postgres_password)@postgres:5432/$$POSTGRES_DB"
         exec npm run jobs
     logging: *logging
     deploy:
@@ -184,7 +183,7 @@ services:
       BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
     secrets:
-      - meditime_next_postgres_password
+      - meditime_postgres_password
     volumes:
       - postgres-backups:/backups
     # A dump is written under a temporary name first: an interrupted run never
@@ -195,7 +194,7 @@ services:
       - |
         # Dumps hold medical data: readable by the owner only.
         umask 077
-        export PGPASSWORD="$$(cat /run/secrets/meditime_next_postgres_password)"
+        export PGPASSWORD="$$(cat /run/secrets/meditime_postgres_password)"
         while true; do
           file="/backups/meditime-$$(date -u +%Y%m%dT%H%M%SZ).dump"
           if pg_dump --format=custom --file="$$file.tmp" && mv "$$file.tmp" "$$file"; then
@@ -216,26 +215,26 @@ services:
         delay: 30s
 
 secrets:
-  meditime_next_postgres_password:
+  meditime_postgres_password:
     external: true
-    name: ${SECRET_PREFIX:-meditime_next}_postgres_password
-  meditime_next_better_auth_secret:
+    name: ${SECRET_PREFIX:-meditime}_postgres_password
+  meditime_better_auth_secret:
     external: true
-    name: ${SECRET_PREFIX:-meditime_next}_better_auth_secret
+    name: ${SECRET_PREFIX:-meditime}_better_auth_secret
   anthropic_api_key:
     external: true
-  meditime_next_resend_api_key:
+  meditime_resend_api_key:
     external: true
-    name: ${SECRET_PREFIX:-meditime_next}_resend_api_key
-  meditime_next_google_client_secret:
+    name: ${SECRET_PREFIX:-meditime}_resend_api_key
+  meditime_google_client_secret:
     external: true
-    name: ${SECRET_PREFIX:-meditime_next}_google_client_secret
-  meditime_next_apple_private_key:
+    name: ${SECRET_PREFIX:-meditime}_google_client_secret
+  meditime_apple_private_key:
     external: true
-    name: ${SECRET_PREFIX:-meditime_next}_apple_private_key
-  meditime_next_apns_private_key:
+    name: ${SECRET_PREFIX:-meditime}_apple_private_key
+  meditime_apns_private_key:
     external: true
-    name: ${SECRET_PREFIX:-meditime_next}_apns_private_key
+    name: ${SECRET_PREFIX:-meditime}_apns_private_key
 
 volumes:
   postgres-data:

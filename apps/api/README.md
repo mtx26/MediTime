@@ -137,14 +137,14 @@ read from `/run/secrets`, the API image pinned by `API_IMAGE`. Create the secret
 on the server, with values that exist nowhere else:
 
 ```sh
-openssl rand -hex 32 | docker secret create meditime_next_postgres_password -
-openssl rand -base64 32 | docker secret create meditime_next_better_auth_secret -
+openssl rand -hex 32 | docker secret create meditime_postgres_password -
+openssl rand -base64 32 | docker secret create meditime_better_auth_secret -
 docker secret create anthropic_api_key <file holding the key>
-docker secret create meditime_next_resend_api_key <file holding the key>
+docker secret create meditime_resend_api_key <file holding the key>
 # Sign-in with Google and with Apple. Without one of them, create its secret with any
 # text: it is used only when the matching identifiers are set on the stack.
-docker secret create meditime_next_google_client_secret <file holding the client secret>
-docker secret create meditime_next_apple_private_key <the .p8 file of the Apple key>
+docker secret create meditime_google_client_secret <file holding the client secret>
+docker secret create meditime_apple_private_key <the .p8 file of the Apple key>
 ```
 
 Then deploy the stack with `API_IMAGE` and `WEB_IMAGE` (explicit tags published by the CI
@@ -163,7 +163,7 @@ still a change of `API_IMAGE` and `WEB_IMAGE` in the stack's variables.
 Deploy the same file as a second stack, under another name: its database, pictures and dumps are
 its own and start empty. Give it other ports (`API_HOST_PORT`, `WEB_HOST_PORT`), its own address and
 its own secrets, created as above under another prefix, which `SECRET_PREFIX` names (default
-`meditime_next`; `anthropic_api_key` is shared). Keep its address behind a login: it runs code that
+`meditime`; `anthropic_api_key` is shared). Keep its address behind a login: it runs code that
 has not been accepted yet. Never copy production data into it.
 
 ## Develop
