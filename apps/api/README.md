@@ -18,7 +18,7 @@ curl http://127.0.0.1:3000/status
 |---|---|---|
 | `POSTGRES_PASSWORD` | required | Database password |
 | `POSTGRES_USER`, `POSTGRES_DB` | `meditime` | Database user and name |
-| `POSTGRES_IMAGE` | `postgres:17.6-alpine` | PostgreSQL image |
+| `POSTGRES_IMAGE` | `postgres:17.12-alpine` | PostgreSQL image |
 | `API_IMAGE` | `ghcr.io/mtx26/meditime-api:edge` | API image |
 | `API_HOST_PORT` | `3000` | Port published on the host |
 | `WEB_IMAGE` | `ghcr.io/mtx26/meditime-web:edge` | Image of the web client, which also passes `/api` to the API |
@@ -29,6 +29,8 @@ curl http://127.0.0.1:3000/status
 | `TRUSTED_ORIGINS` | empty | Comma-separated web origins and app schemes allowed to use the API |
 | `WEB_URL` | first web origin of `TRUSTED_ORIGINS` | Address of the web client, for the links in e-mails |
 | `INVITATIONS_PER_HOUR` | `20` | Invitations one account may send per hour |
+| `AUTH_EMAILS_PER_HOUR` | `10` | E-mails of each kind (sign-in, confirmation, reset) one address may receive per hour, whoever asks |
+| `PASSWORD_ATTEMPTS_PER_HOUR` | `30` | Passwords one client may try on one address per hour |
 | `UPLOAD_VOLUME` | named volume | Host directory or volume receiving uploaded files (profile pictures) |
 | `ANTHROPIC_API_KEY` | empty | Enables prescription analysis (`POST /api/documents/analyze`) |
 | `ANTHROPIC_MODEL` | `claude-opus-5-6` | Model reading the prescriptions |
@@ -64,6 +66,16 @@ curl http://127.0.0.1:3000/status
 | `BACKUP_DIR` | named volume | Host directory receiving the dumps |
 
 Restore a dump with `pg_restore --clean --if-exists -d <database> <file>`.
+
+Try a dump from time to time in a throwaway database, without network, kept in memory:
+
+```sh
+docker run -d --rm --name drill --network none --memory 1g -e POSTGRES_USER=meditime \
+  -e POSTGRES_PASSWORD=drill --tmpfs /var/lib/postgresql/data postgres:17.12-alpine
+docker exec -i drill pg_restore -U meditime -d meditime --exit-on-error --no-owner < <file>
+docker exec drill psql -U meditime -c 'select count(*) from calendars'
+docker stop drill   # erases it
+```
 
 ## Scheduled jobs
 
@@ -167,7 +179,9 @@ providers above. Its tables are in `src/db/auth-schema.ts`.
 
 Requests to the auth routes are rate limited per client address, read from
 `CLIENT_IP_HEADERS`: run the API behind a reverse proxy that overwrites that header, and
-keep its port unreachable from anywhere else.
+keep its port unreachable from anywhere else. The e-mails sent to one address are limited
+too, whoever asks (`AUTH_EMAILS_PER_HOUR`), and so are the passwords one client tries on it
+(`PASSWORD_ATTEMPTS_PER_HOUR`).
 
 Passwords are hashed with bcrypt so that accounts copied from Supabase keep theirs.
 
@@ -175,7 +189,8 @@ People delete their own account from the settings of a client. The address is co
 first: the e-mailed link (`/api/auth/delete-user/return`) only leads back to the client,
 where the person, signed in, confirms. The account, the calendars it owns (for the people
 they were shared with too), its picture and everything attached to it are then erased at
-once; calendars owned by others only lose that member.
+once; calendars owned by others lose that member, with the links and
+the pending invitations they had made there.
 
 ## Prescription analysis
 

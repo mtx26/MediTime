@@ -1,5 +1,5 @@
 # Build context: repository root (the lockfile belongs to the npm workspace root).
-FROM node:22.21.1-alpine
+FROM node:22.24.0-alpine
 WORKDIR /repo
 COPY package.json package-lock.json .npmrc ./
 COPY apps/api/package.json apps/api/

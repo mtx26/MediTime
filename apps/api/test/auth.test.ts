@@ -42,6 +42,27 @@ test("a wrong password is refused", async () => {
   expect((await signIn("new@example.org", "wrong password")).status).toBe(401);
 });
 
+test("one address is written to, and its password tried, a limited number of times", async () => {
+  const ask = async (path: string, email: string, from = "192.0.2.1") => (await post(path, { email, password: "wrong password" }, { "x-forwarded-for": from })).status;
+  const statuses = async (times: number, path: string, email: string) => {
+    const seen = [];
+    for (let i = 0; i < times; i++) seen.push(await ask(path, email));
+    return seen.slice(-2);
+  };
+  // The same answer whether the account exists or not, whatever the case and the client.
+  const reset = "/api/auth/request-password-reset", password = "/api/auth/sign-in/email";
+  expect(await statuses(10, reset, "flood@auth.test")).toEqual([200, 200]);
+  expect(await ask(reset, "Flood@auth.test", "192.0.2.2")).toBe(429);
+  // Neither another address nor another way in is held back.
+  expect(await ask(reset, "other@auth.test")).toBe(200);
+  expect(await ask("/api/auth/sign-in/magic-link", "flood@auth.test")).toBe(200);
+  // Failing on purpose stops whoever does it, not the owner of the account.
+  expect(await statuses(31, password, "guess@auth.test")).toEqual([401, 429]);
+  expect(await ask(password, "guess@auth.test", "192.0.2.2")).toBe(401);
+  expect(await ask(password, `${"x".repeat(300)}@auth.test`)).toBe(400);
+  expect((await post(password, { email: "guess@auth.test", password: "x".repeat(100_000) })).status).toBe(413);
+}, 20_000);
+
 test("the mobile app is recognised by its scheme, another app is refused", async () => {
   const { headers } = await signedIn("mobile@example.org");
   const signOut = (origin: string) => post("/api/auth/sign-out", {}, { ...headers, "expo-origin": origin });

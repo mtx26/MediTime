@@ -22,7 +22,7 @@ jobs:
 
     services:
       postgres:
-        image: postgres:17.6-alpine
+        image: postgres:17.12-alpine
         env:
           POSTGRES_PASSWORD: ci
           POSTGRES_DB: meditime_test

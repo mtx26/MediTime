@@ -39,6 +39,10 @@ export const config = {
   webUrl: process.env.WEB_URL || list("TRUSTED_ORIGINS").find((origin) => origin.startsWith("http")) || "http://localhost:5173",
   // Each invitation sends an e-mail to an address the person chose.
   invitationsPerHour: Number(process.env.INVITATIONS_PER_HOUR ?? 20),
+  // E-mails of each kind (sign-in, confirmation, reset) one address may receive per hour, whoever asks.
+  authEmailsPerHour: Number(process.env.AUTH_EMAILS_PER_HOUR ?? 10),
+  // Passwords one client may try on one address per hour.
+  passwordAttemptsPerHour: Number(process.env.PASSWORD_ATTEMPTS_PER_HOUR ?? 30),
   socialProviders,
   apple,
   // Directory holding the files users upload (profile pictures); a volume in production.

@@ -134,6 +134,13 @@
       "when": 1798319192224,
       "tag": "0018_lazy_iron_fist",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798550016722,
+      "tag": "0019_links_go_with_account",
+      "breakpoints": true
     }
   ]
 }

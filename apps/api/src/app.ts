@@ -51,6 +51,7 @@ export function createApp(db: Db, auth: Auth, ai: Parameters<typeof documentRout
 
   return new Hono()
     .use("/api/*", cors({ origin: config.trustedOrigins, credentials: true }))
+    .use("/api/auth/*", bodyLimit({ maxSize: 100_000, onError: () => { throw new HTTPException(413, { message: "body_too_large" }); } }))
     // The picture is only changed through the photo route, which stores the file here: an
     // arbitrary address would let one member track when others open the calendar.
     .post("/api/auth/update-user", async (c, next) => {
