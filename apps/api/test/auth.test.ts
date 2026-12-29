@@ -42,6 +42,20 @@ test("a wrong password is refused", async () => {
   expect((await signIn("new@example.org", "wrong password")).status).toBe(401);
 });
 
+test("one address is written to, and its password tried, a limited number of times", async () => {
+  const ask = (path: string, email: string) => post(path, { email, password: "wrong password" });
+  const statuses = async (times: number, path: string, email: string) => {
+    const seen = [];
+    for (let i = 0; i < times; i++) seen.push((await ask(path, email)).status);
+    return seen;
+  };
+  // The same answer whether the account exists or not, whatever the case and the route.
+  expect(await statuses(5, "/api/auth/sign-in/magic-link", "flood@auth.test")).not.toContain(429);
+  expect(await statuses(6, "/api/auth/request-password-reset", "Flood@auth.test")).toEqual([200, 200, 200, 200, 200, 429]);
+  expect((await ask("/api/auth/sign-in/magic-link", "other@auth.test")).status).toBe(200);
+  expect((await statuses(31, "/api/auth/sign-in/email", "guess@auth.test")).slice(-2)).toEqual([401, 429]);
+}, 20_000);
+
 test("the mobile app is recognised by its scheme, another app is refused", async () => {
   const { headers } = await signedIn("mobile@example.org");
   const signOut = (origin: string) => post("/api/auth/sign-out", {}, { ...headers, "expo-origin": origin });

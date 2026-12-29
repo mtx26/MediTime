@@ -1,5 +1,5 @@
 # Build context: repository root (the lockfile belongs to the npm workspace root).
-FROM node:22.21.1-alpine AS build
+FROM node:22.24.0-alpine AS build
 WORKDIR /repo
 COPY package.json package-lock.json .npmrc ./
 COPY apps/web/package.json apps/web/
@@ -18,7 +18,7 @@ ARG IOS_BUNDLE_ID=app.meditime.mobile
 ENV VITE_API_URL=$VITE_API_URL VITE_SITE_URL=$VITE_SITE_URL VITE_CONTACT_EMAIL=$VITE_CONTACT_EMAIL VITE_APPLE_TEAM_ID=$VITE_APPLE_TEAM_ID IOS_BUNDLE_ID=$IOS_BUNDLE_ID
 RUN npm run build --workspace=apps/web
 
-FROM nginx:1.29.4-alpine
+FROM nginx:1.30.9-alpine
 COPY apps/web/nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /repo/apps/web/dist /usr/share/nginx/html
 # Only this variable is replaced in the template: nginx has its own `$variables`.

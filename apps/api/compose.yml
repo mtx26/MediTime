@@ -6,7 +6,7 @@ name: meditime-next
 
 services:
   postgres:
-    image: ${POSTGRES_IMAGE:-postgres:17.6-alpine}
+    image: ${POSTGRES_IMAGE:-postgres:17.12-alpine}
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-meditime}
       POSTGRES_USER: ${POSTGRES_USER:-meditime}
@@ -33,6 +33,8 @@ services:
       TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-}
       WEB_URL: ${WEB_URL:-}
       INVITATIONS_PER_HOUR: ${INVITATIONS_PER_HOUR:-20}
+      AUTH_EMAILS_PER_HOUR: ${AUTH_EMAILS_PER_HOUR:-10}
+      PASSWORD_ATTEMPTS_PER_HOUR: ${PASSWORD_ATTEMPTS_PER_HOUR:-30}
       # The same as for the jobs: the search orders the countries by it.
       CATALOG_SOURCES: ${CATALOG_SOURCES-be,fr,ch}
       UPLOAD_DIR: /data/uploads
@@ -118,7 +120,7 @@ services:
     restart: unless-stopped
 
   backup:
-    image: ${POSTGRES_IMAGE:-postgres:17.6-alpine}
+    image: ${POSTGRES_IMAGE:-postgres:17.12-alpine}
     environment:
       PGHOST: postgres
       PGDATABASE: ${POSTGRES_DB:-meditime}

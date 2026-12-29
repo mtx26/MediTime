@@ -10,9 +10,14 @@
 # The API reads them from /run/secrets when it starts: they never appear in the
 # service environment (docker inspect, Portainer).
 
+# Without a limit, Docker keeps every line until the container is replaced.
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
 services:
   postgres:
-    image: ${POSTGRES_IMAGE:-postgres:17.6-alpine}
+    image: ${POSTGRES_IMAGE:-postgres:17.12-alpine}
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-meditime}
       POSTGRES_USER: ${POSTGRES_USER:-meditime}
@@ -25,6 +30,7 @@ services:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 10s
       retries: 6
+    logging: *logging
     deploy:
       restart_policy:
         condition: any
@@ -59,6 +65,8 @@ services:
       APPLE_KEY_ID: ${APPLE_KEY_ID:-}
       APPLE_BUNDLE_ID: ${APPLE_BUNDLE_ID:-}
       INVITATIONS_PER_HOUR: ${INVITATIONS_PER_HOUR:-20}
+      AUTH_EMAILS_PER_HOUR: ${AUTH_EMAILS_PER_HOUR:-10}
+      PASSWORD_ATTEMPTS_PER_HOUR: ${PASSWORD_ATTEMPTS_PER_HOUR:-30}
       # The same as for the jobs: the search orders the countries by it.
       CATALOG_SOURCES: ${CATALOG_SOURCES-be,fr,ch}
       UPLOAD_DIR: /data/uploads
@@ -91,6 +99,7 @@ services:
       interval: 30s
       start_period: 30s
       retries: 3
+    logging: *logging
     deploy:
       restart_policy:
         condition: any
@@ -139,6 +148,7 @@ services:
         export APNS_PRIVATE_KEY="$$(cat /run/secrets/meditime_next_apns_private_key)"
         export DATABASE_URL="postgres://$$POSTGRES_USER:$$(cat /run/secrets/meditime_next_postgres_password)@postgres:5432/$$POSTGRES_DB"
         exec npm run jobs
+    logging: *logging
     deploy:
       replicas: 1
       restart_policy:
@@ -157,13 +167,14 @@ services:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
       interval: 30s
       retries: 3
+    logging: *logging
     deploy:
       restart_policy:
         condition: any
         delay: 5s
 
   backup:
-    image: ${POSTGRES_IMAGE:-postgres:17.6-alpine}
+    image: ${POSTGRES_IMAGE:-postgres:17.12-alpine}
     environment:
       PGHOST: postgres
       PGDATABASE: ${POSTGRES_DB:-meditime}
@@ -196,6 +207,7 @@ services:
             sleep 60
           fi
         done
+    logging: *logging
     deploy:
       restart_policy:
         condition: any

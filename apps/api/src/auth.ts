@@ -1,6 +1,6 @@
 import { expo } from "@better-auth/expo";
 import bcrypt from "bcryptjs";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
@@ -13,6 +13,7 @@ import { appReturn } from "./app-return.js";
 import { calendarMembers, calendars } from "./db/schema.js";
 import { avatarsIn, removeOthers } from "./routes/photo.js";
 import { preferredLanguage } from "./texts.js";
+import { limiter } from "./limiter.js";
 import { linkEmail, sendEmail as defaultSendEmail, type SendEmail } from "./email.js";
 
 /** Adding or removing a way to sign in asks for a sign-in this recent, in seconds. */
@@ -21,7 +22,12 @@ const freshAge = 15 * 60;
 /** Names are shown to the other members of a calendar, on one line. */
 const cleanName = (name: string) => name.replace(/[\x00-\x1f\x7f]+/g, " ").trim().slice(0, 100);
 
+/** Routes anyone can call with the address of someone else, which receives an e-mail. */
+const writesTo = ["/sign-in/magic-link", "/sign-up/email", "/request-password-reset", "/send-verification-email"];
+
 export function createAuth(db: Db, sendEmail: SendEmail = defaultSendEmail) {
+  // The library counts by client address only: these also hold when the calls come from many.
+  const mayWriteTo = limiter(config.authEmailsPerHour), mayTryPassword = limiter(config.passwordAttemptsPerHour);
   return betterAuth({
     secret: config.authSecret,
     baseURL: config.authUrl,
@@ -80,15 +86,23 @@ export function createAuth(db: Db, sendEmail: SendEmail = defaultSendEmail) {
         beforeDelete: async ({ id }) => {
           const owned = db.select({ id: calendarMembers.calendarId }).from(calendarMembers).where(and(eq(calendarMembers.userId, id), eq(calendarMembers.role, "owner")));
           await db.delete(calendars).where(inArray(calendars.id, owned));
+          // Nor may the invitations they sent to the calendars of others be accepted any more.
+          await db.delete(calendarMembers).where(and(eq(calendarMembers.invitedBy, id), isNull(calendarMembers.acceptedAt)));
         },
         afterDelete: ({ id }) => removeOthers(avatarsIn(config.uploadDir), id),
       },
     },
     session: { freshAge },
     hooks: {
-      // The library checks this before removing a provider, not before adding one: whoever finds
-      // a session left open could link their own account and come back at any time.
       before: createAuthMiddleware(async (ctx) => {
+        // Counted whether or not an account exists: a refusal tells nothing about the address.
+        const given = (ctx.body as { email?: unknown } | undefined)?.email;
+        const email = typeof given === "string" ? given.trim().toLowerCase() : null;
+        if (email && ((writesTo.includes(ctx.path) && !mayWriteTo(email)) || (ctx.path === "/sign-in/email" && !mayTryPassword(email)))) {
+          throw new APIError("TOO_MANY_REQUESTS", { code: "TOO_MANY_ATTEMPTS", message: "Too many attempts for this address" });
+        }
+        // The library checks this before removing a provider, not before adding one: whoever finds
+        // a session left open could link their own account and come back at any time.
         if (ctx.path !== "/link-social") return;
         const session = await getSessionFromCtx(ctx);
         if (session && Date.now() - new Date(session.session.createdAt).getTime() >= freshAge * 1000) {

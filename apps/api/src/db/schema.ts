@@ -104,7 +104,8 @@ export const calendarLinks = pgTable("calendar_links", {
   calendarId: uuid("calendar_id").notNull().references(() => calendars.id, { onDelete: "cascade" }),
   kind: linkKind().notNull(),
   token: text().default(secretToken).notNull().unique(),
-  createdBy: uuid("created_by").references(() => user.id, { onDelete: "set null" }),
+  // A link is a credential: it goes with the account that made it.
+  createdBy: userRef("created_by").notNull(),
   expiresAt: at("expires_at"),
   lastAccessedAt: at("last_accessed_at"),
   lastUserAgent: text("last_user_agent"),

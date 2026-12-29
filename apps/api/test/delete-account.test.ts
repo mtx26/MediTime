@@ -19,6 +19,12 @@ test("an account is deleted only by its owner confirming, signed in, from the e-
   const theirs = await (await call(friend, "POST", "/api/calendars", { name: "Theirs" })).json();
   const invited = await (await call(friend, "POST", `/api/calendars/${theirs.id}/members`, { email: "leaving@delete.test", role: "viewer", language: "en" })).json();
   await call(leaving, "POST", `/api/invitations/${invited.id}/accept`);
+  await call(friend, "PATCH", `/api/calendars/${theirs.id}/members/${invited.id}`, { role: "admin" });
+  const link = async (kind: string) => (await (await call(leaving, "POST", `/api/calendars/${theirs.id}/links`, { kind })).json()).token as string;
+  const addresses = [`/api/public/share/${await link("share")}`, `/api/public/ics/en/${await link("ics")}.ics`];
+  await call(leaving, "POST", `/api/calendars/${theirs.id}/members`, { email: "third@delete.test", role: "viewer", language: "en" });
+  const reached = () => Promise.all(addresses.map(async (path) => (await app.request(path)).status));
+  expect(await reached()).toEqual([200, 200]);
   // A picture sent the way the clients do: it lands where the server keeps them.
   const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]).toString("base64");
   const { image } = await (await call(leaving, "PUT", "/api/me/photo", { data: jpeg })).json();
@@ -52,6 +58,8 @@ test("an account is deleted only by its owner confirming, signed in, from the e-
   expect(await count("calendars where id = $1", [own.id])).toBe(0);
   expect((await call(friend, "GET", `/api/calendars/${own.id}`)).status).toBe(404);
   expect(await (await call(friend, "GET", `/api/calendars/${theirs.id}/members`)).json()).toHaveLength(1);
+  // Neither the links nor the invitations they made give access any more.
+  expect(await reached()).toEqual([404, 404]);
   expect(await pictures()).not.toContain(photo);
 });
 
