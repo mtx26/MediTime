@@ -18,7 +18,7 @@ ARG IOS_BUNDLE_ID=app.meditime.mobile
 ENV VITE_API_URL=$VITE_API_URL VITE_SITE_URL=$VITE_SITE_URL VITE_CONTACT_EMAIL=$VITE_CONTACT_EMAIL VITE_APPLE_TEAM_ID=$VITE_APPLE_TEAM_ID IOS_BUNDLE_ID=$IOS_BUNDLE_ID
 RUN npm run build --workspace=apps/web
 
-FROM nginx:1.30.9-alpine
+FROM nginx:1.31.0-alpine
 COPY apps/web/nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /repo/apps/web/dist /usr/share/nginx/html
 # Only this variable is replaced in the template: nginx has its own `$variables`.
