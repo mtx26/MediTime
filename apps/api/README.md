@@ -158,6 +158,14 @@ Portainer can follow this file: turn on *GitOps updates > Webhook* on the stack 
 address called after each push to `main`. It then applies a changed `stack.yml`. A new image is
 still a change of `API_IMAGE` and `WEB_IMAGE` in the stack's variables.
 
+### A test version beside it
+
+Deploy the same file as a second stack, under another name: its database, pictures and dumps are
+its own and start empty. Give it other ports (`API_HOST_PORT`, `WEB_HOST_PORT`), its own address and
+its own secrets, created as above under another prefix, which `SECRET_PREFIX` names (default
+`meditime_next`; `anthropic_api_key` is shared). Keep its address behind a login: it runs code that
+has not been accepted yet. Never copy production data into it.
+
 ## Develop
 
 Copy `.env.example`, then from `apps/api`:
