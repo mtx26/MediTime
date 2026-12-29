@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
+import { APIError, createAuthMiddleware, getIP, getSessionFromCtx } from "better-auth/api";
 import { magicLink } from "better-auth/plugins";
 import { config } from "./config.js";
 import * as authSchema from "./db/auth-schema.js";
@@ -26,7 +26,9 @@ const cleanName = (name: string) => name.replace(/[\x00-\x1f\x7f]+/g, " ").trim(
 const writesTo = ["/sign-in/magic-link", "/sign-up/email", "/request-password-reset", "/send-verification-email"];
 
 export function createAuth(db: Db, sendEmail: SendEmail = defaultSendEmail) {
-  // The library counts by client address only: these also hold when the calls come from many.
+  // The library counts by client address only, over seconds. An e-mail address is written to a
+  // limited number of times whoever asks; passwords are counted for each client, so that nobody
+  // can shut the owner of an account out by failing on purpose.
   const mayWriteTo = limiter(config.authEmailsPerHour), mayTryPassword = limiter(config.passwordAttemptsPerHour);
   return betterAuth({
     secret: config.authSecret,
@@ -98,7 +100,10 @@ export function createAuth(db: Db, sendEmail: SendEmail = defaultSendEmail) {
         // Counted whether or not an account exists: a refusal tells nothing about the address.
         const given = (ctx.body as { email?: unknown } | undefined)?.email;
         const email = typeof given === "string" ? given.trim().toLowerCase() : null;
-        if (email && ((writesTo.includes(ctx.path) && !mayWriteTo(email)) || (ctx.path === "/sign-in/email" && !mayTryPassword(email)))) {
+        // No real address is longer, and it is kept as a key.
+        if (email && email.length > 254) throw new APIError("BAD_REQUEST", { code: "INVALID_EMAIL", message: "Invalid email" });
+        const client = ctx.headers ? getIP(ctx.headers, ctx.context.options) : null;
+        if (email && ((writesTo.includes(ctx.path) && !mayWriteTo(`${ctx.path} ${email}`)) || (ctx.path === "/sign-in/email" && !mayTryPassword(`${client} ${email}`)))) {
           throw new APIError("TOO_MANY_REQUESTS", { code: "TOO_MANY_ATTEMPTS", message: "Too many attempts for this address" });
         }
         // The library checks this before removing a provider, not before adding one: whoever finds

@@ -29,8 +29,8 @@ curl http://127.0.0.1:3000/status
 | `TRUSTED_ORIGINS` | empty | Comma-separated web origins and app schemes allowed to use the API |
 | `WEB_URL` | first web origin of `TRUSTED_ORIGINS` | Address of the web client, for the links in e-mails |
 | `INVITATIONS_PER_HOUR` | `20` | Invitations one account may send per hour |
-| `AUTH_EMAILS_PER_HOUR` | `10` | Sign-in, confirmation and reset e-mails one address may receive per hour, whoever asks |
-| `PASSWORD_ATTEMPTS_PER_HOUR` | `30` | Passwords that may be tried on one address per hour |
+| `AUTH_EMAILS_PER_HOUR` | `10` | E-mails of each kind (sign-in, confirmation, reset) one address may receive per hour, whoever asks |
+| `PASSWORD_ATTEMPTS_PER_HOUR` | `30` | Passwords one client may try on one address per hour |
 | `UPLOAD_VOLUME` | named volume | Host directory or volume receiving uploaded files (profile pictures) |
 | `ANTHROPIC_API_KEY` | empty | Enables prescription analysis (`POST /api/documents/analyze`) |
 | `ANTHROPIC_MODEL` | `claude-opus-5-6` | Model reading the prescriptions |
@@ -179,9 +179,9 @@ providers above. Its tables are in `src/db/auth-schema.ts`.
 
 Requests to the auth routes are rate limited per client address, read from
 `CLIENT_IP_HEADERS`: run the API behind a reverse proxy that overwrites that header, and
-keep its port unreachable from anywhere else. The e-mails sent to one address and the
-passwords tried on it are limited too, whatever the client address (`AUTH_EMAILS_PER_HOUR`,
-`PASSWORD_ATTEMPTS_PER_HOUR`).
+keep its port unreachable from anywhere else. The e-mails sent to one address are limited
+too, whoever asks (`AUTH_EMAILS_PER_HOUR`), and so are the passwords one client tries on it
+(`PASSWORD_ATTEMPTS_PER_HOUR`).
 
 Passwords are hashed with bcrypt so that accounts copied from Supabase keep theirs.
 
